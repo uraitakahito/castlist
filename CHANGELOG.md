@@ -2,6 +2,14 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 2.2.2
+
+image に、配る時に添える許しの文（`/licenses`）を置く版（t-p9jg）。API・DB・誤りの文・server の振る舞いは 2.2.1 と同じ（定義 `model/` と server の code は変えていない）。
+
+- **`/licenses` を足す**: binary に入る第三者の crate の一覧と許しの文（`castlist-server.third-party.txt`。image の build の段で cargo-about が `Cargo.lock` から作る）・Rust の std とその依存（`rust-std-COPYRIGHT.html`）・static に入る musl libc（`musl-COPYRIGHT`）・LICENSE の file も authors も持たない crate の著作権の行（`third-party-holders.txt`）・castlist 自身の MIT（`castlist-LICENSE`）。前は、MIT・BSD-3-Clause・BlueOak-1.0.0（minicbor）などの crate が求める許しの文を、image に添えていなかった。
+- image の layer が 2 枚から 3 枚になる（`/licenses` の 1 枚）。`ci/check-image.sh` が、中身の一覧に加えて、型どおりの文の crate がみな著作権の主の記しを持つかを見る（`ci/check-licenses.sh`）。
+- DB の移行の SQL は足していない（2.2.1 の volume でそのまま起き、2.2.1 の image へそのまま戻せる）。
+
 ## 2.2.1
 
 起きた行と止める合図の直しの版（t-q4kd）。API・DB・誤りの文は 2.2.0 と同じ（定義 `model/` は変えていない）。

@@ -8,6 +8,11 @@
 !Cargo.lock
 !clippy.toml
 !rust-toolchain.toml
+# 許しの文（image の /licenses）を作る物: cargo-about の設定と形・musl と著作権の行の file・castlist の LICENSE。
+!about.toml
+!about.hbs
+!licenses
+!LICENSE
 **/*.db
 **/*.db-shm
 **/*.db-wal
