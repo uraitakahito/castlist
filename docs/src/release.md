@@ -40,7 +40,7 @@ image は外に出す物なので、入ってよい物を決めてあり、CI（
 
 - binary に、画面の template・CSS・script・外の library は入らない（2.0.0 で画面を外した）。
 - 許しの文の一覧は、build の段で `cargo about generate --frozen --fail` が作る（cargo-about は release の binary を digest で確かめて取る）。許しの式を読めない crate・`about.toml` の clarify の checksum と違う file があれば、build が落ちる。`ci/check-licenses.sh` が落ちたら、その crate の LICENSE の file が crate の中に在れば `about.toml` に clarify を足し、無ければ upstream の LICENSE の著作権の行を `licenses/third-party-holders.txt` に足す。`deny.toml` に許しを足したら、`about.toml` の `accepted` にも足す。
-- build の段の image（`rust:…-alpine` の digest）や Rust の版を替える時は、static に入る musl の版も見て、替わっていれば `licenses/musl-COPYRIGHT` をその版の COPYRIGHT に替える（今は 1.2.5。Rust の self-contained の musl も Alpine の musl も同じ版）。
+- static に入る musl libc は、Rust の self-contained の musl（Rust の版で決まる。Rust の source の `src/ci/docker/scripts/musl.sh` の `MUSL=`。今は 1.2.5）で、build の段の image（Alpine）の musl は link されない。Rust の版（`rust-toolchain.toml` と build の段の image）を替える時は、その版の `musl.sh` を見るか、build の段で `cargo rustc --release --locked … -- --print link-args` を 1 度流して `crt1.o`・`-lc` が `…/lib/self-contained/` から来るのを見て、版が替わっていれば `licenses/musl-COPYRIGHT` をその版の COPYRIGHT に替える。
 - build に秘密は要らない。`Containerfile` に `ARG` を書かず、`--build-arg`・`--secret` を使わない。label は、release の workflow が `--label` で付ける 3 つだけ。
 - 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
 - release の workflow は、確かめる job（書き込みの権限が無い）と、置く job（`packages: write`・`contents: write`）に分かれている。置く job は、確かめた image の file を受け取り、checksum を見てから、そのまま置く。
