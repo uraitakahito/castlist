@@ -42,6 +42,10 @@ jobs:
       - run: "! ci/check-run-docs.sh ci/testdata/bad-run.md"
       # release の workflow が使う、tag と版の突き合わせ（ci/check-release-version.sh）の試験。
       - run: ci/test-check-release-version.sh
+      # 出した版を書き写した所（README.md・index.md・run.md）が、Cargo.toml の版と同じか（release の手順の 1。t-7k6h）。
+      - run: ci/check-docs-version.sh
+      # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
+      - run: ci/test-check-docs-version.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
