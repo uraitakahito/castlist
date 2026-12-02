@@ -31,12 +31,16 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 ## 初めて起こす
 
 ```sh
-container image pull ghcr.io/uraitakahito/castlist:v2.2.1
-container image inspect ghcr.io/uraitakahito/castlist:v2.2.1 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
+sudo container system dns create box         # 無い機械でだけ
+container image pull ghcr.io/uraitakahito/castlist:v2.2.2
+container image inspect ghcr.io/uraitakahito/castlist:v2.2.2 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
-container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v2.2.1
+container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v2.2.2
 ```
 
+- domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
+- roster を使う機械なら、roster の `roster setup`（[運用の「新しい機械の準備」](https://uraitakahito.github.io/roster/operations/#新しい機械の準備roster-setup)）が、domain `box` から順に、castlist と roster の要るほかの container も作る（打つのは Product Manager。管理者のパスワードを聞くのは box が無い時だけ）。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
