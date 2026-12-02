@@ -2,15 +2,17 @@ name: docs
 
 # docs/ の本（mdBook）を作り、GitHub Pages（https://uraitakahito.github.io/castlist/）に出す。
 #   - PR・main への push: 作れるかを見るだけ（job docs）。出さない。
-#   - release の tag（v*）の push・手動の起動: 作った物を Pages に出す（job deploy）。
+#   - release の workflow（release.yml）が image を置いた後に呼ぶ（workflow_call）・手動の起動: 作った物を Pages に出す（job deploy）。
+#     tag の push では、ここは動かない。release の check か push が落ちれば呼ばれず、出ていない版を指す本は出ない（t-kt48）。
+#     呼ばれた時の github.ref は呼んだ workflow の物（refs/tags/v…）なので、下の if は tag の時に出す、のまま当たる。
 # PR で動く job には pages・id-token の権限を渡さない（PR の branch から本物の site に出さないため）。
 # path で絞らない: job docs を main を守る ruleset の必須の check にした時、docs を触らない PR で結果が出なくなる。
 
 on:
   push:
     branches: [main]
-    tags: ["v*"]
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -44,7 +46,7 @@ jobs:
           path: docs/book
 
   deploy:
-    # 出すのは、release の tag か手動の起動の時だけ。
+    # 出すのは、release の workflow から呼ばれた時（ref は release の tag）か手動の起動の時だけ。
     if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     needs: docs
     runs-on: ubuntu-latest
