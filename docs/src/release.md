@@ -6,12 +6,13 @@ image は public で、だれでも取って中を見られる。**出すのは 
    - `README.md` と [はじめに](index.md) の「`v<version> を出した`（image は `ghcr.io/uraitakahito/castlist:v<version>`。…）」の 1 文（版と、どういう版かの一言）
    - [動かす](run.md) の「初めて起こす」の `container image pull`・`container image inspect`・`container run` の 3 行の image の版
 
-   書き写し忘れは、CI（job `test`）と `roster push` の確かめの `ci/check-docs-version.sh` が落とす（`castlist:v<版>` と、行の頭の `v<版> を出した` の版が、みな `Cargo.toml` の版と同じか・README.md と index.md に `v<版> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は tag の push の時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前の版を指したまま（README.md は merge の時から新しい版を書く）。
+   書き写し忘れは、CI（job `test`）と `roster push` の確かめの `ci/check-docs-version.sh` が落とす（`castlist:v<版>` と、行の頭の `v<版> を出した` の版が、みな `Cargo.toml` の版と同じか・README.md と index.md に `v<版> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前の版を指したまま（README.md は merge の時から新しい版を書く）。
 2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster の担当は素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。Product Manager が自分の terminal で打つ時は `git push origin v<version>`。
 3. workflow の `check`（書き込みの権限が無い）が、tag が `Cargo.toml` の初めの `version = "…"` と合い CHANGELOG.md にその節があるか（`ci/check-release-version.sh`）・tag が main の上にあるか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くか（`ci/smoke-image.sh`）を見る。**1 つでも落ちれば、`push` は動かず、image は出ない。**
 4. `push`（`packages: write` と、release を書くための `contents: write`）が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/castlist:v<version>` に置き、release に digest と中身の一覧を書く。同じ tag がもう ghcr.io にあれば置かない。
 5. release の中身の一覧が「`castlist-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることを見る（この時、image はもう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
-6. 同じ tag の push で、docs の workflow（`.github/workflows/docs.yml`）が本を GitHub Pages（https://uraitakahito.github.io/castlist/）に出す。出たのを見る。
+6. `push` が通ると、release の workflow の job `docs` が docs の workflow（`.github/workflows/docs.yml`）を呼び、tag の commit の本を GitHub Pages（https://uraitakahito.github.io/castlist/）に出す。出たのを見る。`check` か `push` が落ちれば `docs` は動かず、公開した本は前の版を指したまま（出ていない image を指す [動かす](run.md) を出さない）。tag の push だけでは、docs の workflow は本を出さない。
+   - image と release は出たのに `docs` だけが落ちた時は、`gh workflow run docs.yml --ref v<version>` で tag の本を出し直す（GitHub Pages の環境は、`main` と tag `v*` からの公開を許している）。`--ref main` で出すと、tag の後に main へ入った文も出る。
 7. roster で、`.castlist-version` と `cli/src/castlist.ts` の `CASTLIST_VERSION` を新しい版にする PR を出す。API を使う callboard（`ci/gen.sh` と `ci/upstream.env`）と pagetray（`ci/gen.sh`）も、定義が替わった版なら留め直す。roster は、castlist が止まっていて container も無い時に、この版で `container run` の 1 行を出すので、上げ忘れると古い版を起こす 1 行が出る（roster の docs の「開発」の「castlist を上げる時」）。
 8. Product Manager に、[動かす](run.md) の 1 行（初めてなら「初めて起こす」、2 度目からは「版を上げる」）を送る。castlist を起こすのは Product Manager だけ。
 

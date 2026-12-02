@@ -4,7 +4,8 @@ name: release
 # image は public になる。だから、確かめ（check）と置く（push）を別の job にし、
 #   - check: 書き込みの権限を持たない。tag と版・image の build・中身の一覧・設定・秘密の走査・動くかを見て、image を file にして渡す
 #   - push: check が通った時だけ動く。渡された file（確かめたその image）を、作り直さずに置き、release に digest と中身の一覧を書く
-# とする。確かめが 1 つでも落ちれば、push は動かず、何も外に出ない。image は手で出さない（docs/src/release.md の「release を出す」）。
+#   - docs: push が通った時だけ、docs の workflow（docs.yml）を呼び、本を GitHub Pages に出す
+# とする。確かめが 1 つでも落ちれば、push は動かず、何も外に出ない（本も、出ていない版を指す物は出さない）。image は手で出さない（docs/src/release.md の「release を出す」）。
 # castlist に CLI は無いので、release に付ける file も無い。
 #
 # どの tag も Containerfile で作り、空の image の中で動くかを見る。tag に「-rc.」の付く物（v<版>-rc.<n>）は、GitHub の pre-release にする。
@@ -127,3 +128,12 @@ jobs:
           prerelease=()
           case "$GITHUB_REF_NAME" in *-rc.*) prerelease=(--prerelease) ;; esac
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file notes.md --verify-tag "${prerelease[@]}"
+  docs:
+    # 本（run.md の「動かす」の版）は、image を置き release を書けた時だけ出す。push が落ちれば呼ばない（t-kt48）。
+    # 呼ばれる側の job deploy が pages・id-token を使うので、ここで渡す（呼ばれる側は、ここで渡した物より広くはなれない）。
+    needs: push
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/docs.yml
