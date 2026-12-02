@@ -16,7 +16,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
 8. Product Manager に、[動かす](run.md) の 1 行（初めてなら「初めて起こす」、2 度目からは「版を上げる」）を送る。castlist を起こすのは Product Manager だけ。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次の版を出す。
-- **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md の版は替えない（Product Manager が起こす、前に出した版を指したままにする。`Cargo.toml` の版が pre-release の間、`ci/check-docs-version.sh` は、書き写した版がみな同じで pre-release でないことを見る）。
+- **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md の版は替えない（Product Manager が起こす、前に出した版を指したままにする。`Cargo.toml` の版が pre-release の間、`ci/check-docs-version.sh` は、書き写した版がみな同じで、pre-release でも、これから出す版でもないことを見る）。
 - image は `Containerfile` で作る（server の crate `crates/server`（package `castlist`）の binary `castlist-server` を `/castlist-server` に置く）。確かめは `ci/smoke-image.sh <image>`。
 - **0.4.x は、もう出さない**: 0.4.x の server の code は消したので、直して出す道は無い。直しが要れば、`crates/server` で直して次の版を出す。
 - **機微な物が出てしまった時**: GitHub の package の画面で、その版を消す。秘密なら、すぐ替える（消しても、pull した人の手元には残る前提で動く）。直して次の版を出し、`ci/` の決まりに、同じ物を止める形を足す。

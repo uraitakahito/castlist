@@ -2,14 +2,15 @@
 # 出した版を書き写した所（README.md・本の index.md・run.md）の版が、Cargo.toml の版と同じかを見る。
 # release の手順（docs/src/release.md）の 1 で、版を上げる PR に書き写すのを忘れると、ここで落ちる（2.2.2 を出した後も
 # run.md・index.md が 2.2.1 のまま残った。t-7k6h）。
-#   見る形: image の名 `castlist:v<版>` と、行の頭の `v<版> を出した`（版は `<数>.<数>.<数>` と、付くなら `-rc.1` などの後ろ。
+#   見る形: image の名 `castlist:v<版>` と、行の頭の `v<版> を出した`（版は `<数>.<数>.<数>`（4 つ以上の組も当てて落とす）と、付くなら `-rc.1` などの後ろ。
 #   `v<version>` のような置き字は見ない）
 #   1. 当たった版が、みな Cargo.toml の初めの `version = "…"` の行の値と同じ
 #   2. 見る file のどれにも、当たる物が 1 つはある（書き写す所を消して、確かめが空振りするのを止める）
 #   3. --released を前に付けた file（既定は README.md と index.md）には、行の頭の `v<版> を出した` が 1 つはある
 #      （1 文の書き方が替わって、同じ行の image の名だけが見られて通るのを止める）
 # Cargo.toml の版が pre-release（`-` の付く物。rc など）の時は、docs は前に出した版を指したままにする
-# （Product Manager が起こすのは、出した版）。その間は 1 の代わりに、当たった版がみな同じで、pre-release でないことを見る。
+# （Product Manager が起こすのは、出した版）。その間は 1 の代わりに、当たった版がみな同じで、pre-release でも、
+# これから出す版（1.3.0-rc.1 の時の 1.3.0）でもないことを見る。
 # 1 つでも外れれば、file と行を出して exit 1。
 # 使い方: ci/check-docs-version.sh [Cargo.toml の path [[--released] file…]]
 #   （既定は repo の Cargo.toml と --released README.md・--released docs/src/index.md・docs/src/run.md）
@@ -41,8 +42,8 @@ for a in args:
     released = False
 
 prerelease = '-' in version
-# 版の後ろの文の点（「…v2.2.2.」）を版に含めず、v1.2.30・v1.2.3.4 の頭だけを当てることもしない。
-ver = r'(\d+\.\d+\.\d+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)(?![0-9A-Za-z]|\.[0-9A-Za-z])'
+# 版の後ろの文の点（「…v2.2.2.」）を版に含めず、v1.2.30・v1.2.3.4 の頭だけを当てることもしない（1.2.3.4 は 1.2.3.4 で当てて落とす）。
+ver = r'(\d+(?:\.\d+){2,}(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?)(?![0-9A-Za-z]|\.[0-9A-Za-z])'
 image = re.compile(r'castlist:v' + ver)
 head = re.compile(r'^v' + ver + r' を出した')
 bad, seen = [], []
@@ -58,6 +59,8 @@ for path, need_head in files:
             if prerelease:
                 if '-' in got:
                     bad.append(f'{path}:{n}: pre-release の版 {got} を書いている（出した版のままにする）: {line.strip()[:120]}')
+                elif got == version.split('-')[0]:
+                    bad.append(f'{path}:{n}: まだ出していない版 {got} を書いている（{version} の間は、出した版のままにする）: {line.strip()[:120]}')
             elif got != version:
                 bad.append(f'{path}:{n}: 版が {got}（Cargo.toml は {version}）: {line.strip()[:120]}')
     if found == 0:
