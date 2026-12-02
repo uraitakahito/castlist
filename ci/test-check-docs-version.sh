@@ -46,16 +46,29 @@ put old-head.md 'v1.2.2 を出した（image は `ghcr.io/uraitakahito/castlist:
 put longer.md 'container image pull ghcr.io/uraitakahito/castlist:v1.2.30'
 put placeholder-only.md '| image | `ghcr.io/uraitakahito/castlist:v<version>` |'
 put empty.md '# 版の無い file'
+put dot.md 'English: run ghcr.io/uraitakahito/castlist:v1.2.3.'
+put four.md 'container image pull ghcr.io/uraitakahito/castlist:v1.2.3.4'
+put no-head.md '# castlist' '' '版 1.2.3 を出した（image は `ghcr.io/uraitakahito/castlist:v1.2.3`）。'
+put rc-image.md 'container image pull ghcr.io/uraitakahito/castlist:v1.3.0-rc.1'
+put old-index.md 'v1.2.2 を出した（image は `ghcr.io/uraitakahito/castlist:v1.2.2`）。'
 
 c=$work/Cargo.toml
-expect "書き写した版が Cargo.toml と同じ（置き字は見ない）" 0 "$c" "$work/index.md" "$work/run.md"
+r=$work/rc.toml
+expect "書き写した版が Cargo.toml と同じ（置き字は見ない）" 0 "$c" --released "$work/index.md" "$work/run.md"
 expect "image の版が古い" 1 "$c" "$work/index.md" "$work/old-image.md"
 expect "行の頭の「を出した」の版が古い" 1 "$c" "$work/old-head.md"
 expect "版の頭だけが同じ" 1 "$c" "$work/longer.md"
+expect "版の後ろに数が続く" 1 "$c" "$work/four.md"
+expect "版の後ろの文の点は版に入れない" 0 "$c" "$work/dot.md"
 expect "置き字だけの file（書き写す所が無い）" 1 "$c" "$work/index.md" "$work/placeholder-only.md"
 expect "版を書いた所が無い file" 1 "$c" "$work/index.md" "$work/empty.md"
-expect "pre-release の版は見ない" 0 "$work/rc.toml" "$work/old-image.md"
+expect "--released の file に「を出した」の 1 文が無い（image だけ新しい）" 1 "$c" --released "$work/no-head.md"
+expect "--released でない file は「を出した」が無くてよい" 0 "$c" "$work/no-head.md"
 expect "Cargo.toml に版が無い" 1 "$work/none.toml" "$work/index.md"
+expect "pre-release の間、docs は出した版でそろっている" 0 "$r" --released "$work/old-index.md" "$work/old-image.md"
+expect "pre-release の間、docs が rc の image を指す" 1 "$r" "$work/rc-image.md"
+expect "pre-release の間、docs の版がそろっていない" 1 "$r" --released "$work/old-index.md" "$work/run.md"
+expect "pre-release の間も、書き写す所が無い file は落とす" 1 "$r" "$work/old-index.md" "$work/empty.md"
 
 if [ "$fail" -ne 0 ]; then
   echo "check-docs-version.sh の試験に落ちた" >&2
