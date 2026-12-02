@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# ci/check-docs-version.sh の試験。一時の folder に Cargo.toml と書き写した file を置き、通る形と落ちる形で打つ。
+# 期待と違えば、その場合を出して exit 1。CI の job `test` が流す。
+# 使い方: ci/test-check-docs-version.sh
+set -euo pipefail
+
+here=$(cd "$(dirname "$0")" && pwd)
+script="$here/check-docs-version.sh"
+
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+fail=0
+
+# $1 は場合の名、$2 は期待する exit（0 か 1）、残りは script の引数。
+# 落ちる場合は、exit 1 に加えて、script 自身の「NG: 」の行を求める（script が無くて落ちたのを、通ったと見ない）。
+expect() {
+  local name=$1 want=$2 got=0
+  shift 2
+  "$script" "$@" >"$work/out.txt" 2>&1 || got=$?
+  if [ "$got" = 1 ] && ! grep -q '^NG: ' "$work/out.txt"; then got="1（NG: の行が無い）"; fi
+  if [ "$got" = "$want" ]; then
+    echo "ok: ${name}（exit ${got}）"
+  else
+    echo "NG: ${name}: exit ${got}（期待は ${want}）" >&2
+    sed 's/^/  /' "$work/out.txt" >&2
+    fail=1
+  fi
+}
+
+# $1 は file の名、残りは中身の行。
+put() {
+  local f=$work/$1
+  shift
+  printf '%s\n' "$@" >"$f"
+}
+
+put Cargo.toml '[workspace.package]' 'version = "1.2.3"' '' '[workspace.dependencies]' 'serde = { version = "1" }'
+put rc.toml '[workspace.package]' 'version = "1.3.0-rc.1"'
+put none.toml '[workspace]'
+put index.md '# castlist' '' 'v1.2.3 を出した（image は `ghcr.io/uraitakahito/castlist:v1.2.3`。直しの版）。'
+put run.md 'container image pull ghcr.io/uraitakahito/castlist:v1.2.3' \
+  'container run -d --name castlist.box ghcr.io/uraitakahito/castlist:v<新しい版>' \
+  '| image | `ghcr.io/uraitakahito/castlist:v<version>` |'
+put old-image.md 'container image pull ghcr.io/uraitakahito/castlist:v1.2.2'
+put old-head.md 'v1.2.2 を出した（image は `ghcr.io/uraitakahito/castlist:v1.2.3`）。'
+put longer.md 'container image pull ghcr.io/uraitakahito/castlist:v1.2.30'
+put placeholder-only.md '| image | `ghcr.io/uraitakahito/castlist:v<version>` |'
+put empty.md '# 版の無い file'
+
+c=$work/Cargo.toml
+expect "書き写した版が Cargo.toml と同じ（置き字は見ない）" 0 "$c" "$work/index.md" "$work/run.md"
+expect "image の版が古い" 1 "$c" "$work/index.md" "$work/old-image.md"
+expect "行の頭の「を出した」の版が古い" 1 "$c" "$work/old-head.md"
+expect "版の頭だけが同じ" 1 "$c" "$work/longer.md"
+expect "置き字だけの file（書き写す所が無い）" 1 "$c" "$work/index.md" "$work/placeholder-only.md"
+expect "版を書いた所が無い file" 1 "$c" "$work/index.md" "$work/empty.md"
+expect "pre-release の版は見ない" 0 "$work/rc.toml" "$work/old-image.md"
+expect "Cargo.toml に版が無い" 1 "$work/none.toml" "$work/index.md"
+
+if [ "$fail" -ne 0 ]; then
+  echo "check-docs-version.sh の試験に落ちた" >&2
+  exit 1
+fi
+echo "check-docs-version.sh の試験: 通った"
