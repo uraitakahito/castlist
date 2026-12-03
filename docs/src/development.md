@@ -19,6 +19,7 @@ mdbook build docs                                                  # この本�
 ci/gen.sh                                                          # 定義（model/）から server の骨（crates/castlist-sdk/）を作り直す
 ci/gen.sh --check                                                  # 作り直した物と入れてある物が同じか（CI の job model）
 ci/gen.sh --diff                                                   # 定義が、定義の入った最新の release から壊す形に変わっていないか（CI の job model）
+ci/gen.sh --lock                                                   # 生成器とその依存の jar の一覧（model/smithy-lock.json）を作り直す（model/smithy-build.json の Maven の物を替えた時。gen.sh はこの一覧の jar を取って sha1 を見、Smithy の CLI に Maven で依存を解かせない）
 ```
 
 手元で起こすのは、試しの castlist だけにする。本物の castlist の container を起こす・止める・volume を消すのは Product Manager だけ。
