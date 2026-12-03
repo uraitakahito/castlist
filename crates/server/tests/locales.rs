@@ -200,6 +200,16 @@ const JA: &[Copied] = &[
         "buckets の turns の和（4）が、行の turns（5）と合わない",
     ),
     (
+        "usage-cost-parts-partial",
+        &[("missing", "outputCostMicroUsd, cacheReadCostMicroUsd")],
+        "額の内訳（inputCostMicroUsd・outputCostMicroUsd・cacheReadCostMicroUsd・cacheWrite5mCostMicroUsd・cacheWrite1hCostMicroUsd）は、5 つみな付けるか、みな付けない（無い物: outputCostMicroUsd, cacheReadCostMicroUsd）",
+    ),
+    (
+        "usage-cost-parts-sum",
+        &[("sum", "250001"), ("row", "250000")],
+        "額の内訳の和（250001）が、行の costMicroUsd（250000）と合わない",
+    ),
+    (
         "setting-time-range",
         &[],
         "time は 0001 年から 9999 年までの時刻",

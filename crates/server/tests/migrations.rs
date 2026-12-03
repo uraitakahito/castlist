@@ -23,7 +23,7 @@ const RELEASED: [(&str, &str); 2] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0003_usage_costs.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -147,22 +147,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1・2 を当てていない DB に、後の版 3 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜3 を当てていない DB に、後の版 4 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(3, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(4, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 3 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 4 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![3])
+        (vec!["_sqlx_migrations".to_owned()], vec![4])
     );
     common::remove_db(&path);
 }
@@ -242,5 +242,119 @@ async fn a_database_with_a_changed_migration_is_refused_as_a_migrate_failure() {
         tables_and_versions(&path).await,
         (vec!["_sqlx_migrations".to_owned()], vec![1])
     );
+    common::remove_db(&path);
+}
+
+/// 0002 までの DB（2.2.2 までの server が書いた形）に 0003_usage_costs.sql を当てる: 前の行は額の内訳が NULL のまま読め、
+/// 前の形の本文（内訳の欄が無い）の送り直しは 200、内訳を付ければ 409。
+#[tokio::test]
+async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash() {
+    let path = temp_db("usage-costs");
+    // 0001・0002 だけの移行の folder で、2.2.2 までの形にする。
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in RELEASED {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0002 まで当てる");
+    // 前の server が受けた行（写しは、tests/usage.rs の the_hash_of_a_body_without_cost_parts_stays_as_before の本文の物）。
+    for sql in [
+        "insert into actors(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('a-1', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T11:00:00Z', '2026-11-24T11:00:00.000Z', 0)",
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '2026-11-24T11:00:00.000Z')",
+        "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, turns,
+                           input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+                           web_search_requests, web_fetch_requests,
+                           cost_micro_usd, max_context, buckets, sent_at, received_at, clock_skew, body_hash)
+         values('u-old', 'a-1', 1, 'standard', 'standard', '2026-11-24T10:05:00.000Z', '2026-11-24T10:55:00.000Z', 3,
+                30, 1200, 90000, 0, 4000, 2, 5, 250000, 61000,
+                '[{\"bucket\":1,\"costMicroUsd\":50000,\"turns\":1},{\"bucket\":2,\"costMicroUsd\":200000,\"turns\":2}]',
+                '2026-11-24T11:00:00Z', '2026-11-24T11:00:01.000Z', 0,
+                'c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5')",
+    ] {
+        sqlx::query(sqlx::AssertSqlSafe(sql)).execute(&pool).await.unwrap();
+    }
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0003 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3]);
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "serviceTier": "standard",
+        "fromAt": "2026-11-24T10:05:00Z",
+        "toAt": "2026-11-24T10:55:00Z",
+        "turns": 3,
+        "inputTokens": 30,
+        "outputTokens": 1200,
+        "cacheReadTokens": 90000,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 4000,
+        "webSearchRequests": 2,
+        "webFetchRequests": 5,
+        "costMicroUsd": 250_000,
+        "maxContext": 61000,
+        "buckets": [
+            { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "turns": 2, "costMicroUsd": 200_000 },
+        ],
+        "sentAt": "2026-11-24T11:00:00Z",
+    });
+    let mut parts = body.clone();
+    for (field, value) in [
+        ("inputCostMicroUsd", 150),
+        ("outputCostMicroUsd", 30000),
+        ("cacheReadCostMicroUsd", 45000),
+        ("cacheWrite5mCostMicroUsd", 0),
+        ("cacheWrite1hCostMicroUsd", 174_850),
+    ] {
+        parts[field] = serde_json::json!(value);
+    }
+    for (body, want) in [
+        (body, axum::http::StatusCode::OK),
+        (parts, axum::http::StatusCode::CONFLICT),
+    ] {
+        let request = common::put("/api/usage/u-old", &body);
+        let response = tower::ServiceExt::oneshot(app.clone(), request)
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = http_body_util::BodyExt::collect(response.into_body())
+            .await
+            .unwrap()
+            .to_bytes();
+        let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(status, want, "{answer}");
+        if want == axum::http::StatusCode::OK {
+            assert_eq!(answer["id"], "u-old");
+            assert!(answer.get("inputCostMicroUsd").is_none(), "{answer}");
+        }
+    }
+    db.close().await;
     common::remove_db(&path);
 }

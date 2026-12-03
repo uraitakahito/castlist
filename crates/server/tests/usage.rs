@@ -43,6 +43,23 @@ fn usage(by: &str, from_at: &str, to_at: &str) -> Value {
     })
 }
 
+/// 額の内訳の 5 つの欄（和は usage() の costMicroUsd の 250,000）。
+const PARTS: [(&str, i64); 5] = [
+    ("inputCostMicroUsd", 150),
+    ("outputCostMicroUsd", 30000),
+    ("cacheReadCostMicroUsd", 45000),
+    ("cacheWrite5mCostMicroUsd", 0),
+    ("cacheWrite1hCostMicroUsd", 174_850),
+];
+
+/// 本文に、額の内訳の 5 つを足す。
+fn with_parts(mut body: Value) -> Value {
+    for (field, value) in PARTS {
+        body[field] = json!(value);
+    }
+    body
+}
+
 /// 送り、状態と本文を返す。
 async fn put(app: &App, id: &str, body: &Value) -> (StatusCode, Value) {
     let (status, _, answer) = app.put(&format!("/api/usage/{id}"), body).await;
@@ -242,6 +259,114 @@ async fn the_same_id_with_a_different_body_is_409_and_the_old_row_stays() {
     let (status, again) = put(&app, "u-1", &body).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(again, first);
+}
+
+// --- 額の内訳 ---
+
+#[tokio::test]
+async fn cost_parts_are_stored_and_returned_and_rows_without_them_have_none() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let with = created(&app, "u-1", &with_parts(usage(SE1, T1, T2))).await;
+    for (field, value) in PARTS {
+        assert_eq!(with[field], value, "{field}: {with}");
+    }
+    let without = created(&app, "u-2", &usage(SE1, T1, T2)).await;
+    for (field, _) in PARTS {
+        assert!(without.get(field).is_none(), "{field}: {without}");
+    }
+    let stored: Vec<Option<i64>> = app
+        .column("select cache_write_1h_cost_micro_usd from usage order by seq")
+        .await;
+    assert_eq!(stored, vec![Some(174_850), None]);
+    let nulls: i64 = scalar(
+        &app,
+        "select count(*) from usage where id = 'u-2' and input_cost_micro_usd is null
+           and output_cost_micro_usd is null and cache_read_cost_micro_usd is null
+           and cache_write_5m_cost_micro_usd is null and cache_write_1h_cost_micro_usd is null",
+    )
+    .await;
+    assert_eq!(nulls, 1);
+    // 読む口も、同じ形（内訳の無い行は、欄ごと無い）。
+    let listed = ok(&app, &format!("/api/usage?{DAY}")).await;
+    assert_eq!(listed["usage"], json!([with, without]), "{listed}");
+}
+
+#[tokio::test]
+async fn cost_parts_that_are_partial_or_do_not_sum_to_the_cost_are_400() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    // 5 つのうち 1 つでも欠ければ 400（訳に欠けた欄の名）。
+    for (field, _) in PARTS {
+        let mut body = with_parts(usage(SE1, T1, T2));
+        body.as_object_mut().unwrap().remove(field);
+        let message = invalid(&app, &format!("v-partial-{field}"), &body).await;
+        assert!(message.contains(field), "{field}: {message}");
+    }
+    // 1 つだけでも 400。
+    let mut body = usage(SE1, T1, T2);
+    body["inputCostMicroUsd"] = json!(250_000);
+    let message = invalid(&app, "v-only-one", &body).await;
+    assert!(message.contains("cacheWrite1hCostMicroUsd"), "{message}");
+    // 和が行の costMicroUsd と合わなければ 400。
+    let mut body = with_parts(usage(SE1, T1, T2));
+    body["inputCostMicroUsd"] = json!(151);
+    let message = invalid(&app, "v-parts-sum", &body).await;
+    assert!(message.contains("costMicroUsd"), "{message}");
+    assert!(message.contains("250001"), "{message}");
+    // 負の数は、生成した層の 400。
+    let mut body = with_parts(usage(SE1, T1, T2));
+    body["cacheWrite5mCostMicroUsd"] = json!(-1);
+    body["inputCostMicroUsd"] = json!(151);
+    invalid(&app, "v-parts-neg", &body).await;
+    assert_eq!(app.count("usage").await, 0);
+    // 決まりは、同じ id かを見るより先に見る。
+    created(&app, "u-1", &usage(SE1, T1, T2)).await;
+    let mut body = usage(SE1, T1, T2);
+    body["outputCostMicroUsd"] = json!(0);
+    invalid(&app, "u-1", &body).await;
+}
+
+#[tokio::test]
+async fn the_same_id_compares_the_cost_parts_too() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut body = usage(SE1, T1, T2);
+    body["sentAt"] = json!("2099-01-01T00:00:00Z");
+    // 内訳の付いた行: 同じ本文は 200、内訳が違えば（和が同じでも）・内訳を外せば 409。
+    let parts = with_parts(body.clone());
+    let first = created(&app, "u-1", &parts).await;
+    let (status, again) = put(&app, "u-1", &parts).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, first);
+    let mut moved = parts.clone();
+    moved["inputCostMicroUsd"] = json!(149);
+    moved["outputCostMicroUsd"] = json!(30001);
+    conflict(&app, "u-1", &moved).await;
+    conflict(&app, "u-1", &body).await;
+    // 内訳の無い行: 前の形の本文（内訳の欄が無い）は 200、内訳を付ければ 409。
+    let plain = created(&app, "u-2", &body).await;
+    let (status, again) = put(&app, "u-2", &body).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, plain);
+    conflict(&app, "u-2", &parts).await;
+    assert_eq!(app.count("usage").await, 2);
+}
+
+/// 内訳の無い本文の写しは、内訳の入る前（2.2.2 まで）の写しと 1 byte も違わない（前に受けた行の送り直しが 200 のまま）。
+/// 値は、docs/src/api.md の「データ」の写しの形で、この本文から別に取った物。
+#[tokio::test]
+async fn the_hash_of_a_body_without_cost_parts_stays_as_before() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut body = usage(SE1, T1, T2);
+    body["sentAt"] = json!("2026-11-24T11:00:00Z");
+    created(&app, "u-1", &body).await;
+    let hash: String = scalar(&app, "select body_hash from usage where id = 'u-1'").await;
+    assert_eq!(
+        hash,
+        "c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5"
+    );
 }
 
 /// 同じ id かは、by を引くより先に見る。
@@ -792,7 +917,7 @@ async fn the_list_uses_the_light_read_connections() {
 // --- DB の決まり（足すだけ・外のキー・trigger の一覧は tests/db.rs、移行の file は tests/migrations.rs） ---
 
 /// usage の表の列（seq のほか）。
-const COLUMNS: [&str; 23] = [
+const COLUMNS: [&str; 28] = [
     "id",
     "actor_id",
     "model_id",
@@ -810,6 +935,11 @@ const COLUMNS: [&str; 23] = [
     "web_search_requests",
     "web_fetch_requests",
     "cost_micro_usd",
+    "input_cost_micro_usd",
+    "output_cost_micro_usd",
+    "cache_read_cost_micro_usd",
+    "cache_write_5m_cost_micro_usd",
+    "cache_write_1h_cost_micro_usd",
     "max_context",
     "buckets",
     "sent_at",
@@ -818,7 +948,7 @@ const COLUMNS: [&str; 23] = [
     "body_hash",
 ];
 
-/// 表の CHECK: 数は 0 以上（回の数は 1 以上）、段の並びは JSON の配列。
+/// 表の CHECK: 数（額の内訳も）は 0 以上（回の数は 1 以上）、段の並びは JSON の配列。
 #[tokio::test]
 async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_array() {
     let app = App::start().await;
@@ -857,6 +987,11 @@ async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_arra
         ("web_search_requests", "-1"),
         ("web_fetch_requests", "-1"),
         ("cost_micro_usd", "-1"),
+        ("input_cost_micro_usd", "-1"),
+        ("output_cost_micro_usd", "-1"),
+        ("cache_read_cost_micro_usd", "-1"),
+        ("cache_write_5m_cost_micro_usd", "-1"),
+        ("cache_write_1h_cost_micro_usd", "-1"),
         ("max_context", "-1"),
         ("buckets", "'{}'"),
         ("buckets", "'not json'"),

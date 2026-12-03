@@ -89,6 +89,36 @@ pub fn ser_usage(
             ::aws_smithy_types::Number::NegInt((input.cost_micro_usd).into()),
         );
     }
+    if let Some(var_2) = &input.input_cost_micro_usd {
+        object.key("inputCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_2).into()),
+        );
+    }
+    if let Some(var_3) = &input.output_cost_micro_usd {
+        object.key("outputCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_3).into()),
+        );
+    }
+    if let Some(var_4) = &input.cache_read_cost_micro_usd {
+        object.key("cacheReadCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_4).into()),
+        );
+    }
+    if let Some(var_5) = &input.cache_write5m_cost_micro_usd {
+        object.key("cacheWrite5mCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_5).into()),
+        );
+    }
+    if let Some(var_6) = &input.cache_write1h_cost_micro_usd {
+        object.key("cacheWrite1hCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_6).into()),
+        );
+    }
     {
         object.key("maxContext").number(
             #[allow(clippy::useless_conversion)]
@@ -96,16 +126,16 @@ pub fn ser_usage(
         );
     }
     {
-        let mut array_2 = object.key("buckets").start_array();
-        for item_3 in &input.buckets {
+        let mut array_7 = object.key("buckets").start_array();
+        for item_8 in &input.buckets {
             {
                 #[allow(unused_mut)]
-                let mut object_4 = array_2.value().start_object();
-                crate::protocol_serde::shape_usage_bucket::ser_usage_bucket(&mut object_4, item_3)?;
-                object_4.finish();
+                let mut object_9 = array_7.value().start_object();
+                crate::protocol_serde::shape_usage_bucket::ser_usage_bucket(&mut object_9, item_8)?;
+                object_9.finish();
             }
         }
-        array_2.finish();
+        array_7.finish();
     }
     {
         object.key("sentAt").date_time(

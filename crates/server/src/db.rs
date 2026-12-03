@@ -105,7 +105,10 @@ macro_rules! usage_sql {
         concat!(
             "select u.seq, u.id, u.actor_id, m.name as model, u.agent, u.speed, u.service_tier, u.from_at, u.to_at, u.turns,
                     u.input_tokens, u.output_tokens, u.cache_read_tokens, u.cache_write_5m_tokens, u.cache_write_1h_tokens,
-                    u.web_search_requests, u.web_fetch_requests, u.cost_micro_usd, u.max_context, u.buckets, u.sent_at, u.received_at, u.clock_skew
+                    u.web_search_requests, u.web_fetch_requests, u.cost_micro_usd,
+                    u.input_cost_micro_usd, u.output_cost_micro_usd, u.cache_read_cost_micro_usd,
+                    u.cache_write_5m_cost_micro_usd, u.cache_write_1h_cost_micro_usd,
+                    u.max_context, u.buckets, u.sent_at, u.received_at, u.clock_skew
              from usage u join models m on m.id = u.model_id",
             $tail
         )
@@ -232,7 +235,17 @@ pub struct Bucket {
     pub cost_micro_usd: i64,
 }
 
-/// トークンの使用量の中身（形は定義が、区間と段の決まりは handler が見てある）。
+/// 額の内訳（100 万分の 1 ドル）。和は行の額と合う（handler が見てある）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct CostParts {
+    pub input: i64,
+    pub output: i64,
+    pub cache_read: i64,
+    pub cache_write_5m: i64,
+    pub cache_write_1h: i64,
+}
+
+/// トークンの使用量の中身（形は定義が、区間と段と額の内訳の決まりは handler が見てある）。
 pub struct NewUsage<'a> {
     pub issuer: &'a str,
     pub by: &'a Ref,
@@ -253,6 +266,8 @@ pub struct NewUsage<'a> {
     pub web_search_requests: i64,
     pub web_fetch_requests: i64,
     pub cost_micro_usd: i64,
+    /// 額の内訳。送り手が送らなければ無い。
+    pub cost_parts: Option<CostParts>,
     pub max_context: i64,
     /// bucket の順。
     pub buckets: &'a [Bucket],
@@ -347,6 +362,12 @@ pub struct Usage {
     pub web_search_requests: i64,
     pub web_fetch_requests: i64,
     pub cost_micro_usd: i64,
+    /// 額の内訳（5 つみな在るか、みな無い）。
+    pub input_cost_micro_usd: Option<i64>,
+    pub output_cost_micro_usd: Option<i64>,
+    pub cache_read_cost_micro_usd: Option<i64>,
+    pub cache_write_5m_cost_micro_usd: Option<i64>,
+    pub cache_write_1h_cost_micro_usd: Option<i64>,
     pub max_context: i64,
     pub buckets: String,
     pub sent_at: String,
@@ -1032,6 +1053,14 @@ impl Db {
         if let Some(agent) = new.agent {
             body["agent"] = json!(agent);
         }
+        // 額の内訳も、送られなければ欄ごと無い（内訳の入る前に受けた行と、同じ写しになる）。
+        if let Some(p) = new.cost_parts {
+            body["inputCostMicroUsd"] = json!(p.input);
+            body["outputCostMicroUsd"] = json!(p.output);
+            body["cacheReadCostMicroUsd"] = json!(p.cache_read);
+            body["cacheWrite5mCostMicroUsd"] = json!(p.cache_write_5m);
+            body["cacheWrite1hCostMicroUsd"] = json!(p.cache_write_1h);
+        }
         let hash = body::hash(&body);
         let mut tx = self.write.begin().await?;
         if let Some(stored) = stored_hash(&mut tx, USAGE_HASH, id).await? {
@@ -1043,9 +1072,12 @@ impl Db {
         sqlx::query(
             "insert into usage(id, actor_id, model_id, agent, speed, service_tier, from_at, to_at, turns,
                                input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
-                               web_search_requests, web_fetch_requests,
-                               cost_micro_usd, max_context, buckets, sent_at, received_at, clock_skew, body_hash)
-             values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22, ?23)",
+                               web_search_requests, web_fetch_requests, cost_micro_usd,
+                               input_cost_micro_usd, output_cost_micro_usd, cache_read_cost_micro_usd,
+                               cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd,
+                               max_context, buckets, sent_at, received_at, clock_skew, body_hash)
+             values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22,
+                    ?23, ?24, ?25, ?26, ?27, ?28)",
         )
         .bind(id)
         .bind(&actor.id)
@@ -1064,6 +1096,11 @@ impl Db {
         .bind(new.web_search_requests)
         .bind(new.web_fetch_requests)
         .bind(new.cost_micro_usd)
+        .bind(new.cost_parts.map(|p| p.input))
+        .bind(new.cost_parts.map(|p| p.output))
+        .bind(new.cost_parts.map(|p| p.cache_read))
+        .bind(new.cost_parts.map(|p| p.cache_write_5m))
+        .bind(new.cost_parts.map(|p| p.cache_write_1h))
         .bind(new.max_context)
         .bind(body::canonical(&body["buckets"]))
         .bind(&sent_at)

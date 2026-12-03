@@ -3976,7 +3976,7 @@ mod put_usage_test {
         .header("Content-Type", "application/json")
         .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
                             ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"by\":\"claude.session:s-1\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
+                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"by\":\"claude.session:s-1\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
                             )
                         ))).unwrap();
         #[allow(unused_mut)]
@@ -4019,6 +4019,11 @@ mod put_usage_test {
                             web_search_requests: 2,
                             web_fetch_requests: 5,
                             cost_micro_usd: 250000,
+                            input_cost_micro_usd: ::std::option::Option::Some(150),
+                            output_cost_micro_usd: ::std::option::Option::Some(30000),
+                            cache_read_cost_micro_usd: ::std::option::Option::Some(45000),
+                            cache_write5m_cost_micro_usd: ::std::option::Option::Some(0),
+                            cache_write1h_cost_micro_usd: ::std::option::Option::Some(174850),
                             max_context: 61000,
                             buckets: vec![
                                 crate::model::UsageBucket {
@@ -4065,6 +4070,11 @@ mod put_usage_test {
                             clock_skew: false,
                             status: 0,
                             agent: ::std::option::Option::None,
+                            input_cost_micro_usd: ::std::option::Option::None,
+                            output_cost_micro_usd: ::std::option::Option::None,
+                            cache_read_cost_micro_usd: ::std::option::Option::None,
+                            cache_write5m_cost_micro_usd: ::std::option::Option::None,
+                            cache_write1h_cost_micro_usd: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -4105,6 +4115,11 @@ mod put_usage_test {
             web_search_requests: 2,
             web_fetch_requests: 5,
             cost_micro_usd: 250000,
+            input_cost_micro_usd: ::std::option::Option::Some(150),
+            output_cost_micro_usd: ::std::option::Option::Some(30000),
+            cache_read_cost_micro_usd: ::std::option::Option::Some(45000),
+            cache_write5m_cost_micro_usd: ::std::option::Option::Some(0),
+            cache_write1h_cost_micro_usd: ::std::option::Option::Some(174850),
             max_context: 61000,
             buckets: vec![
                 crate::model::UsageBucket {
@@ -4145,7 +4160,7 @@ mod put_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -4184,6 +4199,11 @@ mod put_usage_test {
             received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795518001, 0_f64),
             clock_skew: false,
             status: 200,
+            input_cost_micro_usd: ::std::option::Option::None,
+            output_cost_micro_usd: ::std::option::Option::None,
+            cache_read_cost_micro_usd: ::std::option::Option::None,
+            cache_write5m_cost_micro_usd: ::std::option::Option::None,
+            cache_write1h_cost_micro_usd: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -4425,6 +4445,11 @@ mod list_usage_test {
                 received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795518001, 0_f64),
                 clock_skew: false,
                 agent: ::std::option::Option::None,
+                input_cost_micro_usd: ::std::option::Option::None,
+                output_cost_micro_usd: ::std::option::Option::None,
+                cache_read_cost_micro_usd: ::std::option::Option::None,
+                cache_write5m_cost_micro_usd: ::std::option::Option::None,
+                cache_write1h_cost_micro_usd: ::std::option::Option::None,
             }],
             actors: vec![crate::model::UsageActor {
                 id: "019abcde-0000-7000-8000-000000000001".to_owned(),

@@ -1953,6 +1953,9 @@ operation PutSetting {
 ///   ミリ秒まで残す（それより下は切る）。
 /// - `buckets` は、文脈の長さの段ごとの数。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の
 ///   `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。
+/// - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・
+///   `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の
+///   `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。
 /// - 知らない model の名は、初めて来た時に一覧に足す。
 @idempotent
 @http(method: "PUT", uri: "/api/usage/{usageId}")
@@ -1965,7 +1968,7 @@ operation PutSetting {
         uri: "/api/usage/u-1"
         headers: { "Content-Type": "application/json" }
         body: """
-            {"issuer":"tpm","by":"claude.session:s-1","model":"claude-opus-5-5","agent":"Explore","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z"}"""
+            {"issuer":"tpm","by":"claude.session:s-1","model":"claude-opus-5-5","agent":"Explore","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z"}"""
         bodyMediaType: "application/json"
         params: {
             usageId: "u-1"
@@ -1986,6 +1989,11 @@ operation PutSetting {
             webSearchRequests: 2
             webFetchRequests: 5
             costMicroUsd: 250000
+            inputCostMicroUsd: 150
+            outputCostMicroUsd: 30000
+            cacheReadCostMicroUsd: 45000
+            cacheWrite5mCostMicroUsd: 0
+            cacheWrite1hCostMicroUsd: 174850
             maxContext: 61000
             buckets: [
                 { bucket: 1, turns: 1, costMicroUsd: 50000 }
@@ -2003,7 +2011,7 @@ operation PutSetting {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-1"
@@ -2022,6 +2030,11 @@ operation PutSetting {
             webSearchRequests: 2
             webFetchRequests: 5
             costMicroUsd: 250000
+            inputCostMicroUsd: 150
+            outputCostMicroUsd: 30000
+            cacheReadCostMicroUsd: 45000
+            cacheWrite5mCostMicroUsd: 0
+            cacheWrite1hCostMicroUsd: 174850
             maxContext: 61000
             buckets: [
                 { bucket: 1, turns: 1, costMicroUsd: 50000 }
@@ -2140,6 +2153,22 @@ operation PutUsage {
         /// 額（100 万分の 1 ドル）。
         @required
         costMicroUsd: Amount
+
+        /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・
+        /// `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+        inputCostMicroUsd: Amount
+
+        /// `outputTokens` の額。
+        outputCostMicroUsd: Amount
+
+        /// `cacheReadTokens` の額。
+        cacheReadCostMicroUsd: Amount
+
+        /// `cacheWrite5mTokens` の額。
+        cacheWrite5mCostMicroUsd: Amount
+
+        /// `cacheWrite1hTokens` の額。
+        cacheWrite1hCostMicroUsd: Amount
 
         /// 区間の内でいちばん長い文脈（トークン）。
         @required
@@ -2415,6 +2444,21 @@ structure UsageFields {
     /// 額（100 万分の 1 ドル）。
     @required
     costMicroUsd: Amount
+
+    /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つは、送られた行にだけ在り、在れば和が `costMicroUsd` と合う。
+    inputCostMicroUsd: Amount
+
+    /// `outputTokens` の額。
+    outputCostMicroUsd: Amount
+
+    /// `cacheReadTokens` の額。
+    cacheReadCostMicroUsd: Amount
+
+    /// `cacheWrite5mTokens` の額。
+    cacheWrite5mCostMicroUsd: Amount
+
+    /// `cacheWrite1hTokens` の額。
+    cacheWrite1hCostMicroUsd: Amount
 
     /// 区間の内でいちばん長い文脈（トークン）。同じ時の行をまとめる時は、大きい方を取る。
     @required
