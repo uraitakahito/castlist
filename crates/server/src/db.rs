@@ -2,6 +2,8 @@
 //!
 //! - 書く接続は 1 本だけ。番号（n）を数える所と、同じ物かを見る所が 1 列に並ぶ。
 //! - 読む接続は 4 本（軽い読み）と 2 本（重い読み）で、読むだけ。WAL なので、書いている間も待たずに読める。
+//! - commit では disk に書き切らない（`synchronous=NORMAL`）。書き切るのは、別の接続（書き切る接続）が
+//!   [`SYNC_EVERY`] ごとにする（[`keep_synced`]）。並んだ書き手の待ちが disk の速さで積もらない（AI-69）。
 //! - どの表も足すだけ。この file の SQL は insert と select だけで、`ci/check-sql.sh` が見張る。
 //!   「最新」は seq だけで決め、送り手の時刻（sent_at）では決めない。
 use std::fmt;
@@ -11,7 +13,9 @@ use std::time::Duration;
 
 use serde_json::json;
 use sqlx::migrate::Migrator;
-use sqlx::sqlite::{SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteRow};
+use sqlx::sqlite::{
+    SqliteConnectOptions, SqliteJournalMode, SqlitePoolOptions, SqliteRow, SqliteSynchronous,
+};
 use sqlx::{FromRow, Sqlite, SqlitePool, Transaction};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
@@ -29,6 +33,9 @@ pub const READS: u32 = 4;
 /// 重い読み（図の点と線・タイムライン）だけが使う、読むだけの接続の本数。軽い読みの接続とは別にして、
 /// 重い読みが引き当てなどの軽い読みの接続を取らないようにする。
 pub const HEAVY_READS: u32 = 2;
+/// 書いた物を disk に書き切る（WAL の checkpoint）間合い。commit は書き切らないので、VM・機械が急に落ちた時に
+/// 失いうるのは、この長さほどの記録（DB は壊れない。castlist の process だけが落ちた時は何も失わない）。
+pub const SYNC_EVERY: Duration = Duration::from_secs(1);
 /// 送り手の時刻と castlist の時計が、これより離れていれば clock_skew を立てる（ちょうどなら立てない）。
 pub const SKEW: time::Duration = time::Duration::minutes(5);
 
@@ -159,6 +166,8 @@ pub struct Db {
     /// 重い読みだけが使う、読むだけの接続（[`HEAVY_READS`] 本）。
     heavy: SqlitePool,
     write: SqlitePool,
+    /// 書き切る接続（1 本・書ける）。[`Db::sync`] だけが使い、書く接続の列に並ばない。
+    sync: SqlitePool,
 }
 
 /// 付随する id 1 つ。
@@ -536,7 +545,11 @@ impl Db {
             .foreign_keys(true)
             .busy_timeout(Duration::from_secs(5))
             .pragma("recursive_triggers", "ON")
-            .pragma("temp_store", "MEMORY");
+            .pragma("temp_store", "MEMORY")
+            // commit ごとに disk へ書き切ると、書く接続（1 本）に並んだ書き手の待ちが「書き切る長さ × 並んだ数」になり、
+            // disk が遅い時に 2 秒（WRITE_WAIT）を越えて 503 になった（AI-69。CI の 50 同時の試験）。
+            // NORMAL でも WAL は壊れない。書き切るのは keep_synced が SYNC_EVERY ごとにする。
+            .synchronous(SqliteSynchronous::Normal);
         let write = SqlitePoolOptions::new()
             .max_connections(1)
             .acquire_timeout(WRITE_WAIT)
@@ -561,6 +574,11 @@ impl Db {
                     .collect(),
             ));
         }
+        let sync = SqlitePoolOptions::new()
+            .max_connections(1)
+            .connect_with(options.clone())
+            .await
+            .map_err(OpenError::Db)?;
         let heavy = SqlitePoolOptions::new()
             .max_connections(HEAVY_READS)
             .acquire_timeout(READ_WAIT)
@@ -578,6 +596,7 @@ impl Db {
             read,
             heavy,
             write,
+            sync,
         })
     }
 
@@ -596,10 +615,24 @@ impl Db {
         &self.write
     }
 
+    /// 書き切る接続（1 本）。
+    pub fn sync_pool(&self) -> &SqlitePool {
+        &self.sync
+    }
+
+    /// ここまでに commit した物を disk に書き切る（WAL を書き切り、DB の本体へ写す。PASSIVE なので、書き手も読み手も待たせない）。
+    pub async fn sync(&self) -> Result<(), sqlx::Error> {
+        sqlx::query("pragma wal_checkpoint(passive)")
+            .execute(&self.sync)
+            .await?;
+        Ok(())
+    }
+
     pub async fn close(&self) {
         self.read.close().await;
         self.heavy.close().await;
         self.write.close().await;
+        self.sync.close().await;
     }
 
     /// 揃ったバックアップを、DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、その path を返す。
@@ -620,6 +653,19 @@ impl Db {
             .execute(&self.heavy)
             .await?;
         Ok(out)
+    }
+}
+
+/// [`SYNC_EVERY`] ごとに、commit した物を disk に書き切り続ける（server が起きている間）。
+/// 書き切れなかった回は記録に残して続ける（次の回が、その分も書き切る）。
+pub async fn keep_synced(db: std::sync::Arc<Db>) {
+    let mut every = tokio::time::interval(SYNC_EVERY);
+    every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);
+    loop {
+        every.tick().await;
+        if let Err(e) = db.sync().await {
+            tracing::warn!("sync failed: {e}");
+        }
     }
 }
 

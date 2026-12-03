@@ -5,7 +5,8 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 ## 接続
 
 - WAL。書く接続は 1 本だけ（番号を数える所と、同じ物かを見る所が 1 列に並ぶ）。読む接続は 4 本で、読むだけ。書いている間も、読む物は待たない。図の点と線とタイムラインの重い読みは、別の読むだけの接続 2 本だけを使い、軽い読み（引き当て・検索・画面）の 4 本を取らない（並べて描いても、引き当てが空きを待たない）。
-- どの接続にも `foreign_keys=ON`・`recursive_triggers=ON`（置き換えの insert が行を消す時も、消しを断る trigger が動く）・`busy_timeout` 5 秒・一時の物は memory。
+- どの接続にも `foreign_keys=ON`・`recursive_triggers=ON`（置き換えの insert が行を消す時も、消しを断る trigger が動く）・`busy_timeout` 5 秒・一時の物は memory・`synchronous=NORMAL`。
+- commit では disk に書き切らない（`synchronous=NORMAL`）。書き切るのは、別の書き切る接続（1 本）で、server が 1 秒（`SYNC_EVERY`）ごとに `PRAGMA wal_checkpoint(PASSIVE)` を流す（WAL を書き切り、DB の本体へ写す。書き手も読み手も待たせない）。commit ごとに書き切ると、書く接続に並んだ書き手の待ちが「書き切る長さ × 並んだ数」になり、disk が遅い時に 2 秒を越えて 503 になった（AI-69）。castlist の process だけが落ちても何も失わない。VM・機械が急に落ちた時は、直前 1 秒ほどの記録を失いうる（DB は壊れない）。
 - 書く接続を 2 秒・読む接続を 3 秒待っても空かなければ、API は 503「混んでいる」（`Unavailable`）で返す。
 - 起きる時に、移行を当て（後の版が書いた DB なら、当てずに止まる）、その後で `PRAGMA foreign_key_check` を流す。崩れた行が 1 つでもあれば、表と rowid を出して起きない。
 

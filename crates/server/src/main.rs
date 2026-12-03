@@ -65,6 +65,7 @@ async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Erro
         path.display()
     );
     tokio::spawn(runlog::keep_alive(log.clone()));
+    tokio::spawn(castlist::db::keep_synced(db.clone()));
 
     let signalled = log.clone();
     let config = Config {

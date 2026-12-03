@@ -128,7 +128,7 @@ async fn every_table_refuses_update_and_delete() {
 }
 
 #[tokio::test]
-async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_triggers() {
+async fn every_connection_has_foreign_keys_wal_busy_timeout_recursive_triggers_and_normal_sync() {
     let app = App::start().await;
     let mut held = Vec::new();
     for _ in 0..castlist::db::READS {
@@ -138,6 +138,7 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
         held.push(app.db.heavy().acquire().await.expect("重い読みの接続"));
     }
     held.push(app.db.write().acquire().await.expect("書く接続"));
+    held.push(app.db.sync_pool().acquire().await.expect("書き切る接続"));
     for conn in &mut held {
         let mut got = Vec::new();
         for pragma in [
@@ -145,6 +146,7 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
             "recursive_triggers",
             "busy_timeout",
             "temp_store",
+            "synchronous",
         ] {
             let value: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("pragma {pragma}")))
                 .fetch_one(&mut **conn)
@@ -156,8 +158,8 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
             .fetch_one(&mut **conn)
             .await
             .unwrap();
-        // temp_store の 2 は MEMORY。
-        assert_eq!((got, journal.as_str()), (vec![1, 1, 5000, 2], "wal"));
+        // temp_store の 2 は MEMORY。synchronous の 1 は NORMAL（commit では書き切らない。AI-69）。
+        assert_eq!((got, journal.as_str()), (vec![1, 1, 5000, 2, 1], "wal"));
     }
     // 読む接続（軽い・重い）は書けない。
     for i in [0, castlist::db::READS as usize] {
@@ -326,4 +328,51 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
             .collect();
         assert!(scans.is_empty(), "{name} が端から読む: {details:?}\n{sql}");
     }
+}
+
+/// DB の本体の file（WAL を除く）だけを別の所に写して開き、model の名 `name` の行があるかを見る。
+async fn in_body_file(db: &std::path::Path, name: &str) -> bool {
+    let copy = temp_db("body");
+    tokio::fs::copy(db, &copy)
+        .await
+        .expect("本体の file を写す");
+    let mut conn = SqliteConnectOptions::new()
+        .filename(&copy)
+        .read_only(true)
+        .connect()
+        .await
+        .expect("写しを開く");
+    let rows: i64 = sqlx::query_scalar("select count(*) from models where name = ?1")
+        .bind(name)
+        .fetch_one(&mut conn)
+        .await
+        .expect("写しを読む");
+    conn.close().await.unwrap();
+    remove_db(&copy);
+    rows == 1
+}
+
+/// commit は disk に書き切らない（WAL に残る）が、keep_synced が SYNC_EVERY ごとに書き切り、DB の本体へ写す（AI-69）。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn keep_synced_writes_committed_rows_into_the_db_file_within_a_sync_interval() {
+    let app = App::start().await;
+    // 移行で作った表も、まだ WAL にだけある。先に 1 度書き切って、表を本体の file に入れる。
+    app.db.sync().await.expect("書き切る");
+    app.execute("insert into models(name, first_seen_at) values('synced-later', '2026-12-04T00:00:00.000Z')")
+        .await;
+    assert!(
+        !in_body_file(&app.path, "synced-later").await,
+        "commit しただけで本体の file に入った（WAL に残るはず）"
+    );
+    let synced = tokio::spawn(castlist::db::keep_synced(app.db.clone()));
+    let started = std::time::Instant::now();
+    let limit = castlist::db::SYNC_EVERY + std::time::Duration::from_secs(2);
+    while !in_body_file(&app.path, "synced-later").await {
+        assert!(
+            started.elapsed() < limit,
+            "{limit:?} のうちに書き切らなかった"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    synced.abort();
 }
