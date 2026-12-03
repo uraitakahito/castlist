@@ -383,3 +383,35 @@ async fn keep_synced_writes_committed_rows_into_the_db_file_within_a_sync_interv
     }
     synced.abort();
 }
+
+/// DB の path が symlink でも、書き切りは SQLite が辿った先の隣に置く WAL の file を fsync する（Db::sync が誤りにならず、
+/// 辿った先の本体に写す）。
+#[tokio::test]
+async fn sync_follows_a_symlinked_db_path() {
+    let real = temp_db("real");
+    let link = temp_db("link");
+    tokio::fs::symlink(&real, &link).await.expect("symlink");
+    let db = Db::open(&link).await.expect("symlink の DB を開く");
+    sqlx::query(
+        "insert into models(name, first_seen_at) values('via-link', '2026-12-04T00:00:00.000Z')",
+    )
+    .execute(db.write())
+    .await
+    .unwrap();
+    let mut wal = tokio::fs::canonicalize(&real)
+        .await
+        .unwrap()
+        .into_os_string();
+    wal.push("-wal");
+    let wal = std::path::PathBuf::from(wal);
+    // SQLite が書いた WAL は辿った先の隣にあり、書き切りもそれを指す（symlink の隣を指すと、無いので黙って飛ばしていた）。
+    assert!(
+        tokio::fs::try_exists(&wal).await.unwrap(),
+        "辿った先の隣に WAL が無い"
+    );
+    assert_eq!(db.wal_path(), wal.as_path());
+    db.sync().await.expect("書き切る");
+    db.close().await;
+    remove_db(&link);
+    remove_db(&real);
+}

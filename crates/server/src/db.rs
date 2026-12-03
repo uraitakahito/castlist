@@ -162,6 +162,8 @@ const CLOCK: &str = "select max(t) from (
 pub struct Db {
     /// DB の file（バックアップの一時の file を、この隣に作る）。
     path: PathBuf,
+    /// WAL の file（symlink を辿った DB の file の隣。SQLite も辿った先の隣に置く）。[`Db::sync`] が fsync する。
+    wal: PathBuf,
     read: SqlitePool,
     /// 重い読みだけが使う、読むだけの接続（[`HEAVY_READS`] 本）。
     heavy: SqlitePool,
@@ -579,6 +581,12 @@ impl Db {
             .connect_with(options.clone())
             .await
             .map_err(OpenError::Db)?;
+        // DB の file は、上の接続が作ってある。
+        let mut wal = tokio::fs::canonicalize(path)
+            .await
+            .map_err(|e| OpenError::Db(sqlx::Error::Io(e)))?
+            .into_os_string();
+        wal.push("-wal");
         let heavy = SqlitePoolOptions::new()
             .max_connections(HEAVY_READS)
             .acquire_timeout(READ_WAIT)
@@ -593,6 +601,7 @@ impl Db {
             .map_err(OpenError::Db)?;
         Ok(Self {
             path: path.to_owned(),
+            wal: PathBuf::from(wal),
             read,
             heavy,
             write,
@@ -615,6 +624,11 @@ impl Db {
         &self.write
     }
 
+    /// [`Db::sync`] が fsync する WAL の file。
+    pub fn wal_path(&self) -> &Path {
+        &self.wal
+    }
+
     /// 書き切る接続（1 本）。
     pub fn sync_pool(&self) -> &SqlitePool {
         &self.sync
@@ -629,9 +643,7 @@ impl Db {
         sqlx::query("pragma wal_checkpoint(passive)")
             .execute(&self.sync)
             .await?;
-        let mut wal = self.path.clone().into_os_string();
-        wal.push("-wal");
-        match tokio::fs::File::open(&wal).await {
+        match tokio::fs::File::open(&self.wal).await {
             Ok(file) => file.sync_all().await.map_err(sqlx::Error::Io)?,
             // WAL の file が無い（まだ書いていない・閉じる時に消した）なら、書き切る物も無い。
             Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
