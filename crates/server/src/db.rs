@@ -2,8 +2,8 @@
 //!
 //! - 書く接続は 1 本だけ。番号（n）を数える所と、同じ物かを見る所が 1 列に並ぶ。
 //! - 読む接続は 4 本（軽い読み）と 2 本（重い読み）で、読むだけ。WAL なので、書いている間も待たずに読める。
-//! - commit では disk に書き切らない（`synchronous=NORMAL`）。書き切るのは、別の接続（書き切る接続）が
-//!   [`SYNC_EVERY`] ごとにする（[`keep_synced`]）。並んだ書き手の待ちが disk の速さで積もらない（AI-69）。
+//! - commit では disk に書き切らない（`synchronous=NORMAL`）。書き切るのは、別の接続（書き切る接続）と WAL の file の
+//!   fsync で、[`SYNC_EVERY`] ごとにする（[`keep_synced`]）。並んだ書き手の待ちが disk の速さで積もらない（AI-69）。
 //! - どの表も足すだけ。この file の SQL は insert と select だけで、`ci/check-sql.sh` が見張る。
 //!   「最新」は seq だけで決め、送り手の時刻（sent_at）では決めない。
 use std::fmt;
@@ -33,8 +33,8 @@ pub const READS: u32 = 4;
 /// 重い読み（図の点と線・タイムライン）だけが使う、読むだけの接続の本数。軽い読みの接続とは別にして、
 /// 重い読みが引き当てなどの軽い読みの接続を取らないようにする。
 pub const HEAVY_READS: u32 = 2;
-/// 書いた物を disk に書き切る（WAL の checkpoint）間合い。commit は書き切らないので、VM・機械が急に落ちた時に
-/// 失いうるのは、この長さほどの記録（DB は壊れない。castlist の process だけが落ちた時は何も失わない）。
+/// 書いた物を disk に書き切る（WAL の file の fsync と checkpoint）間合い。commit は書き切らないので、VM・機械が急に
+/// 落ちた時に失いうるのは、この長さほどの記録（DB は壊れない。castlist の process だけが落ちた時は何も失わない）。
 pub const SYNC_EVERY: Duration = Duration::from_secs(1);
 /// 送り手の時刻と castlist の時計が、これより離れていれば clock_skew を立てる（ちょうどなら立てない）。
 pub const SKEW: time::Duration = time::Duration::minutes(5);
@@ -620,11 +620,23 @@ impl Db {
         &self.sync
     }
 
-    /// ここまでに commit した物を disk に書き切る（WAL を書き切り、DB の本体へ写す。PASSIVE なので、書き手も読み手も待たせない）。
+    /// ここまでに commit した物を disk に書き切る。
+    ///
+    /// 1. DB の本体へ写す（checkpoint。PASSIVE なので、書き手も読み手も待たせない）。長い読み（backup の
+    ///    `VACUUM INTO`・重い読み）が開いている間は、写せない回がある。写せない回は、SQLite は WAL も書き切らない。
+    /// 2. そこで、写せたかに依らず、WAL の file を fsync する。commit した物は、読み手がいても [`SYNC_EVERY`] の内に disk に残る。
     pub async fn sync(&self) -> Result<(), sqlx::Error> {
         sqlx::query("pragma wal_checkpoint(passive)")
             .execute(&self.sync)
             .await?;
+        let mut wal = self.path.clone().into_os_string();
+        wal.push("-wal");
+        match tokio::fs::File::open(&wal).await {
+            Ok(file) => file.sync_all().await.map_err(sqlx::Error::Io)?,
+            // WAL の file が無い（まだ書いていない・閉じる時に消した）なら、書き切る物も無い。
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {}
+            Err(e) => return Err(sqlx::Error::Io(e)),
+        }
         Ok(())
     }
 
@@ -656,8 +668,8 @@ impl Db {
     }
 }
 
-/// [`SYNC_EVERY`] ごとに、commit した物を disk に書き切り続ける（server が起きている間）。
-/// 書き切れなかった回は記録に残して続ける（次の回が、その分も書き切る）。
+/// [`SYNC_EVERY`] ごとに、commit した物を disk に書き切り続ける（server が起きている間。DB を閉じる前に、呼んだ側が止める）。
+/// 書き切れなかった回は記録に残して続ける（次の回が、その分も書き切る）。初めの回は、起こしてすぐ。
 pub async fn keep_synced(db: std::sync::Arc<Db>) {
     let mut every = tokio::time::interval(SYNC_EVERY);
     every.set_missed_tick_behavior(tokio::time::MissedTickBehavior::Delay);

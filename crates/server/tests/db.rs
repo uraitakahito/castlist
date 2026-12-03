@@ -331,42 +331,49 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
 }
 
 /// DB の本体の file（WAL を除く）だけを別の所に写して開き、model の名 `name` の行があるかを見る。
+/// keep_synced が本体へ書いている最中に写すと、途中の写しになりうる。写しを開けない・読めない時は「まだ無い」と見る
+/// （待つ輪が、次の回に写し直す）。
 async fn in_body_file(db: &std::path::Path, name: &str) -> bool {
     let copy = temp_db("body");
-    tokio::fs::copy(db, &copy)
-        .await
-        .expect("本体の file を写す");
-    let mut conn = SqliteConnectOptions::new()
-        .filename(&copy)
-        .read_only(true)
-        .connect()
-        .await
-        .expect("写しを開く");
-    let rows: i64 = sqlx::query_scalar("select count(*) from models where name = ?1")
-        .bind(name)
-        .fetch_one(&mut conn)
-        .await
-        .expect("写しを読む");
-    conn.close().await.unwrap();
+    let found = async {
+        tokio::fs::copy(db, &copy).await.ok()?;
+        let mut conn = SqliteConnectOptions::new()
+            .filename(&copy)
+            .read_only(true)
+            .connect()
+            .await
+            .ok()?;
+        let rows: Option<i64> = sqlx::query_scalar("select count(*) from models where name = ?1")
+            .bind(name)
+            .fetch_one(&mut conn)
+            .await
+            .ok();
+        let _ = conn.close().await;
+        rows
+    }
+    .await;
     remove_db(&copy);
-    rows == 1
+    found == Some(1)
 }
 
 /// commit は disk に書き切らない（WAL に残る）が、keep_synced が SYNC_EVERY ごとに書き切り、DB の本体へ写す（AI-69）。
+/// 初めの回（起こしてすぐ）の後に書き、2 度目の回で本体に入ることを見る。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn keep_synced_writes_committed_rows_into_the_db_file_within_a_sync_interval() {
     let app = App::start().await;
-    // 移行で作った表も、まだ WAL にだけある。先に 1 度書き切って、表を本体の file に入れる。
-    app.db.sync().await.expect("書き切る");
+    // 初めの回が、移行で作った表を本体の file に入れる。
+    let synced = tokio::spawn(castlist::db::keep_synced(app.db.clone()));
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    let started = std::time::Instant::now();
     app.execute("insert into models(name, first_seen_at) values('synced-later', '2026-12-04T00:00:00.000Z')")
         .await;
     assert!(
         !in_body_file(&app.path, "synced-later").await,
         "commit しただけで本体の file に入った（WAL に残るはず）"
     );
-    let synced = tokio::spawn(castlist::db::keep_synced(app.db.clone()));
-    let started = std::time::Instant::now();
-    let limit = castlist::db::SYNC_EVERY + std::time::Duration::from_secs(2);
+    // 2 度目の回は、起こしてから SYNC_EVERY の後（ここからは SYNC_EVERY − 200 ms ほど）。余裕は SYNC_EVERY より短く取り、
+    // 間合いが SYNC_EVERY の 2 倍に延びたら落ちるようにする。
+    let limit = castlist::db::SYNC_EVERY + std::time::Duration::from_millis(700);
     while !in_body_file(&app.path, "synced-later").await {
         assert!(
             started.elapsed() < limit,
