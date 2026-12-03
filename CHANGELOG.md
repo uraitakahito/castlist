@@ -2,6 +2,15 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 2.3.1
+
+同時に来る書き込みが、遅い disk の上で 503「混んでいる」になるのを直した版（AI-69。CI の 50 同時の試験がたまに落ちていた。台帳 #124・#525）。API・定義 `model/`・誤りの文は 2.3.0 と同じ。
+
+- **commit で disk に書き切らない**: どの接続も `synchronous=NORMAL` にした（前は sqlx の既定の `FULL`）。前は commit ごとに disk に書き切るのを待ったので、書く接続（1 本）に並んだ書き手の待ちが「書き切る長さ × 並んだ数」になり、disk が遅い時に 2 秒（`WRITE_WAIT`）を越えて 503 になった。
+- **1 秒ごとに書き切る**: server が、別の書き切る接続（1 本）で 1 秒ごとに `wal_checkpoint(PASSIVE)` を流し、続けて WAL の file を fsync する（長い読みの間に checkpoint が写せない回も、WAL は書き切る）。書き手も読み手も待たせない。
+- **失いうる物**: castlist の process だけが落ちた時は、何も失わない。VM・機械が急に落ちた時は、直前 1 秒ほどの記録を失いうる（DB は壊れない）。その時に返したアクターの名は、起き直した後の登録にもう一度配られうる（id は UUID なので重ならない。[DB](docs/src/db.md) の「接続」）。
+- DB の移行の SQL は足していない（2.3.0 の volume でそのまま起き、2.3.0 の image へそのまま戻せる）。
+
 ## 2.3.0
 
 トークンの使用量の行に、額の内訳を持たせる版（t-p39f。送り手の roster が回ごとに計算した内訳を持ち、使用量を見る hexascope は値段の表を持たずに読むだけにする）。
