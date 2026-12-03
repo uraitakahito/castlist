@@ -784,6 +784,16 @@ pub struct PutUsageInput {
     pub web_fetch_requests: i64,
     /// 額（100 万分の 1 ドル）。
     pub cost_micro_usd: i64,
+    /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・ `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+    pub input_cost_micro_usd: ::std::option::Option<i64>,
+    /// `outputTokens` の額。
+    pub output_cost_micro_usd: ::std::option::Option<i64>,
+    /// `cacheReadTokens` の額。
+    pub cache_read_cost_micro_usd: ::std::option::Option<i64>,
+    /// `cacheWrite5mTokens` の額。
+    pub cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
+    /// `cacheWrite1hTokens` の額。
+    pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
     /// 区間の内でいちばん長い文脈（トークン）。
     pub max_context: i64,
     /// 文脈の長さの段ごとの数。
@@ -869,6 +879,26 @@ impl PutUsageInput {
     /// 額（100 万分の 1 ドル）。
     pub fn cost_micro_usd(&self) -> i64 {
         self.cost_micro_usd
+    }
+    /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・ `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+    pub fn input_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.input_cost_micro_usd
+    }
+    /// `outputTokens` の額。
+    pub fn output_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.output_cost_micro_usd
+    }
+    /// `cacheReadTokens` の額。
+    pub fn cache_read_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.cache_read_cost_micro_usd
+    }
+    /// `cacheWrite5mTokens` の額。
+    pub fn cache_write5m_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.cache_write5m_cost_micro_usd
+    }
+    /// `cacheWrite1hTokens` の額。
+    pub fn cache_write1h_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.cache_write1h_cost_micro_usd
     }
     /// 区間の内でいちばん長い文脈（トークン）。
     pub fn max_context(&self) -> i64 {
@@ -5248,6 +5278,21 @@ pub(crate) mod put_usage_input_internal {
         /// Constraint violation occurred building member `cost_micro_usd` when building `PutUsageInput`.
         #[doc(hidden)]
         CostMicroUsd(crate::model::amount_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `input_cost_micro_usd` when building `PutUsageInput`.
+        #[doc(hidden)]
+        InputCostMicroUsd(crate::model::amount_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `output_cost_micro_usd` when building `PutUsageInput`.
+        #[doc(hidden)]
+        OutputCostMicroUsd(crate::model::amount_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cache_read_cost_micro_usd` when building `PutUsageInput`.
+        #[doc(hidden)]
+        CacheReadCostMicroUsd(crate::model::amount_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cache_write5m_cost_micro_usd` when building `PutUsageInput`.
+        #[doc(hidden)]
+        CacheWrite5mCostMicroUsd(crate::model::amount_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cache_write1h_cost_micro_usd` when building `PutUsageInput`.
+        #[doc(hidden)]
+        CacheWrite1hCostMicroUsd(crate::model::amount_internal::ConstraintViolation),
         /// `max_context` was not provided but it is required when building `PutUsageInput`.
         MissingMaxContext,
         /// Constraint violation occurred building member `max_context` when building `PutUsageInput`.
@@ -5297,6 +5342,11 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::WebFetchRequests(_) => write!(f, "constraint violation occurred building member `web_fetch_requests` when building `PutUsageInput`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::CostMicroUsd(_) => write!(f, "constraint violation occurred building member `cost_micro_usd` when building `PutUsageInput`"),
+                ConstraintViolation::InputCostMicroUsd(_) => write!(f, "constraint violation occurred building member `input_cost_micro_usd` when building `PutUsageInput`"),
+                ConstraintViolation::OutputCostMicroUsd(_) => write!(f, "constraint violation occurred building member `output_cost_micro_usd` when building `PutUsageInput`"),
+                ConstraintViolation::CacheReadCostMicroUsd(_) => write!(f, "constraint violation occurred building member `cache_read_cost_micro_usd` when building `PutUsageInput`"),
+                ConstraintViolation::CacheWrite5mCostMicroUsd(_) => write!(f, "constraint violation occurred building member `cache_write5m_cost_micro_usd` when building `PutUsageInput`"),
+                ConstraintViolation::CacheWrite1hCostMicroUsd(_) => write!(f, "constraint violation occurred building member `cache_write1h_cost_micro_usd` when building `PutUsageInput`"),
                 ConstraintViolation::MissingMaxContext => write!(f, "`max_context` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::MaxContext(_) => write!(f, "constraint violation occurred building member `max_context` when building `PutUsageInput`"),
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageInput`"),
@@ -5396,6 +5446,11 @@ pub(crate) mod put_usage_input_internal {
                                                 path: path + "/costMicroUsd",
                                             },
             ConstraintViolation::CostMicroUsd(inner) => inner.as_validation_exception_field(path + "/costMicroUsd"),
+            ConstraintViolation::InputCostMicroUsd(inner) => inner.as_validation_exception_field(path + "/inputCostMicroUsd"),
+            ConstraintViolation::OutputCostMicroUsd(inner) => inner.as_validation_exception_field(path + "/outputCostMicroUsd"),
+            ConstraintViolation::CacheReadCostMicroUsd(inner) => inner.as_validation_exception_field(path + "/cacheReadCostMicroUsd"),
+            ConstraintViolation::CacheWrite5mCostMicroUsd(inner) => inner.as_validation_exception_field(path + "/cacheWrite5mCostMicroUsd"),
+            ConstraintViolation::CacheWrite1hCostMicroUsd(inner) => inner.as_validation_exception_field(path + "/cacheWrite1hCostMicroUsd"),
             ConstraintViolation::MissingMaxContext => crate::model::ValidationExceptionField {
                                                 message: format!("Value at '{}/maxContext' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/maxContext",
@@ -5482,6 +5537,16 @@ pub(crate) mod put_usage_input_internal {
         pub(crate) web_fetch_requests:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         pub(crate) cost_micro_usd:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+        pub(crate) input_cost_micro_usd:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+        pub(crate) output_cost_micro_usd:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+        pub(crate) cache_read_cost_micro_usd:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+        pub(crate) cache_write5m_cost_micro_usd:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+        pub(crate) cache_write1h_cost_micro_usd:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         pub(crate) max_context:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -5640,6 +5705,56 @@ pub(crate) mod put_usage_input_internal {
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         ) -> Self {
             self.cost_micro_usd = Some(input.into());
+            self
+        }
+        /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・ `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+        pub(crate) fn set_input_cost_micro_usd(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.input_cost_micro_usd = input.map(|v| v.into());
+            self
+        }
+        /// `outputTokens` の額。
+        pub(crate) fn set_output_cost_micro_usd(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.output_cost_micro_usd = input.map(|v| v.into());
+            self
+        }
+        /// `cacheReadTokens` の額。
+        pub(crate) fn set_cache_read_cost_micro_usd(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.cache_read_cost_micro_usd = input.map(|v| v.into());
+            self
+        }
+        /// `cacheWrite5mTokens` の額。
+        pub(crate) fn set_cache_write5m_cost_micro_usd(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.cache_write5m_cost_micro_usd = input.map(|v| v.into());
+            self
+        }
+        /// `cacheWrite1hTokens` の額。
+        pub(crate) fn set_cache_write1h_cost_micro_usd(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.cache_write1h_cost_micro_usd = input.map(|v| v.into());
             self
         }
         /// 区間の内でいちばん長い文脈（トークン）。
@@ -5841,6 +5956,51 @@ pub(crate) mod put_usage_input_internal {
                     .transpose()?
                     .map(|v: crate::model::Amount| v.into())
                     .ok_or(ConstraintViolation::MissingCostMicroUsd)?,
+                input_cost_micro_usd: self
+                    .input_cost_micro_usd
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::InputCostMicroUsd))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
+                output_cost_micro_usd: self
+                    .output_cost_micro_usd
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::OutputCostMicroUsd))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
+                cache_read_cost_micro_usd: self
+                    .cache_read_cost_micro_usd
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::CacheReadCostMicroUsd))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
+                cache_write5m_cost_micro_usd: self
+                    .cache_write5m_cost_micro_usd
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::CacheWrite5mCostMicroUsd))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
+                cache_write1h_cost_micro_usd: self
+                    .cache_write1h_cost_micro_usd
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::CacheWrite1hCostMicroUsd))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
                 max_context: self
                     .max_context
                     .map(|v| match v {
@@ -5969,6 +6129,11 @@ pub mod put_usage_input {
         pub(crate) web_search_requests: ::std::option::Option<i64>,
         pub(crate) web_fetch_requests: ::std::option::Option<i64>,
         pub(crate) cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) input_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) output_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) cache_read_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) max_context: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -6064,6 +6229,31 @@ pub mod put_usage_input {
             self.cost_micro_usd = Some(input);
             self
         }
+        /// `inputTokens` の額（100 万分の 1 ドル）。額の内訳の 5 つ（`inputCostMicroUsd`・`outputCostMicroUsd`・ `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、みな付けるか、みな付けない。
+        pub fn input_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.input_cost_micro_usd = input;
+            self
+        }
+        /// `outputTokens` の額。
+        pub fn output_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.output_cost_micro_usd = input;
+            self
+        }
+        /// `cacheReadTokens` の額。
+        pub fn cache_read_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.cache_read_cost_micro_usd = input;
+            self
+        }
+        /// `cacheWrite5mTokens` の額。
+        pub fn cache_write5m_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.cache_write5m_cost_micro_usd = input;
+            self
+        }
+        /// `cacheWrite1hTokens` の額。
+        pub fn cache_write1h_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.cache_write1h_cost_micro_usd = input;
+            self
+        }
         /// 区間の内でいちばん長い文脈（トークン）。
         pub fn max_context(mut self, input: i64) -> Self {
             self.max_context = Some(input);
@@ -6126,6 +6316,11 @@ pub mod put_usage_input {
                 cost_micro_usd: self
                     .cost_micro_usd
                     .ok_or(ConstraintViolation::MissingCostMicroUsd)?,
+                input_cost_micro_usd: self.input_cost_micro_usd,
+                output_cost_micro_usd: self.output_cost_micro_usd,
+                cache_read_cost_micro_usd: self.cache_read_cost_micro_usd,
+                cache_write5m_cost_micro_usd: self.cache_write5m_cost_micro_usd,
+                cache_write1h_cost_micro_usd: self.cache_write1h_cost_micro_usd,
                 max_context: self
                     .max_context
                     .ok_or(ConstraintViolation::MissingMaxContext)?,

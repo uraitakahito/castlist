@@ -31,16 +31,34 @@ pub fn ser_put_usage_output_output(
         }
         array_2.finish();
     }
+    if let Some(var_5) = &input.cache_read_cost_micro_usd {
+        object.key("cacheReadCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_5).into()),
+        );
+    }
     {
         object.key("cacheReadTokens").number(
             #[allow(clippy::useless_conversion)]
             ::aws_smithy_types::Number::NegInt((input.cache_read_tokens).into()),
         );
     }
+    if let Some(var_6) = &input.cache_write1h_cost_micro_usd {
+        object.key("cacheWrite1hCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_6).into()),
+        );
+    }
     {
         object.key("cacheWrite1hTokens").number(
             #[allow(clippy::useless_conversion)]
             ::aws_smithy_types::Number::NegInt((input.cache_write1h_tokens).into()),
+        );
+    }
+    if let Some(var_7) = &input.cache_write5m_cost_micro_usd {
+        object.key("cacheWrite5mCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_7).into()),
         );
     }
     {
@@ -67,6 +85,12 @@ pub fn ser_put_usage_output_output(
     {
         object.key("id").string(input.id.as_str());
     }
+    if let Some(var_8) = &input.input_cost_micro_usd {
+        object.key("inputCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_8).into()),
+        );
+    }
     {
         object.key("inputTokens").number(
             #[allow(clippy::useless_conversion)]
@@ -81,6 +105,12 @@ pub fn ser_put_usage_output_output(
     }
     {
         object.key("model").string(input.model.as_str());
+    }
+    if let Some(var_9) = &input.output_cost_micro_usd {
+        object.key("outputCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_9).into()),
+        );
     }
     {
         object.key("outputTokens").number(

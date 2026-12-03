@@ -1,6 +1,6 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足す（2.1.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足す。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
@@ -131,7 +131,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
 </figure>
 
-図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
+図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
 
 | 表 | 中身 | 外のキー・決まり |
 |---|---|---|
@@ -146,7 +146,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `actors`
 
@@ -247,7 +247,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ### `usage`
 
-`0002_usage.sql`（2.1.0 から）。同じアクター・同じ時（UTC の年月日と時）・同じ種類（`model_id`・`agent`・`speed`・`service_tier`）の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。**読む側は、数（`turns`・`…_tokens`・`web_…_requests`・`cost_micro_usd`・`buckets` の段ごとの数）を足し、`max_context` は大きい方を取る。**
+`0002_usage.sql`（2.1.0 から）。額の内訳の 5 列（`…_cost_micro_usd`）は `0003_usage_costs.sql` が足す（列を足すだけ。前の行は NULL のまま）。同じアクター・同じ時（UTC の年月日と時）・同じ種類（`model_id`・`agent`・`speed`・`service_tier`）の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。**読む側は、数（`turns`・`…_tokens`・`web_…_requests`・`cost_micro_usd`・`buckets` の段ごとの数）を足し、`max_context` は大きい方を取る。**
 
 | 列 | 型 | NULL | 既定 | 決まり・中身の形 |
 |---|---|---|---|---|
@@ -275,6 +275,11 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字（`2026-11-22T04:00:00.123Z`）。字の順が時刻の順 |
 | `clock_skew` | `INTEGER` | 不可 |  | `CHECK(clock_skew in (0, 1))`。`sent_at` と `received_at` が 5 分より離れていれば 1 |
 | `body_hash` | `TEXT` | 不可 |  | 本文の写し（SHA-256 の 16 進・64 字）。同じ `id` で違う本文なら 409 |
+| `input_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(input_cost_micro_usd >= 0)`。額の内訳の 1 つ（input のトークンの額。100 万分の 1 ドル）。額の内訳の 5 列は、みな在るか、みな NULL で、在れば和が `cost_micro_usd` と合う（API が見る）。送り手が内訳を送らなかった行と、`0003_usage_costs.sql` の前に受けた行は NULL |
+| `output_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(output_cost_micro_usd >= 0)`。output のトークンの額 |
+| `cache_read_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(cache_read_cost_micro_usd >= 0)`。cache から読んだトークンの額 |
+| `cache_write_5m_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(cache_write_5m_cost_micro_usd >= 0)`。5 分の cache に書いたトークンの額 |
+| `cache_write_1h_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(cache_write_1h_cost_micro_usd >= 0)`。1 時間の cache に書いたトークンの額 |
 
 ## view
 

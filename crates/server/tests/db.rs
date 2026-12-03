@@ -276,8 +276,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 0001_init.sql と 0002_usage.sql の 2 つ。
-    assert_eq!((actors, migrations), (1, 2));
+    // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql の 3 つ。
+    assert_eq!((actors, migrations), (1, 3));
     db.close().await;
     remove_db(&path);
 }
