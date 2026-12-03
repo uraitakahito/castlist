@@ -2,6 +2,15 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 2.3.0
+
+トークンの使用量の行に、額の内訳を持たせる版（t-p39f。送り手の roster が回ごとに計算した内訳を持ち、使用量を見る hexascope は値段の表を持たずに読むだけにする）。
+
+- **API（足しただけ）**: PutUsage の入力と使用量の行（ListUsage・PutUsage の答え）に、任意の欄 `inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`（100 万分の 1 ドル。トークンの 5 つの欄と対）。5 つみな付けるか、みな付けないか（一部だけは 400 `usage-cost-parts-partial`）。付けたら、和が `costMicroUsd` と合う（違えば 400 `usage-cost-parts-sum`）。内訳の無い行（2.3.0 より前に送った行と、付けずに送った行）は、答えに 5 つの欄を出さない。読み手は替えなくてよい（restJson1 の読み手は知らない欄を読み飛ばす。callboard も替えない）。
+- **同じ id の送り直し**: 本文の写しには、付けた時だけ 5 つを入れる。付けない本文の写しは 2.2.2 と同じなので、前の行を前の本文で送り直すと 200 のまま。
+- **DB の移行 0003（`0003_usage_costs.sql`）**: `usage` の表に 5 つの列（NULL を許す・0 以上）を足す。前の行は NULL のまま。足すだけの trigger は替えない。**2.2.2 の image へは、同じ volume で戻せない**（2.2.2 は、後の版の移行を当てた DB を断る）。戻す時は、上げる前に取ったバックアップからリストアする（[動かす](docs/src/run.md) の「版を上げる」）。
+- **送り手**: roster は、8802 を 2.3.0 に上げた後に、内訳を送る版にする（古い castlist は知らない欄を黙って捨てるので、先に roster を替えると、その間の行の内訳が落ちる）。
+
 ## 2.2.2
 
 image に、配る時に添える許しの文（`/licenses`）を置く版（t-p9jg）。API・DB・誤りの文・server の振る舞いは 2.2.1 と同じ（定義 `model/` と server の code は変えていない）。
