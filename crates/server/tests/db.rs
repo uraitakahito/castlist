@@ -128,7 +128,7 @@ async fn every_table_refuses_update_and_delete() {
 }
 
 #[tokio::test]
-async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_triggers() {
+async fn every_connection_has_foreign_keys_wal_busy_timeout_recursive_triggers_and_normal_sync() {
     let app = App::start().await;
     let mut held = Vec::new();
     for _ in 0..castlist::db::READS {
@@ -138,6 +138,7 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
         held.push(app.db.heavy().acquire().await.expect("重い読みの接続"));
     }
     held.push(app.db.write().acquire().await.expect("書く接続"));
+    held.push(app.db.sync_pool().acquire().await.expect("書き切る接続"));
     for conn in &mut held {
         let mut got = Vec::new();
         for pragma in [
@@ -145,6 +146,7 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
             "recursive_triggers",
             "busy_timeout",
             "temp_store",
+            "synchronous",
         ] {
             let value: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("pragma {pragma}")))
                 .fetch_one(&mut **conn)
@@ -156,8 +158,8 @@ async fn every_connection_has_foreign_keys_wal_busy_timeout_and_recursive_trigge
             .fetch_one(&mut **conn)
             .await
             .unwrap();
-        // temp_store の 2 は MEMORY。
-        assert_eq!((got, journal.as_str()), (vec![1, 1, 5000, 2], "wal"));
+        // temp_store の 2 は MEMORY。synchronous の 1 は NORMAL（commit では書き切らない。AI-69）。
+        assert_eq!((got, journal.as_str()), (vec![1, 1, 5000, 2, 1], "wal"));
     }
     // 読む接続（軽い・重い）は書けない。
     for i in [0, castlist::db::READS as usize] {
@@ -326,4 +328,90 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
             .collect();
         assert!(scans.is_empty(), "{name} が端から読む: {details:?}\n{sql}");
     }
+}
+
+/// DB の本体の file（WAL を除く）だけを別の所に写して開き、model の名 `name` の行があるかを見る。
+/// keep_synced が本体へ書いている最中に写すと、途中の写しになりうる。写しを開けない・読めない時は「まだ無い」と見る
+/// （待つ輪が、次の回に写し直す）。
+async fn in_body_file(db: &std::path::Path, name: &str) -> bool {
+    let copy = temp_db("body");
+    let found = async {
+        tokio::fs::copy(db, &copy).await.ok()?;
+        let mut conn = SqliteConnectOptions::new()
+            .filename(&copy)
+            .read_only(true)
+            .connect()
+            .await
+            .ok()?;
+        let rows: Option<i64> = sqlx::query_scalar("select count(*) from models where name = ?1")
+            .bind(name)
+            .fetch_one(&mut conn)
+            .await
+            .ok();
+        let _ = conn.close().await;
+        rows
+    }
+    .await;
+    remove_db(&copy);
+    found == Some(1)
+}
+
+/// commit は disk に書き切らない（WAL に残る）が、keep_synced が SYNC_EVERY ごとに書き切り、DB の本体へ写す（AI-69）。
+/// 初めの回（起こしてすぐ）の後に書き、2 度目の回で本体に入ることを見る。
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn keep_synced_writes_committed_rows_into_the_db_file_within_a_sync_interval() {
+    let app = App::start().await;
+    // 初めの回が、移行で作った表を本体の file に入れる。
+    let synced = tokio::spawn(castlist::db::keep_synced(app.db.clone()));
+    tokio::time::sleep(std::time::Duration::from_millis(200)).await;
+    let started = std::time::Instant::now();
+    app.execute("insert into models(name, first_seen_at) values('synced-later', '2026-12-04T00:00:00.000Z')")
+        .await;
+    assert!(
+        !in_body_file(&app.path, "synced-later").await,
+        "commit しただけで本体の file に入った（WAL に残るはず）"
+    );
+    // 2 度目の回は、起こしてから SYNC_EVERY の後（ここからは SYNC_EVERY − 200 ms ほど）。余裕は SYNC_EVERY より短く取り、
+    // 間合いが SYNC_EVERY の 2 倍に延びたら落ちるようにする。
+    let limit = castlist::db::SYNC_EVERY + std::time::Duration::from_millis(700);
+    while !in_body_file(&app.path, "synced-later").await {
+        assert!(
+            started.elapsed() < limit,
+            "{limit:?} のうちに書き切らなかった"
+        );
+        tokio::time::sleep(std::time::Duration::from_millis(50)).await;
+    }
+    synced.abort();
+}
+
+/// DB の path が symlink でも、書き切りは SQLite が辿った先の隣に置く WAL の file を fsync する（Db::sync が誤りにならず、
+/// 辿った先の本体に写す）。
+#[tokio::test]
+async fn sync_follows_a_symlinked_db_path() {
+    let real = temp_db("real");
+    let link = temp_db("link");
+    tokio::fs::symlink(&real, &link).await.expect("symlink");
+    let db = Db::open(&link).await.expect("symlink の DB を開く");
+    sqlx::query(
+        "insert into models(name, first_seen_at) values('via-link', '2026-12-04T00:00:00.000Z')",
+    )
+    .execute(db.write())
+    .await
+    .unwrap();
+    let mut wal = tokio::fs::canonicalize(&real)
+        .await
+        .unwrap()
+        .into_os_string();
+    wal.push("-wal");
+    let wal = std::path::PathBuf::from(wal);
+    // SQLite が書いた WAL は辿った先の隣にあり、書き切りもそれを指す（symlink の隣を指すと、無いので黙って飛ばしていた）。
+    assert!(
+        tokio::fs::try_exists(&wal).await.unwrap(),
+        "辿った先の隣に WAL が無い"
+    );
+    assert_eq!(db.wal_path(), wal.as_path());
+    db.sync().await.expect("書き切る");
+    db.close().await;
+    remove_db(&link);
+    remove_db(&real);
 }

@@ -65,6 +65,7 @@ async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Erro
         path.display()
     );
     tokio::spawn(runlog::keep_alive(log.clone()));
+    let synced = tokio::spawn(castlist::db::keep_synced(db.clone()));
 
     let signalled = log.clone();
     let config = Config {
@@ -83,6 +84,8 @@ async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Erro
             tracing::info!("signal {name}");
         })
         .await?;
+    // 書き切りを止めてから閉じる（閉じた後の回が、閉じた接続で誤りを記録に書かないように）。閉じる時は SQLite が書き切る。
+    synced.abort();
     db.close().await;
     Ok(())
 }
