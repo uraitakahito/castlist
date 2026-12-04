@@ -25,6 +25,18 @@ ci/gen.sh --lock                                                   # 生成器�
 
 手元で起こすのは、試しの castlist だけにする。本物の castlist の container を起こす・止める・volume を消すのは Product Manager だけ。
 
+## main を守る決まり
+
+GitHub の ruleset「main: CI が通らないと merge できない」（Settings → Rules → Rulesets）が、`main` への変更に、CI の `test`・`model`・`load`・`image`・`advisories`・`docs` の 6 つが通っていることを求める。PR は、6 つが通るまで merge できない（`roster pr merge` も、通るまで断られる）。この ruleset には bypass できる人がいない（repo の admin も）ので、`main` への直の push も、6 つが通った commit でなければ止まる。workflow の job の名を変えた・PR で流れる job を足したら、ruleset の check の名も合わせて直す（合わないと、PR がいつまでも merge できない）。
+
+急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、Product Manager が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。担当の席からは打たない。
+
+```sh
+gh api -X PUT repos/uraitakahito/castlist/rulesets/28760200 -f enforcement=disabled   # 止める
+gh api -X PUT repos/uraitakahito/castlist/rulesets/28760200 -f enforcement=active     # 戻す
+gh api repos/uraitakahito/castlist/rulesets/28760200 --jq .enforcement               # 戻ったか（active）
+```
+
 ## 定義と生成
 
 server は `crates/server`（package `castlist`・binary `castlist-server`）の 1 つで、API は Smithy の定義から作った骨（`crates/castlist-sdk/`）に処理を入れる。
