@@ -744,8 +744,8 @@ pub struct PutUsageOutput {
     pub from_at: ::aws_smithy_types::DateTime,
     /// 区間の終わりの API リクエストの時刻（ミリ秒まで）。
     pub to_at: ::aws_smithy_types::DateTime,
-    /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-    pub turns: i64,
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub api_request_count: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub input_tokens: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -772,8 +772,8 @@ pub struct PutUsageOutput {
     pub cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
     /// `cacheWrite1hTokens` の額。
     pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
-    /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-    pub max_context: i64,
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+    pub peak_total_input_tokens: i64,
     /// total input tokens の段ごとの数（`bucket` の順）。
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 時刻（RFC 3339）。
@@ -786,10 +786,6 @@ pub struct PutUsageOutput {
     pub status: i32,
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
-    /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-    pub api_request_count: ::std::option::Option<i64>,
-    /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-    pub peak_total_input_tokens: ::std::option::Option<i64>,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -829,9 +825,9 @@ impl PutUsageOutput {
     pub fn to_at(&self) -> &::aws_smithy_types::DateTime {
         &self.to_at
     }
-    /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-    pub fn turns(&self) -> i64 {
-        self.turns
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub fn api_request_count(&self) -> i64 {
+        self.api_request_count
     }
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn input_tokens(&self) -> i64 {
@@ -885,9 +881,9 @@ impl PutUsageOutput {
     pub fn cache_write1h_cost_micro_usd(&self) -> ::std::option::Option<i64> {
         self.cache_write1h_cost_micro_usd
     }
-    /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-    pub fn max_context(&self) -> i64 {
-        self.max_context
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+    pub fn peak_total_input_tokens(&self) -> i64 {
+        self.peak_total_input_tokens
     }
     /// total input tokens の段ごとの数（`bucket` の順）。
     pub fn buckets(&self) -> &[crate::model::UsageBucket] {
@@ -913,14 +909,6 @@ impl PutUsageOutput {
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
-    }
-    /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-    pub fn api_request_count(&self) -> ::std::option::Option<i64> {
-        self.api_request_count
-    }
-    /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-    pub fn peak_total_input_tokens(&self) -> ::std::option::Option<i64> {
-        self.peak_total_input_tokens
     }
 }
 impl PutUsageOutput {
@@ -2441,8 +2429,8 @@ pub mod put_usage_output {
         MissingFromAt,
         /// `to_at` was not provided but it is required when building `PutUsageOutput`.
         MissingToAt,
-        /// `turns` was not provided but it is required when building `PutUsageOutput`.
-        MissingTurns,
+        /// `api_request_count` was not provided but it is required when building `PutUsageOutput`.
+        MissingApiRequestCount,
         /// `input_tokens` was not provided but it is required when building `PutUsageOutput`.
         MissingInputTokens,
         /// `output_tokens` was not provided but it is required when building `PutUsageOutput`.
@@ -2459,8 +2447,8 @@ pub mod put_usage_output {
         MissingWebFetchRequests,
         /// `cost_micro_usd` was not provided but it is required when building `PutUsageOutput`.
         MissingCostMicroUsd,
-        /// `max_context` was not provided but it is required when building `PutUsageOutput`.
-        MissingMaxContext,
+        /// `peak_total_input_tokens` was not provided but it is required when building `PutUsageOutput`.
+        MissingPeakTotalInputTokens,
         /// `buckets` was not provided but it is required when building `PutUsageOutput`.
         MissingBuckets,
         /// `sent_at` was not provided but it is required when building `PutUsageOutput`.
@@ -2482,7 +2470,7 @@ pub mod put_usage_output {
                 ConstraintViolation::MissingServiceTier => write!(f, "`service_tier` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingFromAt => write!(f, "`from_at` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingToAt => write!(f, "`to_at` was not provided but it is required when building `PutUsageOutput`"),
-                ConstraintViolation::MissingTurns => write!(f, "`turns` was not provided but it is required when building `PutUsageOutput`"),
+                ConstraintViolation::MissingApiRequestCount => write!(f, "`api_request_count` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingInputTokens => write!(f, "`input_tokens` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingOutputTokens => write!(f, "`output_tokens` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingCacheReadTokens => write!(f, "`cache_read_tokens` was not provided but it is required when building `PutUsageOutput`"),
@@ -2491,7 +2479,7 @@ pub mod put_usage_output {
                 ConstraintViolation::MissingWebSearchRequests => write!(f, "`web_search_requests` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingWebFetchRequests => write!(f, "`web_fetch_requests` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `PutUsageOutput`"),
-                ConstraintViolation::MissingMaxContext => write!(f, "`max_context` was not provided but it is required when building `PutUsageOutput`"),
+                ConstraintViolation::MissingPeakTotalInputTokens => write!(f, "`peak_total_input_tokens` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutUsageOutput`"),
@@ -2519,7 +2507,7 @@ pub mod put_usage_output {
         pub(crate) service_tier: ::std::option::Option<::std::string::String>,
         pub(crate) from_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-        pub(crate) turns: ::std::option::Option<i64>,
+        pub(crate) api_request_count: ::std::option::Option<i64>,
         pub(crate) input_tokens: ::std::option::Option<i64>,
         pub(crate) output_tokens: ::std::option::Option<i64>,
         pub(crate) cache_read_tokens: ::std::option::Option<i64>,
@@ -2533,15 +2521,13 @@ pub mod put_usage_output {
         pub(crate) cache_read_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
-        pub(crate) max_context: ::std::option::Option<i64>,
+        pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
-        pub(crate) api_request_count: ::std::option::Option<i64>,
-        pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -2584,9 +2570,9 @@ pub mod put_usage_output {
             self.to_at = Some(input);
             self
         }
-        /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-        pub fn turns(mut self, input: i64) -> Self {
-            self.turns = Some(input);
+        /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+        pub fn api_request_count(mut self, input: i64) -> Self {
+            self.api_request_count = Some(input);
             self
         }
         /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -2654,9 +2640,9 @@ pub mod put_usage_output {
             self.cache_write1h_cost_micro_usd = input;
             self
         }
-        /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-        pub fn max_context(mut self, input: i64) -> Self {
-            self.max_context = Some(input);
+        /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+        pub fn peak_total_input_tokens(mut self, input: i64) -> Self {
+            self.peak_total_input_tokens = Some(input);
             self
         }
         /// total input tokens の段ごとの数（`bucket` の順）。
@@ -2689,16 +2675,6 @@ pub mod put_usage_output {
             self.total_input_tokens = input;
             self
         }
-        /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-        pub fn api_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
-            self.api_request_count = input;
-            self
-        }
-        /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-        pub fn peak_total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
-            self.peak_total_input_tokens = input;
-            self
-        }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
         ///
         /// The builder fails to construct a [`PutUsageOutput`](crate::output::PutUsageOutput) if you do not provide a value for all non-`Option`al members.
@@ -2720,7 +2696,9 @@ pub mod put_usage_output {
                     .ok_or(ConstraintViolation::MissingServiceTier)?,
                 from_at: self.from_at.ok_or(ConstraintViolation::MissingFromAt)?,
                 to_at: self.to_at.ok_or(ConstraintViolation::MissingToAt)?,
-                turns: self.turns.ok_or(ConstraintViolation::MissingTurns)?,
+                api_request_count: self
+                    .api_request_count
+                    .ok_or(ConstraintViolation::MissingApiRequestCount)?,
                 input_tokens: self
                     .input_tokens
                     .ok_or(ConstraintViolation::MissingInputTokens)?,
@@ -2750,9 +2728,9 @@ pub mod put_usage_output {
                 cache_read_cost_micro_usd: self.cache_read_cost_micro_usd,
                 cache_write5m_cost_micro_usd: self.cache_write5m_cost_micro_usd,
                 cache_write1h_cost_micro_usd: self.cache_write1h_cost_micro_usd,
-                max_context: self
-                    .max_context
-                    .ok_or(ConstraintViolation::MissingMaxContext)?,
+                peak_total_input_tokens: self
+                    .peak_total_input_tokens
+                    .ok_or(ConstraintViolation::MissingPeakTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 received_at: self
@@ -2763,8 +2741,6 @@ pub mod put_usage_output {
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 total_input_tokens: self.total_input_tokens,
-                api_request_count: self.api_request_count,
-                peak_total_input_tokens: self.peak_total_input_tokens,
             })
         }
     }

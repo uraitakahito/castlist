@@ -1950,12 +1950,12 @@ operation PutSetting {
 ///   PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。
 /// - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、
 ///   `peakTotalInputTokens` は大きい方を取る。
-/// - 名（2.5.0 から）: `turns` と `apiRequestCount`、`maxContext` と `peakTotalInputTokens`、段の `turns` と `apiRequestCount` は、
-///   同じ値の前の名と新しい名。2.5.0 は前の名を要り、新しい名は任意（送るなら前の名と同じ値。違えば 400）。答えには両方を付ける。
-///   3.0.0 で前の名を外す。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む（どちらの名で送っても同じ写し）。
+/// - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の
+///   `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む
+///   （2.5.0 までに受けた行の送り直しも、同じ写しになる）。
 /// - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。
 ///   ミリ秒まで残す（それより下は切る）。
-/// - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の
+/// - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の
 ///   `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。
 /// - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・
 ///   `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の
@@ -1972,7 +1972,7 @@ operation PutSetting {
         uri: "/api/usage/u-1"
         headers: { "Content-Type": "application/json" }
         body: """
-            {"issuer":"tpm","by":"claude.session:s-1","model":"claude-opus-5-5","agent":"Explore","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"peakTotalInputTokens":61000,"buckets":[{"bucket":1,"turns":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z"}"""
+            {"issuer":"tpm","by":"claude.session:s-1","model":"claude-opus-5-5","agent":"Explore","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z"}"""
         bodyMediaType: "application/json"
         params: {
             usageId: "u-1"
@@ -1984,7 +1984,6 @@ operation PutSetting {
             serviceTier: "standard"
             fromAt: 1795514700
             toAt: 1795517700
-            turns: 3
             apiRequestCount: 3
             inputTokens: 30
             outputTokens: 1200
@@ -1999,11 +1998,10 @@ operation PutSetting {
             cacheReadCostMicroUsd: 45000
             cacheWrite5mCostMicroUsd: 0
             cacheWrite1hCostMicroUsd: 174850
-            maxContext: 61000
             peakTotalInputTokens: 61000
             buckets: [
-                { bucket: 1, turns: 1, apiRequestCount: 1, costMicroUsd: 50000 }
-                { bucket: 2, turns: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+                { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
             ]
             sentAt: 1795518000
         }
@@ -2017,7 +2015,7 @@ operation PutSetting {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"turns":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-1"
@@ -2027,7 +2025,6 @@ operation PutSetting {
             serviceTier: "standard"
             fromAt: 1795514700
             toAt: 1795517700
-            turns: 3
             apiRequestCount: 3
             inputTokens: 30
             outputTokens: 1200
@@ -2042,12 +2039,11 @@ operation PutSetting {
             cacheReadCostMicroUsd: 45000
             cacheWrite5mCostMicroUsd: 0
             cacheWrite1hCostMicroUsd: 174850
-            maxContext: 61000
             peakTotalInputTokens: 61000
             totalInputTokens: 94030
             buckets: [
-                { bucket: 1, turns: 1, apiRequestCount: 1, costMicroUsd: 50000 }
-                { bucket: 2, turns: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+                { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
             ]
             sentAt: 1795518000
             receivedAt: 1795518001
@@ -2062,7 +2058,7 @@ operation PutSetting {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","turns":1,"apiRequestCount":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"maxContext":1000000,"peakTotalInputTokens":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"turns":1,"apiRequestCount":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","apiRequestCount":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"peakTotalInputTokens":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"apiRequestCount":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-2"
@@ -2073,7 +2069,6 @@ operation PutSetting {
             serviceTier: "priority"
             fromAt: 1795514700
             toAt: 1795514700
-            turns: 1
             apiRequestCount: 1
             inputTokens: 0
             outputTokens: 0
@@ -2083,11 +2078,10 @@ operation PutSetting {
             webSearchRequests: 0
             webFetchRequests: 6000000000
             costMicroUsd: 0
-            maxContext: 1000000
             peakTotalInputTokens: 1000000
             totalInputTokens: 9000000000
             buckets: [
-                { bucket: 40, turns: 1, apiRequestCount: 1, costMicroUsd: 0 }
+                { bucket: 40, apiRequestCount: 1, costMicroUsd: 0 }
             ]
             sentAt: 1795518000
             receivedAt: 1795518001
@@ -2133,9 +2127,9 @@ operation PutUsage {
         @required
         toAt: DateTime
 
-        /// API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
+        /// API リクエストの数（3.0.0 から。前の名は `turns`）。
         @required
-        turns: TurnCount
+        apiRequestCount: ApiRequestCount
 
         @required
         inputTokens: Amount
@@ -2182,9 +2176,9 @@ operation PutUsage {
         /// `cacheWrite1hTokens` の額。
         cacheWrite1hCostMicroUsd: Amount
 
-        /// 区間で最大の total input tokens。2.5.0 から `peakTotalInputTokens` と同じ値（3.0.0 で外す前の名）。
+        /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。
         @required
-        maxContext: Amount
+        peakTotalInputTokens: Amount
 
         /// total input tokens の段ごとの数。
         @required
@@ -2193,14 +2187,6 @@ operation PutUsage {
         /// 送り手の時刻。
         @required
         sentAt: DateTime
-
-        // 2.5.0 で足した新しい名は、欄の並びを替えないよう、終わりに置く（gen.sh --diff の ChangedMemberOrder）。
-        /// API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。
-        apiRequestCount: ApiRequestCount
-
-        /// 区間で最大の total input tokens（2.5.0 から。3.0.0 で `maxContext` に替わって要る欄になる）。送るなら `maxContext` と
-        /// 同じ値（違えば 400）。
-        peakTotalInputTokens: Amount
     }
 
     output := with [UsageFields] {
@@ -2215,14 +2201,6 @@ operation PutUsage {
         /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
         /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         totalInputTokens: Amount
-
-        /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする
-        /// （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-        apiRequestCount: ApiRequestCount
-
-        /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。
-        /// 置き方は `apiRequestCount` と同じ。
-        peakTotalInputTokens: Amount
     }
 
     errors: [
@@ -2278,7 +2256,7 @@ operation PutUsage {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"maxContext":61000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"turns":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795521600
@@ -2291,7 +2269,6 @@ operation PutUsage {
                     serviceTier: "standard"
                     fromAt: 1795514700
                     toAt: 1795517700
-                    turns: 3
                     apiRequestCount: 3
                     inputTokens: 30
                     outputTokens: 1200
@@ -2301,12 +2278,11 @@ operation PutUsage {
                     webSearchRequests: 2
                     webFetchRequests: 5
                     costMicroUsd: 250000
-                    maxContext: 61000
                     peakTotalInputTokens: 61000
                     totalInputTokens: 94030
                     buckets: [
-                        { bucket: 1, turns: 1, apiRequestCount: 1, costMicroUsd: 50000 }
-                        { bucket: 2, turns: 2, apiRequestCount: 2, costMicroUsd: 200000 }
+                        { bucket: 1, apiRequestCount: 1, costMicroUsd: 50000 }
+                        { bucket: 2, apiRequestCount: 2, costMicroUsd: 200000 }
                     ]
                     sentAt: 1795518000
                     receivedAt: 1795518001
@@ -2392,10 +2368,6 @@ operation ListUsage {
 @range(min: 0)
 long Amount
 
-/// API リクエストの数（1 以上）。3.0.0 で `ApiRequestCount` だけにする（前の名の `turns` の型）。
-@range(min: 1)
-long TurnCount
-
 /// API リクエストの数（1 以上。2.5.0 から）。
 @range(min: 1)
 long ApiRequestCount
@@ -2409,17 +2381,13 @@ structure UsageBucket {
     @required
     bucket: UsageBucketIndex
 
-    /// その段の API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
+    /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
     @required
-    turns: Amount
+    apiRequestCount: Amount
 
     /// その段の額（100 万分の 1 ドル）。
     @required
     costMicroUsd: Amount
-
-    /// その段の API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば
-    /// 400）。答えには server がいつも付ける。
-    apiRequestCount: Amount
 }
 
 /// 段の並び（同じ段は 1 度だけ。段は 41 個）。
@@ -2436,14 +2404,6 @@ structure Usage with [UsageFields] {
     /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
     /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     totalInputTokens: Amount
-
-    /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする
-    /// （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-    apiRequestCount: ApiRequestCount
-
-    /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。
-    /// 置き方は `apiRequestCount` と同じ。
-    peakTotalInputTokens: Amount
 }
 
 /// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
@@ -2476,9 +2436,9 @@ structure UsageFields {
     @required
     toAt: DateTime
 
-    /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
     @required
-    turns: TurnCount
+    apiRequestCount: ApiRequestCount
 
     @required
     inputTokens: Amount
@@ -2522,10 +2482,9 @@ structure UsageFields {
     /// `cacheWrite1hTokens` の額。
     cacheWrite1hCostMicroUsd: Amount
 
-    /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、
-    /// 大きい方を取る。
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
     @required
-    maxContext: Amount
+    peakTotalInputTokens: Amount
 
     /// total input tokens の段ごとの数（`bucket` の順）。
     @required

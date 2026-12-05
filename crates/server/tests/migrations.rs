@@ -27,7 +27,7 @@ const RELEASED: [(&str, &str); 3] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0004_usage_names.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -154,19 +154,19 @@ async fn released_migrations_stay_byte_for_byte() {
 /// （この server の版 1〜3 を当てていない DB に、後の版 4 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(4, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(5, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 4 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 5 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![4])
+        (vec!["_sqlx_migrations".to_owned()], vec![5])
     );
     common::remove_db(&path);
 }
@@ -303,7 +303,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3]);
+    assert_eq!(versions, vec![1, 2, 3, 4]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -313,7 +313,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
         "serviceTier": "standard",
         "fromAt": "2026-11-24T10:05:00Z",
         "toAt": "2026-11-24T10:55:00Z",
-        "turns": 3,
+        "apiRequestCount": 3,
         "inputTokens": 30,
         "outputTokens": 1200,
         "cacheReadTokens": 90000,
@@ -322,10 +322,10 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
         "webSearchRequests": 2,
         "webFetchRequests": 5,
         "costMicroUsd": 250_000,
-        "maxContext": 61000,
+        "peakTotalInputTokens": 61000,
         "buckets": [
-            { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
-            { "bucket": 2, "turns": 2, "costMicroUsd": 200_000 },
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
         ],
         "sentAt": "2026-11-24T11:00:00Z",
     });
@@ -359,6 +359,197 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             assert!(answer.get("inputCostMicroUsd").is_none(), "{answer}");
         }
     }
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0004（t-m4kv）: 0003 までの DB の使用量の行の、列の名と段の JSON の鍵を新しい名にする。行の数・数の和・最大・段ごとの数と額・
+/// 本文の写しは替わらず、段の字は新しく足す行と同じ形（鍵の字の順・bucket の順）になり、足すだけの trigger は付け直される。
+/// 前に受けた行を新しい名で送り直すと 200（写しが同じ）。
+#[tokio::test]
+async fn migration_0004_renames_the_usage_columns_and_bucket_keys_and_keeps_counts_and_hashes() {
+    let path = temp_db("usage-names");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in RELEASED {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0003 まで当てる");
+    // 2.5.0 までの server が受けた形の行: 段の並びがばらばらの字・額の内訳の在る行と無い行・subagent の行・大きな段。
+    // u-old の写しは、tests/usage.rs の本文（新しい名で送っても同じ写し）。
+    let rows = [
+        (
+            "u-old",
+            "null",
+            3,
+            61000,
+            r#"[{"bucket":1,"costMicroUsd":50000,"turns":1},{"bucket":2,"costMicroUsd":200000,"turns":2}]"#,
+            "'c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5'",
+            "null",
+        ),
+        (
+            "u-2",
+            "'Explore'",
+            5,
+            1_200_000,
+            r#"[{"bucket":40,"costMicroUsd":7,"turns":2},{"bucket":0,"costMicroUsd":3,"turns":3}]"#,
+            "'h-2'",
+            "1",
+        ),
+        (
+            "u-3",
+            "null",
+            1,
+            0,
+            r#"[{"bucket":0,"costMicroUsd":0,"turns":1}]"#,
+            "'h-3'",
+            "null",
+        ),
+    ];
+    let mut setup = vec![
+        "insert into actors(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('a-1', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T11:00:00Z', '2026-11-24T11:00:00.000Z', 0)"
+            .to_owned(),
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '2026-11-24T11:00:00.000Z')".to_owned(),
+    ];
+    for (id, agent, turns, max, buckets, hash, part) in rows {
+        let cost = if id == "u-old" { 250_000 } else { 10 };
+        setup.push(format!(
+            "insert into usage(id, actor_id, model_id, agent, speed, service_tier, from_at, to_at, turns,
+                               input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+                               web_search_requests, web_fetch_requests, cost_micro_usd,
+                               input_cost_micro_usd, output_cost_micro_usd, cache_read_cost_micro_usd,
+                               cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd,
+                               max_context, buckets, sent_at, received_at, clock_skew, body_hash)
+             values('{id}', 'a-1', 1, {agent}, 'standard', 'standard', '2026-11-24T10:05:00.000Z', '2026-11-24T10:55:00.000Z', {turns},
+                    30, 1200, 90000, 0, 4000, 2, 5, {cost}, {part}, {part}, {part}, {part}, {part},
+                    {max}, '{buckets}', '2026-11-24T11:00:00Z', '2026-11-24T11:00:01.000Z', 0, {hash})"
+        ));
+    }
+    for sql in &setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql.as_str()))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    // 移行の前の数（列の名は前の名）。
+    let before: (i64, i64, i64, i64) = sqlx::query_as(
+        "select count(*), sum(turns), max(max_context), sum(cost_micro_usd) from usage",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let before_buckets: Vec<(i64, i64, i64)> = sqlx::query_as(
+        "select json_extract(e.value, '$.bucket') as b, sum(json_extract(e.value, '$.turns')),
+                sum(json_extract(e.value, '$.costMicroUsd'))
+         from usage, json_each(usage.buckets) as e group by b order by b",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    let before_hashes: Vec<String> = sqlx::query_scalar("select body_hash from usage order by seq")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0004 を当てて開く"));
+    let after: (i64, i64, i64, i64) = sqlx::query_as(
+        "select count(*), sum(api_request_count), max(peak_total_input_tokens), sum(cost_micro_usd) from usage",
+    )
+    .fetch_one(db.read())
+    .await
+    .unwrap();
+    assert_eq!(after, before);
+    let after_buckets: Vec<(i64, i64, i64)> = sqlx::query_as(
+        "select json_extract(e.value, '$.bucket') as b, sum(json_extract(e.value, '$.apiRequestCount')),
+                sum(json_extract(e.value, '$.costMicroUsd'))
+         from usage, json_each(usage.buckets) as e group by b order by b",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(after_buckets, before_buckets);
+    let after_hashes: Vec<String> = sqlx::query_scalar("select body_hash from usage order by seq")
+        .fetch_all(db.read())
+        .await
+        .unwrap();
+    assert_eq!(after_hashes, before_hashes);
+    // 段の字: 鍵は字の順、段は bucket の順（u-2 の並びの違う字も直る）。前の鍵 turns は残らない。
+    let buckets: Vec<String> = sqlx::query_scalar("select buckets from usage order by seq")
+        .fetch_all(db.read())
+        .await
+        .unwrap();
+    assert_eq!(
+        buckets,
+        [
+            r#"[{"apiRequestCount":1,"bucket":1,"costMicroUsd":50000},{"apiRequestCount":2,"bucket":2,"costMicroUsd":200000}]"#,
+            r#"[{"apiRequestCount":3,"bucket":0,"costMicroUsd":3},{"apiRequestCount":2,"bucket":40,"costMicroUsd":7}]"#,
+            r#"[{"apiRequestCount":1,"bucket":0,"costMicroUsd":0}]"#,
+        ]
+    );
+    // 足すだけの trigger は付け直されている（書き替えと消すのは断る）。
+    for sql in [
+        "update usage set api_request_count = 9 where id = 'u-3'",
+        "delete from usage where id = 'u-3'",
+    ] {
+        let refused = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(db.write())
+            .await;
+        assert!(
+            refused.is_err_and(|e| e.to_string().contains("append-only: usage")),
+            "{sql}"
+        );
+    }
+    // 前に受けた行を、新しい名で送り直すと 200（写しが同じ）。答えの段は新しい名。
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm", "by": "claude.session:s-1", "model": "claude-opus-5-5",
+        "speed": "standard", "serviceTier": "standard",
+        "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z",
+        "apiRequestCount": 3, "inputTokens": 30, "outputTokens": 1200, "cacheReadTokens": 90000,
+        "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 4000, "webSearchRequests": 2, "webFetchRequests": 5,
+        "costMicroUsd": 250_000, "peakTotalInputTokens": 61000,
+        "buckets": [
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
+        ],
+        "sentAt": "2026-11-24T11:00:00Z",
+    });
+    let request = common::put("/api/usage/u-old", &body);
+    let response = tower::ServiceExt::oneshot(app.clone(), request)
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = http_body_util::BodyExt::collect(response.into_body())
+        .await
+        .unwrap()
+        .to_bytes();
+    let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    assert_eq!(status, axum::http::StatusCode::OK, "{answer}");
+    assert_eq!(answer["apiRequestCount"], 3);
+    assert_eq!(answer["peakTotalInputTokens"], 61000);
+    assert_eq!(
+        answer["buckets"][1],
+        serde_json::json!({ "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 })
+    );
     db.close().await;
     common::remove_db(&path);
 }

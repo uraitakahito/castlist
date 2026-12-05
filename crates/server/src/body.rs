@@ -11,8 +11,8 @@
 //!      並べた `{bucket, turns, costMicroUsd}` の配列（送られた並びは問わない）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・
 //!      `cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ
 //!      欄ごと無い。内訳の入る前に受けた行の写しと、同じ字になる）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま。
-//!      2.5.0 から足した新しい名（`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount`）は前の名と同じ値なので
-//!      写しに入れず、どちらの名で送っても同じ写しになる
+//!      3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で
+//!      組む（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる。DB の `buckets` 列は新しい名の鍵で、写しとは別に組む）
 //! 2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
 //! 3. `sentAt` は、DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・
 //!    `2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は、同じ字になる。

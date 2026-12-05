@@ -115,7 +115,7 @@ sqlite3 "$B" 'select count(*) from actors'    # 開けて、件数が合うか
 
 1. [CHANGELOG.md](https://github.com/uraitakahito/castlist/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足された版は、当てた後に前の版へ戻せない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行の版を替えて打つ）。
-3. 「DB のバックアップを取る」をする。
+3. 「DB のバックアップを取る」をする。移行が足された版なら、取ったバックアップの写しで新しい版を先に試す（写しを別の folder に置き、新しい版の binary か image を別の口で、その写しを `CASTLIST_DB` にして起こす。移行が流れて起き、数が前と同じかを見る。試しの物は消す）。
 4. 止めて、container を消し、新しい版で起こす。volume はそのまま付くので、data は残る。
 
    ```sh
@@ -125,6 +125,8 @@ sqlite3 "$B" 'select count(*) from actors'    # 開けて、件数が合うか
    ```
 
    0.1.0 の docs の名（`castlist`）で動かしていた時は、初めの 2 行の名を `castlist.box` でなく前の名にして打つ（止めて消すのは前の名の container）。3 行目からは新しい名。
+
+   作り直した container の名 `castlist.box` が、ほかの container から引ける DNS（`192.168.64.1`）に新しい IP で載るまで、1 分ほどかかる（2026-12-05 に 2 度とも約 1 分。台帳 #1061）。その間、castlist を名で呼ぶ置き場（artifact-shelf）は castlist につながらず、roster の `page put`・`ask review` が 503 で止まる。`dig +short @192.168.64.1 castlist.box` が、`container list` に出る `castlist.box` の新しい IP を返すまで待ってから、5 に進む。
 
 5. 「確かめる」をする。駄目なら、`container stop castlist.box`・`container rm castlist.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップからリストアする）。1.0.0 より前の版へは戻せない（[release を出す](release.md) の「切り替え（済み）」）。
 6. 古い image は `container image delete` で消す。

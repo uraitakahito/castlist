@@ -196,8 +196,8 @@ const JA: &[Copied] = &[
     ),
     (
         "usage-bucket-sum",
-        &[("name", "turns"), ("sum", "4"), ("row", "5")],
-        "buckets の turns の和（4）が、行の turns（5）と合わない",
+        &[("name", "apiRequestCount"), ("sum", "4"), ("row", "5")],
+        "buckets の apiRequestCount の和（4）が、行の apiRequestCount（5）と合わない",
     ),
     (
         "usage-cost-parts-partial",
@@ -208,16 +208,6 @@ const JA: &[Copied] = &[
         "usage-cost-parts-sum",
         &[("sum", "250001"), ("row", "250000")],
         "額の内訳の和（250001）が、行の costMicroUsd（250000）と合わない",
-    ),
-    (
-        "usage-name-mismatch",
-        &[
-            ("new", "apiRequestCount"),
-            ("sent", "4"),
-            ("old", "turns"),
-            ("value", "3"),
-        ],
-        "apiRequestCount（4）が、turns（3）と同じでない",
     ),
     (
         "setting-time-range",
