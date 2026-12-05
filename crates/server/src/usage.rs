@@ -1,6 +1,6 @@
 //! PutUsage: アクターのトークンの使用量を 1 行足す。値の形（名・0 以上の数・段は 0〜40）は定義（model/）が見てあるので、
 //! ここでは区間（同じ UTC の時の内）と段の並び（同じ段は 1 度だけ・和が行の数と合う）と額の内訳（5 つみな在るか、みな無い・
-//! 和が行の額と合う）を見て DB に渡し、答えの形に直す。
+//! 和が行の額と合う）と前の名と新しい名（2.5.0 から。送られた新しい名は前の名と同じ値）を見て DB に渡し、答えの形に直す。
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -25,6 +25,14 @@ pub async fn put_usage(db: Arc<Db>, input: PutUsageInput) -> Result<PutUsageOutp
 
 async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure> {
     let sent_at = crate::sent_time(&input.sent_at).map_err(PutFailure::Invalid)?;
+    if names(&input).map_err(PutFailure::Invalid)? == Names::OldOnly {
+        // 3.0.0 で前の名を外す前に、送り手がみな新しい名へ移ったかを見るための 1 行（答えには両方を付けるので、答えからは見分けられない）。
+        tracing::info!(
+            "usage {} from {} has no new names (apiRequestCount / peakTotalInputTokens)",
+            input.usage_id,
+            input.issuer
+        );
+    }
     let (from_at, to_at) = span(&input).map_err(PutFailure::Invalid)?;
     let buckets = buckets(&input).map_err(PutFailure::Invalid)?;
     let cost_parts = cost_parts(&input).map_err(PutFailure::Invalid)?;
@@ -87,12 +95,69 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
         cache_write1h_cost_micro_usd: u.cache_write1h_cost_micro_usd,
         max_context: u.max_context,
         total_input_tokens: u.total_input_tokens,
+        api_request_count: u.api_request_count,
+        peak_total_input_tokens: u.peak_total_input_tokens,
         buckets: u.buckets,
         sent_at: u.sent_at,
         received_at: u.received_at,
         clock_skew: u.clock_skew,
         status,
     })
+}
+
+/// 本文の新しい名（2.5.0 から）を、どこまで送ったか。
+#[derive(Debug, PartialEq, Eq)]
+enum Names {
+    /// 行と段の新しい名をみな送った。
+    All,
+    /// 新しい名が 1 つでも無い（前の名だけの送り手）。
+    OldOnly,
+}
+
+/// 送られた新しい名が、前の名と同じ値かを見る（違えば、その訳）。前の名は 3.0.0 まで要る欄なので、いつも在る。
+fn names(input: &PutUsageInput) -> Result<Names, String> {
+    let pairs = [
+        (
+            "apiRequestCount",
+            "turns",
+            input.api_request_count,
+            input.turns,
+        ),
+        (
+            "peakTotalInputTokens",
+            "maxContext",
+            input.peak_total_input_tokens,
+            input.max_context,
+        ),
+    ]
+    .into_iter()
+    .chain(input.buckets.iter().map(|b| {
+        (
+            "buckets[].apiRequestCount",
+            "buckets[].turns",
+            b.api_request_count,
+            b.turns,
+        )
+    }));
+    let mut all = true;
+    for (new, old, sent, value) in pairs {
+        match sent {
+            None => all = false,
+            Some(sent) if sent != value => {
+                return Err(text_with(
+                    "usage-name-mismatch",
+                    &[
+                        ("new", &new),
+                        ("sent", &sent),
+                        ("old", &old),
+                        ("value", &value),
+                    ],
+                ));
+            }
+            Some(_) => {}
+        }
+    }
+    Ok(if all { Names::All } else { Names::OldOnly })
 }
 
 /// 区間の始めと終わりを、DB に残す字（UTC・ミリ秒まで・24 字。字の順が時刻の順）にする。始めが終わりより後の物と、

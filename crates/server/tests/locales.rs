@@ -210,6 +210,16 @@ const JA: &[Copied] = &[
         "額の内訳の和（250001）が、行の costMicroUsd（250000）と合わない",
     ),
     (
+        "usage-name-mismatch",
+        &[
+            ("new", "apiRequestCount"),
+            ("sent", "4"),
+            ("old", "turns"),
+            ("value", "3"),
+        ],
+        "apiRequestCount（4）が、turns（3）と同じでない",
+    ),
+    (
         "setting-time-range",
         &[],
         "time は 0001 年から 9999 年までの時刻",

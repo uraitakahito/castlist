@@ -15,7 +15,7 @@ const T2: &str = "2026-11-24T10:55:00Z";
 /// 上の時を含む 1 日の窓。
 const DAY: &str = "from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z";
 
-/// トークンの使用量の本文（出し手は tpm・送り手の時刻は今。main の回なので agent は無い）。
+/// トークンの使用量の本文（出し手は tpm・送り手の時刻は今。main の API リクエストなので agent は無い）。
 fn usage(by: &str, from_at: &str, to_at: &str) -> Value {
     json!({
         "issuer": "tpm",
@@ -124,13 +124,14 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["model"], "claude-opus-5-5");
     assert!(
         answer.get("agent").is_none(),
-        "main の回には agent が無い: {answer}"
+        "main の API リクエストには agent が無い: {answer}"
     );
     assert_eq!(answer["speed"], "standard");
     assert_eq!(answer["serviceTier"], "standard");
     assert_eq!(answer["fromAt"], T1);
     assert_eq!(answer["toAt"], T2);
     assert_eq!(answer["turns"], 3);
+    assert_eq!(answer["apiRequestCount"], 3);
     assert_eq!(answer["inputTokens"], 30);
     assert_eq!(answer["outputTokens"], 1200);
     assert_eq!(answer["cacheReadTokens"], 90000);
@@ -140,13 +141,14 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["webFetchRequests"], 5);
     assert_eq!(answer["costMicroUsd"], 250_000);
     assert_eq!(answer["maxContext"], 61000);
+    assert_eq!(answer["peakTotalInputTokens"], 61000);
     // total input tokens の和は castlist が出す: 入力 30 ＋ cache 読み 90,000 ＋ cache 書き 0 ＋ 4,000。
     assert_eq!(answer["totalInputTokens"], 94030);
     assert_eq!(
         answer["buckets"],
         json!([
-            { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
-            { "bucket": 2, "turns": 2, "costMicroUsd": 200_000 },
+            { "bucket": 1, "turns": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "turns": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
         ])
     );
     assert_eq!(answer["clockSkew"], false);
@@ -191,7 +193,7 @@ async fn the_agent_of_a_subagent_turn_is_kept_and_big_numbers_survive() {
     assert_eq!(answer["webSearchRequests"], 0);
     assert_eq!(answer["webFetchRequests"], 6_000_000_000_i64);
     assert_eq!(answer["totalInputTokens"], 9_000_004_030_i64);
-    assert_eq!(answer["buckets"], body["buckets"]);
+    assert_eq!(answer["buckets"], with_new_names(body)["buckets"]);
     let listed = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(listed["usage"], json!([answer]), "{listed}");
 }
@@ -372,6 +374,82 @@ async fn the_hash_of_a_body_without_cost_parts_stays_as_before() {
     );
 }
 
+/// 本文に、新しい名（2.5.0 から）を前の名と同じ値で足す。
+fn with_new_names(mut body: Value) -> Value {
+    body["apiRequestCount"] = body["turns"].clone();
+    body["peakTotalInputTokens"] = body["maxContext"].clone();
+    for b in body["buckets"].as_array_mut().expect("buckets") {
+        b["apiRequestCount"] = b["turns"].clone();
+    }
+    body
+}
+
+/// 答えの行に、新しい名が前の名と同じ値で付いているかを見る。
+fn has_new_names(row: &Value) {
+    assert_eq!(row["apiRequestCount"], row["turns"], "{row}");
+    assert_eq!(row["peakTotalInputTokens"], row["maxContext"], "{row}");
+    for b in row["buckets"].as_array().expect("buckets") {
+        assert_eq!(b["apiRequestCount"], b["turns"], "{row}");
+    }
+}
+
+/// 新しい名（2.5.0 から）は任意で、前の名と同じ値。どちらで送っても本文の写しは前の名の物で、答えには両方が付く。
+#[tokio::test]
+async fn the_new_names_are_optional_and_share_the_hash_and_the_answer_has_both() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut old = usage(SE1, T1, T2);
+    old["sentAt"] = json!("2026-11-24T11:00:00Z");
+    let both = with_new_names(old.clone());
+    let first = created(&app, "u-1", &both).await;
+    has_new_names(&first);
+    assert_eq!(first["apiRequestCount"], 3);
+    assert_eq!(first["peakTotalInputTokens"], 61000);
+    // 写しは前の名だけの本文と同じ（2.4.0 までに受けた行の写しと同じ字）。
+    let hash: String = scalar(&app, "select body_hash from usage where id = 'u-1'").await;
+    assert_eq!(
+        hash,
+        "c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5"
+    );
+    // 前の名だけで送り直しても、同じ本文（200）。
+    let (status, again) = put(&app, "u-1", &old).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, first);
+    // 前の名だけで足した行にも、答えと ListUsage の行に新しい名が付く。
+    let mut other = usage(SE1, T1, T2);
+    other["turns"] = json!(4);
+    other["buckets"][1]["turns"] = json!(3);
+    has_new_names(&created(&app, "u-2", &other).await);
+    let (status, _, list) = app.get(&format!("/api/usage?{DAY}")).await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    let rows = list["usage"].as_array().expect("usage");
+    assert_eq!(rows.len(), 2, "{list}");
+    rows.iter().for_each(has_new_names);
+}
+
+/// 送られた新しい名が、前の名と違う値なら 400（どちらを信じるかを決めない）。
+#[tokio::test]
+async fn a_new_name_that_differs_from_the_old_name_is_400() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let both = with_new_names(usage(SE1, T1, T2));
+    let mut cases = Vec::new();
+    let mut body = both.clone();
+    body["apiRequestCount"] = json!(4);
+    cases.push((body, "apiRequestCount"));
+    let mut body = both.clone();
+    body["peakTotalInputTokens"] = json!(60999);
+    cases.push((body, "peakTotalInputTokens"));
+    let mut body = both.clone();
+    body["buckets"][0]["apiRequestCount"] = json!(2);
+    cases.push((body, "buckets[].apiRequestCount"));
+    for (n, (body, name)) in cases.into_iter().enumerate() {
+        let message = invalid(&app, &format!("u-{n}"), &body).await;
+        assert!(message.contains(name), "{name}: {message}");
+    }
+    assert_eq!(app.count("usage").await, 0);
+}
+
 /// 同じ id かは、by を引くより先に見る。
 #[tokio::test]
 async fn the_same_id_is_checked_before_by_is_resolved() {
@@ -474,7 +552,7 @@ async fn bodies_that_break_the_rules_of_a_row_are_400() {
     )
     .await;
     assert!(message.contains("fromAt"), "{message}");
-    // 回の数は 1 以上。
+    // API リクエストの数は 1 以上。
     invalid(
         &app,
         "v-turns-0",
@@ -951,7 +1029,7 @@ const COLUMNS: [&str; 28] = [
     "body_hash",
 ];
 
-/// 表の CHECK: 数（額の内訳も）は 0 以上（回の数は 1 以上）、段の並びは JSON の配列。
+/// 表の CHECK: 数（額の内訳も）は 0 以上（API リクエストの数は 1 以上）、段の並びは JSON の配列。
 #[tokio::test]
 async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_array() {
     let app = App::start().await;

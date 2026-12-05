@@ -158,5 +158,17 @@ pub fn ser_usage(
             ::aws_smithy_types::Number::NegInt((*var_10).into()),
         );
     }
+    if let Some(var_11) = &input.api_request_count {
+        object.key("apiRequestCount").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_11).into()),
+        );
+    }
+    if let Some(var_12) = &input.peak_total_input_tokens {
+        object.key("peakTotalInputTokens").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_12).into()),
+        );
+    }
     Ok(())
 }

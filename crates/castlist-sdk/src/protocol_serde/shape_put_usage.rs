@@ -305,6 +305,15 @@ pub(crate) fn de_put_usage(
                             .transpose()?,
                         );
                     }
+                    "apiRequestCount" => {
+                        builder = builder.set_api_request_count(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
+                    }
                     "buckets" => {
                         if let Some(v) =
                             crate::protocol_serde::shape_usage_buckets::de_usage_buckets(
@@ -480,6 +489,15 @@ pub(crate) fn de_put_usage(
                         {
                             builder = builder.set_output_tokens(v);
                         }
+                    }
+                    "peakTotalInputTokens" => {
+                        builder = builder.set_peak_total_input_tokens(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
                     }
                     "sentAt" => {
                         if let Some(v) =
