@@ -33,10 +33,10 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 ```sh
 container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
 sudo container system dns create box         # 無い機械でだけ
-container image pull ghcr.io/uraitakahito/castlist:v2.4.0
-container image inspect ghcr.io/uraitakahito/castlist:v2.4.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/castlist:v2.5.0
+container image inspect ghcr.io/uraitakahito/castlist:v2.5.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
-container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v2.4.0
+container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v2.5.0
 ```
 
 - domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
