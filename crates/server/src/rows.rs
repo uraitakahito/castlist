@@ -50,6 +50,7 @@ pub fn link(l: db::Link) -> Result<Link, String> {
 
 /// トークンの使用量の行を、答えの形にする（PutUsage の答えと、ListUsage の行で同じ形）。
 pub fn usage(u: db::Usage) -> Result<Usage, String> {
+    let total_input_tokens = total_input_tokens(&u)?;
     let broken = || format!("unreadable buckets of usage {}: {}", u.id, u.buckets);
     let buckets: serde_json::Value = serde_json::from_str(&u.buckets).map_err(|_| broken())?;
     let buckets = buckets
@@ -91,9 +92,23 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         cache_write5m_cost_micro_usd: u.cache_write_5m_cost_micro_usd,
         cache_write1h_cost_micro_usd: u.cache_write_1h_cost_micro_usd,
         max_context: u.max_context,
+        total_input_tokens: Some(total_input_tokens),
         buckets,
         clock_skew: u.clock_skew,
     })
+}
+
+/// 行の total input tokens の和: 入力・cache 読み・cache 書き（5 分・1 時間）の和（どれも 0 以上の数で、和は行の各 API
+/// リクエストの total input tokens の和と同じ）。i64 を越える和は、直せない行とする。
+fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
+    [
+        u.cache_read_tokens,
+        u.cache_write_5m_tokens,
+        u.cache_write_1h_tokens,
+    ]
+    .into_iter()
+    .try_fold(u.input_tokens, i64::checked_add)
+    .ok_or_else(|| format!("total input tokens of usage {} overflow", u.id))
 }
 
 /// トークンの使用量の行に出てきたアクターを、答えの形にする。

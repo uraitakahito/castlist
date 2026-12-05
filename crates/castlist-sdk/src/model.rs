@@ -2788,6 +2788,8 @@ pub struct Usage {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub total_input_tokens: ::std::option::Option<i64>,
 }
 impl Usage {
     /// 送り手の id。
@@ -2903,6 +2905,10 @@ impl Usage {
     #[allow(missing_docs)] // documentation missing in model
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
+    }
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
+        self.total_input_tokens
     }
 }
 impl Usage {
@@ -6351,6 +6357,7 @@ pub mod usage {
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -6488,6 +6495,11 @@ pub mod usage {
             self.clock_skew = Some(input);
             self
         }
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        pub fn total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.total_input_tokens = input;
+            self
+        }
         /// Consumes the builder and constructs a [`Usage`](crate::model::Usage).
         ///
         /// The builder fails to construct a [`Usage`](crate::model::Usage) if you do not provide a value for all non-`Option`al members.
@@ -6550,6 +6562,7 @@ pub mod usage {
                 clock_skew: self
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
+                total_input_tokens: self.total_input_tokens,
             })
         }
     }

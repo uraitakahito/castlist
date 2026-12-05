@@ -152,5 +152,11 @@ pub fn ser_usage(
     {
         object.key("clockSkew").boolean(input.clock_skew);
     }
+    if let Some(var_10) = &input.total_input_tokens {
+        object.key("totalInputTokens").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_10).into()),
+        );
+    }
     Ok(())
 }

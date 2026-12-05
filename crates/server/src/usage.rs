@@ -86,6 +86,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
         cache_write5m_cost_micro_usd: u.cache_write5m_cost_micro_usd,
         cache_write1h_cost_micro_usd: u.cache_write1h_cost_micro_usd,
         max_context: u.max_context,
+        total_input_tokens: u.total_input_tokens,
         buckets: u.buckets,
         sent_at: u.sent_at,
         received_at: u.received_at,

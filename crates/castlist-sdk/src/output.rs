@@ -723,7 +723,7 @@ impl GetTimelineOutput {
     }
 }
 
-/// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形）。
+/// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -784,6 +784,8 @@ pub struct PutUsageOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub total_input_tokens: ::std::option::Option<i64>,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -903,6 +905,10 @@ impl PutUsageOutput {
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
+        self.total_input_tokens
     }
 }
 impl PutUsageOutput {
@@ -2521,6 +2527,7 @@ pub mod put_usage_output {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -2663,6 +2670,11 @@ pub mod put_usage_output {
             self.status = Some(input);
             self
         }
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        pub fn total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.total_input_tokens = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
         ///
         /// The builder fails to construct a [`PutUsageOutput`](crate::output::PutUsageOutput) if you do not provide a value for all non-`Option`al members.
@@ -2726,6 +2738,7 @@ pub mod put_usage_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                total_input_tokens: self.total_input_tokens,
             })
         }
     }
