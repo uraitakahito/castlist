@@ -2,6 +2,18 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 2.5.0
+
+トークンの使用量の欄に、決めた呼び名の新しい名を、前の名と並べる版（t-m4kv。呼び名は t-mhus で「API リクエスト」「total input tokens」に決めた。前の名は 3.0.0 で外す）。
+
+- **API（足しただけ）**: PutUsage の入力の終わりと段（`UsageBucket`）の終わりに、任意の欄 `apiRequestCount`（`turns` と同じ値）・`peakTotalInputTokens`（`maxContext` と同じ値）・段の `apiRequestCount`（段の `turns` と同じ値）を足した。送るなら前の名と同じ値で、違えば 400（`usage-name-mismatch`）。前の名は今までどおり要る欄。答え（PutUsage の答え・ListUsage の行）にも同じ欄を任意の欄として足し、server はいつも付ける（前の版の答えを読む client を壊さないため。2.4.0 の `totalInputTokens` と同じ置き方）。
+- **本文の写し**: 新しい名は写しに入れない（前の名の鍵で組む）。どちらの名で送っても同じ写しで、前に受けた行の送り直しは 200 のまま。
+- **記録**: 新しい名が 1 つでも無い本文を受けたら、server の記録に 1 行出す（3.0.0 の前に、送り手がみな新しい名へ移ったかを見るため）。
+- **字**: 定義・api.md・db.md の「回」（model への 1 往復）を「API リクエスト」に、「文脈の長さ」を「total input tokens」に替えた（台帳 #985）。agent の欄の説明を「subagent の agent type」に、本体の回を main の API リクエストに替えた（t-6j58。#96）。
+- **読む側**: 替えなくてよい（restJson1 の読み手は知らない欄を読み飛ばす）。roster は 8802 を 2.5.0 に上げた後に、新しい名も送る版にする（roster の client は定義に無い欄を送らない）。hexascope と callboard は、その後に新しい名を読む版にする。
+- DB の移行の SQL は足していない（2.4.0 の volume でそのまま起き、2.4.0 の image へそのまま戻せる）。
+- **動かし方**: image の版を替えて起こし直す（[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 2.4.0
 
 トークンの使用量の行に、区間の total input tokens の和を足す版（t-g663。使用量を見る hexascope が、和と 1 API リクエストあたりの total input tokens を、値も計算も持たずに出せるようにする）。
