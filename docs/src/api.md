@@ -165,7 +165,9 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `buckets` | 文脈の長さの段ごとの数の並び（1〜41 個）。要素は `{bucket, turns, costMicroUsd}`。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の `costMicroUsd` と合う。違えば 400。並びは問わない（答えは `bucket` の順） |
 | `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ） |
 
-- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`turns`・トークンの数・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `turns` と `costMicroUsd`）を足し、`maxContext` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
+- **答えの行には `totalInputTokens` が付く**（2.4.0 から。送り手は送らない）: 区間の total input tokens の和（[用語集](glossary.md#total-input-tokens)）。castlist が `inputTokens` ＋ `cacheReadTokens` ＋ `cacheWrite5mTokens` ＋ `cacheWrite1hTokens` を出す（前に足した行にも付く）。`maxContext` は 1 つの API リクエストの最大、こちらは区間のリクエストの和なので、`turns` で割れば 1 リクエストあたりの total input tokens になる。読む側は、同じ時の行をまとめる時に足す。
+
+- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`turns`・トークンの数（`totalInputTokens` も）・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `turns` と `costMicroUsd`）を足し、`maxContext` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutSetting` の「最新と同じなら 200」は無い（数は、同じ中身でも別の行でありうる。同じかは、id と本文の写しだけで決める）。
 - 400: `by` のアクターを引けない・区間が同じ時の内でない・段の決まりを破る・額の内訳が一部だけ（訳に、無い欄の名）・額の内訳の和が `costMicroUsd` と合わない（どれも `ValidationException` で、訳は `message`）。負の数・`turns` が 0・`bucket` が 0〜40 の外・要る欄が無い、は生成した層の 400（欄の path と訳）。区間と段と額の内訳の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。
 

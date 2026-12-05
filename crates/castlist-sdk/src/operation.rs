@@ -4062,6 +4062,7 @@ mod put_usage_test {
                             web_fetch_requests: 0,
                             cost_micro_usd: 0,
                             max_context: 0,
+                            total_input_tokens: 0,
                             buckets: vec![].try_into().expect("this is only used in tests"),
                             sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -4121,6 +4122,7 @@ mod put_usage_test {
             cache_write5m_cost_micro_usd: ::std::option::Option::Some(0),
             cache_write1h_cost_micro_usd: ::std::option::Option::Some(174850),
             max_context: 61000,
+            total_input_tokens: 94030,
             buckets: vec![
                 crate::model::UsageBucket {
                     bucket: 1,
@@ -4160,7 +4162,7 @@ mod put_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"maxContext\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -4188,6 +4190,7 @@ mod put_usage_test {
             web_fetch_requests: 6000000000,
             cost_micro_usd: 0,
             max_context: 1000000,
+            total_input_tokens: 9000000000,
             buckets: vec![crate::model::UsageBucket {
                 bucket: 40,
                 turns: 1,
@@ -4224,7 +4227,7 @@ mod put_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"turns\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"maxContext\":1000000,\"buckets\":[{\"bucket\":40,\"turns\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"turns\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"maxContext\":1000000,\"totalInputTokens\":9000000000,\"buckets\":[{\"bucket\":40,\"turns\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -4427,6 +4430,7 @@ mod list_usage_test {
                 web_fetch_requests: 5,
                 cost_micro_usd: 250000,
                 max_context: 61000,
+                total_input_tokens: 94030,
                 buckets: vec![
                     crate::model::UsageBucket {
                         bucket: 1,
@@ -4481,7 +4485,7 @@ mod list_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"maxContext\":61000,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"turns\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"maxContext\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"turns\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"turns\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 

@@ -774,6 +774,8 @@ pub struct PutUsageOutput {
     pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
     /// 区間の内でいちばん長い文脈（トークン）。同じ時の行をまとめる時は、大きい方を取る。
     pub max_context: i64,
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+    pub total_input_tokens: i64,
     /// 文脈の長さの段ごとの数（`bucket` の順）。
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 時刻（RFC 3339）。
@@ -882,6 +884,10 @@ impl PutUsageOutput {
     /// 区間の内でいちばん長い文脈（トークン）。同じ時の行をまとめる時は、大きい方を取る。
     pub fn max_context(&self) -> i64 {
         self.max_context
+    }
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+    pub fn total_input_tokens(&self) -> i64 {
+        self.total_input_tokens
     }
     /// 文脈の長さの段ごとの数（`bucket` の順）。
     pub fn buckets(&self) -> &[crate::model::UsageBucket] {
@@ -2443,6 +2449,8 @@ pub mod put_usage_output {
         MissingCostMicroUsd,
         /// `max_context` was not provided but it is required when building `PutUsageOutput`.
         MissingMaxContext,
+        /// `total_input_tokens` was not provided but it is required when building `PutUsageOutput`.
+        MissingTotalInputTokens,
         /// `buckets` was not provided but it is required when building `PutUsageOutput`.
         MissingBuckets,
         /// `sent_at` was not provided but it is required when building `PutUsageOutput`.
@@ -2474,6 +2482,7 @@ pub mod put_usage_output {
                 ConstraintViolation::MissingWebFetchRequests => write!(f, "`web_fetch_requests` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingMaxContext => write!(f, "`max_context` was not provided but it is required when building `PutUsageOutput`"),
+                ConstraintViolation::MissingTotalInputTokens => write!(f, "`total_input_tokens` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutUsageOutput`"),
@@ -2516,6 +2525,7 @@ pub mod put_usage_output {
         pub(crate) cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) max_context: ::std::option::Option<i64>,
+        pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -2638,6 +2648,11 @@ pub mod put_usage_output {
             self.max_context = Some(input);
             self
         }
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+        pub fn total_input_tokens(mut self, input: i64) -> Self {
+            self.total_input_tokens = Some(input);
+            self
+        }
         /// 文脈の長さの段ごとの数（`bucket` の順）。
         pub fn buckets(mut self, input: ::std::vec::Vec<crate::model::UsageBucket>) -> Self {
             self.buckets = Some(input);
@@ -2717,6 +2732,9 @@ pub mod put_usage_output {
                 max_context: self
                     .max_context
                     .ok_or(ConstraintViolation::MissingMaxContext)?,
+                total_input_tokens: self
+                    .total_input_tokens
+                    .ok_or(ConstraintViolation::MissingTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 received_at: self

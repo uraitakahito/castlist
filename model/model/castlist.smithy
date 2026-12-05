@@ -2011,7 +2011,7 @@ operation PutSetting {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"maxContext":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-1"
@@ -2036,6 +2036,7 @@ operation PutSetting {
             cacheWrite5mCostMicroUsd: 0
             cacheWrite1hCostMicroUsd: 174850
             maxContext: 61000
+            totalInputTokens: 94030
             buckets: [
                 { bucket: 1, turns: 1, costMicroUsd: 50000 }
                 { bucket: 2, turns: 2, costMicroUsd: 200000 }
@@ -2053,7 +2054,7 @@ operation PutSetting {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","turns":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"maxContext":1000000,"buckets":[{"bucket":40,"turns":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","turns":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"maxContext":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"turns":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-2"
@@ -2074,6 +2075,7 @@ operation PutSetting {
             webFetchRequests: 6000000000
             costMicroUsd: 0
             maxContext: 1000000
+            totalInputTokens: 9000000000
             buckets: [
                 { bucket: 40, turns: 1, costMicroUsd: 0 }
             ]
@@ -2243,7 +2245,7 @@ operation PutUsage {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"maxContext":61000,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","turns":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"maxContext":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"turns":1,"costMicroUsd":50000},{"bucket":2,"turns":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795521600
@@ -2266,6 +2268,7 @@ operation PutUsage {
                     webFetchRequests: 5
                     costMicroUsd: 250000
                     maxContext: 61000
+                    totalInputTokens: 94030
                     buckets: [
                         { bucket: 1, turns: 1, costMicroUsd: 50000 }
                         { bucket: 2, turns: 2, costMicroUsd: 200000 }
@@ -2463,6 +2466,12 @@ structure UsageFields {
     /// 区間の内でいちばん長い文脈（トークン）。同じ時の行をまとめる時は、大きい方を取る。
     @required
     maxContext: Amount
+
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋
+    /// cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
+    /// `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
+    @required
+    totalInputTokens: Amount
 
     /// 文脈の長さの段ごとの数（`bucket` の順）。
     @required

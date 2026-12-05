@@ -140,6 +140,8 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["webFetchRequests"], 5);
     assert_eq!(answer["costMicroUsd"], 250_000);
     assert_eq!(answer["maxContext"], 61000);
+    // total input tokens の和は castlist が出す: 入力 30 ＋ cache 読み 90,000 ＋ cache 書き 0 ＋ 4,000。
+    assert_eq!(answer["totalInputTokens"], 94030);
     assert_eq!(
         answer["buckets"],
         json!([
@@ -188,6 +190,7 @@ async fn the_agent_of_a_subagent_turn_is_kept_and_big_numbers_survive() {
     assert_eq!(answer["costMicroUsd"], 5_000_000_000_i64);
     assert_eq!(answer["webSearchRequests"], 0);
     assert_eq!(answer["webFetchRequests"], 6_000_000_000_i64);
+    assert_eq!(answer["totalInputTokens"], 9_000_004_030_i64);
     assert_eq!(answer["buckets"], body["buckets"]);
     let listed = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(listed["usage"], json!([answer]), "{listed}");

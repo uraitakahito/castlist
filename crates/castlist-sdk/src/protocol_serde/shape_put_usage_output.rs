@@ -145,6 +145,12 @@ pub fn ser_put_usage_output_output(
         )?;
     }
     {
+        object.key("totalInputTokens").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((input.total_input_tokens).into()),
+        );
+    }
+    {
         object.key("turns").number(
             #[allow(clippy::useless_conversion)]
             ::aws_smithy_types::Number::NegInt((input.turns).into()),
