@@ -94,6 +94,10 @@ castlist の API とデータに出る語の意味。
 <figcaption>図: プロンプト 1 つの流れ。各リクエストの下の字は、レスポンスのメッセージの中身。Claude Code はメッセージの命令のとおりに file を読み・書き換え、その結果を添えて次のリクエストを送る。送るたびに 1 つ。メッセージ 1 つが記録で何行かに分かれても、1 つと数える</figcaption>
 </figure>
 
+<a id="手伝いの種類"></a>
+
+{{#include glossary/castlist.agent-type.md}}
+
 {{#include glossary/castlist.context-window.md}}
 
 <figure id="fig-window" style="margin-left:0;margin-right:0">
