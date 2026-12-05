@@ -1,4 +1,4 @@
-{"version": "v1", "dir": "docs/src/glossary", "terms": [
+{"version": "v2", "dir": "docs/src/glossary", "terms": [
   "castlist.total-input-tokens",
   "castlist.api-request",
   "castlist.context-window",
