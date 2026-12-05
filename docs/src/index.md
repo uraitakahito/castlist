@@ -7,7 +7,7 @@ AI と人の「アクター」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v2.3.1 を出した（image は `ghcr.io/uraitakahito/castlist:v2.3.1`。commit で disk に書き切るのを待たず、1 秒ごとに書き切るようにして、同時に来る書き込みが遅い disk で 503「混んでいる」になるのを直した版。API・DB の移行は 2.3.0 と同じ）。**2.0.0 から、castlist は画面を持たない。**アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v2.4.0 を出した（image は `ghcr.io/uraitakahito/castlist:v2.4.0`。トークンの使用量の行に、区間の total input tokens の和 `totalInputTokens` を足した版。足しただけで、前の欄と DB は 2.3.1 と同じ）。**2.0.0 から、castlist は画面を持たない。**アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 
