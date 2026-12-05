@@ -4062,7 +4062,6 @@ mod put_usage_test {
                             web_fetch_requests: 0,
                             cost_micro_usd: 0,
                             max_context: 0,
-                            total_input_tokens: 0,
                             buckets: vec![].try_into().expect("this is only used in tests"),
                             sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -4076,6 +4075,7 @@ mod put_usage_test {
                             cache_read_cost_micro_usd: ::std::option::Option::None,
                             cache_write5m_cost_micro_usd: ::std::option::Option::None,
                             cache_write1h_cost_micro_usd: ::std::option::Option::None,
+                            total_input_tokens: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -4122,7 +4122,7 @@ mod put_usage_test {
             cache_write5m_cost_micro_usd: ::std::option::Option::Some(0),
             cache_write1h_cost_micro_usd: ::std::option::Option::Some(174850),
             max_context: 61000,
-            total_input_tokens: 94030,
+            total_input_tokens: ::std::option::Option::Some(94030),
             buckets: vec![
                 crate::model::UsageBucket {
                     bucket: 1,
@@ -4190,7 +4190,7 @@ mod put_usage_test {
             web_fetch_requests: 6000000000,
             cost_micro_usd: 0,
             max_context: 1000000,
-            total_input_tokens: 9000000000,
+            total_input_tokens: ::std::option::Option::Some(9000000000),
             buckets: vec![crate::model::UsageBucket {
                 bucket: 40,
                 turns: 1,
@@ -4430,7 +4430,7 @@ mod list_usage_test {
                 web_fetch_requests: 5,
                 cost_micro_usd: 250000,
                 max_context: 61000,
-                total_input_tokens: 94030,
+                total_input_tokens: ::std::option::Option::Some(94030),
                 buckets: vec![
                     crate::model::UsageBucket {
                         bucket: 1,

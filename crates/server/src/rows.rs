@@ -92,7 +92,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         cache_write5m_cost_micro_usd: u.cache_write_5m_cost_micro_usd,
         cache_write1h_cost_micro_usd: u.cache_write_1h_cost_micro_usd,
         max_context: u.max_context,
-        total_input_tokens,
+        total_input_tokens: Some(total_input_tokens),
         buckets,
         clock_skew: u.clock_skew,
     })

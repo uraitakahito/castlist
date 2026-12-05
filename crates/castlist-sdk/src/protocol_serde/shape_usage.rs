@@ -126,12 +126,6 @@ pub fn ser_usage(
         );
     }
     {
-        object.key("totalInputTokens").number(
-            #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((input.total_input_tokens).into()),
-        );
-    }
-    {
         let mut array_7 = object.key("buckets").start_array();
         for item_8 in &input.buckets {
             {
@@ -157,6 +151,12 @@ pub fn ser_usage(
     }
     {
         object.key("clockSkew").boolean(input.clock_skew);
+    }
+    if let Some(var_10) = &input.total_input_tokens {
+        object.key("totalInputTokens").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_10).into()),
+        );
     }
     Ok(())
 }

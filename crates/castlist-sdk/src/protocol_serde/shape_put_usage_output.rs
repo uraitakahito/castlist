@@ -144,10 +144,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    {
+    if let Some(var_10) = &input.total_input_tokens {
         object.key("totalInputTokens").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((input.total_input_tokens).into()),
+            ::aws_smithy_types::Number::NegInt((*var_10).into()),
         );
     }
     {

@@ -723,7 +723,7 @@ impl GetTimelineOutput {
     }
 }
 
-/// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形）。
+/// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -774,8 +774,6 @@ pub struct PutUsageOutput {
     pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
     /// 区間の内でいちばん長い文脈（トークン）。同じ時の行をまとめる時は、大きい方を取る。
     pub max_context: i64,
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
-    pub total_input_tokens: i64,
     /// 文脈の長さの段ごとの数（`bucket` の順）。
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 時刻（RFC 3339）。
@@ -786,6 +784,8 @@ pub struct PutUsageOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub total_input_tokens: ::std::option::Option<i64>,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -885,10 +885,6 @@ impl PutUsageOutput {
     pub fn max_context(&self) -> i64 {
         self.max_context
     }
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
-    pub fn total_input_tokens(&self) -> i64 {
-        self.total_input_tokens
-    }
     /// 文脈の長さの段ごとの数（`bucket` の順）。
     pub fn buckets(&self) -> &[crate::model::UsageBucket] {
         use std::ops::Deref;
@@ -909,6 +905,10 @@ impl PutUsageOutput {
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
+        self.total_input_tokens
     }
 }
 impl PutUsageOutput {
@@ -2449,8 +2449,6 @@ pub mod put_usage_output {
         MissingCostMicroUsd,
         /// `max_context` was not provided but it is required when building `PutUsageOutput`.
         MissingMaxContext,
-        /// `total_input_tokens` was not provided but it is required when building `PutUsageOutput`.
-        MissingTotalInputTokens,
         /// `buckets` was not provided but it is required when building `PutUsageOutput`.
         MissingBuckets,
         /// `sent_at` was not provided but it is required when building `PutUsageOutput`.
@@ -2482,7 +2480,6 @@ pub mod put_usage_output {
                 ConstraintViolation::MissingWebFetchRequests => write!(f, "`web_fetch_requests` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingMaxContext => write!(f, "`max_context` was not provided but it is required when building `PutUsageOutput`"),
-                ConstraintViolation::MissingTotalInputTokens => write!(f, "`total_input_tokens` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutUsageOutput`"),
@@ -2525,12 +2522,12 @@ pub mod put_usage_output {
         pub(crate) cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) max_context: ::std::option::Option<i64>,
-        pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -2648,11 +2645,6 @@ pub mod put_usage_output {
             self.max_context = Some(input);
             self
         }
-        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
-        pub fn total_input_tokens(mut self, input: i64) -> Self {
-            self.total_input_tokens = Some(input);
-            self
-        }
         /// 文脈の長さの段ごとの数（`bucket` の順）。
         pub fn buckets(mut self, input: ::std::vec::Vec<crate::model::UsageBucket>) -> Self {
             self.buckets = Some(input);
@@ -2676,6 +2668,11 @@ pub mod put_usage_output {
         /// 新しく足せば 201、同じ id で同じ本文なら 200。
         pub fn status(mut self, input: i32) -> Self {
             self.status = Some(input);
+            self
+        }
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        pub fn total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.total_input_tokens = input;
             self
         }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
@@ -2732,9 +2729,6 @@ pub mod put_usage_output {
                 max_context: self
                     .max_context
                     .ok_or(ConstraintViolation::MissingMaxContext)?,
-                total_input_tokens: self
-                    .total_input_tokens
-                    .ok_or(ConstraintViolation::MissingTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 received_at: self
@@ -2744,6 +2738,7 @@ pub mod put_usage_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                total_input_tokens: self.total_input_tokens,
             })
         }
     }
