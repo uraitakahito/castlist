@@ -3,12 +3,13 @@
 castlist の API とデータに出る語の意味。
 
 <a id="文脈の長さ"></a>
+<a id="context-length"></a>
 
-## 文脈の長さ {#context-length}
+## total input tokens {#total-input-tokens}
 
-1 つの [API リクエスト](#api-request)で、席（Claude Code）が model に送った（model が読んだ）トークンの数。英語は context length。
+1 つの [API リクエスト](#api-request)で、席（Claude Code）が model に送った（model が読んだ）トークンの数。日本語の文でも訳さずに total input tokens と書く（Anthropic の語。prompt caching の文書の `total_input_tokens = cache_read_input_tokens + cache_creation_input_tokens + input_tokens` と、Claude Code の statusline の欄 `context_window.total_input_tokens` と同じ物）。前の名は「文脈の長さ」（英語 context length）。業界の context length はふつう model の上限（下の [context window](#context-window)）を指すので、名を替えた。
 
-- **足す物**: [入力](#input-tokens) ＋ [cache 読み](#cache-read) ＋ [cache 書き](#cache-write)（5 分と 1 時間の両方）。下の図のとおり、3 つは 1 つのリクエストで送った会話の分かれ目で、3 つの和が送った物の全部になる。そのリクエストの[出力](#output-tokens)は入らない（出力は次のリクエストで会話に足され、次のリクエストの文脈に入る）。
+- **足す物**: [入力](#input-tokens) ＋ [cache 読み](#cache-read) ＋ [cache 書き](#cache-write)（5 分と 1 時間の両方）。下の図のとおり、3 つは 1 つのリクエストで送った会話の分かれ目で、3 つの和が送った物の全部になる。そのリクエストの[出力](#output-tokens)は入らない（出力は次のリクエストで会話に足され、次のリクエストの total input tokens に入る）。
 
 <figure id="fig-call">
 <svg viewBox="0 0 760 252" width="100%" role="img" aria-label="1 つの API リクエストで席が送る会話の内訳（cache 読み・cache 書き・入力）と、レスポンスで返る出力" style="max-width:760px">
@@ -27,12 +28,12 @@ castlist の API とデータに出る語の意味。
 <text x="450" y="102" font-size="12">3,000</text>
 <text x="640" y="102" font-size="12">2</text>
 <path d="M10,112 L10,120 L700,120 L700,112" fill="none" stroke="var(--fg)" stroke-opacity="0.6" stroke-width="1.5"/>
-<text x="355" y="140" text-anchor="middle">3 つの和 ＝ 文脈の長さ（例: 76,002。幅は数に比べていない）</text>
+<text x="355" y="140" text-anchor="middle">3 つの和 ＝ total input tokens（例: 76,002。幅は数に比べていない）</text>
 <line x1="705" y1="58" x2="738" y2="58" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-call-arrow)"/>
 <text x="745" y="50" text-anchor="end" font-size="12">model</text>
 <rect x="450" y="168" width="190" height="44" fill="none" stroke="var(--fg)" stroke-width="2" stroke-dasharray="5 3"/>
 <text x="545" y="188" text-anchor="middle">出力（レスポンスで返る分）</text>
-<text x="545" y="205" text-anchor="middle" font-size="12">文脈には入らない</text>
+<text x="545" y="205" text-anchor="middle" font-size="12">total input tokens には入らない</text>
 <line x1="730" y1="66" x2="645" y2="182" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-call-arrow)"/>
 <text x="10" y="186" font-size="12">次のリクエストでは、このリクエストの</text>
 <text x="10" y="204" font-size="12">cache 読みと cache 書き（≒ 76,000）が</text>
@@ -43,16 +44,16 @@ castlist の API とデータに出る語の意味。
 <figcaption>図: 1 つの API リクエストで送る物と返る物。席は会話をみな送り直す。model の側は、cache にある分を安く読み（cache 読み）、新しい分を cache に入れ（cache 書き）、残りのわずかな分をそのまま読む（入力）。レスポンスで返す分が出力</figcaption>
 </figure>
 
-- **1 つのリクエストの値**: model は前のリクエストの中身を覚えていないので、席（Claude Code）はリクエストを送るたびに、それまでの会話をみな添えて送る。だから会話が進むほど、1 つのリクエストの文脈は伸びていく（会話をまとめ直すと縮む）。文脈の長さは、そのうちの 1 つのリクエストの量で、いくつかのリクエストの和ではない。
-- **行では最大を取る**: トークンの使用量の 1 行（[`PutUsage`](api.md#putusage-トークンの使用量)）は、いくつかのリクエストのまとめ（castlist が受けるのは、同じ UTC の時の内のリクエスト。roster は、時計の 10 分の枠（UTC）ごとに 1 行にまとめる）。まとめる時、トークンの数・額・リクエストの数（`turns`）は足すが、文脈の長さだけは足さず、いちばん長かった 1 つのリクエストの値を取る。同じアクター・同じ時・同じ種類の行が 2 つ以上ある時も、読む側は大きい方を取る。
-- **金額とは、じかには比べられない**: 金額はリクエストごとの額の和で、リクエストの額は種類ごとのトークンの数 × 単価で決まる（cache 読みは安く、出力は高い）。文脈の長さは 1 つのリクエストの最大でしかないので、リクエストの数や種類の割合が違えば、同じ文脈の長さでも金額は大きく違う。
+- **1 つのリクエストの値**: model は前のリクエストの中身を覚えていないので、席（Claude Code）はリクエストを送るたびに、それまでの会話をみな添えて送る。だから会話が進むほど、1 つのリクエストの total input tokens は伸びていく（会話をまとめ直すと縮む）。total input tokens は、そのうちの 1 つのリクエストの量で、いくつかのリクエストの和ではない。
+- **行では最大を取る**: トークンの使用量の 1 行（[`PutUsage`](api.md#putusage-トークンの使用量)）は、いくつかのリクエストのまとめ（castlist が受けるのは、同じ UTC の時の内のリクエスト。roster は、時計の 10 分の枠（UTC）ごとに 1 行にまとめる）。まとめる時、トークンの数・額・リクエストの数（`turns`）は足すが、total input tokens だけは足さず、いちばん大きかった 1 つのリクエストの値を取る（画面や表では「最大の total input tokens」と書く。英語 Max total input tokens）。同じアクター・同じ時・同じ種類の行が 2 つ以上ある時も、読む側は大きい方を取る。
+- **金額とは、じかには比べられない**: 金額はリクエストごとの額の和で、リクエストの額は種類ごとのトークンの数 × 単価で決まる（cache 読みは安く、出力は高い）。最大の total input tokens は 1 つのリクエストの値でしかないので、リクエストの数や種類の割合が違えば、同じ最大の total input tokens でも金額は大きく違う。
 
 | どこ | 名 |
 |---|---|
-| API（`PutUsage`・`ListUsage` の行） | `maxContext` |
+| API（`PutUsage`・`ListUsage` の行） | `maxContext`（行の中の最大。欄の名は前のまま） |
 | DB（表 `usage`） | `max_context` |
-| API・DB の段ごとの数 | `buckets`（文脈の長さを 25,000 トークンの幅で段に分け、段ごとの [API リクエスト](#api-request)の数と額を数えた物） |
-| [hexascope](https://uraitakahito.github.io/hexascope/) の画面 | 欄「文脈の長さ」（英語 Context length。この値を出す） |
+| API・DB の段ごとの数 | `buckets`（total input tokens を 25,000 トークンの幅で段に分け、段ごとの [API リクエスト](#api-request)の数と額を数えた物） |
+| [hexascope](https://uraitakahito.github.io/hexascope/) の画面 | 欄「文脈の長さ」（英語 Context length。この値を出す。画面の字は別に「最大の total input tokens」へ直す） |
 
 数えるのは送り手で、castlist は受けた値をそのまま残す（roster は、Claude Code の会話の記録から、1 つのリクエストごとに入力 ＋ cache 読み ＋ cache 書き（5 分・1 時間）を足して数える）。記録にメッセージとして残らないリクエストは数えない（下の「[API リクエスト](#api-request)」の「数えるのは、記録にメッセージとして残った物」）。
 
@@ -62,12 +63,12 @@ castlist の API とデータに出る語の意味。
 
 ## API リクエスト {#api-request}
 
-席（Claude Code）が Anthropic の API（model を動かすサーバーの窓口）へリクエストを 1 つ送り、model からレスポンスを 1 つ受け取ること。英語は API request で、略して「リクエスト」と書く。前の名は「回」（「model の呼び出し 1 つ」「答え 1 つ」とも書いた）。castlist の数（トークン・額・文脈の長さ）は、みなリクエストごとに数えて、行にまとめる。API の `turns` は、行にまとめた API リクエストの数（名は前のまま）。
+席（Claude Code）が Anthropic の API（model を動かすサーバーの窓口）へリクエストを 1 つ送り、model からレスポンスを 1 つ受け取ること。英語は API request で、略して「リクエスト」と書く。前の名は「回」（「model の呼び出し 1 つ」「答え 1 つ」とも書いた）。castlist の数（トークン・額・total input tokens）は、みなリクエストごとに数えて、行にまとめる。API の `turns` は、行にまとめた API リクエストの数（名は前のまま）。
 
 - **リクエストで送る物**: 決まり（system。Claude Code と skill の指示）・使える道具（命令）の一覧・それまでの会話のすべて（[プロンプト](#prompt)・前のレスポンス・命令の結果を、頭から）・設定（model の名・レスポンスの長さの上限・考える量など）。
 - **レスポンスで返る物**: メッセージ 1 つ（考え・人への字・命令の頼みのどれか、またはいくつか）と、使ったトークンの数。命令を動かすのは席で、model は命令を頼むだけ。席は頼まれた命令を動かし、結果を会話に足して次のリクエストを送る。
 - **プロンプト 1 つは、API リクエスト 1 つではない**: 席は、人の頼み（プロンプト）1 つを片付ける間に、リクエストを何度も送る。メッセージが「この file を読む」「この命令を動かす」なら、席はそれを動かし、結果を会話に足してまた送る。メッセージが命令の無い字だけになるまでくり返すので、プロンプト 1 つでリクエストが数十になることもある（下の図）。
-- **手伝いのリクエストも数える**: 席が起こした手伝い（subagent）が送ったリクエストも、1 つずつ数える（行は手伝いの種類 `agent` で分かれる）。ふつうの手伝いは席の会話を受け継がず、任された仕事の字から自分の会話を始めるので、手伝いのリクエストの文脈は席のものより短いことが多い（fork で起こした手伝い（種類 `fork`）は席の会話を受け継ぐので、初めから席と同じほど長い）。
+- **手伝いのリクエストも数える**: 席が起こした手伝い（subagent）が送ったリクエストも、1 つずつ数える（行は手伝いの種類 `agent` で分かれる）。ふつうの手伝いは席の会話を受け継がず、任された仕事の字から自分の会話を始めるので、手伝いのリクエストの total input tokens は席のものより小さいことが多い（fork で起こした手伝い（種類 `fork`）は席の会話を受け継ぐので、初めから席と同じほど長い）。
 - **記録の行の数ではない**: メッセージ 1 つは、Claude Code の会話の記録の中で、考え・人への字・命令ごとに何行かに分かれる。roster はメッセージの id（`message.id`）で 1 つにして、1 つのリクエストと数える。命令の結果の行（`user` の行）や、そのほかの行は数えない。
 - **数えるのは、記録にメッセージとして残った物**: roster が見るのは会話の記録だけなので、記録にメッセージとして残らないリクエストは数えない。Claude Code が裏で送るリクエスト（会話の題を付けるなど）はレスポンスが返っても記録に残らないので、その分のトークンと額は入らない。Claude Code が中で出し直した、落ちたリクエストも記録に残らず、数えない。
 - **`turns` の名**: 英語の turn は、文書によって人の頼み 1 つ・API リクエスト 1 つ・会話の 1 発言のどれも指すので、castlist の字では使わない。API と DB の欄の名だけ、前のまま `turns` を残す。
@@ -120,11 +121,20 @@ castlist の API とデータに出る語の意味。
 <figcaption>図: プロンプト 1 つの流れ。各リクエストの下の字は、レスポンスのメッセージの中身。席はメッセージの命令のとおりに file を読み・書き換え、その結果を添えて次のリクエストを送る。送るたびに 1 つ。メッセージ 1 つが記録で何行かに分かれても、1 つと数える</figcaption>
 </figure>
 
+## context window {#context-window}
+
+model が 1 つのリクエストで受けられるトークンの上限（例: Claude Opus 5.5 は 1,000,000）。日本語の文でも訳さずに context window と書く。[total input tokens](#total-input-tokens) が上限を超えるリクエストは、API が断る。cache 読み・cache 書きの分も上限に数える（Anthropic: "Cached prompt prefixes still occupy the context window"）。castlist はこの上限を数えない（行に入るのは、送った量の total input tokens だけ）。業界の context length・maximum context length は、ふつうこの上限を指す。
+
 <a id="入力"></a>
 
 ## 入力 {#input-tokens}
 
-[図](#fig-call)のいちばん右の分。1 つの [API リクエスト](#api-request)で、席（Claude Code）が model（Anthropic の API）に送った会話のうち、cache を使わなかった分（cache から読まず、cache にも入れなかった分）のトークン。Claude Code では会話のいちばん後ろの数トークンで、送った量のほとんどは [cache 読み](#cache-read) と [cache 書き](#cache-write) になる。ふつうの言葉の「入力」（送った物の全部）より狭い。送った物の全部は[文脈の長さ](#context-length)（入力 ＋ cache 読み ＋ cache 書き）。API の `inputTokens`。
+[図](#fig-call)のいちばん右の分。1 つの [API リクエスト](#api-request)で、席（Claude Code）が model（Anthropic の API）に送った会話のうち、cache を使わなかった分（cache から読まず、cache にも入れなかった分）のトークン。Claude Code では会話のいちばん後ろの数トークンで、送った量のほとんどは [cache 読み](#cache-read) と [cache 書き](#cache-write) になる。ふつうの言葉の「入力」（送った物の全部）より狭い。送った物の全部は [total input tokens](#total-input-tokens)（入力 ＋ cache 読み ＋ cache 書き）。API の `inputTokens`。
+
+| 語 | 中身 | cache の分 | 同じ物 |
+|---|---|---|---|
+| 入力 | cache を使わない分（数トークン） | 含まない | Anthropic の usage の `input_tokens`・castlist の `inputTokens` |
+| total input tokens | 入力 ＋ cache 読み ＋ cache 書き（送った物の全部） | 含む | Anthropic の `total_input_tokens`。OpenAI の `prompt_tokens`・`input_tokens` と OpenTelemetry の `gen_ai.usage.input_tokens` も cache を含むので、こちらに近い |
 
 <a id="cache-読み"></a>
 
@@ -142,4 +152,4 @@ castlist の API とデータに出る語の意味。
 
 ## 出力 {#output-tokens}
 
-[図](#fig-call)の下の分。1 つの API リクエストで、model が書いてレスポンスで返したトークン（考え・人への字・席に頼む命令）。考えの分も入る（考えの字は、会話の記録に残らないことがある）。単価がいちばん高い。文脈の長さには入らない（ふつうは次のリクエストで会話に足され、次のリクエストの cache 書きになる）。API の `outputTokens`。
+[図](#fig-call)の下の分。1 つの API リクエストで、model が書いてレスポンスで返したトークン（考え・人への字・席に頼む命令）。考えの分も入る（考えの字は、会話の記録に残らないことがある）。単価がいちばん高い。total input tokens には入らない（ふつうは次のリクエストで会話に足され、次のリクエストの cache 書きになる）。API の `outputTokens`。
