@@ -1,0 +1,9 @@
+{"version": "v1", "dir": "docs/src/glossary", "terms": [
+  "castlist.total-input-tokens",
+  "castlist.api-request",
+  "castlist.context-window",
+  "castlist.input-tokens",
+  "castlist.cache-read",
+  "castlist.cache-write",
+  "castlist.output-tokens"
+]}

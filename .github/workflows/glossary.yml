@@ -1,0 +1,20 @@
+name: glossary
+
+# 用語集の断片（docs/src/glossary/*.md）が、glossary の版（docs/glossary.json の version）の物のままかを見る。
+# 断片を手で直していないか・一覧の項がみな引いてあるか。新しい版があれば警告を出す（落とさない）。
+# 断片を直すのは正本の OpenMetadata で、glossary の repo が書き出して版を出し、ここで引き直す（docs の「開発」の「用語集」）。
+# path で絞らない: main を守る ruleset の必須の check にした時、docs を触らない PR で結果が出なくなる。
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  glossary:
+    uses: uraitakahito/glossary/.github/workflows/check-fragments.yml@4c616c8bbffb7b604c84e8fde2304e526f640c24 # v1（版を上げる時は docs/glossary.json の version と一緒に替える。SHA で固定するのは、この workflow の file だけ。検査の script と断片は、呼んだ workflow が docs/glossary.json の version の tag で取る）
+    with:
+      list: docs/glossary.json
