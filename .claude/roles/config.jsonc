@@ -42,6 +42,10 @@
         "run": ["ci/check-glossary-figures.sh"],
       },
       {
+        "name": "test-check-glossary-figures",
+        "run": ["ci/test-check-glossary-figures.sh"],
+      },
+      {
         "name": "docs-build",
         "run": ["mdbook", "build", "docs"],
       },

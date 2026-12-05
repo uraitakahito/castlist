@@ -48,8 +48,8 @@ jobs:
       - run: ci/test-check-docs-version.sh
       # 用語集の項ごとの小さな図（docs/src/figures/call-mini.svg）が、1 回の内訳の図（fig-call）とずれていないか（t-mhus）。
       - run: ci/check-glossary-figures.sh
-      # 見張りが、分の欠け・無い分・include の抜けを本当に当てるか（当てなければ落とす）。
-      - run: "! ci/check-glossary-figures.sh ci/testdata/bad-glossary-figures.md"
+      # 見張りが、分の足し・名の替え・selector の打ち違い・置く項の取り違え・include の抜けを、決まった NG の行で当てるか。
+      - run: ci/test-check-glossary-figures.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
