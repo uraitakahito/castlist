@@ -2740,7 +2740,7 @@ pub struct Usage {
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
-    /// 手伝い（subagent）の種類の名。本体の回なら無い。
+    /// subagent の agent type。main の回なら無い。
     pub agent: ::std::option::Option<::std::string::String>,
     /// 値: 空でなく、制御文字（Unicode の Cc）の無い、256 字までの字。
     pub speed: ::std::string::String,
@@ -2807,7 +2807,7 @@ impl Usage {
         use std::ops::Deref;
         self.model.deref()
     }
-    /// 手伝い（subagent）の種類の名。本体の回なら無い。
+    /// subagent の agent type。main の回なら無い。
     pub fn agent(&self) -> ::std::option::Option<&str> {
         self.agent.as_deref()
     }
@@ -6375,7 +6375,7 @@ pub mod usage {
             self.model = Some(input);
             self
         }
-        /// 手伝い（subagent）の種類の名。本体の回なら無い。
+        /// subagent の agent type。main の回なら無い。
         pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.agent = input;
             self

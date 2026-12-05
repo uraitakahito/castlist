@@ -15,7 +15,7 @@ const T2: &str = "2026-11-24T10:55:00Z";
 /// 上の時を含む 1 日の窓。
 const DAY: &str = "from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z";
 
-/// トークンの使用量の本文（出し手は tpm・送り手の時刻は今。本体の回なので agent は無い）。
+/// トークンの使用量の本文（出し手は tpm・送り手の時刻は今。main の回なので agent は無い）。
 fn usage(by: &str, from_at: &str, to_at: &str) -> Value {
     json!({
         "issuer": "tpm",
@@ -124,7 +124,7 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["model"], "claude-opus-5-5");
     assert!(
         answer.get("agent").is_none(),
-        "本体の回には agent が無い: {answer}"
+        "main の回には agent が無い: {answer}"
     );
     assert_eq!(answer["speed"], "standard");
     assert_eq!(answer["serviceTier"], "standard");

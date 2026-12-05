@@ -3964,7 +3964,7 @@ impl
 #[cfg(test)]
 mod put_usage_test {
 
-    /// id は道に、本文は camelCase。by は鍵の付随する id。agent は手伝い（subagent）の回だけ
+    /// id は道に、本文は camelCase。by は鍵の付随する id。agent は subagent の回だけ
     /// Test ID: PutUsageRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -4094,7 +4094,7 @@ mod put_usage_test {
         );
     }
 
-    /// 新しく足せば 201 で、足した行を返す（本体の回なら agent が無い）
+    /// 新しく足せば 201 で、足した行を返す（main の回なら agent が無い）
     /// Test ID: PutUsageCreated
     #[::tokio::test]
     #[::tracing_test::traced_test]

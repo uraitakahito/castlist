@@ -1962,7 +1962,7 @@ operation PutSetting {
 @httpRequestTests([
     {
         id: "PutUsageRequest"
-        documentation: "id は道に、本文は camelCase。by は鍵の付随する id。agent は手伝い（subagent）の回だけ"
+        documentation: "id は道に、本文は camelCase。by は鍵の付随する id。agent は subagent の回だけ"
         protocol: restJson1
         method: "PUT"
         uri: "/api/usage/u-1"
@@ -2006,7 +2006,7 @@ operation PutSetting {
 @httpResponseTests([
     {
         id: "PutUsageCreated"
-        documentation: "新しく足せば 201 で、足した行を返す（本体の回なら agent が無い）"
+        documentation: "新しく足せば 201 で、足した行を返す（main の回なら agent が無い）"
         protocol: restJson1
         code: 201
         headers: { "Content-Type": "application/json" }
@@ -2104,7 +2104,7 @@ operation PutUsage {
         @required
         model: Name
 
-        /// 手伝い（subagent）の種類の名。本体の回なら付けない。
+        /// subagent の agent type。main の回なら付けない。
         agent: Text
 
         /// 速さの種類の名（例 `standard`）。
@@ -2415,7 +2415,7 @@ structure UsageFields {
     @required
     model: Name
 
-    /// 手伝い（subagent）の種類の名。本体の回なら無い。
+    /// subagent の agent type。main の回なら無い。
     agent: Text
 
     @required

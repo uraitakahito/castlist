@@ -756,7 +756,7 @@ pub struct PutUsageInput {
     pub by: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
-    /// 手伝い（subagent）の種類の名。本体の回なら付けない。
+    /// subagent の agent type。main の回なら付けない。
     pub agent: ::std::option::Option<::std::string::String>,
     /// 速さの種類の名（例 `standard`）。
     pub speed: ::std::string::String,
@@ -822,7 +822,7 @@ impl PutUsageInput {
         use std::ops::Deref;
         self.model.deref()
     }
-    /// 手伝い（subagent）の種類の名。本体の回なら付けない。
+    /// subagent の agent type。main の回なら付けない。
     pub fn agent(&self) -> ::std::option::Option<&str> {
         self.agent.as_deref()
     }
@@ -5591,7 +5591,7 @@ pub(crate) mod put_usage_input_internal {
             self.model = Some(input.into());
             self
         }
-        /// 手伝い（subagent）の種類の名。本体の回なら付けない。
+        /// subagent の agent type。main の回なら付けない。
         pub(crate) fn set_agent(
             mut self,
             input: Option<
@@ -6159,7 +6159,7 @@ pub mod put_usage_input {
             self.model = Some(input);
             self
         }
-        /// 手伝い（subagent）の種類の名。本体の回なら付けない。
+        /// subagent の agent type。main の回なら付けない。
         pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.agent = input;
             self
