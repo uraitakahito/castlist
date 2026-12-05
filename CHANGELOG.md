@@ -2,6 +2,17 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 3.0.0
+
+トークンの使用量の欄の前の名を外し、DB の列の名と段の JSON の鍵も新しい名にする版（t-m4kv。2.5.0 で新しい名を並べ、読む側（roster・hexascope・callboard）が新しい名へ移った後）。**API を壊す版**。
+
+- **API（壊す）**: PutUsage の入力と使用量の行（ListUsage・PutUsage の答え）から、前の名 `turns`・`maxContext`・段の `turns` を外した。`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` が要る欄になった。前の名だけの本文は、要る欄が無いので 400（前の名を一緒に送っても、知らない欄として読み飛ばす）。2.5.0 の、新しい名が前の名と違う値の 400（`usage-name-mismatch`）と、新しい名の無い本文の記録の 1 行は、要らなくなったので外した。定義の型 `TurnCount` を外した。
+- **本文の写し**: 前の名の鍵で組むまま（値は新しい名の欄の値）。2.5.0 までに受けた行を新しい名で送り直しても 200。
+- **DB の移行 0004（`0004_usage_names.sql`）**: `usage` の列 `turns`・`max_context` を `api_request_count`・`peak_total_input_tokens` にし、`buckets` の JSON の鍵 `turns` を `apiRequestCount` にする（前の行を書き替えるため、足すだけの trigger `usage_no_update` を 1 度外して付け直す。Product Manager の決定: t-m4kv confirm-1 の項目 2 の c）。行の数・数の和・最大・段ごとの数と額・本文の写しは替わらない（試験と、12-05 のバックアップの写しで確かめた）。**2.5.0 の image へは、同じ volume で戻せない**（2.5.0 は後の版の移行を当てた DB を断る）。戻す時は、上げる前に取ったバックアップからリストアする（[動かす](docs/src/run.md) の「版を上げる」）。
+- **読む側**: roster（前の名で控えた行も新しい名に読み替える）・hexascope（0.20.0 から）・callboard（4.1.0 から）は、2.5.0 の間に新しい名を読む版にしてある。古い版の読み手は、前の名の欄を 0 で読む（smithy の client は、欠けた要る欄を 0 で埋める）ので、上げる前に読み手の版を見る。
+- **docs**: [動かす](docs/src/run.md) の「版を上げる」に、移行の足された版をバックアップの写しで先に試す段と、作り直した container の名が DNS に載るまで待つ段を足した（台帳 #1061）。
+- **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 2.5.0
 
 トークンの使用量の欄に、決めた呼び名の新しい名を、前の名と並べる版（t-m4kv。呼び名は t-mhus で「API リクエスト」「total input tokens」に決めた。前の名は 3.0.0 で外す）。

@@ -25,7 +25,7 @@ fn usage(by: &str, from_at: &str, to_at: &str) -> Value {
         "serviceTier": "standard",
         "fromAt": from_at,
         "toAt": to_at,
-        "turns": 3,
+        "apiRequestCount": 3,
         "inputTokens": 30,
         "outputTokens": 1200,
         "cacheReadTokens": 90000,
@@ -34,10 +34,10 @@ fn usage(by: &str, from_at: &str, to_at: &str) -> Value {
         "webSearchRequests": 2,
         "webFetchRequests": 5,
         "costMicroUsd": 250_000,
-        "maxContext": 61000,
+        "peakTotalInputTokens": 61000,
         "buckets": [
-            { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
-            { "bucket": 2, "turns": 2, "costMicroUsd": 200_000 },
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
         ],
         "sentAt": at(0),
     })
@@ -130,7 +130,6 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["serviceTier"], "standard");
     assert_eq!(answer["fromAt"], T1);
     assert_eq!(answer["toAt"], T2);
-    assert_eq!(answer["turns"], 3);
     assert_eq!(answer["apiRequestCount"], 3);
     assert_eq!(answer["inputTokens"], 30);
     assert_eq!(answer["outputTokens"], 1200);
@@ -140,15 +139,14 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["webSearchRequests"], 2);
     assert_eq!(answer["webFetchRequests"], 5);
     assert_eq!(answer["costMicroUsd"], 250_000);
-    assert_eq!(answer["maxContext"], 61000);
     assert_eq!(answer["peakTotalInputTokens"], 61000);
     // total input tokens の和は castlist が出す: 入力 30 ＋ cache 読み 90,000 ＋ cache 書き 0 ＋ 4,000。
     assert_eq!(answer["totalInputTokens"], 94030);
     assert_eq!(
         answer["buckets"],
         json!([
-            { "bucket": 1, "turns": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
-            { "bucket": 2, "turns": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
         ])
     );
     assert_eq!(answer["clockSkew"], false);
@@ -179,10 +177,10 @@ async fn the_agent_of_a_subagent_turn_is_kept_and_big_numbers_survive() {
     body["costMicroUsd"] = json!(5_000_000_000_i64);
     body["webSearchRequests"] = json!(0);
     body["webFetchRequests"] = json!(6_000_000_000_i64);
-    body["maxContext"] = json!(1_000_000);
+    body["peakTotalInputTokens"] = json!(1_000_000);
     body["buckets"] = json!([
-        { "bucket": 0, "turns": 2, "costMicroUsd": 1 },
-        { "bucket": 40, "turns": 1, "costMicroUsd": 4_999_999_999_i64 },
+        { "bucket": 0, "apiRequestCount": 2, "costMicroUsd": 1 },
+        { "bucket": 40, "apiRequestCount": 1, "costMicroUsd": 4_999_999_999_i64 },
     ]);
     let answer = created(&app, "u-1", &body).await;
     assert_eq!(answer["agent"], "Explore");
@@ -193,7 +191,7 @@ async fn the_agent_of_a_subagent_turn_is_kept_and_big_numbers_survive() {
     assert_eq!(answer["webSearchRequests"], 0);
     assert_eq!(answer["webFetchRequests"], 6_000_000_000_i64);
     assert_eq!(answer["totalInputTokens"], 9_000_004_030_i64);
-    assert_eq!(answer["buckets"], with_new_names(body)["buckets"]);
+    assert_eq!(answer["buckets"], body["buckets"]);
     let listed = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(listed["usage"], json!([answer]), "{listed}");
 }
@@ -214,8 +212,8 @@ async fn the_same_id_and_the_same_body_again_is_200_and_the_row_stays_one() {
     same["sentAt"] = json!("2099-01-01T00:00:00.000Z");
     same["fromAt"] = json!("2026-11-24T10:05:00.000Z");
     same["buckets"] = json!([
-        { "bucket": 2, "turns": 2, "costMicroUsd": 200_000 },
-        { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
+        { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
+        { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
     ]);
     let (status, answer) = put(&app, "u-1", &same).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
@@ -246,10 +244,10 @@ async fn the_same_id_with_a_different_body_is_409_and_the_old_row_stays() {
         ("cacheWrite1hTokens", json!(4001)),
         ("webSearchRequests", json!(3)),
         ("webFetchRequests", json!(6)),
-        ("maxContext", json!(61001)),
+        ("peakTotalInputTokens", json!(61001)),
         (
             "buckets",
-            json!([{ "bucket": 3, "turns": 3, "costMicroUsd": 250_000 }]),
+            json!([{ "bucket": 3, "apiRequestCount": 3, "costMicroUsd": 250_000 }]),
         ),
         ("sentAt", json!("2099-01-01T00:00:01Z")),
         ("issuer", json!("other")),
@@ -374,80 +372,42 @@ async fn the_hash_of_a_body_without_cost_parts_stays_as_before() {
     );
 }
 
-/// 本文に、新しい名（2.5.0 から）を前の名と同じ値で足す。
-fn with_new_names(mut body: Value) -> Value {
-    body["apiRequestCount"] = body["turns"].clone();
-    body["peakTotalInputTokens"] = body["maxContext"].clone();
-    for b in body["buckets"].as_array_mut().expect("buckets") {
-        b["apiRequestCount"] = b["turns"].clone();
-    }
-    body
-}
-
-/// 答えの行に、新しい名が前の名と同じ値で付いているかを見る。
-fn has_new_names(row: &Value) {
-    assert_eq!(row["apiRequestCount"], row["turns"], "{row}");
-    assert_eq!(row["peakTotalInputTokens"], row["maxContext"], "{row}");
-    for b in row["buckets"].as_array().expect("buckets") {
-        assert_eq!(b["apiRequestCount"], b["turns"], "{row}");
-    }
-}
-
-/// 新しい名（2.5.0 から）は任意で、前の名と同じ値。どちらで送っても本文の写しは前の名の物で、答えには両方が付く。
+/// 前の名（`turns`・`maxContext`・段の `turns`。3.0.0 で外した）だけの本文は、要る欄が無いので 400。新しい名の本文の写しは、
+/// 2.5.0 までに前の名で受けた本文の写しと同じ（前に受けた行の送り直しは 200 のまま）。
 #[tokio::test]
-async fn the_new_names_are_optional_and_share_the_hash_and_the_answer_has_both() {
+async fn a_body_with_only_the_old_names_is_400_and_the_new_names_keep_the_old_hash() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
-    let mut old = usage(SE1, T1, T2);
-    old["sentAt"] = json!("2026-11-24T11:00:00Z");
-    let both = with_new_names(old.clone());
-    let first = created(&app, "u-1", &both).await;
-    has_new_names(&first);
-    assert_eq!(first["apiRequestCount"], 3);
-    assert_eq!(first["peakTotalInputTokens"], 61000);
-    // 写しは前の名だけの本文と同じ（2.4.0 までに受けた行の写しと同じ字）。
+    let mut body = usage(SE1, T1, T2);
+    body["sentAt"] = json!("2026-11-24T11:00:00Z");
+    let mut old = body.clone();
+    let map = old.as_object_mut().expect("object");
+    let count = map.remove("apiRequestCount").expect("apiRequestCount");
+    let peak = map
+        .remove("peakTotalInputTokens")
+        .expect("peakTotalInputTokens");
+    map.insert("turns".to_owned(), count);
+    map.insert("maxContext".to_owned(), peak);
+    for b in old["buckets"].as_array_mut().expect("buckets") {
+        let b = b.as_object_mut().expect("bucket");
+        let n = b.remove("apiRequestCount").expect("apiRequestCount");
+        b.insert("turns".to_owned(), n);
+    }
+    let message = invalid(&app, "u-old", &old).await;
+    assert!(message.contains("apiRequestCount"), "{message}");
+    assert_eq!(app.count("usage").await, 0);
+    created(&app, "u-1", &body).await;
     let hash: String = scalar(&app, "select body_hash from usage where id = 'u-1'").await;
     assert_eq!(
         hash,
         "c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5"
     );
-    // 前の名だけで送り直しても、同じ本文（200）。
-    let (status, again) = put(&app, "u-1", &old).await;
-    assert_eq!(status, StatusCode::OK, "{again}");
-    assert_eq!(again, first);
-    // 前の名だけで足した行にも、答えと ListUsage の行に新しい名が付く。
-    let mut other = usage(SE1, T1, T2);
-    other["turns"] = json!(4);
-    other["buckets"][1]["turns"] = json!(3);
-    has_new_names(&created(&app, "u-2", &other).await);
-    let (status, _, list) = app.get(&format!("/api/usage?{DAY}")).await;
-    assert_eq!(status, StatusCode::OK, "{list}");
-    let rows = list["usage"].as_array().expect("usage");
-    assert_eq!(rows.len(), 2, "{list}");
-    rows.iter().for_each(has_new_names);
-}
-
-/// 送られた新しい名が、前の名と違う値なら 400（どちらを信じるかを決めない）。
-#[tokio::test]
-async fn a_new_name_that_differs_from_the_old_name_is_400() {
-    let app = App::start().await;
-    app.register(&ai("se", "s-1")).await;
-    let both = with_new_names(usage(SE1, T1, T2));
-    let mut cases = Vec::new();
-    let mut body = both.clone();
-    body["apiRequestCount"] = json!(4);
-    cases.push((body, "apiRequestCount"));
-    let mut body = both.clone();
-    body["peakTotalInputTokens"] = json!(60999);
-    cases.push((body, "peakTotalInputTokens"));
-    let mut body = both.clone();
-    body["buckets"][0]["apiRequestCount"] = json!(2);
-    cases.push((body, "buckets[].apiRequestCount"));
-    for (n, (body, name)) in cases.into_iter().enumerate() {
-        let message = invalid(&app, &format!("u-{n}"), &body).await;
-        assert!(message.contains(name), "{name}: {message}");
-    }
-    assert_eq!(app.count("usage").await, 0);
+    // DB の段の列は、新しい名の鍵（移行 0004 が前の行を書き替えた字と同じ形）。
+    let buckets: String = scalar(&app, "select buckets from usage where id = 'u-1'").await;
+    assert_eq!(
+        buckets,
+        r#"[{"apiRequestCount":1,"bucket":1,"costMicroUsd":50000},{"apiRequestCount":2,"bucket":2,"costMicroUsd":200000}]"#
+    );
 }
 
 /// 同じ id かは、by を引くより先に見る。
@@ -556,25 +516,25 @@ async fn bodies_that_break_the_rules_of_a_row_are_400() {
     invalid(
         &app,
         "v-turns-0",
-        &with(&[("turns", json!(0)), ("buckets", json!([]))]),
+        &with(&[("apiRequestCount", json!(0)), ("buckets", json!([]))]),
     )
     .await;
     invalid(
         &app,
         "v-turns-0b",
         &with(&[
-            ("turns", json!(0)),
+            ("apiRequestCount", json!(0)),
             ("costMicroUsd", json!(0)),
             (
                 "buckets",
-                json!([{ "bucket": 0, "turns": 0, "costMicroUsd": 0 }]),
+                json!([{ "bucket": 0, "apiRequestCount": 0, "costMicroUsd": 0 }]),
             ),
         ]),
     )
     .await;
     // 負の数。
     for field in [
-        "turns",
+        "apiRequestCount",
         "inputTokens",
         "outputTokens",
         "cacheReadTokens",
@@ -583,7 +543,7 @@ async fn bodies_that_break_the_rules_of_a_row_are_400() {
         "webSearchRequests",
         "webFetchRequests",
         "costMicroUsd",
-        "maxContext",
+        "peakTotalInputTokens",
     ] {
         invalid(
             &app,
@@ -593,11 +553,11 @@ async fn bodies_that_break_the_rules_of_a_row_are_400() {
         .await;
     }
     for (i, bucket) in [
-        json!({ "bucket": 1, "turns": -1, "costMicroUsd": 250_000 }),
-        json!({ "bucket": 1, "turns": 3, "costMicroUsd": -1 }),
+        json!({ "bucket": 1, "apiRequestCount": -1, "costMicroUsd": 250_000 }),
+        json!({ "bucket": 1, "apiRequestCount": 3, "costMicroUsd": -1 }),
         // 段は 0〜40。
-        json!({ "bucket": 41, "turns": 3, "costMicroUsd": 250_000 }),
-        json!({ "bucket": -1, "turns": 3, "costMicroUsd": 250_000 }),
+        json!({ "bucket": 41, "apiRequestCount": 3, "costMicroUsd": 250_000 }),
+        json!({ "bucket": -1, "apiRequestCount": 3, "costMicroUsd": 250_000 }),
     ]
     .into_iter()
     .enumerate()
@@ -616,16 +576,16 @@ async fn bodies_that_break_the_rules_of_a_row_are_400() {
         &with(&[(
             "buckets",
             json!([
-                { "bucket": 1, "turns": 1, "costMicroUsd": 50000 },
-                { "bucket": 1, "turns": 2, "costMicroUsd": 200_000 },
+                { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+                { "bucket": 1, "apiRequestCount": 2, "costMicroUsd": 200_000 },
             ]),
         )]),
     )
     .await;
     assert!(message.contains("bucket"), "{message}");
     // 段の和が、行の数と合う。
-    let message = invalid(&app, "v-sum-turns", &with(&[("turns", json!(4))])).await;
-    assert!(message.contains("turns"), "{message}");
+    let message = invalid(&app, "v-sum-turns", &with(&[("apiRequestCount", json!(4))])).await;
+    assert!(message.contains("apiRequestCount"), "{message}");
     let message = invalid(
         &app,
         "v-sum-cost",
@@ -1007,7 +967,7 @@ const COLUMNS: [&str; 28] = [
     "service_tier",
     "from_at",
     "to_at",
-    "turns",
+    "api_request_count",
     "input_tokens",
     "output_tokens",
     "cache_read_tokens",
@@ -1021,7 +981,7 @@ const COLUMNS: [&str; 28] = [
     "cache_read_cost_micro_usd",
     "cache_write_5m_cost_micro_usd",
     "cache_write_1h_cost_micro_usd",
-    "max_context",
+    "peak_total_input_tokens",
     "buckets",
     "sent_at",
     "received_at",
@@ -1058,8 +1018,8 @@ async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_arra
         )
     };
     for (column, value) in [
-        ("turns", "0"),
-        ("turns", "-1"),
+        ("api_request_count", "0"),
+        ("api_request_count", "-1"),
         ("input_tokens", "-1"),
         ("output_tokens", "-1"),
         ("cache_read_tokens", "-1"),
@@ -1073,7 +1033,7 @@ async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_arra
         ("cache_read_cost_micro_usd", "-1"),
         ("cache_write_5m_cost_micro_usd", "-1"),
         ("cache_write_1h_cost_micro_usd", "-1"),
-        ("max_context", "-1"),
+        ("peak_total_input_tokens", "-1"),
         ("buckets", "'{}'"),
         ("buckets", "'not json'"),
         ("agent", "''"),

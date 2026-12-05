@@ -1,6 +1,6 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足す。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
@@ -134,7 +134,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
 </figure>
 
-図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
+図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
 
 | 表 | 中身 | 外のキー・決まり |
 |---|---|---|
@@ -145,11 +145,11 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `events` | 出来事（10 の種類）。`detail` は JSON の物 | `actor_id → actors(id)`。`type` と `detail` は CHECK で見る |
 | `models`・`efforts` | 名の一覧（master）。`id`・`name`・`first_seen_at`。`efforts` は移行で low・medium・high・xhigh・max を入れる | `name` は unique で、形を CHECK で見る |
 | `settings` | model と effort（`requested`・`observed`）。`id` は送り手の id（登録の時の物は null） | `actor_id → actors(id)`・`model_id → models(id)`・`effort_id → efforts(id)` |
-| `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の API リクエストのまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`turns` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`max_context` は大きい方を取る** |
+| `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の API リクエストのまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`api_request_count` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`peak_total_input_tokens` は大きい方を取る** |
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `actors`
 
@@ -250,7 +250,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ### `usage`
 
-`0002_usage.sql`（2.1.0 から）。額の内訳の 5 列（`…_cost_micro_usd`）は `0003_usage_costs.sql` が足す（列を足すだけ。前の行は NULL のまま）。同じアクター・同じ時（UTC の年月日と時）・同じ種類（`model_id`・`agent`・`speed`・`service_tier`）の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。**読む側は、数（`turns`・`…_tokens`・`web_…_requests`・`cost_micro_usd`・`buckets` の段ごとの数）を足し、`max_context` は大きい方を取る。**
+`0002_usage.sql`（2.1.0 から）。額の内訳の 5 列（`…_cost_micro_usd`）は `0003_usage_costs.sql` が足す（列を足すだけ。前の行は NULL のまま）。`0004_usage_names.sql`（3.0.0 から。t-m4kv）が、列 `turns`・`max_context` を `api_request_count`・`peak_total_input_tokens` にし、`buckets` の JSON の鍵 `turns` を `apiRequestCount` にする（前の行を書き替えるため、足すだけの trigger `usage_no_update` を 1 度外して付け直す。本文の写し `body_hash` は書き替えない。当てた後は 2.5.0 までの image で開けない）。同じアクター・同じ時（UTC の年月日と時）・同じ種類（`model_id`・`agent`・`speed`・`service_tier`）の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。**読む側は、数（`api_request_count`・`…_tokens`・`web_…_requests`・`cost_micro_usd`・`buckets` の段ごとの数）を足し、`peak_total_input_tokens` は大きい方を取る。**
 
 | 列 | 型 | NULL | 既定 | 決まり・中身の形 |
 |---|---|---|---|---|
@@ -263,7 +263,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `service_tier` | `TEXT` | 不可 |  | service tier の名（例 `standard`）。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
 | `from_at` | `TEXT` | 不可 |  | 区間の初めの API リクエストの時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字。字の順が時刻の順） |
 | `to_at` | `TEXT` | 不可 |  | 区間の終わりの API リクエストの時刻。形は `from_at` と同じ。`from_at` より前でなく、同じ UTC の時（初めの 13 字が同じ）の内（API が見る）。読む口の窓（`from ≤ to_at < to`）は、この列で切る |
-| `turns` | `INTEGER` | 不可 |  | `CHECK(turns >= 1)`。API リクエストの数（API の `turns`・2.5.0 からの `apiRequestCount`） |
+| `api_request_count` | `INTEGER` | 不可 |  | `CHECK(api_request_count >= 1)`。API リクエストの数（API の `apiRequestCount`。3.0.0 の移行 0004 より前の名は `turns`） |
 | `input_tokens` | `INTEGER` | 不可 |  | `CHECK(input_tokens >= 0)` |
 | `output_tokens` | `INTEGER` | 不可 |  | `CHECK(output_tokens >= 0)` |
 | `cache_read_tokens` | `INTEGER` | 不可 |  | `CHECK(cache_read_tokens >= 0)` |
@@ -272,8 +272,8 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `web_search_requests` | `INTEGER` | 不可 |  | `CHECK(web_search_requests >= 0)`。web の検索の回数 |
 | `web_fetch_requests` | `INTEGER` | 不可 |  | `CHECK(web_fetch_requests >= 0)`。web の取得の回数 |
 | `cost_micro_usd` | `INTEGER` | 不可 |  | `CHECK(cost_micro_usd >= 0)`。額（100 万分の 1 ドル） |
-| `max_context` | `INTEGER` | 不可 |  | `CHECK(max_context >= 0)`。区間で最大の total input tokens（API の `maxContext`・2.5.0 からの `peakTotalInputTokens`） |
-| `buckets` | `TEXT` | 不可 |  | `CHECK`: JSON の配列（`json_valid` で、`json_type` が `array`）。total input tokens の段ごとの数を、`[{"bucket":1,"costMicroUsd":50000,"turns":1}]` の形で `bucket` の順に。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）で、同じ段は 1 度だけ、`turns`・`costMicroUsd` の和は行の `turns`・`cost_micro_usd` と合う（API が見る） |
+| `peak_total_input_tokens` | `INTEGER` | 不可 |  | `CHECK(peak_total_input_tokens >= 0)`。区間で最大の total input tokens（API の `peakTotalInputTokens`。移行 0004 より前の名は `max_context`） |
+| `buckets` | `TEXT` | 不可 |  | `CHECK`: JSON の配列（`json_valid` で、`json_type` が `array`）。total input tokens の段ごとの数を、`[{"apiRequestCount":1,"bucket":1,"costMicroUsd":50000}]` の形で `bucket` の順に（鍵は字の順。移行 0004 より前の鍵は `turns`）。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）で、同じ段は 1 度だけ、`apiRequestCount`・`costMicroUsd` の和は行の `api_request_count`・`cost_micro_usd` と合う（API が見る） |
 | `sent_at` | `TEXT` | 不可 |  | 送り手の時刻（送り手が送る時に付けた、送り手の時計の時刻）。UTC の RFC 3339（秒の下は要る桁だけ。例 `2026-11-22T04:00:00.123Z`） |
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字（`2026-11-22T04:00:00.123Z`）。字の順が時刻の順 |
 | `clock_skew` | `INTEGER` | 不可 |  | `CHECK(clock_skew in (0, 1))`。`sent_at` と `received_at` が 5 分より離れていれば 1 |

@@ -1858,19 +1858,19 @@ mod test_label_filter {
     }
 }
 
-/// API リクエストの数（1 以上）。3.0.0 で `ApiRequestCount` だけにする（前の名の `turns` の型）。
+/// API リクエストの数（1 以上。2.5.0 から）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`TurnCount::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`ApiRequestCount::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct TurnCount(pub(crate) i64);
+pub(crate) struct ApiRequestCount(pub(crate) i64);
 #[allow(dead_code)]
-impl TurnCount {
+impl ApiRequestCount {
     /// Returns an immutable reference to the underlying [`i64`].
     pub fn inner(&self) -> &i64 {
         &self.0
@@ -1882,42 +1882,45 @@ impl TurnCount {
     }
 }
 
-impl crate::constrained::Constrained for TurnCount {
+impl crate::constrained::Constrained for ApiRequestCount {
     type Unconstrained = i64;
 }
 
-impl ::std::convert::From<i64> for crate::constrained::MaybeConstrained<crate::model::TurnCount> {
+impl ::std::convert::From<i64>
+    for crate::constrained::MaybeConstrained<crate::model::ApiRequestCount>
+{
     fn from(value: i64) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for TurnCount {
+impl ::std::fmt::Display for ApiRequestCount {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<TurnCount> for i64 {
-    fn from(value: TurnCount) -> Self {
+impl ::std::convert::From<ApiRequestCount> for i64 {
+    fn from(value: ApiRequestCount) -> Self {
         value.into_inner()
     }
 }
-impl TurnCount {
+impl ApiRequestCount {
     fn check_range(
         value: i64,
-    ) -> ::std::result::Result<(), crate::model::turn_count_internal::ConstraintViolation> {
+    ) -> ::std::result::Result<(), crate::model::api_request_count_internal::ConstraintViolation>
+    {
         if 1 <= value {
             Ok(())
         } else {
-            Err(crate::model::turn_count_internal::ConstraintViolation::Range(value))
+            Err(crate::model::api_request_count_internal::ConstraintViolation::Range(value))
         }
     }
 }
-impl ::std::convert::TryFrom<i64> for TurnCount {
-    type Error = crate::model::turn_count_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<i64> for ApiRequestCount {
+    type Error = crate::model::api_request_count_internal::ConstraintViolation;
 
-    /// Constructs a `TurnCount` from an [`i64`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `ApiRequestCount` from an [`i64`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: i64) -> ::std::result::Result<Self, Self::Error> {
         Self::check_range(value)?;
 
@@ -2042,76 +2045,6 @@ impl ::std::convert::From<UsageBuckets> for ::std::vec::Vec<crate::model::UsageB
 impl crate::constrained::Constrained for UsageBuckets {
     type Unconstrained =
         crate::unconstrained::usage_buckets_unconstrained::UsageBucketsUnconstrained;
-}
-
-/// API リクエストの数（1 以上。2.5.0 から）。
-///
-/// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ApiRequestCount::try_from`] to construct values of this type.
-///
-/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
-///
-#[derive(
-    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
-)]
-pub(crate) struct ApiRequestCount(pub(crate) i64);
-#[allow(dead_code)]
-impl ApiRequestCount {
-    /// Returns an immutable reference to the underlying [`i64`].
-    pub fn inner(&self) -> &i64 {
-        &self.0
-    }
-
-    /// Consumes the value, returning the underlying [`i64`].
-    pub fn into_inner(self) -> i64 {
-        self.0
-    }
-}
-
-impl crate::constrained::Constrained for ApiRequestCount {
-    type Unconstrained = i64;
-}
-
-impl ::std::convert::From<i64>
-    for crate::constrained::MaybeConstrained<crate::model::ApiRequestCount>
-{
-    fn from(value: i64) -> Self {
-        Self::Unconstrained(value)
-    }
-}
-
-impl ::std::fmt::Display for ApiRequestCount {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        self.0.fmt(f)
-    }
-}
-
-impl ::std::convert::From<ApiRequestCount> for i64 {
-    fn from(value: ApiRequestCount) -> Self {
-        value.into_inner()
-    }
-}
-impl ApiRequestCount {
-    fn check_range(
-        value: i64,
-    ) -> ::std::result::Result<(), crate::model::api_request_count_internal::ConstraintViolation>
-    {
-        if 1 <= value {
-            Ok(())
-        } else {
-            Err(crate::model::api_request_count_internal::ConstraintViolation::Range(value))
-        }
-    }
-}
-impl ::std::convert::TryFrom<i64> for ApiRequestCount {
-    type Error = crate::model::api_request_count_internal::ConstraintViolation;
-
-    /// Constructs a `ApiRequestCount` from an [`i64`], failing when the provided value does not satisfy the modeled constraints.
-    fn try_from(value: i64) -> ::std::result::Result<Self, Self::Error> {
-        Self::check_range(value)?;
-
-        Ok(Self(value))
-    }
 }
 
 /// 付随する id 1 つ（claude.session・tpm.person・cmux.workspace.ref など）。
@@ -2770,29 +2703,23 @@ impl TimelineEvent {
 pub struct UsageBucket {
     /// total input tokens の段の番号: n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上。
     pub bucket: i32,
-    /// その段の API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
-    pub turns: i64,
+    /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub api_request_count: i64,
     /// その段の額（100 万分の 1 ドル）。
     pub cost_micro_usd: i64,
-    /// その段の API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。答えには server がいつも付ける。
-    pub api_request_count: ::std::option::Option<i64>,
 }
 impl UsageBucket {
     /// total input tokens の段の番号: n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上。
     pub fn bucket(&self) -> i32 {
         self.bucket
     }
-    /// その段の API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
-    pub fn turns(&self) -> i64 {
-        self.turns
+    /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub fn api_request_count(&self) -> i64 {
+        self.api_request_count
     }
     /// その段の額（100 万分の 1 ドル）。
     pub fn cost_micro_usd(&self) -> i64 {
         self.cost_micro_usd
-    }
-    /// その段の API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。答えには server がいつも付ける。
-    pub fn api_request_count(&self) -> ::std::option::Option<i64> {
-        self.api_request_count
     }
 }
 impl crate::constrained::Constrained for crate::model::UsageBucket {
@@ -2826,8 +2753,8 @@ pub struct Usage {
     pub from_at: ::aws_smithy_types::DateTime,
     /// 区間の終わりの API リクエストの時刻（ミリ秒まで）。
     pub to_at: ::aws_smithy_types::DateTime,
-    /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-    pub turns: i64,
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub api_request_count: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub input_tokens: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -2854,8 +2781,8 @@ pub struct Usage {
     pub cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
     /// `cacheWrite1hTokens` の額。
     pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
-    /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-    pub max_context: i64,
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+    pub peak_total_input_tokens: i64,
     /// total input tokens の段ごとの数（`bucket` の順）。
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 時刻（RFC 3339）。
@@ -2866,10 +2793,6 @@ pub struct Usage {
     pub clock_skew: bool,
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
-    /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-    pub api_request_count: ::std::option::Option<i64>,
-    /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-    pub peak_total_input_tokens: ::std::option::Option<i64>,
 }
 impl Usage {
     /// 送り手の id。
@@ -2909,9 +2832,9 @@ impl Usage {
     pub fn to_at(&self) -> &::aws_smithy_types::DateTime {
         &self.to_at
     }
-    /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-    pub fn turns(&self) -> i64 {
-        self.turns
+    /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+    pub fn api_request_count(&self) -> i64 {
+        self.api_request_count
     }
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn input_tokens(&self) -> i64 {
@@ -2965,9 +2888,9 @@ impl Usage {
     pub fn cache_write1h_cost_micro_usd(&self) -> ::std::option::Option<i64> {
         self.cache_write1h_cost_micro_usd
     }
-    /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-    pub fn max_context(&self) -> i64 {
-        self.max_context
+    /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+    pub fn peak_total_input_tokens(&self) -> i64 {
+        self.peak_total_input_tokens
     }
     /// total input tokens の段ごとの数（`bucket` の順）。
     pub fn buckets(&self) -> &[crate::model::UsageBucket] {
@@ -2989,14 +2912,6 @@ impl Usage {
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
-    }
-    /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-    pub fn api_request_count(&self) -> ::std::option::Option<i64> {
-        self.api_request_count
-    }
-    /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-    pub fn peak_total_input_tokens(&self) -> ::std::option::Option<i64> {
-        self.peak_total_input_tokens
     }
 }
 impl Usage {
@@ -4476,7 +4391,7 @@ pub(crate) mod label_filter_internal {
         }
     }
 }
-pub(crate) mod turn_count_internal {
+pub(crate) mod api_request_count_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -4485,7 +4400,7 @@ pub(crate) mod turn_count_internal {
 
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            write!(f, "Value for `ai.castlist#TurnCount`failed to satisfy constraint: Member must be greater than or equal to 1")
+            write!(f, "Value for `ai.castlist#ApiRequestCount`failed to satisfy constraint: Member must be greater than or equal to 1")
         }
     }
 
@@ -4578,34 +4493,6 @@ pub(crate) mod usage_buckets_internal {
     Self::Member(index, member_constraint_violation) =>
                         member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
                     }
-        }
-    }
-}
-pub(crate) mod api_request_count_internal {
-
-    #[derive(Debug, PartialEq)]
-    pub enum ConstraintViolation {
-        Range(i64),
-    }
-
-    impl ::std::fmt::Display for ConstraintViolation {
-        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-            write!(f, "Value for `ai.castlist#ApiRequestCount`failed to satisfy constraint: Member must be greater than or equal to 1")
-        }
-    }
-
-    impl ::std::error::Error for ConstraintViolation {}
-    impl ConstraintViolation {
-        pub(crate) fn as_validation_exception_field(
-            self,
-            path: ::std::string::String,
-        ) -> crate::model::ValidationExceptionField {
-            match self {
-                            Self::Range(_) => crate::model::ValidationExceptionField {
-                            message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
-                            path,
-                        },
-                        }
         }
     }
 }
@@ -6138,30 +6025,26 @@ pub(crate) mod usage_bucket_internal {
         /// Constraint violation occurred building member `bucket` when building `UsageBucket`.
         #[doc(hidden)]
         Bucket(crate::model::usage_bucket_index_internal::ConstraintViolation),
-        /// `turns` was not provided but it is required when building `UsageBucket`.
-        MissingTurns,
-        /// Constraint violation occurred building member `turns` when building `UsageBucket`.
+        /// `api_request_count` was not provided but it is required when building `UsageBucket`.
+        MissingApiRequestCount,
+        /// Constraint violation occurred building member `api_request_count` when building `UsageBucket`.
         #[doc(hidden)]
-        Turns(crate::model::amount_internal::ConstraintViolation),
+        ApiRequestCount(crate::model::amount_internal::ConstraintViolation),
         /// `cost_micro_usd` was not provided but it is required when building `UsageBucket`.
         MissingCostMicroUsd,
         /// Constraint violation occurred building member `cost_micro_usd` when building `UsageBucket`.
         #[doc(hidden)]
         CostMicroUsd(crate::model::amount_internal::ConstraintViolation),
-        /// Constraint violation occurred building member `api_request_count` when building `UsageBucket`.
-        #[doc(hidden)]
-        ApiRequestCount(crate::model::amount_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
                 ConstraintViolation::MissingBucket => write!(f, "`bucket` was not provided but it is required when building `UsageBucket`"),
                 ConstraintViolation::Bucket(_) => write!(f, "constraint violation occurred building member `bucket` when building `UsageBucket`"),
-                ConstraintViolation::MissingTurns => write!(f, "`turns` was not provided but it is required when building `UsageBucket`"),
-                ConstraintViolation::Turns(_) => write!(f, "constraint violation occurred building member `turns` when building `UsageBucket`"),
+                ConstraintViolation::MissingApiRequestCount => write!(f, "`api_request_count` was not provided but it is required when building `UsageBucket`"),
+                ConstraintViolation::ApiRequestCount(_) => write!(f, "constraint violation occurred building member `api_request_count` when building `UsageBucket`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `UsageBucket`"),
                 ConstraintViolation::CostMicroUsd(_) => write!(f, "constraint violation occurred building member `cost_micro_usd` when building `UsageBucket`"),
-                ConstraintViolation::ApiRequestCount(_) => write!(f, "constraint violation occurred building member `api_request_count` when building `UsageBucket`"),
             }
         }
     }
@@ -6177,17 +6060,16 @@ pub(crate) mod usage_bucket_internal {
                                                 path: path + "/bucket",
                                             },
             ConstraintViolation::Bucket(inner) => inner.as_validation_exception_field(path + "/bucket"),
-            ConstraintViolation::MissingTurns => crate::model::ValidationExceptionField {
-                                                message: format!("Value at '{}/turns' failed to satisfy constraint: Member must not be null", path),
-                                                path: path + "/turns",
+            ConstraintViolation::MissingApiRequestCount => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/apiRequestCount' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/apiRequestCount",
                                             },
-            ConstraintViolation::Turns(inner) => inner.as_validation_exception_field(path + "/turns"),
+            ConstraintViolation::ApiRequestCount(inner) => inner.as_validation_exception_field(path + "/apiRequestCount"),
             ConstraintViolation::MissingCostMicroUsd => crate::model::ValidationExceptionField {
                                                 message: format!("Value at '{}/costMicroUsd' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/costMicroUsd",
                                             },
             ConstraintViolation::CostMicroUsd(inner) => inner.as_validation_exception_field(path + "/costMicroUsd"),
-            ConstraintViolation::ApiRequestCount(inner) => inner.as_validation_exception_field(path + "/apiRequestCount"),
         }
         }
     }
@@ -6211,11 +6093,9 @@ pub(crate) mod usage_bucket_internal {
         pub(crate) bucket: ::std::option::Option<
             crate::constrained::MaybeConstrained<crate::model::UsageBucketIndex>,
         >,
-        pub(crate) turns:
+        pub(crate) api_request_count:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         pub(crate) cost_micro_usd:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
-        pub(crate) api_request_count:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
     }
     impl Builder {
@@ -6229,12 +6109,12 @@ pub(crate) mod usage_bucket_internal {
             self.bucket = Some(input.into());
             self
         }
-        /// その段の API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
-        pub(crate) fn set_turns(
+        /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
+        pub(crate) fn set_api_request_count(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         ) -> Self {
-            self.turns = Some(input.into());
+            self.api_request_count = Some(input.into());
             self
         }
         /// その段の額（100 万分の 1 ドル）。
@@ -6243,16 +6123,6 @@ pub(crate) mod usage_bucket_internal {
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
         ) -> Self {
             self.cost_micro_usd = Some(input.into());
-            self
-        }
-        /// その段の API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。答えには server がいつも付ける。
-        pub(crate) fn set_api_request_count(
-            mut self,
-            input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
-            >,
-        ) -> Self {
-            self.api_request_count = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`UsageBucket`](crate::model::UsageBucket).
@@ -6277,16 +6147,16 @@ pub(crate) mod usage_bucket_internal {
                     .transpose()?
                     .map(|v: crate::model::UsageBucketIndex| v.into())
                     .ok_or(ConstraintViolation::MissingBucket)?,
-                turns: self
-                    .turns
+                api_request_count: self
+                    .api_request_count
                     .map(|v| match v {
                         crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
                         crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
                     })
-                    .map(|res| res.map_err(ConstraintViolation::Turns))
+                    .map(|res| res.map_err(ConstraintViolation::ApiRequestCount))
                     .transpose()?
                     .map(|v: crate::model::Amount| v.into())
-                    .ok_or(ConstraintViolation::MissingTurns)?,
+                    .ok_or(ConstraintViolation::MissingApiRequestCount)?,
                 cost_micro_usd: self
                     .cost_micro_usd
                     .map(|v| match v {
@@ -6297,15 +6167,6 @@ pub(crate) mod usage_bucket_internal {
                     .transpose()?
                     .map(|v: crate::model::Amount| v.into())
                     .ok_or(ConstraintViolation::MissingCostMicroUsd)?,
-                api_request_count: self
-                    .api_request_count
-                    .map(|v| match v {
-                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
-                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
-                    })
-                    .map(|res| res.map_err(ConstraintViolation::ApiRequestCount))
-                    .transpose()?
-                    .map(|v: crate::model::Amount| v.into()),
             })
         }
     }
@@ -6319,8 +6180,8 @@ pub mod usage_bucket {
     pub enum ConstraintViolation {
         /// `bucket` was not provided but it is required when building `UsageBucket`.
         MissingBucket,
-        /// `turns` was not provided but it is required when building `UsageBucket`.
-        MissingTurns,
+        /// `api_request_count` was not provided but it is required when building `UsageBucket`.
+        MissingApiRequestCount,
         /// `cost_micro_usd` was not provided but it is required when building `UsageBucket`.
         MissingCostMicroUsd,
     }
@@ -6328,7 +6189,7 @@ pub mod usage_bucket {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
                 ConstraintViolation::MissingBucket => write!(f, "`bucket` was not provided but it is required when building `UsageBucket`"),
-                ConstraintViolation::MissingTurns => write!(f, "`turns` was not provided but it is required when building `UsageBucket`"),
+                ConstraintViolation::MissingApiRequestCount => write!(f, "`api_request_count` was not provided but it is required when building `UsageBucket`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `UsageBucket`"),
             }
         }
@@ -6345,9 +6206,8 @@ pub mod usage_bucket {
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) bucket: ::std::option::Option<i32>,
-        pub(crate) turns: ::std::option::Option<i64>,
-        pub(crate) cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) api_request_count: ::std::option::Option<i64>,
+        pub(crate) cost_micro_usd: ::std::option::Option<i64>,
     }
     impl Builder {
         /// total input tokens の段の番号: n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上。
@@ -6355,19 +6215,14 @@ pub mod usage_bucket {
             self.bucket = Some(input);
             self
         }
-        /// その段の API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
-        pub fn turns(mut self, input: i64) -> Self {
-            self.turns = Some(input);
+        /// その段の API リクエストの数（3.0.0 から。前の名は `turns`）。
+        pub fn api_request_count(mut self, input: i64) -> Self {
+            self.api_request_count = Some(input);
             self
         }
         /// その段の額（100 万分の 1 ドル）。
         pub fn cost_micro_usd(mut self, input: i64) -> Self {
             self.cost_micro_usd = Some(input);
-            self
-        }
-        /// その段の API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。答えには server がいつも付ける。
-        pub fn api_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
-            self.api_request_count = input;
             self
         }
         /// Consumes the builder and constructs a [`UsageBucket`](crate::model::UsageBucket).
@@ -6382,11 +6237,12 @@ pub mod usage_bucket {
         ) -> Result<crate::model::UsageBucket, ConstraintViolation> {
             Ok(crate::model::UsageBucket {
                 bucket: self.bucket.ok_or(ConstraintViolation::MissingBucket)?,
-                turns: self.turns.ok_or(ConstraintViolation::MissingTurns)?,
+                api_request_count: self
+                    .api_request_count
+                    .ok_or(ConstraintViolation::MissingApiRequestCount)?,
                 cost_micro_usd: self
                     .cost_micro_usd
                     .ok_or(ConstraintViolation::MissingCostMicroUsd)?,
-                api_request_count: self.api_request_count,
             })
         }
     }
@@ -6412,8 +6268,8 @@ pub mod usage {
         MissingFromAt,
         /// `to_at` was not provided but it is required when building `Usage`.
         MissingToAt,
-        /// `turns` was not provided but it is required when building `Usage`.
-        MissingTurns,
+        /// `api_request_count` was not provided but it is required when building `Usage`.
+        MissingApiRequestCount,
         /// `input_tokens` was not provided but it is required when building `Usage`.
         MissingInputTokens,
         /// `output_tokens` was not provided but it is required when building `Usage`.
@@ -6430,8 +6286,8 @@ pub mod usage {
         MissingWebFetchRequests,
         /// `cost_micro_usd` was not provided but it is required when building `Usage`.
         MissingCostMicroUsd,
-        /// `max_context` was not provided but it is required when building `Usage`.
-        MissingMaxContext,
+        /// `peak_total_input_tokens` was not provided but it is required when building `Usage`.
+        MissingPeakTotalInputTokens,
         /// `buckets` was not provided but it is required when building `Usage`.
         MissingBuckets,
         /// `sent_at` was not provided but it is required when building `Usage`.
@@ -6451,7 +6307,7 @@ pub mod usage {
                 ConstraintViolation::MissingServiceTier => write!(f, "`service_tier` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingFromAt => write!(f, "`from_at` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingToAt => write!(f, "`to_at` was not provided but it is required when building `Usage`"),
-                ConstraintViolation::MissingTurns => write!(f, "`turns` was not provided but it is required when building `Usage`"),
+                ConstraintViolation::MissingApiRequestCount => write!(f, "`api_request_count` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingInputTokens => write!(f, "`input_tokens` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingOutputTokens => write!(f, "`output_tokens` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingCacheReadTokens => write!(f, "`cache_read_tokens` was not provided but it is required when building `Usage`"),
@@ -6460,7 +6316,7 @@ pub mod usage {
                 ConstraintViolation::MissingWebSearchRequests => write!(f, "`web_search_requests` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingWebFetchRequests => write!(f, "`web_fetch_requests` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingCostMicroUsd => write!(f, "`cost_micro_usd` was not provided but it is required when building `Usage`"),
-                ConstraintViolation::MissingMaxContext => write!(f, "`max_context` was not provided but it is required when building `Usage`"),
+                ConstraintViolation::MissingPeakTotalInputTokens => write!(f, "`peak_total_input_tokens` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `Usage`"),
@@ -6487,7 +6343,7 @@ pub mod usage {
         pub(crate) service_tier: ::std::option::Option<::std::string::String>,
         pub(crate) from_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to_at: ::std::option::Option<::aws_smithy_types::DateTime>,
-        pub(crate) turns: ::std::option::Option<i64>,
+        pub(crate) api_request_count: ::std::option::Option<i64>,
         pub(crate) input_tokens: ::std::option::Option<i64>,
         pub(crate) output_tokens: ::std::option::Option<i64>,
         pub(crate) cache_read_tokens: ::std::option::Option<i64>,
@@ -6501,14 +6357,12 @@ pub mod usage {
         pub(crate) cache_read_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
         pub(crate) cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
-        pub(crate) max_context: ::std::option::Option<i64>,
+        pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
-        pub(crate) api_request_count: ::std::option::Option<i64>,
-        pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -6551,9 +6405,9 @@ pub mod usage {
             self.to_at = Some(input);
             self
         }
-        /// API リクエストの数（`apiRequestCount` と同じ値。3.0.0 で外す前の名）。
-        pub fn turns(mut self, input: i64) -> Self {
-            self.turns = Some(input);
+        /// API リクエストの数（3.0.0 から。前の名は `turns`）。
+        pub fn api_request_count(mut self, input: i64) -> Self {
+            self.api_request_count = Some(input);
             self
         }
         /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -6621,9 +6475,9 @@ pub mod usage {
             self.cache_write1h_cost_micro_usd = input;
             self
         }
-        /// 区間で最大の total input tokens（`peakTotalInputTokens` と同じ値。3.0.0 で外す前の名）。同じ時の行をまとめる時は、 大きい方を取る。
-        pub fn max_context(mut self, input: i64) -> Self {
-            self.max_context = Some(input);
+        /// 区間で最大の total input tokens（3.0.0 から。前の名は `maxContext`）。同じ時の行をまとめる時は、大きい方を取る。
+        pub fn peak_total_input_tokens(mut self, input: i64) -> Self {
+            self.peak_total_input_tokens = Some(input);
             self
         }
         /// total input tokens の段ごとの数（`bucket` の順）。
@@ -6651,16 +6505,6 @@ pub mod usage {
             self.total_input_tokens = input;
             self
         }
-        /// API リクエストの数（2.5.0 から。`turns` と同じ値）。2.5.0 からの server はいつも付けるが、定義は任意の欄にする （`totalInputTokens` と同じ訳と置き方。2 つで同じ記述）。
-        pub fn api_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
-            self.api_request_count = input;
-            self
-        }
-        /// 区間で最大の total input tokens（2.5.0 から。`maxContext` と同じ値）。同じ時の行をまとめる時は、大きい方を取る。 置き方は `apiRequestCount` と同じ。
-        pub fn peak_total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
-            self.peak_total_input_tokens = input;
-            self
-        }
         /// Consumes the builder and constructs a [`Usage`](crate::model::Usage).
         ///
         /// The builder fails to construct a [`Usage`](crate::model::Usage) if you do not provide a value for all non-`Option`al members.
@@ -6682,7 +6526,9 @@ pub mod usage {
                     .ok_or(ConstraintViolation::MissingServiceTier)?,
                 from_at: self.from_at.ok_or(ConstraintViolation::MissingFromAt)?,
                 to_at: self.to_at.ok_or(ConstraintViolation::MissingToAt)?,
-                turns: self.turns.ok_or(ConstraintViolation::MissingTurns)?,
+                api_request_count: self
+                    .api_request_count
+                    .ok_or(ConstraintViolation::MissingApiRequestCount)?,
                 input_tokens: self
                     .input_tokens
                     .ok_or(ConstraintViolation::MissingInputTokens)?,
@@ -6712,9 +6558,9 @@ pub mod usage {
                 cache_read_cost_micro_usd: self.cache_read_cost_micro_usd,
                 cache_write5m_cost_micro_usd: self.cache_write5m_cost_micro_usd,
                 cache_write1h_cost_micro_usd: self.cache_write1h_cost_micro_usd,
-                max_context: self
-                    .max_context
-                    .ok_or(ConstraintViolation::MissingMaxContext)?,
+                peak_total_input_tokens: self
+                    .peak_total_input_tokens
+                    .ok_or(ConstraintViolation::MissingPeakTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 received_at: self
@@ -6724,8 +6570,6 @@ pub mod usage {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 total_input_tokens: self.total_input_tokens,
-                api_request_count: self.api_request_count,
-                peak_total_input_tokens: self.peak_total_input_tokens,
             })
         }
     }

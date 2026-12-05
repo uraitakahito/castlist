@@ -306,13 +306,15 @@ pub(crate) fn de_put_usage(
                         );
                     }
                     "apiRequestCount" => {
-                        builder = builder.set_api_request_count(
+                        if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_number_or_null(
                                 tokens.next(),
                             )?
                             .map(i64::try_from)
-                            .transpose()?,
-                        );
+                            .transpose()?
+                        {
+                            builder = builder.set_api_request_count(v);
+                        }
                     }
                     "buckets" => {
                         if let Some(v) =
@@ -448,17 +450,6 @@ pub(crate) fn de_put_usage(
                             builder = builder.set_issuer(v);
                         }
                     }
-                    "maxContext" => {
-                        if let Some(v) =
-                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
-                                tokens.next(),
-                            )?
-                            .map(i64::try_from)
-                            .transpose()?
-                        {
-                            builder = builder.set_max_context(v);
-                        }
-                    }
                     "model" => {
                         if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(
@@ -491,13 +482,15 @@ pub(crate) fn de_put_usage(
                         }
                     }
                     "peakTotalInputTokens" => {
-                        builder = builder.set_peak_total_input_tokens(
+                        if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_number_or_null(
                                 tokens.next(),
                             )?
                             .map(i64::try_from)
-                            .transpose()?,
-                        );
+                            .transpose()?
+                        {
+                            builder = builder.set_peak_total_input_tokens(v);
+                        }
                     }
                     "sentAt" => {
                         if let Some(v) =
@@ -539,17 +532,6 @@ pub(crate) fn de_put_usage(
                             )?
                         {
                             builder = builder.set_to_at(v);
-                        }
-                    }
-                    "turns" => {
-                        if let Some(v) =
-                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
-                                tokens.next(),
-                            )?
-                            .map(i64::try_from)
-                            .transpose()?
-                        {
-                            builder = builder.set_turns(v);
                         }
                     }
                     "webFetchRequests" => {

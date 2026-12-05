@@ -19,28 +19,28 @@ pub fn ser_put_usage_output_output(
     if let Some(var_1) = &input.agent {
         object.key("agent").string(var_1.as_str());
     }
-    if let Some(var_2) = &input.api_request_count {
+    {
         object.key("apiRequestCount").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_2).into()),
+            ::aws_smithy_types::Number::NegInt((input.api_request_count).into()),
         );
     }
     {
-        let mut array_3 = object.key("buckets").start_array();
-        for item_4 in &input.buckets {
+        let mut array_2 = object.key("buckets").start_array();
+        for item_3 in &input.buckets {
             {
                 #[allow(unused_mut)]
-                let mut object_5 = array_3.value().start_object();
-                crate::protocol_serde::shape_usage_bucket::ser_usage_bucket(&mut object_5, item_4)?;
-                object_5.finish();
+                let mut object_4 = array_2.value().start_object();
+                crate::protocol_serde::shape_usage_bucket::ser_usage_bucket(&mut object_4, item_3)?;
+                object_4.finish();
             }
         }
-        array_3.finish();
+        array_2.finish();
     }
-    if let Some(var_6) = &input.cache_read_cost_micro_usd {
+    if let Some(var_5) = &input.cache_read_cost_micro_usd {
         object.key("cacheReadCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_6).into()),
+            ::aws_smithy_types::Number::NegInt((*var_5).into()),
         );
     }
     {
@@ -49,10 +49,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::Number::NegInt((input.cache_read_tokens).into()),
         );
     }
-    if let Some(var_7) = &input.cache_write1h_cost_micro_usd {
+    if let Some(var_6) = &input.cache_write1h_cost_micro_usd {
         object.key("cacheWrite1hCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_7).into()),
+            ::aws_smithy_types::Number::NegInt((*var_6).into()),
         );
     }
     {
@@ -61,10 +61,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::Number::NegInt((input.cache_write1h_tokens).into()),
         );
     }
-    if let Some(var_8) = &input.cache_write5m_cost_micro_usd {
+    if let Some(var_7) = &input.cache_write5m_cost_micro_usd {
         object.key("cacheWrite5mCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_8).into()),
+            ::aws_smithy_types::Number::NegInt((*var_7).into()),
         );
     }
     {
@@ -91,10 +91,10 @@ pub fn ser_put_usage_output_output(
     {
         object.key("id").string(input.id.as_str());
     }
-    if let Some(var_9) = &input.input_cost_micro_usd {
+    if let Some(var_8) = &input.input_cost_micro_usd {
         object.key("inputCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_9).into()),
+            ::aws_smithy_types::Number::NegInt((*var_8).into()),
         );
     }
     {
@@ -104,18 +104,12 @@ pub fn ser_put_usage_output_output(
         );
     }
     {
-        object.key("maxContext").number(
-            #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((input.max_context).into()),
-        );
-    }
-    {
         object.key("model").string(input.model.as_str());
     }
-    if let Some(var_10) = &input.output_cost_micro_usd {
+    if let Some(var_9) = &input.output_cost_micro_usd {
         object.key("outputCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_10).into()),
+            ::aws_smithy_types::Number::NegInt((*var_9).into()),
         );
     }
     {
@@ -124,10 +118,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::Number::NegInt((input.output_tokens).into()),
         );
     }
-    if let Some(var_11) = &input.peak_total_input_tokens {
+    {
         object.key("peakTotalInputTokens").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_11).into()),
+            ::aws_smithy_types::Number::NegInt((input.peak_total_input_tokens).into()),
         );
     }
     {
@@ -156,16 +150,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_12) = &input.total_input_tokens {
+    if let Some(var_10) = &input.total_input_tokens {
         object.key("totalInputTokens").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_12).into()),
-        );
-    }
-    {
-        object.key("turns").number(
-            #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((input.turns).into()),
+            ::aws_smithy_types::Number::NegInt((*var_10).into()),
         );
     }
     {

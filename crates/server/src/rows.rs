@@ -60,8 +60,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         .map(|b| {
             Some(UsageBucket {
                 bucket: i32::try_from(b["bucket"].as_i64()?).ok()?,
-                turns: b["turns"].as_i64()?,
-                api_request_count: Some(b["turns"].as_i64()?),
+                api_request_count: b["apiRequestCount"].as_i64()?,
                 cost_micro_usd: b["costMicroUsd"].as_i64()?,
             })
         })
@@ -78,7 +77,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         agent: u.agent,
         speed: u.speed,
         service_tier: u.service_tier,
-        turns: u.turns,
+        api_request_count: u.api_request_count,
         input_tokens: u.input_tokens,
         output_tokens: u.output_tokens,
         cache_read_tokens: u.cache_read_tokens,
@@ -92,10 +91,8 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         cache_read_cost_micro_usd: u.cache_read_cost_micro_usd,
         cache_write5m_cost_micro_usd: u.cache_write_5m_cost_micro_usd,
         cache_write1h_cost_micro_usd: u.cache_write_1h_cost_micro_usd,
-        max_context: u.max_context,
+        peak_total_input_tokens: u.peak_total_input_tokens,
         total_input_tokens: Some(total_input_tokens),
-        api_request_count: Some(u.turns),
-        peak_total_input_tokens: Some(u.max_context),
         buckets,
         clock_skew: u.clock_skew,
     })

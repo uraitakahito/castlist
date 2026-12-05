@@ -88,7 +88,7 @@ castlist の API とデータに出る語の意味。
 <line x1="435" y1="182" x2="468" y2="140" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-request-arrow)"/>
 <line x1="520" y1="138" x2="540" y2="168" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-request-arrow)"/>
 <line x1="615" y1="182" x2="672" y2="60" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-request-arrow)"/>
-<text x="370" y="250" text-anchor="middle">プロンプトは 1 つ、API リクエストは 3。<tspan fill="var(--links)">turns = 3</tspan></text>
+<text x="370" y="250" text-anchor="middle">プロンプトは 1 つ、API リクエストは 3。<tspan fill="var(--links)">apiRequestCount = 3</tspan></text>
 </g>
 </svg>
 <figcaption>図: プロンプト 1 つの流れ。各リクエストの下の字は、レスポンスのメッセージの中身。Claude Code はメッセージの命令のとおりに file を読み・書き換え、その結果を添えて次のリクエストを送る。送るたびに 1 つ。メッセージ 1 つが記録で何行かに分かれても、1 つと数える</figcaption>
