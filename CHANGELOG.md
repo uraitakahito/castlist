@@ -2,6 +2,15 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 2.4.0
+
+トークンの使用量の行に、区間の total input tokens の和を足す版（t-g663。使用量を見る hexascope が、和と 1 API リクエストあたりの total input tokens を、値も計算も持たずに出せるようにする）。
+
+- **API（足しただけ）**: 使用量の行（ListUsage の `Usage`・PutUsage の答え）の終わりに、任意の欄 `totalInputTokens` を足した。区間の total input tokens（1 つの API リクエストで送った量: 入力 ＋ cache 読み ＋ cache 書き）の和で、castlist が `inputTokens` ＋ `cacheReadTokens` ＋ `cacheWrite5mTokens` ＋ `cacheWrite1hTokens` を出す。送り手は送らない（PutUsage の入力には無い）。前に足した行にも付く。server はいつも付けるが、定義は任意の欄（前の版の答えを読む client を壊さないため）。読む側は、同じ時の行をまとめる時に足す。
+- 前の欄の名と意味（`turns`・`maxContext` など）は替えていない。
+- DB の移行の SQL は足していない（2.3.1 の volume でそのまま起き、2.3.1 の image へそのまま戻せる）。
+- **動かし方**: image の版を替えて起こし直す（[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 2.3.1
 
 同時に来る書き込みが、遅い disk の上で 503「混んでいる」になるのを直した版（AI-69。CI の 50 同時の試験がたまに落ちていた。台帳 #124・#525）。API・定義（`model/` の `.smithy`）・作った SDK・誤りの文は 2.3.0 と同じ。
