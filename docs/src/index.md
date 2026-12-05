@@ -9,6 +9,8 @@ AI と人の「アクター」の台帳のサーバー。
 
 v2.3.1 を出した（image は `ghcr.io/uraitakahito/castlist:v2.3.1`。commit で disk に書き切るのを待たず、1 秒ごとに書き切るようにして、同時に来る書き込みが遅い disk で 503「混んでいる」になるのを直した版。API・DB の移行は 2.3.0 と同じ）。**2.0.0 から、castlist は画面を持たない。**アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
+API とデータに出る語（文脈の長さ など）の意味は [用語集](glossary.md)。
+
 ## 守り
 
 - host（castlist を動かす機械）の外からは届かない（`127.0.0.1` だけに出す）。`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は 403（browser で開いたほかのページからの読み書きを断る物。同じ network の container からは届く。[動かす](run.md) の「同じ network の container からは届く」）。
