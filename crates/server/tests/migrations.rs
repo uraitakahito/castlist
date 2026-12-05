@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 3] = [
+const RELEASED: [(&str, &str); 4] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -25,9 +25,13 @@ const RELEASED: [(&str, &str); 3] = [
         "0003_usage_costs.sql",
         "cde2e64f7d62f8d363410cd1fc97b6f0f4857adef8363b38cd56594903860359",
     ),
+    (
+        "0004_usage_names.sql",
+        "8fd087a40baaac67962b7512ff59b7eaaa188a077ba0d40ecaab71eadec69e8f",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0004_usage_names.sql"];
+const UNRELEASED: [&str; 0] = [];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -257,7 +261,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
     // 0001・0002 だけの移行の folder で、2.2.2 までの形にする。
     let old = path.with_file_name("migrations");
     tokio::fs::create_dir_all(&old).await.unwrap();
-    for (file, _) in RELEASED {
+    for (file, _) in &RELEASED[..3] {
         tokio::fs::copy(migrations_dir().join(file), old.join(file))
             .await
             .unwrap();
@@ -371,7 +375,7 @@ async fn migration_0004_renames_the_usage_columns_and_bucket_keys_and_keeps_coun
     let path = temp_db("usage-names");
     let old = path.with_file_name("migrations");
     tokio::fs::create_dir_all(&old).await.unwrap();
-    for (file, _) in RELEASED {
+    for (file, _) in &RELEASED[..3] {
         tokio::fs::copy(migrations_dir().join(file), old.join(file))
             .await
             .unwrap();

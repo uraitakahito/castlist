@@ -420,7 +420,7 @@ dependencies = [
 
 [[package]]
 name = "castlist"
-version = "2.5.0"
+version = "3.0.0"
 dependencies = [
  "aws-smithy-types",
  "axum",
