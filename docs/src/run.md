@@ -121,8 +121,10 @@ sqlite3 "$B" 'select count(*) from actors'    # 開けて、件数が合うか
    ```sh
    container stop castlist.box
    container rm castlist.box
-   container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v<新しい版>
+   container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v<新しい版>@sha256:<release の digest>
    ```
+
+   image は tag と digest を並べて名指す（2 で見比べた後に tag が別の image へ動いても、digest の合わない image では起きない。roster の `roster setup --check` が出す 1 行と同じ形）。
 
    0.1.0 の docs の名（`castlist`）で動かしていた時は、初めの 2 行の名を `castlist.box` でなく前の名にして打つ（止めて消すのは前の名の container）。3 行目からは新しい名。
 
