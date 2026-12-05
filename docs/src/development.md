@@ -49,6 +49,14 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 - server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
 - 生成した service は `crates/server/src/generated.rs` の包みで axum の Router の fallback に入れ、守りの層をその前に掛ける。
 
+## 用語集
+
+[用語集](glossary.md)の語の文の正本は、用語集の道具 OpenMetadata（手元の `127.0.0.1:8808`。用語集 `castlist`）。この repo は、[glossary](https://github.com/uraitakahito/glossary) の repo が書き出した断片を、版を決めて引いて使う（glossary の docs の「用語を書き出す・引く」）。
+
+- 断片は `docs/src/glossary/castlist.<name>.md`。**手で直さない**（直すのは OpenMetadata で、reviewer の承認の後に glossary の repo が書き出し、版の tag を出す）。`glossary.md` は前書き・目印・図・例の節を手で持ち、語の文を `\{{#include glossary/castlist.<name>.md}}` で並べる。
+- 引く語と版は `docs/glossary.json`。版を上げる時は、`version` を替えて glossary の clone の `bin/pull` をこの repo の root で打ち、`.github/workflows/glossary.yml` の `uses:` の commit の SHA も、その版の tag の commit に替える。
+- CI の `glossary`（`.github/workflows/glossary.yml`）が、断片が版の物のままか・一覧の語がみな在るかを見る。新しい版があれば警告を出す（落とさない）。
+
 ## 外に出す文
 
 API の誤りの `message` と、使い方の 1 行は、コードに字で書かず、言語ごとの file（`crates/server/locales/en/main.ftl`・`ja/main.ftl`。[Fluent](https://projectfluent.org/)）に置き、鍵で引く（`crates/server/src/i18n.rs` の `text("鍵")`・`text_with("鍵", &[("名", &値)])`）。
