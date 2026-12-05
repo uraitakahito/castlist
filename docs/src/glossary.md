@@ -26,7 +26,7 @@ castlist の API とデータに出る語の意味。
 <text x="10" y="102" font-size="12">例: 73,000</text>
 <text x="450" y="102" font-size="12">3,000</text>
 <text x="640" y="102" font-size="12">2</text>
-<path d="M10,112 L10,120 L700,120 L700,112" fill="none" stroke="var(--table-border-color)" stroke-width="1.5"/>
+<path d="M10,112 L10,120 L700,120 L700,112" fill="none" stroke="var(--fg)" stroke-opacity="0.6" stroke-width="1.5"/>
 <text x="355" y="140" text-anchor="middle">3 つの和 ＝ 文脈の長さ（例: 76,002。幅は数に比べていない）</text>
 <line x1="705" y1="58" x2="738" y2="58" stroke="var(--fg)" stroke-width="1.5" marker-end="url(#fig-call-arrow)"/>
 <text x="745" y="50" text-anchor="end" font-size="12">model</text>
@@ -75,8 +75,8 @@ castlist の API とデータに出る語の意味。
 <text x="10" y="44">人</text>
 <text x="10" y="124">席</text>
 <text x="10" y="196">model</text>
-<line x1="60" y1="80" x2="750" y2="80" stroke="var(--table-border-color)" stroke-dasharray="4 4"/>
-<line x1="60" y1="158" x2="750" y2="158" stroke="var(--table-border-color)" stroke-dasharray="4 4"/>
+<line x1="60" y1="80" x2="750" y2="80" stroke="var(--fg)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
+<line x1="60" y1="158" x2="750" y2="158" stroke="var(--fg)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
 <rect x="70" y="22" width="150" height="36" rx="6" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
 <text x="145" y="45" text-anchor="middle">頼み 1 つ</text>
 <rect x="610" y="22" width="140" height="36" rx="6" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
@@ -128,4 +128,4 @@ castlist の API とデータに出る語の意味。
 
 ## 出力 {#output-tokens}
 
-[図](#fig-call)の下の分。1 回の呼び出しで、model が書いて席に返したトークン（答えの字と、席に頼む命令）。単価がいちばん高い。文脈の長さには入らない（次の回で会話に足され、次の回の cache 書きになる）。API の `outputTokens`。
+[図](#fig-call)の下の分。1 回の呼び出しで、model が書いて席に返したトークン（考え・答えの字・席に頼む命令）。単価がいちばん高い。文脈の長さには入らない（ふつうは次の回で会話に足され、次の回の cache 書きになる）。API の `outputTokens`。
