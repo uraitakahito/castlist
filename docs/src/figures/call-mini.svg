@@ -1,0 +1,14 @@
+<svg class="mini-call" viewBox="0 0 400 96" width="100%" role="img" aria-label="1 つの API リクエストの内訳（cache 読み・cache 書き・入力・出力）の小さな図。この項の分を青い太枠で示す" style="max-width:480px">
+<g font-size="13" fill="var(--fg)">
+<text x="10" y="14" font-size="12">送る会話（3 つの和 ＝ total input tokens）</text>
+<rect class="seg seg-cache-read" x="10" y="22" width="180" height="34" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
+<text class="lbl lbl-cache-read" x="100" y="44" text-anchor="middle">cache 読み</text>
+<rect class="seg seg-cache-write" x="190" y="22" width="110" height="34" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
+<text class="lbl lbl-cache-write" x="245" y="44" text-anchor="middle">cache 書き</text>
+<rect class="seg seg-input" x="300" y="22" width="50" height="34" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
+<text class="lbl lbl-input" x="325" y="44" text-anchor="middle">入力</text>
+<text x="180" y="83" text-anchor="end" font-size="12">返る分</text>
+<rect class="seg seg-output" x="190" y="64" width="110" height="28" fill="none" stroke="var(--fg)" stroke-width="1.5" stroke-dasharray="5 3"/>
+<text class="lbl lbl-output" x="245" y="83" text-anchor="middle">出力</text>
+</g>
+</svg>
