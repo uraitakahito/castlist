@@ -7,6 +7,7 @@
 - [動かす](run.md)
 - [API](api.md)
 - [DB](db.md)
+- [用語集](glossary.md)
 
 # 作る
 

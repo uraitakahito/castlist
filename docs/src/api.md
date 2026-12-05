@@ -161,7 +161,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `webSearchRequests`・`webFetchRequests` | web の検索と取得の回数（0 以上の整数。64 bit）。どちらも必ず要る（無ければ 400。無かった時は 0 を送る） |
 | `costMicroUsd` | 額（100 万分の 1 ドルの整数。0 以上） |
 | `inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd` | 額の内訳（`costMicroUsd` を、トークンの種類ごとに分けた物。100 万分の 1 ドルの整数。0 以上）。付けなくてよい。**5 つみな付けるか、みな付けない**（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い |
-| `maxContext` | 区間の内でいちばん長い文脈（トークン。0 以上） |
+| `maxContext` | 区間の内でいちばん長い文脈（トークン。0 以上）。1 回の呼び出しの入力 ＋ cache 読み ＋ cache 書きで、回をまとめる時は最大を取る（[用語集](glossary.md#文脈の長さ)） |
 | `buckets` | 文脈の長さの段ごとの数の並び（1〜41 個）。要素は `{bucket, turns, costMicroUsd}`。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の `costMicroUsd` と合う。違えば 400。並びは問わない（答えは `bucket` の順） |
 | `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ） |
 
