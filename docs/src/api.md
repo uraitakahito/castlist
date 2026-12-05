@@ -153,7 +153,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 |---|---|
 | `issuer`・`by` | `PutSetting` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
 | `model` | model の名（`Name`）。知らない名も断らず、初めて来た時に一覧（`models`）に足す |
-| `agent` | 手伝い（subagent）の種類の名（`Text`）。本体の回なら付けない（答えにも、欄ごと無い） |
+| `agent` | subagent の agent type（`Text`）。main の回なら付けない（答えにも、欄ごと無い） |
 | `speed`・`serviceTier` | 速さの種類・service tier の名（`Text`。例 `standard`） |
 | `fromAt`・`toAt` | 区間の始めの回と終わりの回の時刻（送り手の時計）。`fromAt` は `toAt` より後でなく、2 つは**同じ UTC の時（年月日と時が同じ）の内**。違えば 400。ミリ秒まで残す（それより下は切る） |
 | `turns` | 回の数（1 以上） |
@@ -445,7 +445,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 - 同じ id で同じ本文かを見る写し（`body_hash`）は、下の形で取る。0.4.x から移した行の写しは 0.4.x の本文の形の物なので、その行と同じ id を送り直すと 409 になる。特別な決まり（移した印で 200 にする）は置かない: 送り手の roster は 409 を「もう在るので済んだ」とみなす。
 - 写しの形（`crates/server/src/body.rs`。替えれば、前に受けた物の送り直しが 409 になる）:
-  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（本体の回なら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。
+  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の回なら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。
   2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
   3. `sentAt` は DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・`2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は同じ字になる。
   4. どの深さの物も鍵を UTF-8 の byte の順に並べ、空白を入れずに書く。字と数は serde_json の書き方（字は `"`・`\`・制御文字だけを escape する。小数は短い字）。

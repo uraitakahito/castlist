@@ -258,7 +258,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `id` | `TEXT` | 不可 |  | `unique`。送り手が付ける id（英数字と記号で 128 字まで） |
 | `actor_id` | `TEXT` | 不可 |  | `actors(id)` を指す外のキー |
 | `model_id` | `INTEGER` | 不可 |  | `models(id)` を指す外のキー |
-| `agent` | `TEXT` | 可 |  | 手伝い（subagent）の種類の名。本体の回なら NULL。`CHECK`: NULL か、1 字以上（制御文字の無い 256 字までは API が見る） |
+| `agent` | `TEXT` | 可 |  | subagent の agent type。main の回なら NULL。`CHECK`: NULL か、1 字以上（制御文字の無い 256 字までは API が見る） |
 | `speed` | `TEXT` | 不可 |  | 速さの種類の名（例 `standard`）。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
 | `service_tier` | `TEXT` | 不可 |  | service tier の名（例 `standard`）。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
 | `from_at` | `TEXT` | 不可 |  | 区間の始めの回の時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字。字の順が時刻の順） |

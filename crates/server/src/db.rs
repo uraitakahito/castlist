@@ -261,7 +261,7 @@ pub struct NewUsage<'a> {
     pub issuer: &'a str,
     pub by: &'a Ref,
     pub model: &'a str,
-    /// 手伝い（subagent）の種類の名。本体の回なら無い。
+    /// subagent の agent type。main の回なら無い。
     pub agent: Option<&'a str>,
     pub speed: &'a str,
     pub service_tier: &'a str,
@@ -1119,7 +1119,7 @@ impl Db {
             "buckets": buckets,
             "sentAt": sent_at,
         });
-        // 本体の回は、agent の欄ごと無い。
+        // main の回は、agent の欄ごと無い。
         if let Some(agent) = new.agent {
             body["agent"] = json!(agent);
         }
