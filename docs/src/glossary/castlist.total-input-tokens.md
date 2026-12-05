@@ -1,4 +1,4 @@
-<!-- glossary: castlist.total-input-tokens 版 0.7 sha256:fb367f6053db（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.total-input-tokens 版 1.0 sha256:01d1837ef81f（書き出した物。直すのは OpenMetadata で） -->
 ## total input tokens {#total-input-tokens}
 
 1 つの [API リクエスト](#api-request)で、Claude Code が model に送った（model が読んだ）トークンの数。日本語の文でも訳さずに total input tokens と書く（Anthropic の語。prompt caching の文書の `total_input_tokens = cache_read_input_tokens + cache_creation_input_tokens + input_tokens` と、Claude Code の statusline の欄 `context_window.total_input_tokens` と同じ物）。前の名は「文脈の長さ」（英語 context length）。業界の context length はふつう model の上限（下の [context window](#context-window)）を指すので、名を替えた。
@@ -14,7 +14,7 @@
 | API（`PutUsage`・`ListUsage` の行） | `maxContext`（行の中の最大。欄の名は前のまま） |
 | DB（表 `usage`） | `max_context` |
 | API・DB の段ごとの数 | `buckets`（total input tokens を 25,000 トークンの幅で段に分け、段ごとの [API リクエスト](#api-request)の数と額を数えた物） |
-| [hexascope](https://uraitakahito.github.io/hexascope/) の画面 | 欄「文脈の長さ」（英語 Context length。この値を出す。画面の字は別に「最大の total input tokens」へ直す） |
+| [hexascope](https://uraitakahito.github.io/hexascope/) の画面 | 欄「最大の total input tokens」（英語 Max total input tokens。この値を出す） |
 
 数えるのは送り手で、castlist は受けた値をそのまま残す（roster は、Claude Code の会話の記録から、1 つのリクエストごとに入力 ＋ cache 読み ＋ cache 書き（5 分・1 時間）を足して数える）。記録にメッセージとして残らないリクエストは数えない（下の「[API リクエスト](#api-request)」の「数えるのは、記録にメッセージとして残った物」）。
 
