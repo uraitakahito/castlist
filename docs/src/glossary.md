@@ -110,15 +110,15 @@ castlist の API とデータに出る語の意味。
 <rect x="10" y="60" width="380" height="56" fill="none" stroke="var(--links)" stroke-width="3"/>
 <path d="M10,124 L10,132 L250,132 L250,124" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
 <text x="130" y="152" text-anchor="middle">total input tokens（送った量）</text>
-<text x="130" y="170" text-anchor="middle" font-size="12">castlist が数えるのは、ここだけ</text>
+<text x="130" y="170" text-anchor="middle" font-size="12">出力は入らない</text>
 <path d="M250,124 L250,132 L390,132 L390,124" fill="none" stroke="var(--fg)" stroke-opacity="0.6" stroke-width="1.5"/>
-<text x="320" y="152" text-anchor="middle">出力に使える残り</text>
-<text x="320" y="170" text-anchor="middle" font-size="12">上限 − 送った量</text>
+<text x="320" y="152" text-anchor="middle">器の残り</text>
+<text x="320" y="170" text-anchor="middle" font-size="12">castlist は数えない</text>
 <text x="10" y="206" font-size="12">送った量だけで上限を超える → API が断る（400）</text>
-<text x="10" y="228" font-size="12">書いている途中で上限に届く → 出力はそこで止まる</text>
+<text x="10" y="228" font-size="12">（Claude 4.5 以降）書く途中で上限に届く → 出力はそこで止まる</text>
 </g>
 </svg>
-<figcaption>図: 1 つの API リクエストの器。青い枠が context window（上限）で、送った量（cache 読み・cache 書き・入力。<a href="#fig-call">上の図</a>と同じ 3 つ）と、そのリクエストで書く出力が、同じ器に入る。cache の分も場所を取る。castlist が数えるのは送った量（total input tokens）だけで、上限と残りは数えない。上限に届いて出力が止まると、レスポンスの <code>stop_reason</code> が <code>model_context_window_exceeded</code> になる（Claude 4.5 以降の model。Anthropic の <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows の文書</a>）。幅は数に比べていない（例の 76,002 なら、器の 8% ほど）</figcaption>
+<figcaption>図: 1 つの API リクエストの器。青い枠が context window（上限）で、送った量（cache 読み・cache 書き・入力。<a href="#fig-call">上の図</a>と同じ 3 つ）と、そのリクエストで書く出力が、同じ器に入る。cache の分も場所を取る。castlist は上限と器の残りを数えない（器の量として行に残すのは total input tokens の最大。出力は別の欄 <code>outputTokens</code> に数える）。上限に届いて出力が止まると、レスポンスの <code>stop_reason</code> が <code>model_context_window_exceeded</code> になる（Claude 4.5 以降の model。それより前の model は、書く前に断る）。器に残りがあっても、出力は <code>max_tokens</code> でも止まる（1,000,000 の model でも 128,000 まで。Anthropic の <a href="https://platform.claude.com/docs/en/build-with-claude/context-windows">context windows の文書</a>）。幅は数に比べていない（例の 76,002 なら、器の 8% ほど）</figcaption>
 </figure>
 
 <a id="入力"></a>
