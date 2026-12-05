@@ -14,10 +14,10 @@ castlist の API とデータに出る語の意味。
 {{#include glossary/castlist.total-input-tokens.md}}
 
 <figure id="fig-call">
-<svg viewBox="0 0 760 252" width="100%" role="img" aria-label="1 つの API リクエストで席が送る会話の内訳（cache 読み・cache 書き・入力）と、レスポンスで返る出力" style="max-width:760px">
+<svg viewBox="0 0 760 252" width="100%" role="img" aria-label="1 つの API リクエストで Claude Code が送る会話の内訳（cache 読み・cache 書き・入力）と、レスポンスで返る出力" style="max-width:760px">
 <defs><marker id="fig-call-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg)"/></marker></defs>
 <g font-size="13" fill="var(--fg)">
-<text x="10" y="24">席（Claude Code）がリクエストで送る会話（送るたびに、頭からみな）</text>
+<text x="10" y="24">Claude Code がリクエストで送る会話（送るたびに、頭からみな）</text>
 <rect class="seg seg-cache-read" x="10" y="36" width="440" height="44" fill="none" stroke="var(--fg)" stroke-width="1.5"/>
 <text class="lbl lbl-cache-read" x="230" y="56" text-anchor="middle">cache 読み</text>
 <text x="230" y="73" text-anchor="middle" font-size="12">前のリクエストまでに送り、cache にある分</text>
@@ -43,7 +43,7 @@ castlist の API とデータに出る語の意味。
 <text x="10" y="240" font-size="12">リクエストの cache 書きに入る</text>
 </g>
 </svg>
-<figcaption>図: 1 つの API リクエストで送る物と返る物。席は会話をみな送り直す。model の側は、cache にある分を安く読み（cache 読み）、新しい分を cache に入れ（cache 書き）、残りのわずかな分をそのまま読む（入力）。レスポンスで返す分が出力。青い枠は、このリクエストで新しく足した分（cache 書き）</figcaption>
+<figcaption>図: 1 つの API リクエストで送る物と返る物。Claude Code は会話をみな送り直す。model の側は、cache にある分を安く読み（cache 読み）、新しい分を cache に入れ（cache 書き）、残りのわずかな分をそのまま読む（入力）。レスポンスで返す分が出力。青い枠は、このリクエストで新しく足した分（cache 書き）</figcaption>
 </figure>
 
 <a id="回"></a>
@@ -57,11 +57,11 @@ castlist の API とデータに出る語の意味。
 ### 例: 「README の誤字を直して」と 1 度頼んだ時
 
 <figure id="fig-request">
-<svg viewBox="0 0 760 262" width="100%" role="img" aria-label="プロンプト 1 つの間に、席が API リクエストを 3 つ送る流れ" style="max-width:760px">
+<svg viewBox="0 0 760 262" width="100%" role="img" aria-label="プロンプト 1 つの間に、Claude Code が API リクエストを 3 つ送る流れ" style="max-width:760px">
 <defs><marker id="fig-request-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--fg)"/></marker></defs>
 <g font-size="13" fill="var(--fg)">
 <text x="10" y="44">人</text>
-<text x="10" y="124">席</text>
+<text x="10" y="124">Claude Code</text>
 <text x="10" y="196">model</text>
 <line x1="60" y1="80" x2="750" y2="80" stroke="var(--fg)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
 <line x1="60" y1="158" x2="750" y2="158" stroke="var(--fg)" stroke-opacity="0.4" stroke-dasharray="4 4"/>
@@ -91,7 +91,7 @@ castlist の API とデータに出る語の意味。
 <text x="370" y="250" text-anchor="middle">プロンプトは 1 つ、API リクエストは 3。<tspan fill="var(--links)">turns = 3</tspan></text>
 </g>
 </svg>
-<figcaption>図: プロンプト 1 つの流れ。各リクエストの下の字は、レスポンスのメッセージの中身。席はメッセージの命令のとおりに file を読み・書き換え、その結果を添えて次のリクエストを送る。送るたびに 1 つ。メッセージ 1 つが記録で何行かに分かれても、1 つと数える</figcaption>
+<figcaption>図: プロンプト 1 つの流れ。各リクエストの下の字は、レスポンスのメッセージの中身。Claude Code はメッセージの命令のとおりに file を読み・書き換え、その結果を添えて次のリクエストを送る。送るたびに 1 つ。メッセージ 1 つが記録で何行かに分かれても、1 つと数える</figcaption>
 </figure>
 
 {{#include glossary/castlist.context-window.md}}

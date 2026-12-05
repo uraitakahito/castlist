@@ -8,7 +8,9 @@
 # 言い替えの元の定義（model/model。コメントが SDK と、callboard・roster の写しへ広がる）でも見る。
 # 「札」も、定義（model/model）とコード（crates。定義から作る骨と試験を含む）の注釈で見る。注釈は SDK と生成した client に
 # 広がるため。出した移行の file（crates/server/migrations）は替えると試験（migrations.rs）が落ちるので見ない。
-# 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）
+# 用語集（glossary.md と断片の glossary/）では、API にリクエストを送る側を「Claude Code」と書く。roster の中の言葉の「席」は
+# 外の読み手に通じないので書かない（Product Manager の答え。t-mhus）。断片は OpenMetadata から引く物なので、当たれば正本を直す。
+# 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・用語集の席
 # 1 つでも当たれば、file と行を出して exit 1。
 # 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も）
 set -euo pipefail
@@ -38,6 +40,12 @@ if [ -n "${code-}" ]; then
     exit 1
   fi
 fi
+glossary=$(printf '%s\n' "$files" | grep -E '(^|/)glossary(\.md$|/)' || true)
+# shellcheck disable=SC2086
+if [ -n "$glossary" ] && grep -Hn '席' $glossary >&2; then
+  echo "NG: 用語集に「席」がある（上の行）。API にリクエストを送る側は「Claude Code」と書く（断片の字なら、正本の OpenMetadata を直して glossary の版を引き直す）" >&2
+  exit 1
+fi
 rest=$(printf '%s\n' "$files" | grep -vE '(^|/)CHANGELOG\.md$' || true)
 if [ -n "${model-}" ]; then
   rest=$(printf '%s\n%s\n' "$rest" "$(find "$model" -type f | LC_ALL=C sort)" | grep -v '^$')
@@ -47,4 +55,4 @@ if [ -n "$rest" ] && grep -Hn '費え' $rest >&2; then
   echo "NG: 公開する字に、前の呼び方「費え」がある（上の行）。「トークンの使用量」と書く" >&2
   exit 1
 fi
-echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」は無い"
+echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」、用語集の「席」は無い"

@@ -128,7 +128,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ### `PutUsage` トークンの使用量
 
-アクター（Claude Code の席）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の回のまとめ**。
+アクター（Claude Code の session 1 つ）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の回のまとめ**。
 
 ```json
 {
