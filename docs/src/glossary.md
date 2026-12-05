@@ -68,7 +68,7 @@ castlist の API とデータに出る語の意味。
 - **リクエストで送る物**: 決まり（system。Claude Code と skill の指示）・使える道具（命令）の一覧・それまでの会話のすべて（[プロンプト](#prompt)・前のレスポンス・命令の結果を、頭から）・設定（model の名・レスポンスの長さの上限・考える量など）。
 - **レスポンスで返る物**: メッセージ 1 つ（考え・人への字・命令の頼みのどれか、またはいくつか）と、使ったトークンの数。命令を動かすのは席で、model は命令を頼むだけ。席は頼まれた命令を動かし、結果を会話に足して次のリクエストを送る。
 - **プロンプト 1 つは、API リクエスト 1 つではない**: 席は、人の頼み（プロンプト）1 つを片付ける間に、リクエストを何度も送る。メッセージが「この file を読む」「この命令を動かす」なら、席はそれを動かし、結果を会話に足してまた送る。メッセージが命令の無い字だけになるまでくり返すので、プロンプト 1 つでリクエストが数十になることもある（下の図）。
-- **手伝いのリクエストも数える**: 席が起こした手伝い（subagent）が送ったリクエストも、1 つずつ数える（行は手伝いの種類 `agent` で分かれる）。ふつうの手伝いは席の会話を受け継がず、任された仕事の字から自分の会話を始めるので、手伝いのリクエストの total input tokens は席のものより小さいことが多い（fork で起こした手伝い（種類 `fork`）は席の会話を受け継ぐので、初めから席と同じほど長い）。
+- **手伝いのリクエストも数える**: 席が起こした手伝い（subagent）が送ったリクエストも、1 つずつ数える（行は手伝いの種類 `agent` で分かれる）。ふつうの手伝いは席の会話を受け継がず、任された仕事の字から自分の会話を始めるので、手伝いのリクエストの total input tokens は席のものより小さいことが多い（fork で起こした手伝い（種類 `fork`）は席の会話を受け継ぐので、初めから席と同じほど大きい）。
 - **記録の行の数ではない**: メッセージ 1 つは、Claude Code の会話の記録の中で、考え・人への字・命令ごとに何行かに分かれる。roster はメッセージの id（`message.id`）で 1 つにして、1 つのリクエストと数える。命令の結果の行（`user` の行）や、そのほかの行は数えない。
 - **数えるのは、記録にメッセージとして残った物**: roster が見るのは会話の記録だけなので、記録にメッセージとして残らないリクエストは数えない。Claude Code が裏で送るリクエスト（会話の題を付けるなど）はレスポンスが返っても記録に残らないので、その分のトークンと額は入らない。Claude Code が中で出し直した、落ちたリクエストも記録に残らず、数えない。
 - **`turns` の名**: 英語の turn は、文書によって人の頼み 1 つ・API リクエスト 1 つ・会話の 1 発言のどれも指すので、castlist の字では使わない。API と DB の欄の名だけ、前のまま `turns` を残す。
@@ -123,7 +123,7 @@ castlist の API とデータに出る語の意味。
 
 ## context window {#context-window}
 
-model が 1 つのリクエストで受けられるトークンの上限（例: Claude Opus 5.5 は 1,000,000）。日本語の文でも訳さずに context window と書く。[total input tokens](#total-input-tokens) が上限を超えるリクエストは、API が断る。cache 読み・cache 書きの分も上限に数える（Anthropic: "Cached prompt prefixes still occupy the context window"）。castlist はこの上限を数えない（行に入るのは、送った量の total input tokens だけ）。業界の context length・maximum context length は、ふつうこの上限を指す。
+model が 1 つのリクエストで扱えるトークンの上限（例: Claude Opus 5.5 は 1,000,000）。送った量（total input tokens）と、そのリクエストで書く出力（考えを含む）を合わせて数える。日本語の文でも訳さずに context window と書く。[total input tokens](#total-input-tokens) が上限を超えるリクエストは、API が断る。cache 読み・cache 書きの分も上限に数える（Anthropic の [context windows の文書](https://platform.claude.com/docs/en/build-with-claude/context-windows): "Cached prompt prefixes still occupy the context window"）。castlist はこの上限を数えない（行に入るのは、送った量の total input tokens だけ）。業界の context length・maximum context length は、ふつうこの上限を指す。
 
 <a id="入力"></a>
 
