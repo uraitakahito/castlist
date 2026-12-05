@@ -1,7 +1,7 @@
-<!-- glossary: castlist.input-tokens 版 0.6 sha256:09307f2fd5e2（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.input-tokens 版 0.9 sha256:7beb1430bb18（書き出した物。直すのは OpenMetadata で） -->
 ## 入力 {#input-tokens}
 
-[図](#fig-call)のいちばん右の分。1 つの [API リクエスト](#api-request)で、席（Claude Code）が model（Anthropic の API）に送った会話のうち、cache を使わなかった分（cache から読まず、cache にも入れなかった分）のトークン。Claude Code では会話のいちばん後ろの数トークンで、送った量のほとんどは [cache 読み](#cache-read) と [cache 書き](#cache-write) になる。ふつうの言葉の「入力」（送った物の全部）より狭い。送った物の全部は [total input tokens](#total-input-tokens)（入力 ＋ cache 読み ＋ cache 書き）。API の `inputTokens`。
+[図](#fig-call)のいちばん右の分。1 つの [API リクエスト](#api-request)で、Claude Code が model（Anthropic の API）に送った会話のうち、cache を使わなかった分（cache から読まず、cache にも入れなかった分）のトークン。Claude Code では会話のいちばん後ろの数トークンで、送った量のほとんどは [cache 読み](#cache-read) と [cache 書き](#cache-write) になる。ふつうの言葉の「入力」（送った物の全部）より狭い。送った物の全部は [total input tokens](#total-input-tokens)（入力 ＋ cache 読み ＋ cache 書き）。API の `inputTokens`。
 
 | 語 | 中身 | cache の分 | 同じ物 |
 |---|---|---|---|

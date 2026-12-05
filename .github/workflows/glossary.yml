@@ -15,6 +15,6 @@ permissions:
 
 jobs:
   glossary:
-    uses: uraitakahito/glossary/.github/workflows/check-fragments.yml@82a5e9ed60313301eaedd3112e67fb45f9265be5 # v3（版を上げる時は docs/glossary.json の version と一緒に替える。SHA で固定するのは、この workflow の file だけ。検査の script と断片は、呼んだ workflow が docs/glossary.json の version の tag で取る）
+    uses: uraitakahito/glossary/.github/workflows/check-fragments.yml@c400c8eb62fbb52c241fccd75648ff2e9d6fc9a9 # v4（版を上げる時は docs/glossary.json の version と一緒に替える。SHA で固定するのは、この workflow の file だけ。検査の script と断片は、呼んだ workflow が docs/glossary.json の version の tag で取る）
     with:
       list: docs/glossary.json
