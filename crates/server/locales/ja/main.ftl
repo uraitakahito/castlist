@@ -58,6 +58,7 @@ usage-bucket-twice = buckets に、同じ bucket（{ $bucket }）が 2 つある
 usage-bucket-sum = buckets の { $name } の和（{ $sum }）が、行の { $name }（{ $row }）と合わない
 usage-cost-parts-partial = 額の内訳（inputCostMicroUsd・outputCostMicroUsd・cacheReadCostMicroUsd・cacheWrite5mCostMicroUsd・cacheWrite1hCostMicroUsd）は、5 つみな付けるか、みな付けない（無い物: { $missing }）
 usage-cost-parts-sum = 額の内訳の和（{ $sum }）が、行の costMicroUsd（{ $row }）と合わない
+usage-name-mismatch = { $new }（{ $sent }）が、{ $old }（{ $value }）と同じでない
 
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 

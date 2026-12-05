@@ -145,7 +145,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `events` | 出来事（10 の種類）。`detail` は JSON の物 | `actor_id → actors(id)`。`type` と `detail` は CHECK で見る |
 | `models`・`efforts` | 名の一覧（master）。`id`・`name`・`first_seen_at`。`efforts` は移行で low・medium・high・xhigh・max を入れる | `name` は unique で、形を CHECK で見る |
 | `settings` | model と effort（`requested`・`observed`）。`id` は送り手の id（登録の時の物は null） | `actor_id → actors(id)`・`model_id → models(id)`・`effort_id → efforts(id)` |
-| `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の回のまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`turns` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`max_context` は大きい方を取る** |
+| `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の API リクエストのまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`turns` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`max_context` は大きい方を取る** |
 
 ## 列
 
@@ -258,12 +258,12 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `id` | `TEXT` | 不可 |  | `unique`。送り手が付ける id（英数字と記号で 128 字まで） |
 | `actor_id` | `TEXT` | 不可 |  | `actors(id)` を指す外のキー |
 | `model_id` | `INTEGER` | 不可 |  | `models(id)` を指す外のキー |
-| `agent` | `TEXT` | 可 |  | subagent の agent type。main の回なら NULL。`CHECK`: NULL か、1 字以上（制御文字の無い 256 字までは API が見る） |
+| `agent` | `TEXT` | 可 |  | subagent の agent type。main の API リクエストなら NULL。`CHECK`: NULL か、1 字以上（制御文字の無い 256 字までは API が見る） |
 | `speed` | `TEXT` | 不可 |  | 速さの種類の名（例 `standard`）。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
 | `service_tier` | `TEXT` | 不可 |  | service tier の名（例 `standard`）。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
-| `from_at` | `TEXT` | 不可 |  | 区間の始めの回の時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字。字の順が時刻の順） |
-| `to_at` | `TEXT` | 不可 |  | 区間の終わりの回の時刻。形は `from_at` と同じ。`from_at` より前でなく、同じ UTC の時（初めの 13 字が同じ）の内（API が見る）。読む口の窓（`from ≤ to_at < to`）は、この列で切る |
-| `turns` | `INTEGER` | 不可 |  | `CHECK(turns >= 1)`。回の数 |
+| `from_at` | `TEXT` | 不可 |  | 区間の初めの API リクエストの時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字。字の順が時刻の順） |
+| `to_at` | `TEXT` | 不可 |  | 区間の終わりの API リクエストの時刻。形は `from_at` と同じ。`from_at` より前でなく、同じ UTC の時（初めの 13 字が同じ）の内（API が見る）。読む口の窓（`from ≤ to_at < to`）は、この列で切る |
+| `turns` | `INTEGER` | 不可 |  | `CHECK(turns >= 1)`。API リクエストの数（API の `turns`・2.5.0 からの `apiRequestCount`） |
 | `input_tokens` | `INTEGER` | 不可 |  | `CHECK(input_tokens >= 0)` |
 | `output_tokens` | `INTEGER` | 不可 |  | `CHECK(output_tokens >= 0)` |
 | `cache_read_tokens` | `INTEGER` | 不可 |  | `CHECK(cache_read_tokens >= 0)` |
@@ -272,8 +272,8 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `web_search_requests` | `INTEGER` | 不可 |  | `CHECK(web_search_requests >= 0)`。web の検索の回数 |
 | `web_fetch_requests` | `INTEGER` | 不可 |  | `CHECK(web_fetch_requests >= 0)`。web の取得の回数 |
 | `cost_micro_usd` | `INTEGER` | 不可 |  | `CHECK(cost_micro_usd >= 0)`。額（100 万分の 1 ドル） |
-| `max_context` | `INTEGER` | 不可 |  | `CHECK(max_context >= 0)`。区間の内でいちばん長い文脈（トークン） |
-| `buckets` | `TEXT` | 不可 |  | `CHECK`: JSON の配列（`json_valid` で、`json_type` が `array`）。文脈の長さの段ごとの数を、`[{"bucket":1,"costMicroUsd":50000,"turns":1}]` の形で `bucket` の順に。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）で、同じ段は 1 度だけ、`turns`・`costMicroUsd` の和は行の `turns`・`cost_micro_usd` と合う（API が見る） |
+| `max_context` | `INTEGER` | 不可 |  | `CHECK(max_context >= 0)`。区間で最大の total input tokens（API の `maxContext`・2.5.0 からの `peakTotalInputTokens`） |
+| `buckets` | `TEXT` | 不可 |  | `CHECK`: JSON の配列（`json_valid` で、`json_type` が `array`）。total input tokens の段ごとの数を、`[{"bucket":1,"costMicroUsd":50000,"turns":1}]` の形で `bucket` の順に。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）で、同じ段は 1 度だけ、`turns`・`costMicroUsd` の和は行の `turns`・`cost_micro_usd` と合う（API が見る） |
 | `sent_at` | `TEXT` | 不可 |  | 送り手の時刻（送り手が送る時に付けた、送り手の時計の時刻）。UTC の RFC 3339（秒の下は要る桁だけ。例 `2026-11-22T04:00:00.123Z`） |
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字（`2026-11-22T04:00:00.123Z`）。字の順が時刻の順 |
 | `clock_skew` | `INTEGER` | 不可 |  | `CHECK(clock_skew in (0, 1))`。`sent_at` と `received_at` が 5 分より離れていれば 1 |

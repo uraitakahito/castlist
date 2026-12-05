@@ -756,23 +756,23 @@ pub struct PutUsageInput {
     pub by: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
-    /// subagent の agent type。main の回なら付けない。
+    /// subagent の agent type。main の API リクエストなら付けない。
     pub agent: ::std::option::Option<::std::string::String>,
     /// 速さの種類の名（例 `standard`）。
     pub speed: ::std::string::String,
     /// service tier の名（例 `standard`）。
     pub service_tier: ::std::string::String,
-    /// 区間の始めの回の時刻。
+    /// 区間の初めの API リクエストの時刻。
     pub from_at: ::aws_smithy_types::DateTime,
-    /// 区間の終わりの回の時刻。`fromAt` と同じ UTC の時の内。
+    /// 区間の終わりの API リクエストの時刻。`fromAt` と同じ UTC の時の内。
     pub to_at: ::aws_smithy_types::DateTime,
-    /// 回の数。
+    /// API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
     pub turns: i64,
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub input_tokens: i64,
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub output_tokens: i64,
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub cache_read_tokens: i64,
     /// 5 分の cache に書いたトークンの数。
     pub cache_write5m_tokens: i64,
@@ -794,12 +794,16 @@ pub struct PutUsageInput {
     pub cache_write5m_cost_micro_usd: ::std::option::Option<i64>,
     /// `cacheWrite1hTokens` の額。
     pub cache_write1h_cost_micro_usd: ::std::option::Option<i64>,
-    /// 区間の内でいちばん長い文脈（トークン）。
+    /// 区間で最大の total input tokens。2.5.0 から `peakTotalInputTokens` と同じ値（3.0.0 で外す前の名）。
     pub max_context: i64,
-    /// 文脈の長さの段ごとの数。
+    /// total input tokens の段ごとの数。
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
+    /// API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。
+    pub api_request_count: ::std::option::Option<i64>,
+    /// 区間で最大の total input tokens（2.5.0 から。3.0.0 で `maxContext` に替わって要る欄になる）。送るなら `maxContext` と 同じ値（違えば 400）。
+    pub peak_total_input_tokens: ::std::option::Option<i64>,
 }
 impl PutUsageInput {
     /// 送り手の決める id。
@@ -822,7 +826,7 @@ impl PutUsageInput {
         use std::ops::Deref;
         self.model.deref()
     }
-    /// subagent の agent type。main の回なら付けない。
+    /// subagent の agent type。main の API リクエストなら付けない。
     pub fn agent(&self) -> ::std::option::Option<&str> {
         self.agent.as_deref()
     }
@@ -836,27 +840,27 @@ impl PutUsageInput {
         use std::ops::Deref;
         self.service_tier.deref()
     }
-    /// 区間の始めの回の時刻。
+    /// 区間の初めの API リクエストの時刻。
     pub fn from_at(&self) -> &::aws_smithy_types::DateTime {
         &self.from_at
     }
-    /// 区間の終わりの回の時刻。`fromAt` と同じ UTC の時の内。
+    /// 区間の終わりの API リクエストの時刻。`fromAt` と同じ UTC の時の内。
     pub fn to_at(&self) -> &::aws_smithy_types::DateTime {
         &self.to_at
     }
-    /// 回の数。
+    /// API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
     pub fn turns(&self) -> i64 {
         self.turns
     }
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn input_tokens(&self) -> i64 {
         self.input_tokens
     }
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn output_tokens(&self) -> i64 {
         self.output_tokens
     }
-    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn cache_read_tokens(&self) -> i64 {
         self.cache_read_tokens
     }
@@ -900,11 +904,11 @@ impl PutUsageInput {
     pub fn cache_write1h_cost_micro_usd(&self) -> ::std::option::Option<i64> {
         self.cache_write1h_cost_micro_usd
     }
-    /// 区間の内でいちばん長い文脈（トークン）。
+    /// 区間で最大の total input tokens。2.5.0 から `peakTotalInputTokens` と同じ値（3.0.0 で外す前の名）。
     pub fn max_context(&self) -> i64 {
         self.max_context
     }
-    /// 文脈の長さの段ごとの数。
+    /// total input tokens の段ごとの数。
     pub fn buckets(&self) -> &[crate::model::UsageBucket] {
         use std::ops::Deref;
         self.buckets.deref()
@@ -912,6 +916,14 @@ impl PutUsageInput {
     /// 送り手の時刻。
     pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
         &self.sent_at
+    }
+    /// API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。
+    pub fn api_request_count(&self) -> ::std::option::Option<i64> {
+        self.api_request_count
+    }
+    /// 区間で最大の total input tokens（2.5.0 から。3.0.0 で `maxContext` に替わって要る欄になる）。送るなら `maxContext` と 同じ値（違えば 400）。
+    pub fn peak_total_input_tokens(&self) -> ::std::option::Option<i64> {
+        self.peak_total_input_tokens
     }
 }
 impl crate::constrained::Constrained for crate::input::PutUsageInput {
@@ -5305,6 +5317,12 @@ pub(crate) mod put_usage_input_internal {
         Buckets(crate::model::usage_buckets_internal::ConstraintViolation),
         /// `sent_at` was not provided but it is required when building `PutUsageInput`.
         MissingSentAt,
+        /// Constraint violation occurred building member `api_request_count` when building `PutUsageInput`.
+        #[doc(hidden)]
+        ApiRequestCount(crate::model::api_request_count_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `peak_total_input_tokens` when building `PutUsageInput`.
+        #[doc(hidden)]
+        PeakTotalInputTokens(crate::model::amount_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -5352,6 +5370,8 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Buckets(_) => write!(f, "constraint violation occurred building member `buckets` when building `PutUsageInput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageInput`"),
+                ConstraintViolation::ApiRequestCount(_) => write!(f, "constraint violation occurred building member `api_request_count` when building `PutUsageInput`"),
+                ConstraintViolation::PeakTotalInputTokens(_) => write!(f, "constraint violation occurred building member `peak_total_input_tokens` when building `PutUsageInput`"),
             }
         }
     }
@@ -5465,6 +5485,8 @@ pub(crate) mod put_usage_input_internal {
                                                 message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/sentAt",
                                             },
+            ConstraintViolation::ApiRequestCount(inner) => inner.as_validation_exception_field(path + "/apiRequestCount"),
+            ConstraintViolation::PeakTotalInputTokens(inner) => inner.as_validation_exception_field(path + "/peakTotalInputTokens"),
         }
         }
     }
@@ -5553,6 +5575,11 @@ pub(crate) mod put_usage_input_internal {
         pub(crate) buckets:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::UsageBuckets>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) api_request_count: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::ApiRequestCount>,
+        >,
+        pub(crate) peak_total_input_tokens:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Amount>>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -5591,7 +5618,7 @@ pub(crate) mod put_usage_input_internal {
             self.model = Some(input.into());
             self
         }
-        /// subagent の agent type。main の回なら付けない。
+        /// subagent の agent type。main の API リクエストなら付けない。
         pub(crate) fn set_agent(
             mut self,
             input: Option<
@@ -5617,7 +5644,7 @@ pub(crate) mod put_usage_input_internal {
             self.service_tier = Some(input.into());
             self
         }
-        /// 区間の始めの回の時刻。
+        /// 区間の初めの API リクエストの時刻。
         pub(crate) fn set_from_at(
             mut self,
             input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
@@ -5625,7 +5652,7 @@ pub(crate) mod put_usage_input_internal {
             self.from_at = Some(input.into());
             self
         }
-        /// 区間の終わりの回の時刻。`fromAt` と同じ UTC の時の内。
+        /// 区間の終わりの API リクエストの時刻。`fromAt` と同じ UTC の時の内。
         pub(crate) fn set_to_at(
             mut self,
             input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
@@ -5633,7 +5660,7 @@ pub(crate) mod put_usage_input_internal {
             self.to_at = Some(input.into());
             self
         }
-        /// 回の数。
+        /// API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
         pub(crate) fn set_turns(
             mut self,
             input: impl ::std::convert::Into<
@@ -5643,7 +5670,7 @@ pub(crate) mod put_usage_input_internal {
             self.turns = Some(input.into());
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub(crate) fn set_input_tokens(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -5651,7 +5678,7 @@ pub(crate) mod put_usage_input_internal {
             self.input_tokens = Some(input.into());
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub(crate) fn set_output_tokens(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -5659,7 +5686,7 @@ pub(crate) mod put_usage_input_internal {
             self.output_tokens = Some(input.into());
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub(crate) fn set_cache_read_tokens(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -5757,7 +5784,7 @@ pub(crate) mod put_usage_input_internal {
             self.cache_write1h_cost_micro_usd = input.map(|v| v.into());
             self
         }
-        /// 区間の内でいちばん長い文脈（トークン）。
+        /// 区間で最大の total input tokens。2.5.0 から `peakTotalInputTokens` と同じ値（3.0.0 で外す前の名）。
         pub(crate) fn set_max_context(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -5765,7 +5792,7 @@ pub(crate) mod put_usage_input_internal {
             self.max_context = Some(input.into());
             self
         }
-        /// 文脈の長さの段ごとの数。
+        /// total input tokens の段ごとの数。
         pub(crate) fn set_buckets(
             mut self,
             input: impl ::std::convert::Into<
@@ -5781,6 +5808,28 @@ pub(crate) mod put_usage_input_internal {
             input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.sent_at = Some(input.into());
+            self
+        }
+        /// API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。
+        pub(crate) fn set_api_request_count(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::ApiRequestCount>,
+                >,
+            >,
+        ) -> Self {
+            self.api_request_count = input.map(|v| v.into());
+            self
+        }
+        /// 区間で最大の total input tokens（2.5.0 から。3.0.0 で `maxContext` に替わって要る欄になる）。送るなら `maxContext` と 同じ値（違えば 400）。
+        pub(crate) fn set_peak_total_input_tokens(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
+            >,
+        ) -> Self {
+            self.peak_total_input_tokens = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
@@ -6022,6 +6071,24 @@ pub(crate) mod put_usage_input_internal {
                     .map(|v: crate::model::UsageBuckets| v.into())
                     .ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                api_request_count: self
+                    .api_request_count
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::ApiRequestCount))
+                    .transpose()?
+                    .map(|v: crate::model::ApiRequestCount| v.into()),
+                peak_total_input_tokens: self
+                    .peak_total_input_tokens
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::PeakTotalInputTokens))
+                    .transpose()?
+                    .map(|v: crate::model::Amount| v.into()),
             })
         }
     }
@@ -6137,6 +6204,8 @@ pub mod put_usage_input {
         pub(crate) max_context: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) api_request_count: ::std::option::Option<i64>,
+        pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -6159,7 +6228,7 @@ pub mod put_usage_input {
             self.model = Some(input);
             self
         }
-        /// subagent の agent type。main の回なら付けない。
+        /// subagent の agent type。main の API リクエストなら付けない。
         pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.agent = input;
             self
@@ -6174,32 +6243,32 @@ pub mod put_usage_input {
             self.service_tier = Some(input);
             self
         }
-        /// 区間の始めの回の時刻。
+        /// 区間の初めの API リクエストの時刻。
         pub fn from_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.from_at = Some(input);
             self
         }
-        /// 区間の終わりの回の時刻。`fromAt` と同じ UTC の時の内。
+        /// 区間の終わりの API リクエストの時刻。`fromAt` と同じ UTC の時の内。
         pub fn to_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.to_at = Some(input);
             self
         }
-        /// 回の数。
+        /// API リクエストの数。2.5.0 から `apiRequestCount` と同じ値（3.0.0 で外す前の名）。
         pub fn turns(mut self, input: i64) -> Self {
             self.turns = Some(input);
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub fn input_tokens(mut self, input: i64) -> Self {
             self.input_tokens = Some(input);
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub fn output_tokens(mut self, input: i64) -> Self {
             self.output_tokens = Some(input);
             self
         }
-        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・文脈の長さ）。
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
         pub fn cache_read_tokens(mut self, input: i64) -> Self {
             self.cache_read_tokens = Some(input);
             self
@@ -6254,12 +6323,12 @@ pub mod put_usage_input {
             self.cache_write1h_cost_micro_usd = input;
             self
         }
-        /// 区間の内でいちばん長い文脈（トークン）。
+        /// 区間で最大の total input tokens。2.5.0 から `peakTotalInputTokens` と同じ値（3.0.0 で外す前の名）。
         pub fn max_context(mut self, input: i64) -> Self {
             self.max_context = Some(input);
             self
         }
-        /// 文脈の長さの段ごとの数。
+        /// total input tokens の段ごとの数。
         pub fn buckets(mut self, input: ::std::vec::Vec<crate::model::UsageBucket>) -> Self {
             self.buckets = Some(input);
             self
@@ -6267,6 +6336,16 @@ pub mod put_usage_input {
         /// 送り手の時刻。
         pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.sent_at = Some(input);
+            self
+        }
+        /// API リクエストの数（2.5.0 から。3.0.0 で `turns` に替わって要る欄になる）。送るなら `turns` と同じ値（違えば 400）。
+        pub fn api_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.api_request_count = input;
+            self
+        }
+        /// 区間で最大の total input tokens（2.5.0 から。3.0.0 で `maxContext` に替わって要る欄になる）。送るなら `maxContext` と 同じ値（違えば 400）。
+        pub fn peak_total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.peak_total_input_tokens = input;
             self
         }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
@@ -6326,6 +6405,8 @@ pub mod put_usage_input {
                     .ok_or(ConstraintViolation::MissingMaxContext)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                api_request_count: self.api_request_count,
+                peak_total_input_tokens: self.peak_total_input_tokens,
             })
         }
     }

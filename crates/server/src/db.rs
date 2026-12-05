@@ -238,7 +238,7 @@ pub struct NewSetting<'a> {
     pub sent_at: OffsetDateTime,
 }
 
-/// 文脈の長さの段 1 つの、回の数と額。
+/// total input tokens の段 1 つの、API リクエストの数と額。
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Bucket {
     pub bucket: i64,
@@ -261,7 +261,7 @@ pub struct NewUsage<'a> {
     pub issuer: &'a str,
     pub by: &'a Ref,
     pub model: &'a str,
-    /// subagent の agent type。main の回なら無い。
+    /// subagent の agent type。main の API リクエストなら無い。
     pub agent: Option<&'a str>,
     pub speed: &'a str,
     pub service_tier: &'a str,
@@ -1119,7 +1119,7 @@ impl Db {
             "buckets": buckets,
             "sentAt": sent_at,
         });
-        // main の回は、agent の欄ごと無い。
+        // main の API リクエストは、agent の欄ごと無い。
         if let Some(agent) = new.agent {
             body["agent"] = json!(agent);
         }

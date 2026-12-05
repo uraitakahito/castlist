@@ -128,19 +128,19 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ### `PutUsage` トークンの使用量
 
-アクター（Claude Code の session 1 つ）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の回のまとめ**。
+アクター（Claude Code の session 1 つ）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ**。
 
 ```json
 {
   "issuer": "tpm", "by": "claude.session:5f0c2a8e-…",
   "model": "claude-opus-5-5", "agent": "Explore", "speed": "standard", "serviceTier": "standard",
   "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z",
-  "turns": 3,
+  "turns": 3, "apiRequestCount": 3,
   "inputTokens": 30, "outputTokens": 1200, "cacheReadTokens": 90000, "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 4000,
   "webSearchRequests": 2, "webFetchRequests": 5,
-  "costMicroUsd": 250000, "maxContext": 61000,
+  "costMicroUsd": 250000, "maxContext": 61000, "peakTotalInputTokens": 61000,
   "inputCostMicroUsd": 150, "outputCostMicroUsd": 30000, "cacheReadCostMicroUsd": 45000, "cacheWrite5mCostMicroUsd": 0, "cacheWrite1hCostMicroUsd": 174850,
-  "buckets": [{ "bucket": 1, "turns": 1, "costMicroUsd": 50000 }, { "bucket": 2, "turns": 2, "costMicroUsd": 200000 }],
+  "buckets": [{ "bucket": 1, "turns": 1, "costMicroUsd": 50000, "apiRequestCount": 1 }, { "bucket": 2, "turns": 2, "costMicroUsd": 200000, "apiRequestCount": 2 }],
   "sentAt": "2026-11-24T11:00:00Z"
 }
 ```
@@ -153,23 +153,26 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 |---|---|
 | `issuer`・`by` | `PutSetting` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
 | `model` | model の名（`Name`）。知らない名も断らず、初めて来た時に一覧（`models`）に足す |
-| `agent` | subagent の agent type（`Text`）。main の回なら付けない（答えにも、欄ごと無い） |
+| `agent` | subagent の agent type（`Text`）。main の API リクエストなら付けない（答えにも、欄ごと無い） |
 | `speed`・`serviceTier` | 速さの種類・service tier の名（`Text`。例 `standard`） |
-| `fromAt`・`toAt` | 区間の始めの回と終わりの回の時刻（送り手の時計）。`fromAt` は `toAt` より後でなく、2 つは**同じ UTC の時（年月日と時が同じ）の内**。違えば 400。ミリ秒まで残す（それより下は切る） |
-| `turns` | 回の数（1 以上） |
+| `fromAt`・`toAt` | 区間の初めの API リクエストと終わりの API リクエストの時刻（送り手の時計）。`fromAt` は `toAt` より後でなく、2 つは**同じ UTC の時（年月日と時が同じ）の内**。違えば 400。ミリ秒まで残す（それより下は切る） |
+| `turns` | API リクエストの数（1 以上）。3.0.0 で外す前の名（下の「前の名と新しい名」） |
+| `apiRequestCount` | API リクエストの数（2.5.0 から。任意）。送るなら `turns` と同じ値（違えば 400） |
 | `inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens` | トークンの数（0 以上の整数。64 bit） |
 | `webSearchRequests`・`webFetchRequests` | web の検索と取得の回数（0 以上の整数。64 bit）。どちらも必ず要る（無ければ 400。無かった時は 0 を送る） |
 | `costMicroUsd` | 額（100 万分の 1 ドルの整数。0 以上） |
 | `inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd` | 額の内訳（`costMicroUsd` を、トークンの種類ごとに分けた物。100 万分の 1 ドルの整数。0 以上）。付けなくてよい。**5 つみな付けるか、みな付けない**（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い |
-| `maxContext` | 区間の内でいちばん長い文脈（トークン。0 以上）。1 回の呼び出しの入力 ＋ cache 読み ＋ cache 書きで、回をまとめる時は最大を取る（[用語集](glossary.md#context-length)） |
-| `buckets` | 文脈の長さの段ごとの数の並び（1〜41 個）。要素は `{bucket, turns, costMicroUsd}`。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の `costMicroUsd` と合う。違えば 400。並びは問わない（答えは `bucket` の順） |
+| `maxContext` | 区間で最大の total input tokens（0 以上）。1 つの API リクエストの入力 ＋ cache 読み ＋ cache 書きで、API リクエストをまとめる時は最大を取る（[用語集](glossary.md#total-input-tokens)）。3.0.0 で外す前の名 |
+| `peakTotalInputTokens` | 区間で最大の total input tokens（2.5.0 から。任意）。送るなら `maxContext` と同じ値（違えば 400） |
+| `buckets` | total input tokens の段ごとの数の並び（1〜41 個）。要素は `{bucket, turns, costMicroUsd}`（2.5.0 から、任意の `apiRequestCount` を足せる。送るなら段の `turns` と同じ値）。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）。同じ `bucket` は 1 度だけで、`turns` の和は行の `turns` と、`costMicroUsd` の和は行の `costMicroUsd` と合う。違えば 400。並びは問わない（答えは `bucket` の順） |
 | `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ） |
 
-- **答えの行には `totalInputTokens` が付く**（2.4.0 から。送り手は送らない）: 区間の total input tokens の和（[用語集](glossary.md#total-input-tokens)）。castlist が `inputTokens` ＋ `cacheReadTokens` ＋ `cacheWrite5mTokens` ＋ `cacheWrite1hTokens` を出す（前に足した行にも付く）。`maxContext` は 1 つの API リクエストの最大、こちらは区間のリクエストの和なので、`turns` で割れば 1 リクエストあたりの total input tokens になる。読む側は、同じ時の行をまとめる時に足す。
+- **前の名と新しい名**（2.5.0 から。t-m4kv）: API リクエストの数は `turns` → `apiRequestCount`、区間で最大の total input tokens は `maxContext` → `peakTotalInputTokens`、段の数は段の `turns` → 段の `apiRequestCount`。2.5.0 は、前の名を要り、新しい名を任意で受け（送るなら同じ値）、答えには両方を付ける（新しい名は定義では任意の欄で、server はいつも付ける）。3.0.0 で前の名を外す（新しい名が要る欄になる）。読む側は新しい名を読む。画面の字（「API リクエスト」「Max total input tokens」）と名の対応は、`peakTotalInputTokens` が「Max total input tokens」に当たる（名は peak、字は Max）。
+- **答えの行には `totalInputTokens` が付く**（2.4.0 から。送り手は送らない）: 区間の total input tokens の和（[用語集](glossary.md#total-input-tokens)）。castlist が `inputTokens` ＋ `cacheReadTokens` ＋ `cacheWrite5mTokens` ＋ `cacheWrite1hTokens` を出す（前に足した行にも付く）。`peakTotalInputTokens` は 1 つの API リクエストの最大、こちらは区間のリクエストの和なので、`apiRequestCount` で割れば 1 リクエストあたりの total input tokens になる。読む側は、同じ時の行をまとめる時に足す。
 
-- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`turns`・トークンの数（`totalInputTokens` も）・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `turns` と `costMicroUsd`）を足し、`maxContext` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
+- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`apiRequestCount`・トークンの数（`totalInputTokens` も）・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `apiRequestCount` と `costMicroUsd`）を足し、`peakTotalInputTokens` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutSetting` の「最新と同じなら 200」は無い（数は、同じ中身でも別の行でありうる。同じかは、id と本文の写しだけで決める）。
-- 400: `by` のアクターを引けない・区間が同じ時の内でない・段の決まりを破る・額の内訳が一部だけ（訳に、無い欄の名）・額の内訳の和が `costMicroUsd` と合わない（どれも `ValidationException` で、訳は `message`）。負の数・`turns` が 0・`bucket` が 0〜40 の外・要る欄が無い、は生成した層の 400（欄の path と訳）。区間と段と額の内訳の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。
+- 400: `by` のアクターを引けない・区間が同じ時の内でない・段の決まりを破る・額の内訳が一部だけ（訳に、無い欄の名）・額の内訳の和が `costMicroUsd` と合わない・新しい名が前の名と違う値（訳に、2 つの名と値）（どれも `ValidationException` で、訳は `message`）。負の数・`turns` が 0・`bucket` が 0〜40 の外・要る欄が無い、は生成した層の 400（欄の path と訳）。区間と段と額の内訳の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。
 
 ### `ResolveActors` 引き当て
 
@@ -395,14 +398,14 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ```json
 {
   "asOf": "…",
-  "usage": [{ "id": "u-1", "actorId": "019a…", "model": "claude-opus-5-5", "speed": "standard", "serviceTier": "standard", "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z", "turns": 3, "…": "…" }],
+  "usage": [{ "id": "u-1", "actorId": "019a…", "model": "claude-opus-5-5", "speed": "standard", "serviceTier": "standard", "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z", "turns": 3, "apiRequestCount": 3, "…": "…" }],
   "actors": [{ "id": "019a…", "name": "se.1", "labels": { "project": "castlist", "tpm.key": "t-23zs" } }]
 }
 ```
 
 - 行（`Usage`）は `PutUsage` の答えと同じ形（mixin の `UsageFields`）。アクターは `actorId` で指す。
 - `actors` は、**その頁の行に出てきたアクターを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のアクターがまた付く。
-- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`maxContext` は大きい方を取る**（上の `PutUsage`）。
+- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
 - `from > to` の窓と、行の無い窓は、空の答え（`usage` も `actors` も空）。
 - 2026-11-24 の 1 日（UTC）の、castlist の席の行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
 
@@ -445,7 +448,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 - 同じ id で同じ本文かを見る写し（`body_hash`）は、下の形で取る。0.4.x から移した行の写しは 0.4.x の本文の形の物なので、その行と同じ id を送り直すと 409 になる。特別な決まり（移した印で 200 にする）は置かない: 送り手の roster は 409 を「もう在るので済んだ」とみなす。
 - 写しの形（`crates/server/src/body.rs`。替えれば、前に受けた物の送り直しが 409 になる）:
-  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の回なら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。
+  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま。2.5.0 から足した新しい名（`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount`）は前の名と同じ値なので写しに入れず、どちらの名で送っても同じ写し（3.0.0 で前の名を外した後も、写しは前の名の鍵で組む）。
   2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
   3. `sentAt` は DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・`2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は同じ字になる。
   4. どの深さの物も鍵を UTF-8 の byte の順に並べ、空白を入れずに書く。字と数は serde_json の書き方（字は `"`・`\`・制御文字だけを escape する。小数は短い字）。

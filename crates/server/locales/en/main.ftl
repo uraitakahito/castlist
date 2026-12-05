@@ -58,6 +58,7 @@ usage-bucket-twice = buckets has the same bucket ({ $bucket }) twice
 usage-bucket-sum = The sum of { $name } in buckets ({ $sum }) does not match the row's { $name } ({ $row })
 usage-cost-parts-partial = The cost parts (inputCostMicroUsd, outputCostMicroUsd, cacheReadCostMicroUsd, cacheWrite5mCostMicroUsd, cacheWrite1hCostMicroUsd) must be sent all together or not at all (missing: { $missing })
 usage-cost-parts-sum = The sum of the cost parts ({ $sum }) does not match the row's costMicroUsd ({ $row })
+usage-name-mismatch = { $new } ({ $sent }) must be the same as { $old } ({ $value })
 
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
