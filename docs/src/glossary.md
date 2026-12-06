@@ -98,6 +98,8 @@ castlist の API とデータに出る語の意味。
 
 {{#include glossary/castlist.agent-type.md}}
 
+{{#include glossary/castlist.actor.md}}
+
 {{#include glossary/castlist.context-window.md}}
 
 <figure id="fig-window" style="margin-left:0;margin-right:0">

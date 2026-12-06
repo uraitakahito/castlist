@@ -1,7 +1,8 @@
-{"version": "v7", "dir": "docs/src/glossary", "terms": [
+{"version": "v8", "dir": "docs/src/glossary", "terms": [
   "castlist.total-input-tokens",
   "castlist.api-request",
   "castlist.agent-type",
+  "castlist.actor",
   "castlist.context-window",
   "castlist.input-tokens",
   "castlist.cache-read",
