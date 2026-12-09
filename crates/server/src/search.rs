@@ -54,7 +54,7 @@ const ACTOR_ITEM: &str = concat!(
      from actors a where 1"
 );
 /// 頁のアクターのラベル（JSON の配列の id で）。
-const ACTOR_LABELS: &str = "select actor_id, key, value from labels
+pub(crate) const ACTOR_LABELS: &str = "select actor_id, key, value from labels
      where actor_id in (select value from json_each(?1)) order by key";
 /// アクターの種類（無ければ行が無い）。線を上る時に、人で止める。
 const ACTOR_KIND: &str = "select kind from actors where id = ?1";

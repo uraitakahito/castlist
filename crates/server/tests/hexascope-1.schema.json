@@ -114,6 +114,41 @@
             "type": "string",
             "pattern": "^https?://(?:[A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]+)?(?:[/?#][^\\s\\u0000-\\u001F\\u007F-\\u009F\\\\\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]*)?$"
           },
+          "links": {
+            "type": "array",
+            "maxItems": 4,
+            "items": {
+              "type": "object",
+              "required": [
+                "url"
+              ],
+              "properties": {
+                "url": {
+                  "type": "string",
+                  "pattern": "^https?://(?:[A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]+)?(?:[/?#](?:[^\\s\\u0000-\\u001F\\u007F-\\u009F\\\\\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF{}]|\\{[A-Za-z][A-Za-z0-9_]*\\})*)?$"
+                },
+                "label": {
+                  "type": "object",
+                  "properties": {
+                    "ja": {
+                      "type": "string"
+                    },
+                    "en": {
+                      "type": "string"
+                    }
+                  },
+                  "additionalProperties": true
+                },
+                "except": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 16
+                }
+              }
+            }
+          },
           "unit": {
             "type": "string",
             "minLength": 1

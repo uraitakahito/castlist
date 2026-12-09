@@ -80,16 +80,10 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
             "view actor_state",
         ]
     );
-    // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。at の列はどこにも無い。
+    // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。送り手の時刻の at の列は無い
+    // （cache_gaps の at は要求の時刻で、送り手の時刻は sent_at）。
     for table in [
-        "actors",
-        "bindings",
-        "links",
-        "events",
-        "settings",
-        "usage",
-        "work",
-        "cache_gaps",
+        "actors", "bindings", "links", "events", "settings", "usage", "work",
     ] {
         let columns: Vec<String> = app
             .column(&format!("select name from pragma_table_info('{table}')"))
@@ -100,6 +94,13 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
         );
         assert!(!columns.contains(&"at".to_owned()), "{table}: {columns:?}");
     }
+    let columns: Vec<String> = app
+        .column("select name from pragma_table_info('cache_gaps')")
+        .await;
+    assert!(
+        columns.contains(&"sent_at".to_owned()) && columns.contains(&"at".to_owned()),
+        "cache_gaps: {columns:?}"
+    );
     // 足すだけの trigger は、表ごとに書き替えと消しの 2 つ。
     let triggers: Vec<String> = app
         .column("select name from sqlite_schema where type = 'trigger' order by name")

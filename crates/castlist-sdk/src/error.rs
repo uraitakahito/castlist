@@ -1906,6 +1906,212 @@ impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListW
     }
 }
 
+/// Error type for the `PutCacheGap` operation.
+/// Each variant represents an error that can occur for the `PutCacheGap` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutCacheGapError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 同じ id の物がもうあり、中身が違う。
+    Conflict(crate::error::Conflict),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for PutCacheGapError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutCacheGapError::ValidationException(_inner) => _inner.fmt(f),
+            PutCacheGapError::Conflict(_inner) => _inner.fmt(f),
+            PutCacheGapError::Unavailable(_inner) => _inner.fmt(f),
+            PutCacheGapError::InternalError(_inner) => _inner.fmt(f),
+            PutCacheGapError::Forbidden(_inner) => _inner.fmt(f),
+            PutCacheGapError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutCacheGapError {
+    /// Returns `true` if the error kind is `PutCacheGapError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutCacheGapError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `PutCacheGapError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, PutCacheGapError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `PutCacheGapError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutCacheGapError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutCacheGapError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutCacheGapError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutCacheGapError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutCacheGapError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutCacheGapError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutCacheGapError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutCacheGapError::ValidationException(_inner) => _inner.name(),
+            PutCacheGapError::Conflict(_inner) => _inner.name(),
+            PutCacheGapError::Unavailable(_inner) => _inner.name(),
+            PutCacheGapError::InternalError(_inner) => _inner.name(),
+            PutCacheGapError::Forbidden(_inner) => _inner.name(),
+            PutCacheGapError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutCacheGapError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutCacheGapError::ValidationException(_inner) => Some(_inner),
+            PutCacheGapError::Conflict(_inner) => Some(_inner),
+            PutCacheGapError::Unavailable(_inner) => Some(_inner),
+            PutCacheGapError::InternalError(_inner) => Some(_inner),
+            PutCacheGapError::Forbidden(_inner) => Some(_inner),
+            PutCacheGapError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutCacheGapError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::Conflict) -> crate::error::PutCacheGapError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutCacheGapError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutCacheGapError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutCacheGapError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutCacheGapError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutCacheGapError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `GetCacheGapFrame` operation.
+/// Each variant represents an error that can occur for the `GetCacheGapFrame` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetCacheGapFrameError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for GetCacheGapFrameError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetCacheGapFrameError::ValidationException(_inner) => _inner.fmt(f),
+            GetCacheGapFrameError::Unavailable(_inner) => _inner.fmt(f),
+            GetCacheGapFrameError::InternalError(_inner) => _inner.fmt(f),
+            GetCacheGapFrameError::Forbidden(_inner) => _inner.fmt(f),
+            GetCacheGapFrameError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetCacheGapFrameError {
+    /// Returns `true` if the error kind is `GetCacheGapFrameError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetCacheGapFrameError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetCacheGapFrameError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetCacheGapFrameError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetCacheGapFrameError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetCacheGapFrameError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetCacheGapFrameError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetCacheGapFrameError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetCacheGapFrameError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetCacheGapFrameError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetCacheGapFrameError::ValidationException(_inner) => _inner.name(),
+            GetCacheGapFrameError::Unavailable(_inner) => _inner.name(),
+            GetCacheGapFrameError::InternalError(_inner) => _inner.name(),
+            GetCacheGapFrameError::Forbidden(_inner) => _inner.name(),
+            GetCacheGapFrameError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetCacheGapFrameError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetCacheGapFrameError::ValidationException(_inner) => Some(_inner),
+            GetCacheGapFrameError::Unavailable(_inner) => Some(_inner),
+            GetCacheGapFrameError::InternalError(_inner) => Some(_inner),
+            GetCacheGapFrameError::Forbidden(_inner) => Some(_inner),
+            GetCacheGapFrameError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::GetCacheGapFrameError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetCacheGapFrameError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetCacheGapFrameError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetCacheGapFrameError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetCacheGapFrameError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetCacheGapFrameError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetCacheGapFrameError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetCacheGapFrameError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetCacheGapFrameError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetCacheGapFrameError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
 /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,

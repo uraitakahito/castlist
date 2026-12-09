@@ -7,6 +7,8 @@
 mod actor;
 mod actor_settings;
 mod body;
+mod cache_gap;
+mod cache_gap_frame;
 pub mod db;
 mod errors;
 mod event;
@@ -152,6 +154,14 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .list_work({
             let db = db.clone();
             move |input| list_work::list_work(db.clone(), input)
+        })
+        .put_cache_gap({
+            let db = db.clone();
+            move |input| cache_gap::put_cache_gap(db.clone(), input)
+        })
+        .get_cache_gap_frame({
+            let db = db.clone();
+            move |input| cache_gap_frame::get_cache_gap_frame(db.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");

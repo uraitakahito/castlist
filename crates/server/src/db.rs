@@ -140,6 +140,19 @@ pub(crate) use work_sql;
 const WORK: &str = work_sql!(" where w.id = ?1");
 const WORK_HASH: &str = "select body_hash from work where id = ?1";
 
+/// 取り置きの間の行（受けた順も）。
+const CACHE_GAP: &str = "select seq, id, actor_id, issuer, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+            cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd,
+            sent_at, received_at, clock_skew
+     from cache_gaps where id = ?1";
+const CACHE_GAP_HASH: &str = "select body_hash from cache_gaps where id = ?1";
+/// 要求の時刻の窓（`from <= at < to`）の取り置きの間を、新しい順に（frame。アクターの名も）。`?3` は行の数の上限。
+pub(crate) const CACHE_GAP_WINDOW: &str = "select g.at, g.actor_id, a.name as actor_name, g.model, g.agent, g.gap_ms,
+            g.context_tokens, g.cache_write_5m_tokens, g.cache_write_1h_tokens, g.result, g.after_compaction,
+            g.write_cost_micro_usd
+     from cache_gaps g join actors a on a.id = g.actor_id
+     where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
+
 /// 引き当てと見る SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[
     ("resolve", RESOLVE),
@@ -164,6 +177,9 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("usage_hash", USAGE_HASH),
     ("work", WORK),
     ("work_hash", WORK_HASH),
+    ("cache_gap", CACHE_GAP),
+    ("cache_gap_hash", CACHE_GAP_HASH),
+    ("cache_gap_window", CACHE_GAP_WINDOW),
 ];
 
 /// どの表の最新の received_at より前にならないよう、表ごとの最新（seq の大きい方）を見る。
@@ -175,7 +191,8 @@ const CLOCK: &str = "select max(t) from (
        union all select (select received_at from events order by seq desc limit 1)
        union all select (select received_at from settings order by seq desc limit 1)
        union all select (select received_at from usage order by seq desc limit 1)
-       union all select (select received_at from work order by seq desc limit 1))";
+       union all select (select received_at from work order by seq desc limit 1)
+       union all select (select received_at from cache_gaps order by seq desc limit 1))";
 
 pub struct Db {
     /// DB の file（バックアップの一時の file を、この隣に作る）。
@@ -323,6 +340,27 @@ pub struct NewWork<'a> {
     pub sent_at: OffsetDateTime,
 }
 
+/// 取り置きの間の中身（形は定義が見てある）。
+pub struct NewCacheGap<'a> {
+    pub issuer: &'a str,
+    pub by: &'a Ref,
+    /// 要求の時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
+    pub at: &'a str,
+    pub model: &'a str,
+    /// subagent の種類の名。本会話なら無い。
+    pub agent: Option<&'a str>,
+    pub gap_ms: i64,
+    pub context_tokens: i64,
+    pub cache_read_tokens: i64,
+    pub cache_write_5m_tokens: i64,
+    pub cache_write_1h_tokens: i64,
+    /// `hit` か `miss`。
+    pub result: &'a str,
+    pub after_compaction: bool,
+    pub write_cost_micro_usd: i64,
+    pub sent_at: OffsetDateTime,
+}
+
 /// 送り手の id で足した結果。
 #[derive(Debug)]
 pub enum Put<T> {
@@ -441,6 +479,29 @@ pub struct Work {
     pub target_kind: Option<String>,
     pub incident_type: Option<String>,
     pub tags: Option<String>,
+    pub sent_at: String,
+    pub received_at: String,
+    pub clock_skew: bool,
+}
+
+/// 取り置きの間の行。
+#[derive(Clone, Debug, FromRow)]
+pub struct CacheGap {
+    pub seq: i64,
+    pub id: String,
+    pub actor_id: String,
+    pub issuer: String,
+    pub at: String,
+    pub model: String,
+    pub agent: Option<String>,
+    pub gap_ms: i64,
+    pub context_tokens: i64,
+    pub cache_read_tokens: i64,
+    pub cache_write_5m_tokens: i64,
+    pub cache_write_1h_tokens: i64,
+    pub result: String,
+    pub after_compaction: bool,
+    pub write_cost_micro_usd: i64,
     pub sent_at: String,
     pub received_at: String,
     pub clock_skew: bool,
@@ -953,6 +1014,7 @@ enum Stored {
     Setting,
     Usage,
     Work,
+    CacheGap,
 }
 
 impl Stored {
@@ -965,6 +1027,7 @@ impl Stored {
             Stored::Setting => text_with("conflict-setting", id),
             Stored::Usage => text_with("conflict-usage", id),
             Stored::Work => text_with("conflict-work", id),
+            Stored::CacheGap => text_with("conflict-cache-gap", id),
         }
     }
 }
@@ -1327,6 +1390,80 @@ impl Db {
         let work = sqlx::query_as(WORK).bind(id).fetch_one(&mut *tx).await?;
         tx.commit().await?;
         Ok(Put::Created(work))
+    }
+
+    /// 取り置きの間を 1 行足す。同じ id の扱いは出来事と同じ。要求の時刻が、受けた時刻から 5 分より後なら中身の誤り
+    /// （同じ id かと、by を見た後）。
+    pub async fn put_cache_gap(
+        &self,
+        id: &str,
+        new: &NewCacheGap<'_>,
+    ) -> Result<Put<CacheGap>, WriteError> {
+        let sent_at = sent_text(new.sent_at)?;
+        let mut body = json!({
+            "issuer": new.issuer,
+            "by": new.by.to_string(),
+            "at": new.at,
+            "model": new.model,
+            "gapMs": new.gap_ms,
+            "contextTokens": new.context_tokens,
+            "cacheReadTokens": new.cache_read_tokens,
+            "cacheWrite5mTokens": new.cache_write_5m_tokens,
+            "cacheWrite1hTokens": new.cache_write_1h_tokens,
+            "result": new.result,
+            "afterCompaction": new.after_compaction,
+            "writeCostMicroUsd": new.write_cost_micro_usd,
+            "sentAt": sent_at,
+        });
+        // agent は送られた時だけ入れる（本会話は欄ごと無い）。
+        if let Some(agent) = new.agent {
+            body["agent"] = json!(agent);
+        }
+        let hash = body::hash(&body);
+        let mut tx = self.write.begin().await?;
+        if let Some(stored) = stored_hash(&mut tx, CACHE_GAP_HASH, id).await? {
+            return same_or_conflict(tx, stored, &hash, CACHE_GAP, id, Stored::CacheGap).await;
+        }
+        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let received = received_at(&mut tx).await?;
+        if ahead(new.at, &received) {
+            return Err(WriteError::Invalid(text_with(
+                "cache-gap-at-in-future",
+                &[("at", &new.at), ("receivedAt", &received)],
+            )));
+        }
+        sqlx::query(
+            "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+                                    cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
+                                    write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
+             values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
+        )
+        .bind(id)
+        .bind(new.issuer)
+        .bind(&actor.id)
+        .bind(new.at)
+        .bind(new.model)
+        .bind(new.agent)
+        .bind(new.gap_ms)
+        .bind(new.context_tokens)
+        .bind(new.cache_read_tokens)
+        .bind(new.cache_write_5m_tokens)
+        .bind(new.cache_write_1h_tokens)
+        .bind(new.result)
+        .bind(new.after_compaction)
+        .bind(new.write_cost_micro_usd)
+        .bind(&sent_at)
+        .bind(&received)
+        .bind(skewed(new.sent_at, &received))
+        .bind(&hash)
+        .execute(&mut *tx)
+        .await?;
+        let gap = sqlx::query_as(CACHE_GAP)
+            .bind(id)
+            .fetch_one(&mut *tx)
+            .await?;
+        tx.commit().await?;
+        Ok(Put::Created(gap))
     }
 }
 

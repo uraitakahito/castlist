@@ -2,7 +2,7 @@
 //! 要求を送り、DB の行を見る。たくさんの行は DB に直に置く。
 //!
 //! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`）で見る。写したのは hexascope の
-//! tag `v0.25.0`（commit 73cf3989eaa59796e18acd35217325f700e13ee7）の `docs/src/protocol/hexascope-1.schema.json`。
+//! tag `v0.26.0`（commit 40982bc685f6597b6594d86a71dae26ffba18667）の `docs/src/protocol/hexascope-1.schema.json`。
 //! hexascope の受け渡しの版が上がったら写し直す（docs/src/development.md）。
 mod common;
 
@@ -335,10 +335,14 @@ async fn values_of_the_wrong_shape_are_400() {
         ("afterCompaction", Value::Null),
         ("model", json!("Opus 5")),
         ("agent", json!("")),
-        ("at", json!("noon")),
     ] {
         invalid(&app, "g-1", &with(&body, &[(field, value)])).await;
     }
+    // 読めない時刻は、本文を読む所（smithy-rs）が SerializationException の 400 にする。
+    let bad_time = with(&body, &[("at", json!("noon"))]);
+    let (status, headers, answer) = app.put("/api/cache-gaps/g-1", &bad_time).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    assert_eq!(error_type(&headers), "SerializationException");
     assert_eq!(app.count("cache_gaps").await, 0);
 }
 

@@ -85,13 +85,15 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 | 層 | 中身 | 在り処 |
 |---|---|---|
 | 受け入れ | 本物の binary を空いた port で起こし、HTTP で叩く | `crates/server/tests/server.rs`（守りの層の誤りの形・HEAD・本文の上限・backup も。道具は `crates/server/tests/common/server.rs`） |
-| 道筋と DB | 試験ごとに一時の DB を作り、Router を直に呼ぶ。書く接続・読む接続を直に使って、DB の決まり（足すだけ・外のキー・索引）も見る | `crates/server/tests/` の `health.rs`・`register.rs`・`actor.rs`・`resolve.rs`・`events.rs`・`links.rs`・`settings.rs`・`usage.rs`（トークンの使用量）・`work.rs`（仕事の出来事）・`lineage.rs`・`search_actors.rs`・`search_rows.rs`（監査の検索）・`graph.rs`・`db.rs`・`concurrency.rs`・`no_ui.rs`（前の画面の道が無いこと）・`guard.rs`（守りの層）・`backup.rs`（backup と logs の道）・`migrations.rs`（出した移行の file が替わっていない・後の版が書いた DB を移行を当てずに断る）（道具は `crates/server/tests/common/mod.rs`・`common/sample.rs`） |
+| 道筋と DB | 試験ごとに一時の DB を作り、Router を直に呼ぶ。書く接続・読む接続を直に使って、DB の決まり（足すだけ・外のキー・索引）も見る | `crates/server/tests/` の `health.rs`・`register.rs`・`actor.rs`・`resolve.rs`・`events.rs`・`links.rs`・`settings.rs`・`usage.rs`（トークンの使用量）・`work.rs`（仕事の出来事）・`cache_gaps.rs`（取り置きの間と、その frame が hexascope の受け渡しの JSON Schema に合うこと）・`lineage.rs`・`search_actors.rs`・`search_rows.rs`（監査の検索）・`graph.rs`・`db.rs`・`concurrency.rs`・`no_ui.rs`（前の画面の道が無いこと）・`guard.rs`（守りの層）・`backup.rs`（backup と logs の道）・`migrations.rs`（出した移行の file が替わっていない・後の版が書いた DB を移行を当てずに断る）（道具は `crates/server/tests/common/mod.rs`・`common/sample.rs`） |
 | 負荷 | 本物の binary を一時の DB で起こし、50 の客が 10 秒叩く（読む物の 2 割は監査の検索。ふだんは流さない）。CI では一時の DB を memory の上（`TMPDIR=/dev/shm`）に置く（CI の機械の disk の書き込みの詰まりを測らないため） | `crates/server/tests/load.rs`（CI の job `load`） |
 | 単体 | DB に触らない純な関数 | 各 file の `#[cfg(test)]` |
 | 終わり方と記録 | 本物の binary を、試験ごとの空の folder の DB で起こす。止める合図・合図なしの切断・DB を開けない、の後に起こし直して、前回の終わり方の行を見る。問い合わせの行が記録の file にだけ残ること・多く問い合わせた後の `logs/` の大きさが上限の内であること・読む道 `GET /api/logs` も見る | `crates/server/tests/runlog.rs`（書き手と印の単体は `crates/server/src/runlog.rs`） |
 | image | 空の image の中で起き、断るべき物を断り、前の画面の道が 404 で、API で書いて読み返し、止めて起こし直した後も読めて、前回の終わり方を次の起動で出す | `ci/smoke-image.sh <image>`（CI の job `image` と release の `check`） |
 | release の版 | tag と `Cargo.toml` の版・`CHANGELOG.md` の節の突き合わせを、通る形と落ちる形で打つ | `ci/test-check-release-version.sh`（CI の job `test`） |
 | 書き写した版 | README.md・index.md・run.md の `castlist:v<版>` と行の頭の `v<版> を出した` が `Cargo.toml` の版と同じか（pre-release の版の間は、みな同じで、pre-release でも、これから出す版でもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
+
+hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）は、hexascope の受け渡しの版（`hexascope/1` の数）が上がったら、hexascope の新しい tag の `docs/src/protocol/hexascope-1.schema.json` から写し直し、`crates/server/tests/cache_gaps.rs` の頭の注の tag と commit を替える（版が同じまま足された欄も、写し直してよい）。
 
 ## 待たせない書き方
 

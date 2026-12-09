@@ -16,6 +16,9 @@
 //!    - 仕事の出来事: `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・
 //!      `targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い）。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、
 //!      `tags` は送られた並びの字の配列
+//!    - 取り置きの間: `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
+//!      `cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（main の要求なら
+//!      欄ごと無い）。`at` は DB に残す字（UTC・ミリ秒まで・24 字）
 //! 2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
 //! 3. `sentAt` は、DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・
 //!    `2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は、同じ字になる。

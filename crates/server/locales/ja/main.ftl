@@ -66,6 +66,11 @@ work-field-not-allowed = { $field } は、kind が { $allowed } の行にだけ�
 work-target-kind-without-target = targetKind は、target と一緒にだけ付ける
 work-occurred-in-future = occurredAt（{ $occurredAt }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（起きた時刻は、送り手の時計の今までの時刻にする）
 
+## 取り置きの間（PutCacheGap・GetCacheGapFrame）
+conflict-cache-gap = 同じ id（{ $id }）の取り置きの間が、違う中身で既にある
+cache-gap-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（要求の時刻は、送り手の時計の今までの時刻にする）
+cache-gap-span-too-long = from から to までは 31 日まで
+
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
 usage = 使い方: castlist-server（環境変数 CASTLIST_DB・CASTLIST_LISTEN で起きる）

@@ -17,13 +17,13 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 引けないアクター | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じアクターの時は、400 `ValidationException`（訳は `message`） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す（中は読まない）。終わりでは `nextToken` が無い |
 | 探す答え | どれも `asOf`（読み始める前の castlist の時刻）を付ける |
-| 無い値 | 値の無い欄は、欄ごと無い（null は書かない） |
+| 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetCacheGapFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
 | 決まった字の欄 | `kind` などの決まった字は、enum でなく `@pattern` の字で書く（codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って panic するため。wire の形は同じ） |
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
 | 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
 | 時間 | 1 つの問い合わせは 5 秒まで。過ぎれば 503。書く接続を 2 秒・読む接続を 3 秒待っても空かなければ 503「混んでいる」。どちらも、少し待ってから送り直す |
 
-名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。アクターの id は小文字の UUID（`ActorId`）。
+名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。アクターの id は小文字の UUID（`ActorId`）。
 
 ## 操作
 
@@ -48,6 +48,8 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `ListUsage` | `GET /api/usage` | トークンの使用量の行を、アクターをまたいで読む（2.1.0 から） |
 | `PutWork` | `PUT /api/work/{workId}` | 仕事の出来事を 1 行足す（3.1.0 から） |
 | `ListWork` | `GET /api/work` | 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から） |
+| `PutCacheGap` | `PUT /api/cache-gaps/{gapId}` | 取り置きの間を 1 行足す（3.2.0 から） |
+| `GetCacheGapFrame` | `GET /api/frames/cache-gaps` | 取り置きの間を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 
 手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）。画面は castlist に無い（2.0.0 で外した。アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
@@ -219,6 +221,43 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 付けなかった欄は、答えにも欄ごと無い。
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutUsage` と同じく、同じかは id と本文の写しだけで決める。
 - 400: `by` のアクターを引けない・要る欄が無い・付けない欄が在る（訳に欄の名）・`targetKind` だけで `target` が無い・`occurredAt` が受けた時刻から 5 分より後（どれも `ValidationException` で、訳は `message`）。決まった字の外・`round` が 0・`tags` が空・要る欄（`kind`・`occurredAt`・`key` など）が無い、は生成した層の 400（欄の path と訳）。種類ごとの欄の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。`occurredAt` が先すぎるかは、受けた時刻を決めてから見るので、同じ id かと `by` を見た後（同じ id で同じ本文の送り直しは、後で送っても 200）。
+
+### `PutCacheGap` 取り置きの間
+
+アクターの要求の、取り置き（prompt の cache）の間を残す（3.2.0 から）。1 行は、**アクター 1 人の、要求 1 つ**: 前の要求からの間（`gapMs`）と、取り置きを読めたか（`result`）。送り手は、前の要求から 1 分以上空いた要求と、外れた要求だけを送る（1 分未満の当たりは送らない）。
+
+```json
+{
+  "issuer": "tpm", "by": "claude.session:5f0c2a8e-…",
+  "at": "2026-11-24T10:05:00Z", "model": "claude-opus-5-5", "agent": "Explore",
+  "gapMs": 3900000, "contextTokens": 150000,
+  "cacheReadTokens": 0, "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 150000,
+  "result": "miss", "afterCompaction": false, "writeCostMicroUsd": 1875000,
+  "sentAt": "2026-11-24T10:05:01Z"
+}
+```
+
+```json
+{ "id": "g-1", "actorId": "019a…", "issuer": "tpm", "at": "2026-11-24T10:05:00Z", "model": "claude-opus-5-5", "agent": "Explore", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+```
+
+| 欄 | 中身 |
+|---|---|
+| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
+| `at` | 要求の時刻（送り手の時計）。ミリ秒まで残す（それより下は切る）。**castlist の受けた時刻から 5 分より後なら 400**（前の時刻は、どれだけ前でも受ける） |
+| `model` | 要求の model の名（`Name`。models の表は引かない） |
+| `agent` | subagent の種類の名（`Text`。例 `Explore`）。本会話の要求には付けない |
+| `gapMs` | 前の要求からの間（ミリ秒。0 以上） |
+| `contextTokens` | 要求の文脈の token の数（0 以上） |
+| `cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens` | 取り置きから読んだ・5 分の取り置きに書いた・1 時間の取り置きに書いた token の数（0 以上） |
+| `result` | `hit`（取り置きを読めた）か `miss`（書き直した） |
+| `afterCompaction` | 圧縮（compaction）の直後の要求か（真偽） |
+| `writeCostMicroUsd` | 取り置きを書いた額（100 万分の 1 USD。0 以上） |
+| `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ） |
+
+- `agent` を付けなかった行は、答えにも `agent` が無い。
+- 201・200・409 は `PutWork` と同じ（同じかは id と本文の写しだけで決める）。
+- 400: `by` のアクターを引けない・`at` が受けた時刻から 5 分より後（どちらも `ValidationException` で、訳は `message`）。`result` が `hit`・`miss` でない・数が負・`model` が `Name` の形でない・`agent` が空・要る欄が無い、は生成した層の 400（欄の path と訳）。読めない時刻は生成した層の 400 `SerializationException`。`at` が先すぎるかは、同じ id かと `by` を見た後。
 
 ### `ResolveActors` 引き当て
 
@@ -482,6 +521,57 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - `from > to` の窓と、行の無い窓は、空の答え（`work` も `actors` も空）。
 - 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のアクターのレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
 
+## 取り置きの間
+
+### `GetCacheGapFrame` 取り置きの間の frame
+
+`GET /api/frames/cache-gaps?from=…&to=…`（3.2.0 から）。`PutCacheGap` で足した行を、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`castlist-cache`）として読む。重い読みの接続の、1 つの読む transaction の中で読む。
+
+| 引数 | 中身 |
+|---|---|
+| `from`・`to` | 要求の時刻（`at`）の窓。**始めは含み、終わりは含まない**（`from ≤ at < to`）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400 `ValidationException`） |
+
+```json
+{
+  "protocol": "hexascope/1",
+  "source": { "name": "castlist-cache", "title": { "ja": "取り置きの間", "en": "Cache gaps" } },
+  "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
+  "fields": [
+    { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "要求の時刻", "en": "Request time" } },
+    { "name": "actor", "type": "string", "role": "dimension", "label": { "ja": "アクター", "en": "Actor" } },
+    { "name": "label_tpm_role", "type": "string", "role": "dimension", "label": { "ja": "tpm.role", "en": "tpm.role" }, "…": "…" },
+    { "name": "gapMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "agg": "median", "…": "…" },
+    { "name": "missRatio", "type": "number", "role": "measure", "agg": { "ratio": ["misses", "requests"] }, "…": "…" }
+  ],
+  "values": [["2026-11-24T10:00:00.000Z"], ["se.1"], ["software-engineer"], [65.0], [null]],
+  "truncated": false,
+  "hints": { "defaults": { "scatter": { "x": "gapMinutes", "y": "contextTokens", "color": "result" } } }
+}
+```
+
+- 1 行は要求 1 つで、要求の時刻の順。列は次の順:
+
+  | 列 | 型・役 | 中身 |
+  |---|---|---|
+  | `time` | `datetime`・time | 要求の時刻（DB に残す字。UTC・ミリ秒まで） |
+  | `actor` | `string`・dimension | アクターの名 |
+  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。アクターに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
+  | `model` | `string`・dimension | 要求の model の名 |
+  | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
+  | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後の要求は、当たりも外れもこれ） |
+  | `gapMinutes` | `number`・measure | 前の要求からの間（分）。`unit` は `min`・`log`・`agg` は `median` |
+  | `contextTokens` | `integer`・measure | 文脈の token の数（`agg` は `max`） |
+  | `writeTokens` | `integer`・measure | 取り置きに書いた token の数（5 分と 1 時間の和。`agg` は `sum`） |
+  | `missCost` | `number`・measure | 外れの要求の、取り置きを書いた額（USD。`currency` は `USD`。当たりは 0。`agg` は `sum`） |
+  | `requests` | `integer`・measure | 要求の数（いつも 1。`agg` は `sum`） |
+  | `misses` | `integer`・measure | 外れの数（DB の `result` が `miss` なら 1、ほかは 0。`agg` は `sum`） |
+  | `missRatio` | `number`・measure | 外れの割合（`agg` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いた要求か外れの要求だけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
+
+- `hints.defaults.scatter` は、散布図の初めの割り当て（X に間・Y に文脈の大きさ・色に結果）。
+- 頁に分けない（`next` は無い。hexascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
+- `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 12 本で、どれも空の並び）。
+- 答えの形は、hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）で試験が見る（[作る](development.md)）。
+
 ## 図と画面
 
 - `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: 画面（callboard）の相関図が使う、アクターの点と線。ラベルと、登録を受けた時刻の窓（両端を含む）でアクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
@@ -515,13 +605,13 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB](db.md)）。決まり（足すだけの trigger・seq・外のキー）は表が持つ。
 - 台帳は足すだけで、書き替えも消しもしない。同じ id は 2 度足さない。
-- id の値（アクターの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事の送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
+- id の値（アクターの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・取り置きの間の送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
 - 「最新」は seq で決める。`receivedAt` は戻らない（書く transaction の中で、今と、どの表の最新の `receivedAt` の遅い方にする）。
 - 0.4.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済み）」）。0.4.x から移した行の送り手の時刻は送られた字のまま残り（時差の付いた字もある）、読む所が UTC に直して返す。
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 - 同じ id で同じ本文かを見る写し（`body_hash`）は、下の形で取る。0.4.x から移した行の写しは 0.4.x の本文の形の物なので、その行と同じ id を送り直すと 409 になる。特別な決まり（移した印で 200 にする）は置かない: 送り手の roster は 409 を「もう在るので済んだ」とみなす。
 - 写しの形（`crates/server/src/body.rs`。替えれば、前に受けた物の送り直しが 409 になる）:
-  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。
+  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。取り置きの間は `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（本会話なら欄ごと無い。`at` は DB に残す字（UTC・ミリ秒まで・24 字））。
   2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
   3. `sentAt` は DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・`2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は同じ字になる。
   4. どの深さの物も鍵を UTF-8 の byte の順に並べ、空白を入れずに書く。字と数は serde_json の書き方（字は `"`・`\`・制御文字だけを escape する。小数は短い字）。
@@ -535,5 +625,5 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ## 後で決める物（候補）
 
 - 鍵でない付随する id に、鍵と同じ種類の物を入れられる（例 `[claude.session:s-1, claude.session:s-2]`。s-2 は鍵でない行で残り、後で s-2 を鍵にした登録は別のアクターを作る）。
-- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 7 つの表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
-- `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 7 つの表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。
+- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 9 つの表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
+- `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 9 つの表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。

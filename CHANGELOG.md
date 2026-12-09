@@ -2,6 +2,18 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 3.2.0
+
+prompt の cache（取り置き）の間と、当たったか外れたかを残し、hexascope の受け渡しの形（`hexascope/1`）の frame で返す版（AI-75）。足しただけで、前からある操作と欄は変えていない（`common.smithy` は変えていない）。
+
+- **API（足しただけ）**: 操作 `PutCacheGap`（`PUT /api/cache-gaps/{gapId}`）を足した。1 行は、アクター 1 人の、要求 1 つの前の取り置きの間（`gapMs`）・文脈の大きさ・取り置きの読み書きの token・結果（`hit`・`miss`）・圧縮の直後か・取り置きを書いた額で、本会話でなければ subagent の種類（`agent`）も。要求の時刻（`at`）が受けた時刻から 5 分より後なら 400。同じ id で同じ本文は 200、違う本文は 409（`PutWork` と同じ）。
+- **API（足しただけ）**: 操作 `GetCacheGapFrame`（`GET /api/frames/cache-gaps`）を足した。`from`・`to`（必ず要る。`from <= at < to`。31 日まで）の行を、hexascope の `hexascope/1` の frame（`source.name` は `castlist-cache`）で返す。列は時刻・アクターの名・窓に出たアクターのラベルの鍵ごとの列・model・agent（本会話は `main`）・結果（圧縮の直後は `after-compaction`）・間（分）・文脈の大きさ・書きの token・外れの額・要求の数・外れの数・外れの割合。頁に分けない。答えが 3.5 MiB を越えるなら古い方の行を切り、`truncated: true`・`truncatedBy: "size"` を立てる。
+- **誤りの文**: 先すぎる要求の時刻（`cache-gap-at-in-future`）・窓の長さ（`cache-gap-span-too-long`）・同じ id で違う本文（`conflict-cache-gap`）の文を、日本語と英語で足した。前からある文の字は替えていない。
+- **DB の移行 0006（`0006_cache_gaps.sql`）を足した**: 表 `cache_gaps` と索引 `cache_gaps(at)`・`cache_gaps(actor_id, seq)`、足すだけの trigger。今の表には触らない。**この版を当てた volume は、前の版（3.1.0）の image では開けない**（3.1.0 は後の版の移行を当てた DB を断る。戻すなら、上げる前のバックアップから: [動かす](docs/src/run.md) の「版を上げる」）。
+- **試験**: frame が hexascope の受け渡しの JSON Schema に合うことを、写し（`crates/server/tests/hexascope-1.schema.json`。hexascope の `v0.26.0` から）で見る（開発の依存に `jsonschema` を足した。image の中身には入らない）。
+- **読む側**: 替えなくてよい（新しい操作だけ）。roster が取り置きの間を送る・hexascope が frame を読むのは、それぞれの側の変更。
+- **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 3.1.0
 
 アクターの仕事の出来事（レビューを返した・仕事を終えた・merge した・台帳の件を起こした）を残す版（t-ytmq）。足しただけで、前からある操作と欄は変えていない（定義は v3.0.0 から壊す形に変わっていない: `ci/gen.sh --diff`。`common.smithy` は変えていない）。
