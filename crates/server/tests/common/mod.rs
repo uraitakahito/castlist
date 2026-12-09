@@ -269,6 +269,24 @@ impl App {
         .unwrap_or_else(|e| panic!("仕事の出来事 {id}: {e}"));
     }
 
+    /// 取り置きの間を 1 行、DB に直に置く（要求の時刻 `at`・受けた時刻 `received`。外れ・本会話）。
+    pub async fn cache_gap_at(&self, id: &str, actor: &str, at: &str, received: &str) {
+        sqlx::query(
+            "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+                                    cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
+                                    write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
+             values(?1, 'tpm', ?2, ?3, 'claude-opus-5-5', null, 3900000, 150000, 0, 0, 150000, 'miss', 0, 1875000,
+                    ?4, ?4, 0, 'x')",
+        )
+        .bind(id)
+        .bind(actor)
+        .bind(at)
+        .bind(received)
+        .execute(self.db.write())
+        .await
+        .unwrap_or_else(|e| panic!("取り置きの間 {id}: {e}"));
+    }
+
     /// 書く接続で SQL を 1 つ流す（試験の見本を直に置く）。
     pub async fn execute(&self, sql: &str) {
         sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))

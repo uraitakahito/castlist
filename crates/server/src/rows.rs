@@ -201,7 +201,7 @@ pub fn timeline_event(m: graph::Moment) -> Result<TimelineEvent, String> {
 }
 
 /// JSON の値を、答えの Document にする（数は、符号の無い整数・負の整数・小数のどれかに）。
-fn document(value: serde_json::Value) -> Document {
+pub(crate) fn document(value: serde_json::Value) -> Document {
     use serde_json::Value;
     match value {
         Value::Null => Document::Null,

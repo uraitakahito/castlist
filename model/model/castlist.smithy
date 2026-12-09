@@ -45,6 +45,8 @@ service Castlist {
         ListUsage
         PutWork
         ListWork
+        PutCacheGap
+        GetCacheGapFrame
     ]
 
     // 操作の前の守りの層（server の生成した骨の外）が返す誤り。どの操作の答えにもなり得る。
@@ -2954,7 +2956,407 @@ list WorkActors {
     member: WorkActor
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 取り置きの間を 1 行足す（3.2.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
+/// 同じ id かは、`by` を引くより先に見る。
+/// - 1 行は、アクター 1 人の、要求 1 つ。前の要求からの間（`gapMs`）と、取り置き（prompt の cache）を読めたか（`result`）。
+///   送り手は、前の要求から 1 分以上空いた要求と、外れた要求だけを送る。
+/// - `agent` は subagent の種類の名。本会話の要求には付けない。
+/// - `at` は要求の時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて後なら 400
+///   （同じ id かを見た後に見る）。
+@idempotent
+@http(method: "PUT", uri: "/api/cache-gaps/{gapId}")
+@httpRequestTests([
+    {
+        id: "PutCacheGapRequest"
+        documentation: "id は道に、本文は camelCase。by は鍵の付随する id"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/cache-gaps/g-1"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","at":"2026-11-24T10:05:00Z","model":"claude-opus-5-5","agent":"Explore","gapMs":3900000,"contextTokens":150000,"cacheReadTokens":0,"cacheWrite5mTokens":0,"cacheWrite1hTokens":150000,"result":"miss","afterCompaction":false,"writeCostMicroUsd":1875000,"sentAt":"2026-11-24T10:05:01Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            gapId: "g-1"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            at: 1795514700
+            model: "claude-opus-5-5"
+            agent: "Explore"
+            gapMs: 3900000
+            contextTokens: 150000
+            cacheReadTokens: 0
+            cacheWrite5mTokens: 0
+            cacheWrite1hTokens: 150000
+            result: "miss"
+            afterCompaction: false
+            writeCostMicroUsd: 1875000
+            sentAt: 1795514701
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "PutCacheGapCreated"
+        documentation: "新しく足せば 201 で、足した行を返す（本会話の行は agent が無い）"
+        protocol: restJson1
+        code: 201
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"g-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","at":"2026-11-24T10:05:00Z","model":"claude-opus-5-5","gapMs":3900000,"contextTokens":150000,"cacheReadTokens":0,"cacheWrite5mTokens":0,"cacheWrite1hTokens":150000,"result":"miss","afterCompaction":true,"writeCostMicroUsd":1875000,"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "g-1"
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            issuer: "tpm"
+            at: 1795514700
+            model: "claude-opus-5-5"
+            gapMs: 3900000
+            contextTokens: 150000
+            cacheReadTokens: 0
+            cacheWrite5mTokens: 0
+            cacheWrite1hTokens: 150000
+            result: "miss"
+            afterCompaction: true
+            writeCostMicroUsd: 1875000
+            sentAt: 1795514701
+            receivedAt: 1795514702
+            clockSkew: false
+            status: 201
+        }
+    }
+])
+operation PutCacheGap {
+    input := {
+        /// 送り手の決める id。
+        @required
+        @httpLabel
+        gapId: SenderId
+
+        /// 出し手。`by` は出し手の中で引く。
+        @required
+        issuer: Name
+
+        /// 要求を送ったアクター（鍵の付随する id）。
+        @required
+        by: ActorRef
+
+        /// 要求の時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+        @required
+        at: DateTime
+
+        /// 要求の model の名（models の表は引かない）。
+        @required
+        model: Name
+
+        /// subagent の種類の名（例 `Explore`）。本会話の要求には付けない。
+        agent: Text
+
+        /// 前の要求からの間（ミリ秒）。
+        @required
+        gapMs: Amount
+
+        /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
+        @required
+        contextTokens: Amount
+
+        /// 取り置きから読んだ token の数。
+        @required
+        cacheReadTokens: Amount
+
+        /// 5 分の取り置きに書いた token の数。
+        @required
+        cacheWrite5mTokens: Amount
+
+        /// 1 時間の取り置きに書いた token の数。
+        @required
+        cacheWrite1hTokens: Amount
+
+        /// 取り置きを読めた（`hit`）か、書き直した（`miss`）か。
+        @required
+        result: CacheGapResult
+
+        /// 圧縮（compaction）の直後の要求か。
+        @required
+        afterCompaction: Boolean
+
+        /// 取り置きを書いた額（100 万分の 1 USD）。
+        @required
+        writeCostMicroUsd: Amount
+
+        /// 送り手の時刻。
+        @required
+        sentAt: DateTime
+    }
+
+    output := with [CacheGapFields] {
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        @required
+        @httpResponseCode
+        status: Integer
+    }
+
+    errors: [
+        ValidationException
+        Conflict
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+@pattern("^(hit|miss)$")
+string CacheGapResult
+
+/// 取り置きの間の欄（PutCacheGap の答え）。付けなかった欄は無い。
+@mixin
+structure CacheGapFields {
+    /// 送り手の id。
+    @required
+    id: SenderId
+
+    @required
+    actorId: ActorId
+
+    /// 出し手。
+    @required
+    issuer: Name
+
+    /// 要求の時刻（ミリ秒まで）。
+    @required
+    at: DateTime
+
+    @required
+    model: Name
+
+    /// subagent の種類の名（送られた時だけ）。
+    agent: Text
+
+    @required
+    gapMs: Amount
+
+    @required
+    contextTokens: Amount
+
+    @required
+    cacheReadTokens: Amount
+
+    @required
+    cacheWrite5mTokens: Amount
+
+    @required
+    cacheWrite1hTokens: Amount
+
+    @required
+    result: CacheGapResult
+
+    @required
+    afterCompaction: Boolean
+
+    @required
+    writeCostMicroUsd: Amount
+
+    @required
+    sentAt: DateTime
+
+    @required
+    receivedAt: DateTime
+
+    @required
+    clockSkew: Boolean
+}
+
+/// 取り置きの間を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。hexascope が外のデータソースとして読む。
+/// - `from`・`to` は、要求の時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
+/// - 1 行は要求 1 つで、要求の時刻の順。列は、時刻・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・model・agent
+///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間（分）・文脈の token・書いた token・外れの額（USD）・
+///   要求の数・外れの数・外れの割合（`agg` の比。値は null）。
+/// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+@readonly
+@http(method: "GET", uri: "/api/frames/cache-gaps")
+@httpRequestTests([
+    {
+        id: "GetCacheGapFrameRequest"
+        documentation: "窓は from と to"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/frames/cache-gaps"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "GetCacheGapFrameResponse"
+        documentation: "values は列ごとの並び。切っていなければ truncatedBy は無い"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"protocol":"hexascope/1","source":{"name":"castlist-cache","title":{"ja":"取り置きの間","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"要求","en":"Requests"},"unit":"{request}","agg":"sum"}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"gapMinutes"}}}}"""
+        bodyMediaType: "application/json"
+        params: {
+            protocol: "hexascope/1"
+            source: {
+                name: "castlist-cache"
+                title: { ja: "取り置きの間", en: "Cache gaps" }
+            }
+            from: 1795478400
+            to: 1795564800
+            asOf: 1795521600
+            fields: [
+                {
+                    name: "requests"
+                    type: "integer"
+                    role: "measure"
+                    label: { ja: "要求", en: "Requests" }
+                    unit: "{request}"
+                    agg: "sum"
+                }
+            ]
+            values: [[1]]
+            truncated: false
+            hints: { defaults: { scatter: { x: "gapMinutes" } } }
+        }
+    }
+])
+operation GetCacheGapFrame {
+    input := {
+        /// 要求の時刻（`at`）の窓の始め（含む）。
+        @required
+        @httpQuery("from")
+        from: DateTime
+
+        /// 要求の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+        @required
+        @httpQuery("to")
+        to: DateTime
+    }
+
+    output := {
+        /// 受け渡しの版（`hexascope/1`）。
+        @required
+        protocol: String
+
+        @required
+        source: FrameSource
+
+        /// 問いの窓の始め。
+        @required
+        from: DateTime
+
+        /// 問いの窓の終わり。
+        @required
+        to: DateTime
+
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 列の記述（`values` と同じ並び）。
+        @required
+        fields: FrameFields
+
+        /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+        @required
+        values: FrameColumns
+
+        /// 答えの大きさの上限で行を切ったか。
+        @required
+        truncated: Boolean
+
+        /// 切った訳（`size`）。切っていなければ無い。
+        truncatedBy: String
+
+        /// 画面の手がかり（既定の散布図の軸）。
+        @required
+        hints: Document
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
+/// frame の出どころ。
+structure FrameSource {
+    @required
+    name: String
+
+    title: FrameText
+}
+
+/// 言語ごとの字。
+structure FrameText {
+    @required
+    ja: String
+
+    @required
+    en: String
+}
+
+/// frame の列の記述（hexascope の受け渡しの `fields` の 1 つ）。
+structure FrameField {
+    @required
+    name: String
+
+    /// `datetime`・`string`・`integer`・`number`。
+    @required
+    type: String
+
+    /// `time`・`dimension`・`measure`。
+    @required
+    role: String
+
+    label: FrameText
+
+    description: FrameText
+
+    /// UCUM の単位。
+    unit: String
+
+    /// ISO 4217 の通貨。
+    currency: String
+
+    /// 既定で log の軸にするか。
+    log: Boolean
+
+    /// log の軸の下の端（正の数）。無ければ 1。
+    floor: Double
+
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    entity: String
+
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    hidden: Boolean
+
+    /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": [分子, 分母]}`）。
+    agg: Document
+}
+
+list FrameFields {
+    member: FrameField
+}
+
+/// 列 1 つの値（字・数・null）。
+@sparse
+list FrameColumn {
+    member: Document
+}
+
+list FrameColumns {
+    member: FrameColumn
+}
+
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
 @pattern("^[\\x21-\\x7E]{1,128}$")
 string SenderId
 

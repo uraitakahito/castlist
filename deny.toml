@@ -5,6 +5,8 @@ yanked = "deny"
 # crate の license。castlist は MIT で配る（image に、crate の code が入る）。
 # ここに無い license の crate が入ると落ちる。足す時は、MIT の物と一緒に配れるかを見てから、PR で足す。
 # 足したら about.toml の accepted にも同じ並びで足す（image の /licenses の一覧を作る cargo-about が、--fail で落ちる）。
+# 開発の依存（dev-dependencies）の license は見ない（image に入らない。cargo-deny の [licenses] の include-dev が既定で偽のため。
+# about.toml の ignore-dev-dependencies と同じ。弱点の見張り（advisories）は開発の依存も見る）。
 [licenses]
 allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib", "BSD-3-Clause"]
 

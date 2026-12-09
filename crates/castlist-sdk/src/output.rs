@@ -372,7 +372,7 @@ impl ResolveActorsOutput {
 /// 出来事の欄（GetActor の出来事と、PutEvent の答えで同じ形）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -390,7 +390,7 @@ pub struct PutEventOutput {
     pub status: i32,
 }
 impl PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -470,7 +470,7 @@ impl ListEventsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -488,7 +488,7 @@ pub struct PutLinkOutput {
     pub status: i32,
 }
 impl PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -1115,6 +1115,213 @@ impl ListWorkOutput {
     /// Creates a new builder-style object to manufacture [`ListWorkOutput`](crate::output::ListWorkOutput).
     pub fn builder() -> crate::output::list_work_output::Builder {
         crate::output::list_work_output::Builder::default()
+    }
+}
+
+/// 取り置きの間の欄（PutCacheGap の答え）。付けなかった欄は無い。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutCacheGapOutput {
+    /// 送り手の id。
+    pub id: ::std::string::String,
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub actor_id: ::std::string::String,
+    /// 出し手。
+    pub issuer: ::std::string::String,
+    /// 要求の時刻（ミリ秒まで）。
+    pub at: ::aws_smithy_types::DateTime,
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub model: ::std::string::String,
+    /// subagent の種類の名（送られた時だけ）。
+    pub agent: ::std::option::Option<::std::string::String>,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub gap_ms: i64,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub context_tokens: i64,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub cache_read_tokens: i64,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub cache_write5m_tokens: i64,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub cache_write1h_tokens: i64,
+    /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+    pub result: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub after_compaction: bool,
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub write_cost_micro_usd: i64,
+    /// 時刻（RFC 3339）。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub received_at: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub clock_skew: bool,
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub status: i32,
+}
+impl PutCacheGapOutput {
+    /// 送り手の id。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn actor_id(&self) -> &str {
+        use std::ops::Deref;
+        self.actor_id.deref()
+    }
+    /// 出し手。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 要求の時刻（ミリ秒まで）。
+    pub fn at(&self) -> &::aws_smithy_types::DateTime {
+        &self.at
+    }
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub fn model(&self) -> &str {
+        use std::ops::Deref;
+        self.model.deref()
+    }
+    /// subagent の種類の名（送られた時だけ）。
+    pub fn agent(&self) -> ::std::option::Option<&str> {
+        self.agent.as_deref()
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn gap_ms(&self) -> i64 {
+        self.gap_ms
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn context_tokens(&self) -> i64 {
+        self.context_tokens
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn cache_read_tokens(&self) -> i64 {
+        self.cache_read_tokens
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn cache_write5m_tokens(&self) -> i64 {
+        self.cache_write5m_tokens
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn cache_write1h_tokens(&self) -> i64 {
+        self.cache_write1h_tokens
+    }
+    /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+    pub fn result(&self) -> &str {
+        use std::ops::Deref;
+        self.result.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn after_compaction(&self) -> bool {
+        self.after_compaction
+    }
+    /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+    pub fn write_cost_micro_usd(&self) -> i64 {
+        self.write_cost_micro_usd
+    }
+    /// 時刻（RFC 3339）。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub fn status(&self) -> i32 {
+        self.status
+    }
+}
+impl PutCacheGapOutput {
+    /// Creates a new builder-style object to manufacture [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+    pub fn builder() -> crate::output::put_cache_gap_output::Builder {
+        crate::output::put_cache_gap_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct GetCacheGapFrameOutput {
+    /// 受け渡しの版（`hexascope/1`）。
+    pub protocol: ::std::string::String,
+    /// frame の出どころ。
+    pub source: crate::model::FrameSource,
+    /// 問いの窓の始め。
+    pub from: ::aws_smithy_types::DateTime,
+    /// 問いの窓の終わり。
+    pub to: ::aws_smithy_types::DateTime,
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// 列の記述（`values` と同じ並び）。
+    pub fields: ::std::vec::Vec<crate::model::FrameField>,
+    /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+    pub values:
+        ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
+    /// 答えの大きさの上限で行を切ったか。
+    pub truncated: bool,
+    /// 切った訳（`size`）。切っていなければ無い。
+    pub truncated_by: ::std::option::Option<::std::string::String>,
+    /// 画面の手がかり（既定の散布図の軸）。
+    pub hints: ::aws_smithy_types::Document,
+}
+impl GetCacheGapFrameOutput {
+    /// 受け渡しの版（`hexascope/1`）。
+    pub fn protocol(&self) -> &str {
+        use std::ops::Deref;
+        self.protocol.deref()
+    }
+    /// frame の出どころ。
+    pub fn source(&self) -> &crate::model::FrameSource {
+        &self.source
+    }
+    /// 問いの窓の始め。
+    pub fn from(&self) -> &::aws_smithy_types::DateTime {
+        &self.from
+    }
+    /// 問いの窓の終わり。
+    pub fn to(&self) -> &::aws_smithy_types::DateTime {
+        &self.to
+    }
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// 列の記述（`values` と同じ並び）。
+    pub fn fields(&self) -> &[crate::model::FrameField] {
+        use std::ops::Deref;
+        self.fields.deref()
+    }
+    /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+    pub fn values(
+        &self,
+    ) -> &[::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>] {
+        use std::ops::Deref;
+        self.values.deref()
+    }
+    /// 答えの大きさの上限で行を切ったか。
+    pub fn truncated(&self) -> bool {
+        self.truncated
+    }
+    /// 切った訳（`size`）。切っていなければ無い。
+    pub fn truncated_by(&self) -> ::std::option::Option<&str> {
+        self.truncated_by.as_deref()
+    }
+    /// 画面の手がかり（既定の散布図の軸）。
+    pub fn hints(&self) -> &::aws_smithy_types::Document {
+        &self.hints
+    }
+}
+impl GetCacheGapFrameOutput {
+    /// Creates a new builder-style object to manufacture [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+    pub fn builder() -> crate::output::get_cache_gap_frame_output::Builder {
+        crate::output::get_cache_gap_frame_output::Builder::default()
     }
 }
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
@@ -1926,7 +2133,7 @@ pub mod put_event_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2127,7 +2334,7 @@ pub mod put_link_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -3281,6 +3488,389 @@ pub mod list_work_output {
                 work: self.work.ok_or(ConstraintViolation::MissingWork)?,
                 actors: self.actors.ok_or(ConstraintViolation::MissingActors)?,
                 next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+pub mod put_cache_gap_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingId,
+        /// `actor_id` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingActorId,
+        /// `issuer` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingIssuer,
+        /// `at` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingAt,
+        /// `model` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingModel,
+        /// `gap_ms` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingGapMs,
+        /// `context_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingContextTokens,
+        /// `cache_read_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingCacheReadTokens,
+        /// `cache_write5m_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingCacheWrite5mTokens,
+        /// `cache_write1h_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingCacheWrite1hTokens,
+        /// `result` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingResult,
+        /// `after_compaction` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingAfterCompaction,
+        /// `write_cost_micro_usd` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingWriteCostMicroUsd,
+        /// `sent_at` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingClockSkew,
+        /// `status` was not provided but it is required when building `PutCacheGapOutput`.
+        MissingStatus,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingActorId => write!(f, "`actor_id` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingAt => write!(f, "`at` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingModel => write!(f, "`model` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingGapMs => write!(f, "`gap_ms` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingContextTokens => write!(f, "`context_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingCacheReadTokens => write!(f, "`cache_read_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingCacheWrite5mTokens => write!(f, "`cache_write5m_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingCacheWrite1hTokens => write!(f, "`cache_write1h_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingResult => write!(f, "`result` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingAfterCompaction => write!(f, "`after_compaction` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingWriteCostMicroUsd => write!(f, "`write_cost_micro_usd` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutCacheGapOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutCacheGapOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) actor_id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) model: ::std::option::Option<::std::string::String>,
+        pub(crate) agent: ::std::option::Option<::std::string::String>,
+        pub(crate) gap_ms: ::std::option::Option<i64>,
+        pub(crate) context_tokens: ::std::option::Option<i64>,
+        pub(crate) cache_read_tokens: ::std::option::Option<i64>,
+        pub(crate) cache_write5m_tokens: ::std::option::Option<i64>,
+        pub(crate) cache_write1h_tokens: ::std::option::Option<i64>,
+        pub(crate) result: ::std::option::Option<::std::string::String>,
+        pub(crate) after_compaction: ::std::option::Option<bool>,
+        pub(crate) write_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) status: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        /// 送り手の id。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn actor_id(mut self, input: ::std::string::String) -> Self {
+            self.actor_id = Some(input);
+            self
+        }
+        /// 出し手。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 要求の時刻（ミリ秒まで）。
+        pub fn at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.at = Some(input);
+            self
+        }
+        /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+        pub fn model(mut self, input: ::std::string::String) -> Self {
+            self.model = Some(input);
+            self
+        }
+        /// subagent の種類の名（送られた時だけ）。
+        pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.agent = input;
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn gap_ms(mut self, input: i64) -> Self {
+            self.gap_ms = Some(input);
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn context_tokens(mut self, input: i64) -> Self {
+            self.context_tokens = Some(input);
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn cache_read_tokens(mut self, input: i64) -> Self {
+            self.cache_read_tokens = Some(input);
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn cache_write5m_tokens(mut self, input: i64) -> Self {
+            self.cache_write5m_tokens = Some(input);
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn cache_write1h_tokens(mut self, input: i64) -> Self {
+            self.cache_write1h_tokens = Some(input);
+            self
+        }
+        /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+        pub fn result(mut self, input: ::std::string::String) -> Self {
+            self.result = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn after_compaction(mut self, input: bool) -> Self {
+            self.after_compaction = Some(input);
+            self
+        }
+        /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
+        pub fn write_cost_micro_usd(mut self, input: i64) -> Self {
+            self.write_cost_micro_usd = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        pub fn status(mut self, input: i32) -> Self {
+            self.status = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+        ///
+        /// The builder fails to construct a [`PutCacheGapOutput`](crate::output::PutCacheGapOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutCacheGapOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutCacheGapOutput, ConstraintViolation> {
+            Ok(crate::output::PutCacheGapOutput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                actor_id: self.actor_id.ok_or(ConstraintViolation::MissingActorId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                at: self.at.ok_or(ConstraintViolation::MissingAt)?,
+                model: self.model.ok_or(ConstraintViolation::MissingModel)?,
+                agent: self.agent,
+                gap_ms: self.gap_ms.ok_or(ConstraintViolation::MissingGapMs)?,
+                context_tokens: self
+                    .context_tokens
+                    .ok_or(ConstraintViolation::MissingContextTokens)?,
+                cache_read_tokens: self
+                    .cache_read_tokens
+                    .ok_or(ConstraintViolation::MissingCacheReadTokens)?,
+                cache_write5m_tokens: self
+                    .cache_write5m_tokens
+                    .ok_or(ConstraintViolation::MissingCacheWrite5mTokens)?,
+                cache_write1h_tokens: self
+                    .cache_write1h_tokens
+                    .ok_or(ConstraintViolation::MissingCacheWrite1hTokens)?,
+                result: self.result.ok_or(ConstraintViolation::MissingResult)?,
+                after_compaction: self
+                    .after_compaction
+                    .ok_or(ConstraintViolation::MissingAfterCompaction)?,
+                write_cost_micro_usd: self
+                    .write_cost_micro_usd
+                    .ok_or(ConstraintViolation::MissingWriteCostMicroUsd)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+                status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+            })
+        }
+    }
+}
+/// See [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+pub mod get_cache_gap_frame_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `protocol` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingProtocol,
+        /// `source` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingSource,
+        /// `from` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingTo,
+        /// `as_of` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingAsOf,
+        /// `fields` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingFields,
+        /// `values` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingValues,
+        /// `truncated` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingTruncated,
+        /// `hints` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        MissingHints,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProtocol => write!(f, "`protocol` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingSource => write!(f, "`source` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingFields => write!(f, "`fields` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingValues => write!(f, "`values` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingTruncated => write!(f, "`truncated` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingHints => write!(f, "`hints` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetCacheGapFrameOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) protocol: ::std::option::Option<::std::string::String>,
+        pub(crate) source: ::std::option::Option<crate::model::FrameSource>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) fields: ::std::option::Option<::std::vec::Vec<crate::model::FrameField>>,
+        pub(crate) values: ::std::option::Option<
+            ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
+        >,
+        pub(crate) truncated: ::std::option::Option<bool>,
+        pub(crate) truncated_by: ::std::option::Option<::std::string::String>,
+        pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
+    }
+    impl Builder {
+        /// 受け渡しの版（`hexascope/1`）。
+        pub fn protocol(mut self, input: ::std::string::String) -> Self {
+            self.protocol = Some(input);
+            self
+        }
+        /// frame の出どころ。
+        pub fn source(mut self, input: crate::model::FrameSource) -> Self {
+            self.source = Some(input);
+            self
+        }
+        /// 問いの窓の始め。
+        pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.from = Some(input);
+            self
+        }
+        /// 問いの窓の終わり。
+        pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.to = Some(input);
+            self
+        }
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// 列の記述（`values` と同じ並び）。
+        pub fn fields(mut self, input: ::std::vec::Vec<crate::model::FrameField>) -> Self {
+            self.fields = Some(input);
+            self
+        }
+        /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+        pub fn values(
+            mut self,
+            input: ::std::vec::Vec<
+                ::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>,
+            >,
+        ) -> Self {
+            self.values = Some(input);
+            self
+        }
+        /// 答えの大きさの上限で行を切ったか。
+        pub fn truncated(mut self, input: bool) -> Self {
+            self.truncated = Some(input);
+            self
+        }
+        /// 切った訳（`size`）。切っていなければ無い。
+        pub fn truncated_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.truncated_by = input;
+            self
+        }
+        /// 画面の手がかり（既定の散布図の軸）。
+        pub fn hints(mut self, input: ::aws_smithy_types::Document) -> Self {
+            self.hints = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+        ///
+        /// The builder fails to construct a [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetCacheGapFrameOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetCacheGapFrameOutput, ConstraintViolation> {
+            Ok(crate::output::GetCacheGapFrameOutput {
+                protocol: self.protocol.ok_or(ConstraintViolation::MissingProtocol)?,
+                source: self.source.ok_or(ConstraintViolation::MissingSource)?,
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
+                values: self.values.ok_or(ConstraintViolation::MissingValues)?,
+                truncated: self
+                    .truncated
+                    .ok_or(ConstraintViolation::MissingTruncated)?,
+                truncated_by: self.truncated_by,
+                hints: self.hints.ok_or(ConstraintViolation::MissingHints)?,
             })
         }
     }

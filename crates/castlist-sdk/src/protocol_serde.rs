@@ -3,6 +3,8 @@ pub(crate) mod shape_get_actor;
 
 pub(crate) mod shape_get_actor_setting_at;
 
+pub(crate) mod shape_get_cache_gap_frame;
+
 pub(crate) mod shape_get_graph;
 
 pub(crate) mod shape_get_health;
@@ -22,6 +24,8 @@ pub(crate) mod shape_list_settings;
 pub(crate) mod shape_list_usage;
 
 pub(crate) mod shape_list_work;
+
+pub(crate) mod shape_put_cache_gap;
 
 pub(crate) mod shape_put_event;
 
@@ -48,6 +52,10 @@ pub(crate) mod shape_get_actor_output;
 pub(crate) mod shape_get_actor_setting_at_input;
 
 pub(crate) mod shape_get_actor_setting_at_output;
+
+pub(crate) mod shape_get_cache_gap_frame_input;
+
+pub(crate) mod shape_get_cache_gap_frame_output;
 
 pub(crate) mod shape_get_graph_input;
 
@@ -100,6 +108,10 @@ pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
         data
     }
 }
+
+pub(crate) mod shape_put_cache_gap_input;
+
+pub(crate) mod shape_put_cache_gap_output;
 
 pub(crate) mod shape_put_event_input;
 
@@ -155,6 +167,10 @@ pub(crate) mod shape_event;
 
 pub(crate) mod shape_event_row;
 
+pub(crate) mod shape_frame_field;
+
+pub(crate) mod shape_frame_source;
+
 pub(crate) mod shape_graph_node;
 
 pub(crate) mod shape_link;
@@ -178,3 +194,5 @@ pub(crate) mod shape_validation_exception_field;
 pub(crate) mod shape_work;
 
 pub(crate) mod shape_work_actor;
+
+pub(crate) mod shape_frame_text;

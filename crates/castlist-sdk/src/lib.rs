@@ -178,6 +178,7 @@
 //!    let app = Castlist::builder(config)
 //!        .get_actor(get_actor)
 //!        .get_actor_setting_at(get_actor_setting_at)
+//!        .get_cache_gap_frame(get_cache_gap_frame)
 //!        .get_graph(get_graph)
 //!        .get_health(get_health)
 //!        .get_lineage(get_lineage)
@@ -188,6 +189,7 @@
 //!        .list_settings(list_settings)
 //!        .list_usage(list_usage)
 //!        .list_work(list_work)
+//!        .put_cache_gap(put_cache_gap)
 //!        .put_event(put_event)
 //!        .put_link(put_link)
 //!        .put_setting(put_setting)
@@ -217,6 +219,10 @@
 //! }
 //!
 //! async fn get_actor_setting_at(input: input::GetActorSettingAtInput) -> Result<output::GetActorSettingAtOutput, error::GetActorSettingAtError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_cache_gap_frame(input: input::GetCacheGapFrameInput) -> Result<output::GetCacheGapFrameOutput, error::GetCacheGapFrameError> {
 //!     todo!()
 //! }
 //!
@@ -257,6 +263,10 @@
 //! }
 //!
 //! async fn list_work(input: input::ListWorkInput) -> Result<output::ListWorkOutput, error::ListWorkError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_cache_gap(input: input::PutCacheGapInput) -> Result<output::PutCacheGapOutput, error::PutCacheGapError> {
 //!     todo!()
 //! }
 //!

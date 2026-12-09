@@ -1360,7 +1360,7 @@ impl crate::constrained::Constrained for ActorRefs {
     type Unconstrained = crate::unconstrained::actor_refs_unconstrained::ActorRefsUnconstrained;
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`SenderId::try_from`] to construct values of this type.
@@ -2552,6 +2552,130 @@ impl crate::constrained::Constrained for WorkTags {
     type Unconstrained = crate::unconstrained::work_tags_unconstrained::WorkTagsUnconstrained;
 }
 
+/// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`CacheGapResult::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct CacheGapResult(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl CacheGapResult {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl CacheGapResult {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::cache_gap_result_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::cache_gap_result_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(hit|miss)$"#).expect(r#"The regular expression ^(hit|miss)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for CacheGapResult {
+    type Error = crate::model::cache_gap_result_internal::ConstraintViolation;
+
+    /// Constructs a `CacheGapResult` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for CacheGapResult {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::CacheGapResult>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for CacheGapResult {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<CacheGapResult> for ::std::string::String {
+    fn from(value: CacheGapResult) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_cache_gap_result {
+    #[test]
+    fn regex_compiles() {
+        crate::model::CacheGapResult::compile_regex();
+    }
+}
+
+/// frame の出どころ。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameSource {
+    #[allow(missing_docs)] // documentation missing in model
+    pub name: ::std::string::String,
+    /// 言語ごとの字。
+    pub title: ::std::option::Option<crate::model::FrameText>,
+}
+impl FrameSource {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// 言語ごとの字。
+    pub fn title(&self) -> ::std::option::Option<&crate::model::FrameText> {
+        self.title.as_ref()
+    }
+}
+impl FrameSource {
+    /// Creates a new builder-style object to manufacture [`FrameSource`](crate::model::FrameSource).
+    pub fn builder() -> crate::model::frame_source::Builder {
+        crate::model::frame_source::Builder::default()
+    }
+}
+
 /// 付随する id 1 つ（claude.session・tpm.person・cmux.workspace.ref など）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -2670,7 +2794,7 @@ impl ActorBinding {
 /// 出来事 1 つ（欄は EventFields）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -2686,7 +2810,7 @@ pub struct Event {
     pub clock_skew: bool,
 }
 impl Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2730,7 +2854,7 @@ impl Event {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -2746,7 +2870,7 @@ pub struct Link {
     pub clock_skew: bool,
 }
 impl Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2945,7 +3069,7 @@ impl Resolution {
 /// 探した出来事の 1 行（出来事の欄に、アクターの名を足した物）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -2963,7 +3087,7 @@ pub struct EventRow {
     pub actor_name: ::std::string::String,
 }
 impl EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -3609,6 +3733,123 @@ impl WorkActor {
     /// Creates a new builder-style object to manufacture [`WorkActor`](crate::model::WorkActor).
     pub fn builder() -> crate::model::work_actor::Builder {
         crate::model::work_actor::Builder::default()
+    }
+}
+
+/// 言語ごとの字。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameText {
+    #[allow(missing_docs)] // documentation missing in model
+    pub ja: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub en: ::std::string::String,
+}
+impl FrameText {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn ja(&self) -> &str {
+        use std::ops::Deref;
+        self.ja.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn en(&self) -> &str {
+        use std::ops::Deref;
+        self.en.deref()
+    }
+}
+impl FrameText {
+    /// Creates a new builder-style object to manufacture [`FrameText`](crate::model::FrameText).
+    pub fn builder() -> crate::model::frame_text::Builder {
+        crate::model::frame_text::Builder::default()
+    }
+}
+
+/// frame の列の記述（hexascope の受け渡しの `fields` の 1 つ）。
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct FrameField {
+    #[allow(missing_docs)] // documentation missing in model
+    pub name: ::std::string::String,
+    /// `datetime`・`string`・`integer`・`number`。
+    pub r#type: ::std::string::String,
+    /// `time`・`dimension`・`measure`。
+    pub role: ::std::string::String,
+    /// 言語ごとの字。
+    pub label: ::std::option::Option<crate::model::FrameText>,
+    /// 言語ごとの字。
+    pub description: ::std::option::Option<crate::model::FrameText>,
+    /// UCUM の単位。
+    pub unit: ::std::option::Option<::std::string::String>,
+    /// ISO 4217 の通貨。
+    pub currency: ::std::option::Option<::std::string::String>,
+    /// 既定で log の軸にするか。
+    pub log: ::std::option::Option<bool>,
+    /// log の軸の下の端（正の数）。無ければ 1。
+    pub floor: ::std::option::Option<f64>,
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    pub entity: ::std::option::Option<::std::string::String>,
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    pub hidden: ::std::option::Option<bool>,
+    /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
+    pub agg: ::std::option::Option<::aws_smithy_types::Document>,
+}
+impl FrameField {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// `datetime`・`string`・`integer`・`number`。
+    pub fn r#type(&self) -> &str {
+        use std::ops::Deref;
+        self.r#type.deref()
+    }
+    /// `time`・`dimension`・`measure`。
+    pub fn role(&self) -> &str {
+        use std::ops::Deref;
+        self.role.deref()
+    }
+    /// 言語ごとの字。
+    pub fn label(&self) -> ::std::option::Option<&crate::model::FrameText> {
+        self.label.as_ref()
+    }
+    /// 言語ごとの字。
+    pub fn description(&self) -> ::std::option::Option<&crate::model::FrameText> {
+        self.description.as_ref()
+    }
+    /// UCUM の単位。
+    pub fn unit(&self) -> ::std::option::Option<&str> {
+        self.unit.as_deref()
+    }
+    /// ISO 4217 の通貨。
+    pub fn currency(&self) -> ::std::option::Option<&str> {
+        self.currency.as_deref()
+    }
+    /// 既定で log の軸にするか。
+    pub fn log(&self) -> ::std::option::Option<bool> {
+        self.log
+    }
+    /// log の軸の下の端（正の数）。無ければ 1。
+    pub fn floor(&self) -> ::std::option::Option<f64> {
+        self.floor
+    }
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    pub fn entity(&self) -> ::std::option::Option<&str> {
+        self.entity.as_deref()
+    }
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    pub fn hidden(&self) -> ::std::option::Option<bool> {
+        self.hidden
+    }
+    /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
+    pub fn agg(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
+        self.agg.as_ref()
+    }
+}
+impl FrameField {
+    /// Creates a new builder-style object to manufacture [`FrameField`](crate::model::FrameField).
+    pub fn builder() -> crate::model::frame_field::Builder {
+        crate::model::frame_field::Builder::default()
     }
 }
 
@@ -5382,6 +5623,107 @@ pub(crate) mod work_tags_internal {
         }
     }
 }
+pub(crate) mod cache_gap_result_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#CacheGapResult` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(hit|miss)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(hit|miss)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+/// See [`FrameSource`](crate::model::FrameSource).
+pub mod frame_source {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `name` was not provided but it is required when building `FrameSource`.
+        MissingName,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `FrameSource`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameSource {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameSource`](crate::model::FrameSource).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) title: ::std::option::Option<crate::model::FrameText>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// 言語ごとの字。
+        pub fn title(mut self, input: ::std::option::Option<crate::model::FrameText>) -> Self {
+            self.title = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameSource`](crate::model::FrameSource).
+        ///
+        /// The builder fails to construct a [`FrameSource`](crate::model::FrameSource) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameSource, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameSource, ConstraintViolation> {
+            Ok(crate::model::FrameSource {
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                title: self.title,
+            })
+        }
+    }
+}
 /// See [`Binding`](crate::model::Binding).
 pub(crate) mod binding_internal {
 
@@ -5824,7 +6166,7 @@ pub mod event {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -5961,7 +6303,7 @@ pub mod link {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -6419,7 +6761,7 @@ pub mod event_row {
         pub(crate) actor_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -7848,6 +8190,221 @@ pub mod work_actor {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+            })
+        }
+    }
+}
+/// See [`FrameText`](crate::model::FrameText).
+pub mod frame_text {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `ja` was not provided but it is required when building `FrameText`.
+        MissingJa,
+        /// `en` was not provided but it is required when building `FrameText`.
+        MissingEn,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingJa => write!(
+                    f,
+                    "`ja` was not provided but it is required when building `FrameText`"
+                ),
+                ConstraintViolation::MissingEn => write!(
+                    f,
+                    "`en` was not provided but it is required when building `FrameText`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameText {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameText`](crate::model::FrameText).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) ja: ::std::option::Option<::std::string::String>,
+        pub(crate) en: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn ja(mut self, input: ::std::string::String) -> Self {
+            self.ja = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn en(mut self, input: ::std::string::String) -> Self {
+            self.en = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameText`](crate::model::FrameText).
+        ///
+        /// The builder fails to construct a [`FrameText`](crate::model::FrameText) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameText, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameText, ConstraintViolation> {
+            Ok(crate::model::FrameText {
+                ja: self.ja.ok_or(ConstraintViolation::MissingJa)?,
+                en: self.en.ok_or(ConstraintViolation::MissingEn)?,
+            })
+        }
+    }
+}
+/// See [`FrameField`](crate::model::FrameField).
+pub mod frame_field {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `name` was not provided but it is required when building `FrameField`.
+        MissingName,
+        /// `r#type` was not provided but it is required when building `FrameField`.
+        MissingType,
+        /// `role` was not provided but it is required when building `FrameField`.
+        MissingRole,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `FrameField`"
+                ),
+                ConstraintViolation::MissingType => write!(
+                    f,
+                    "`r#type` was not provided but it is required when building `FrameField`"
+                ),
+                ConstraintViolation::MissingRole => write!(
+                    f,
+                    "`role` was not provided but it is required when building `FrameField`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameField {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameField`](crate::model::FrameField).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) r#type: ::std::option::Option<::std::string::String>,
+        pub(crate) role: ::std::option::Option<::std::string::String>,
+        pub(crate) label: ::std::option::Option<crate::model::FrameText>,
+        pub(crate) description: ::std::option::Option<crate::model::FrameText>,
+        pub(crate) unit: ::std::option::Option<::std::string::String>,
+        pub(crate) currency: ::std::option::Option<::std::string::String>,
+        pub(crate) log: ::std::option::Option<bool>,
+        pub(crate) floor: ::std::option::Option<f64>,
+        pub(crate) entity: ::std::option::Option<::std::string::String>,
+        pub(crate) hidden: ::std::option::Option<bool>,
+        pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// `datetime`・`string`・`integer`・`number`。
+        pub fn r#type(mut self, input: ::std::string::String) -> Self {
+            self.r#type = Some(input);
+            self
+        }
+        /// `time`・`dimension`・`measure`。
+        pub fn role(mut self, input: ::std::string::String) -> Self {
+            self.role = Some(input);
+            self
+        }
+        /// 言語ごとの字。
+        pub fn label(mut self, input: ::std::option::Option<crate::model::FrameText>) -> Self {
+            self.label = input;
+            self
+        }
+        /// 言語ごとの字。
+        pub fn description(
+            mut self,
+            input: ::std::option::Option<crate::model::FrameText>,
+        ) -> Self {
+            self.description = input;
+            self
+        }
+        /// UCUM の単位。
+        pub fn unit(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.unit = input;
+            self
+        }
+        /// ISO 4217 の通貨。
+        pub fn currency(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.currency = input;
+            self
+        }
+        /// 既定で log の軸にするか。
+        pub fn log(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.log = input;
+            self
+        }
+        /// log の軸の下の端（正の数）。無ければ 1。
+        pub fn floor(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.floor = input;
+            self
+        }
+        /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+        pub fn entity(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.entity = input;
+            self
+        }
+        /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+        pub fn hidden(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.hidden = input;
+            self
+        }
+        /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
+        pub fn agg(mut self, input: ::std::option::Option<::aws_smithy_types::Document>) -> Self {
+            self.agg = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameField`](crate::model::FrameField).
+        ///
+        /// The builder fails to construct a [`FrameField`](crate::model::FrameField) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameField, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameField, ConstraintViolation> {
+            Ok(crate::model::FrameField {
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                r#type: self.r#type.ok_or(ConstraintViolation::MissingType)?,
+                role: self.role.ok_or(ConstraintViolation::MissingRole)?,
+                label: self.label,
+                description: self.description,
+                unit: self.unit,
+                currency: self.currency,
+                log: self.log,
+                floor: self.floor,
+                entity: self.entity,
+                hidden: self.hidden,
+                agg: self.agg,
             })
         }
     }
