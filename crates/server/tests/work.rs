@@ -653,7 +653,7 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     }
 }
 
-/// 見本: 3 つの席（a と b は software-engineer、c は auditor）の行。受けた順は a・b・a・c で、種類は review・done・merged・incident。
+/// 見本: 3 つのアクター（a と b は software-engineer、c は auditor）の行。受けた順は a・b・a・c で、種類は review・done・merged・incident。
 async fn seats() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app

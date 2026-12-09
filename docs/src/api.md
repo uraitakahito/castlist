@@ -480,7 +480,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - 行（`Work`）は `PutWork` の答えと同じ形（mixin の `WorkFields`）。アクターは `actorId` で指す。
 - `actors` は、**その頁の行に出てきたアクターを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のアクターがまた付く。
 - `from > to` の窓と、行の無い窓は、空の答え（`work` も `actors` も空）。
-- 2026-11-24 の 1 日（UTC）の、castlist の席のレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
+- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のアクターのレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
 
 ## 図と画面
 
