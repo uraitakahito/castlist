@@ -1,6 +1,6 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足す（3.1.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
@@ -51,6 +51,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <line data-fk="settings.effort_id->efforts.id" x1="680" y1="262" x2="680" y2="318" marker-end="url(#er-fk)"/>
 <line data-fk="usage.actor_id->actors.id" x1="320" y1="410" x2="360" y2="262" marker-end="url(#er-fk)"/>
 <line data-fk="usage.model_id->models.id" x1="430" y1="440" x2="480" y2="388" marker-end="url(#er-fk)"/>
+<line data-fk="work.actor_id->actors.id" x1="196" y1="410" x2="296" y2="262" marker-end="url(#er-fk)"/>
 </g>
 <g data-table="actors">
 <rect x="280" y="140" width="200" height="120" rx="6" style="fill:var(--bg);stroke:var(--links);stroke-width:2"/>
@@ -129,12 +130,22 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <text x="220" y="506">数・buckets（JSON）</text>
 <text x="220" y="524">sent_at</text>
 </g>
+<g data-table="work">
+<rect x="10" y="410" width="190" height="120" rx="6" style="fill:var(--bg);stroke:var(--table-border-color);stroke-width:2"/>
+<rect x="10" y="410" width="190" height="24" rx="6" style="fill:var(--table-header-bg);stroke:var(--table-border-color);stroke-width:2"/>
+<text x="20" y="427" font-weight="bold">work（仕事の出来事）</text>
+<text x="20" y="452">actor_id　外のキー</text>
+<text x="20" y="470">id・kind・key</text>
+<text x="20" y="488">occurred_at</text>
+<text x="20" y="506">種類ごとの欄</text>
+<text x="20" y="524">sent_at</text>
+</g>
 </g>
 </svg>
-<figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
+<figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す（<code>work</code> はアクターだけ）。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
 </figure>
 
-図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
+図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
 
 | 表 | 中身 | 外のキー・決まり |
 |---|---|---|
@@ -146,10 +157,11 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `models`・`efforts` | 名の一覧（master）。`id`・`name`・`first_seen_at`。`efforts` は移行で low・medium・high・xhigh・max を入れる | `name` は unique で、形を CHECK で見る |
 | `settings` | model と effort（`requested`・`observed`）。`id` は送り手の id（登録の時の物は null） | `actor_id → actors(id)`・`model_id → models(id)`・`effort_id → efforts(id)` |
 | `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の API リクエストのまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`api_request_count` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`peak_total_input_tokens` は大きい方を取る** |
+| `work` | 仕事の出来事（3.1.0 から）。1 行は、アクター 1 人の、課題（`key`）の上の出来事 1 つ（`review`・`done`・`merged`・`incident`）。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`。種類・答え・先の種類・件の種類の字と、種類ごとの欄の決まり（要る欄・付けない欄）は `CHECK` で見る |
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `actors`
 
@@ -284,6 +296,31 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `cache_write_5m_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(cache_write_5m_cost_micro_usd >= 0)`。5 分の cache に書いたトークンの額 |
 | `cache_write_1h_cost_micro_usd` | `INTEGER` | 可 |  | `CHECK(cache_write_1h_cost_micro_usd >= 0)`。1 時間の cache に書いたトークンの額 |
 
+### `work`
+
+`0005_work.sql`（3.1.0 から。t-ytmq）。1 行は、アクター 1 人の、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）ごとに付ける列が決まっていて、表の `CHECK` も見る: `verdict` は `review` に要り、ほかでは NULL。`round`・`light` は `review` だけ。`target` は `review`・`merged` だけ。`target_kind` は `target` と一緒にだけ。`incident_type` は `incident` に要り、ほかでは NULL。`tags` は `incident` だけ。
+
+| 列 | 型 | NULL | 既定 | 決まり・中身の形 |
+|---|---|---|---|---|
+| `seq` | `INTEGER` | 不可 |  | 主キー（`autoincrement`）。受けた順の番号 |
+| `id` | `TEXT` | 不可 |  | `unique`。送り手が付ける id（英数字と記号で 128 字まで） |
+| `issuer` | `TEXT` | 不可 |  | 出し手（`by` を引いた出し手）。`CHECK`: 1 字以上（名の形は API が見る） |
+| `actor_id` | `TEXT` | 不可 |  | `actors(id)` を指す外のキー |
+| `kind` | `TEXT` | 不可 |  | `CHECK`: `review`・`done`・`merged`・`incident` のどれか |
+| `occurred_at` | `TEXT` | 不可 |  | 出来事の起きた時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字。字の順が時刻の順）。`received_at` から 5 分より後でない（API が見る）。読む口の窓（`from ≤ occurred_at < to`）は、この列で切る |
+| `key` | `TEXT` | 不可 |  | 課題の Key。`CHECK`: 1 字以上（制御文字の無い 256 字までは API が見る） |
+| `verdict` | `TEXT` | 可 |  | レビューの答え。`CHECK`: NULL か、`approve`・`concerns`・`reject`・`not-assessed` のどれか |
+| `round` | `INTEGER` | 可 |  | 何回目のレビューか。`CHECK`: NULL か、1 以上 |
+| `light` | `INTEGER` | 可 |  | 軽いレビューか（真偽）。`CHECK`: NULL か、0・1 |
+| `target` | `TEXT` | 可 |  | 出来事の先の URL。`CHECK`: NULL か、1 字以上 |
+| `target_kind` | `TEXT` | 可 |  | `target` の種類。`CHECK`: NULL か、`page`・`pr` |
+| `incident_type` | `TEXT` | 可 |  | 件の種類。`CHECK`: NULL か、`reliability`・`safety`・`efficiency` |
+| `tags` | `TEXT` | 可 |  | 件の印。`CHECK`: NULL か、JSON の配列（`json_valid` で、`json_type` が `array`）。字の配列を送られた並びで（`["guard","ci"]`。1〜32 個で、どれも 1 字以上は API が見る） |
+| `sent_at` | `TEXT` | 不可 |  | 送り手の時刻。UTC の RFC 3339（秒の下は要る桁だけ） |
+| `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字 |
+| `clock_skew` | `INTEGER` | 不可 |  | `CHECK(clock_skew in (0, 1))`。`sent_at` と `received_at` が 5 分より離れていれば 1 |
+| `body_hash` | `TEXT` | 不可 |  | 本文の写し（SHA-256 の 16 進・64 字）。同じ `id` で違う本文なら 409 |
+
 ## view
 
 どれも、アクター 1 つごとの「`order by seq desc limit 1`」の副問い合わせで書く（索引で引けるように）。
@@ -312,9 +349,16 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `usage(to_at)` | 読む口（`ListUsage`）の窓（`from ≤ to_at < to`）。ラベルで絞る時も、この索引で窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで） |
 | `usage(actor_id, seq)` | アクターを名指した時（`actorId`）。そのアクターの行を、受けた順に |
 
+仕事の出来事（`0005_work.sql`）:
+
+| 索引 | 使う所 |
+|---|---|
+| `work(occurred_at)` | 読む口（`ListWork`）の窓（`from ≤ occurred_at < to`）。ラベル・種類で絞る時も、この索引で窓の中の行だけを読む（窓は 31 日まで） |
+| `work(actor_id, seq)` | アクターを名指した時（`actorId`）。そのアクターの行を、受けた順に |
+
 ほかの検索の条件は、上の索引で引く: ラベル（`labels(key, value, actor_id)`）・時刻での付随する id（`bindings(type, value, received_at)`）・稼働した期間の窓（`events(type, received_at)`）・アクターごとの最初の登場と最後の退場（`events(actor_id, type, seq)`）・起動したアクターと線の上下（`links(from_actor, type, seq)`・`links(to_actor, type)`）・model と effort の名（`settings(model_id, received_at)`・`settings(effort_id, received_at)`）・その時の model と effort（`settings(actor_id, seq)`）。
 
-引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`）。
+引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`・`work.rs`）。
 
 ## バックアップ
 
