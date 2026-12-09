@@ -47,6 +47,7 @@ service Castlist {
         ListWork
         PutCacheGap
         GetCacheGapFrame
+        GetToolUseFrame
     ]
 
     // 操作の前の守りの層（server の生成した骨の外）が返す誤り。どの操作の答えにもなり得る。
@@ -3286,6 +3287,141 @@ operation GetCacheGapFrame {
     ]
 }
 
+/// 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。
+/// hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。
+/// - `from`・`to` は、出来事の時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
+/// - 1 行は「アクター × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったアクターに当てる。
+///   当たるアクターの無い出来事は捨て、数を `notes.unboundRows` に出す。
+/// - 列は、時刻（1 時間の始め）・アクターの id（隠した列）・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・
+///   本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の
+///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
+/// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+@readonly
+@http(method: "GET", uri: "/api/frames/tool-use")
+@httpRequestTests([
+    {
+        id: "GetToolUseFrameRequest"
+        documentation: "窓は from と to"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/frames/tool-use"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "GetToolUseFrameResponse"
+        documentation: "values は列ごとの並び。名乗っていない会話の行の数は notes に出す"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"actorId","type":"string","role":"dimension","key":true,"entity":"actor","hidden":true}],"values":[["actor-1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+        bodyMediaType: "application/json"
+        params: {
+            protocol: "hexascope/1"
+            source: {
+                name: "tool-use"
+                title: { ja: "道具の呼び", en: "Tool use" }
+            }
+            from: 1795478400
+            to: 1795564800
+            asOf: 1795521600
+            fields: [
+                {
+                    name: "actorId"
+                    type: "string"
+                    role: "dimension"
+                    key: true
+                    entity: "actor"
+                    hidden: true
+                }
+            ]
+            values: [["actor-1"]]
+            truncated: false
+            hints: { primary: "callsPerRequest" }
+            notes: { unboundRows: 0 }
+        }
+    }
+])
+operation GetToolUseFrame {
+    input := {
+        /// 出来事の時刻（`at`）の窓の始め（含む）。
+        @required
+        @httpQuery("from")
+        from: DateTime
+
+        /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+        @required
+        @httpQuery("to")
+        to: DateTime
+    }
+
+    output := {
+        /// 受け渡しの版（`hexascope/1`）。
+        @required
+        protocol: String
+
+        @required
+        source: FrameSource
+
+        /// 問いの窓の始め。
+        @required
+        from: DateTime
+
+        /// 問いの窓の終わり。
+        @required
+        to: DateTime
+
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 列の記述（`values` と同じ並び）。
+        @required
+        fields: FrameFields
+
+        /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+        @required
+        values: FrameColumns
+
+        /// 答えの大きさの上限で行を切ったか。
+        @required
+        truncated: Boolean
+
+        /// 切った訳（`size`）。切っていなければ無い。
+        truncatedBy: String
+
+        /// 画面の手がかり（主の量・既定の散布図の軸・使用量と仕事の表との結び）。
+        @required
+        hints: Document
+
+        /// 行にしなかった物の数。
+        @required
+        notes: ToolUseNotes
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 道具の呼びの frame の、行にしなかった物の数。
+structure ToolUseNotes {
+    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    @required
+    unboundRows: Long
+}
+
 /// frame の出どころ。
 structure FrameSource {
     @required
@@ -3331,6 +3467,12 @@ structure FrameField {
 
     /// log の軸の下の端（正の数）。無ければ 1。
     floor: Double
+
+    /// `time` の列だけ。点に束ねる時の枠（ISO 8601 の長さ。例 `PT1H`）。
+    bucket: String
+
+    /// `dimension` の列だけ。真なら、束ねる時の鍵。
+    key: Boolean
 
     /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
     entity: String

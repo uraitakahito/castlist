@@ -152,6 +152,27 @@ pub(crate) const CACHE_GAP_WINDOW: &str = "select g.at, g.actor_id, a.name as ac
             g.write_cost_micro_usd
      from cache_gaps g join actors a on a.id = g.actor_id
      where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
+/// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「アクター × 1 時間」に束ねて、新しい順に（frame）。
+/// アクターは、会話の id を結び付き `claude.session` で初めに持ったアクター（出し手は問わない）。当たらない出来事は
+/// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。
+pub(crate) const TOOL_USE_WINDOW: &str = "with e as (
+       select substr(t.at, 1, 13) || ':00:00.000Z' as hour,
+              (select b.actor_id from bindings b where b.type = 'claude.session' and b.value = t.session_id
+               order by b.seq limit 1) as actor_id,
+              t.kind, t.tool, t.from_code, t.success, t.result_bytes, t.query_source
+       from tool_events t where t.at >= ?1 and t.at < ?2)
+     select e.hour, e.actor_id, a.name as actor_name,
+            count(*) filter (where e.kind = 'request' and e.query_source in ('main', 'subagent')) as requests,
+            count(*) filter (where e.kind = 'request' and e.query_source not in ('main', 'subagent')) as other_requests,
+            count(*) filter (where e.kind = 'tool') as tool_calls,
+            count(*) filter (where e.kind = 'tool' and e.from_code = 1) as calls_from_code,
+            count(*) filter (where e.kind = 'tool' and e.tool = 'REPL') as repl_runs,
+            count(*) filter (where e.kind = 'tool' and e.success = 0) as failed_calls,
+            coalesce(sum(e.result_bytes) filter (where e.kind = 'tool'), 0) as result_bytes,
+            count(*) as events
+     from e left join actors a on a.id = e.actor_id
+     group by e.hour, e.actor_id
+     order by e.hour desc, e.actor_id desc";
 
 /// 引き当てと見る SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[
@@ -180,6 +201,7 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("cache_gap", CACHE_GAP),
     ("cache_gap_hash", CACHE_GAP_HASH),
     ("cache_gap_window", CACHE_GAP_WINDOW),
+    ("tool_use_window", TOOL_USE_WINDOW),
 ];
 
 /// どの表の最新の received_at より前にならないよう、表ごとの最新（seq の大きい方）を見る。
@@ -192,7 +214,8 @@ const CLOCK: &str = "select max(t) from (
        union all select (select received_at from settings order by seq desc limit 1)
        union all select (select received_at from usage order by seq desc limit 1)
        union all select (select received_at from work order by seq desc limit 1)
-       union all select (select received_at from cache_gaps order by seq desc limit 1))";
+       union all select (select received_at from cache_gaps order by seq desc limit 1)
+       union all select (select received_at from tool_events order by seq desc limit 1))";
 
 pub struct Db {
     /// DB の file（バックアップの一時の file を、この隣に作る）。
@@ -359,6 +382,28 @@ pub struct NewCacheGap<'a> {
     pub after_compaction: bool,
     pub write_cost_micro_usd: i64,
     pub sent_at: OffsetDateTime,
+}
+
+/// 道具の呼びかリクエストの出来事 1 つ（受け口 `POST /v1/logs` が、許した属性を決まった形に直した物）。
+/// `kind` が `tool` なら tool・from_code・success が在り、`request` なら model・query_source が在る（表の check も見る）。
+#[derive(Debug, Clone, PartialEq)]
+pub struct NewToolEvent {
+    pub session_id: String,
+    pub event_seq: i64,
+    /// 出来事の時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
+    pub at: String,
+    /// `tool` か `request`。
+    pub kind: &'static str,
+    pub tool: Option<String>,
+    pub from_code: Option<bool>,
+    pub success: Option<bool>,
+    pub duration_ms: Option<i64>,
+    pub input_bytes: Option<i64>,
+    pub result_bytes: Option<i64>,
+    pub model: Option<String>,
+    pub query_source: Option<&'static str>,
+    pub effort: Option<&'static str>,
+    pub speed: Option<&'static str>,
 }
 
 /// 送り手の id で足した結果。
@@ -1464,6 +1509,50 @@ impl Db {
             .await?;
         tx.commit().await?;
         Ok(Put::Created(gap))
+    }
+}
+
+impl Db {
+    /// 道具の呼びとリクエストの出来事を 1 つの transaction で足す。同じ出来事（会話・時刻・通し番号・種類）が在れば足さない。
+    /// 受けた時刻より 5 分を越えて先の出来事は足さず、その数を返す（受け口が断った記録に数える）。
+    pub async fn put_tool_events(&self, events: &[NewToolEvent]) -> Result<usize, WriteError> {
+        if events.is_empty() {
+            return Ok(0);
+        }
+        let mut tx = self.write.begin().await?;
+        let received = received_at(&mut tx).await?;
+        let mut ahead_count = 0;
+        for event in events {
+            if ahead(&event.at, &received) {
+                ahead_count += 1;
+                continue;
+            }
+            sqlx::query(
+                "insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms,
+                                         input_bytes, result_bytes, model, query_source, effort, speed, received_at)
+                 values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
+                 on conflict(session_id, at, event_seq, kind) do nothing",
+            )
+            .bind(&event.session_id)
+            .bind(event.event_seq)
+            .bind(&event.at)
+            .bind(event.kind)
+            .bind(&event.tool)
+            .bind(event.from_code)
+            .bind(event.success)
+            .bind(event.duration_ms)
+            .bind(event.input_bytes)
+            .bind(event.result_bytes)
+            .bind(&event.model)
+            .bind(event.query_source)
+            .bind(event.effort)
+            .bind(event.speed)
+            .bind(&received)
+            .execute(&mut *tx)
+            .await?;
+        }
+        tx.commit().await?;
+        Ok(ahead_count)
     }
 }
 

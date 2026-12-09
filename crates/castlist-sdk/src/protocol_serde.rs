@@ -13,6 +13,8 @@ pub(crate) mod shape_get_lineage;
 
 pub(crate) mod shape_get_timeline;
 
+pub(crate) mod shape_get_tool_use_frame;
+
 pub(crate) mod shape_list_actor_settings;
 
 pub(crate) mod shape_list_actors;
@@ -70,6 +72,10 @@ pub(crate) mod shape_get_lineage_output;
 pub(crate) mod shape_get_timeline_input;
 
 pub(crate) mod shape_get_timeline_output;
+
+pub(crate) mod shape_get_tool_use_frame_input;
+
+pub(crate) mod shape_get_tool_use_frame_output;
 
 pub(crate) mod shape_internal_error;
 
@@ -182,6 +188,8 @@ pub(crate) mod shape_setting;
 pub(crate) mod shape_setting_row;
 
 pub(crate) mod shape_timeline_event;
+
+pub(crate) mod shape_tool_use_notes;
 
 pub(crate) mod shape_usage;
 

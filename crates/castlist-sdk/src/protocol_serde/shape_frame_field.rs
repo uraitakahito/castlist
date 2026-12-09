@@ -39,14 +39,20 @@ pub fn ser_frame_field(
             ::aws_smithy_types::Number::Float((*var_8).into()),
         );
     }
-    if let Some(var_9) = &input.entity {
-        object.key("entity").string(var_9.as_str());
+    if let Some(var_9) = &input.bucket {
+        object.key("bucket").string(var_9.as_str());
     }
-    if let Some(var_10) = &input.hidden {
-        object.key("hidden").boolean(*var_10);
+    if let Some(var_10) = &input.key {
+        object.key("key").boolean(*var_10);
     }
-    if let Some(var_11) = &input.agg {
-        object.key("agg").document(var_11);
+    if let Some(var_11) = &input.entity {
+        object.key("entity").string(var_11.as_str());
+    }
+    if let Some(var_12) = &input.hidden {
+        object.key("hidden").boolean(*var_12);
+    }
+    if let Some(var_13) = &input.agg {
+        object.key("agg").document(var_13);
     }
     Ok(())
 }

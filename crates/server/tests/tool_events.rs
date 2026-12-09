@@ -918,11 +918,11 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 #[tokio::test]
 async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     let app = App::start().await;
-    let actors = 40;
+    let actors = 50;
     for n in 1..=actors {
         app.register(&ai("se", &format!("s-{n}"))).await;
     }
-    // 31 日の毎時に、40 の会話が 1 つずつ（40 × 744 = 29,760 行。1 行 140 byte ほどなので、合わせて 4 MiB を越える）。
+    // 31 日の毎時に、50 の会話が 1 つずつ（50 × 744 = 37,200 行。1 行 110 byte ほどなので、合わせて 3.9 MiB ほどで 3.5 MiB を越える）。
     let total = actors * 744;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})

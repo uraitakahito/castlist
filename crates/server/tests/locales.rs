@@ -326,6 +326,31 @@ const JA: &[Copied] = &[
         "from から to までは 31 日まで",
     ),
     (
+        "logs-unsupported-type",
+        &[],
+        "OTLP/HTTP の JSON（Content-Type: application/json）だけを受ける（protobuf は受けない）",
+    ),
+    (
+        "logs-unsupported-encoding",
+        &[],
+        "圧縮した本文は受けない（Content-Encoding は identity だけ）",
+    ),
+    (
+        "logs-unreadable-json",
+        &[],
+        "本文を OTLP の JSON（ExportLogsServiceRequest）として読めない",
+    ),
+    (
+        "logs-rejected",
+        &[("count", "13")],
+        "形の読めない記録か、受けた時刻より 5 分を越えて後の記録を 13 件、足さなかった",
+    ),
+    (
+        "tool-use-span-too-long",
+        &[],
+        "from から to までは 31 日まで",
+    ),
+    (
         "usage",
         &[],
         "使い方: castlist-server（環境変数 CASTLIST_DB・CASTLIST_LISTEN で起きる）",

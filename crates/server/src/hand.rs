@@ -1,7 +1,8 @@
-//! 手の道（Smithy の定義の外。backup・logs）。 0.4.x の server の `GET /v1/backup`・`GET /v1/logs` と同じ振る舞い。
+//! 手の道（Smithy の定義の外。backup・logs と、OTLP の受け口）。 0.4.x の server の `GET /v1/backup`・`GET /v1/logs` と同じ振る舞い。
 //! - `GET /api/backup`: 動かしたまま、DB の揃ったバックアップを 1 つの SQLite の file で返す
 //!   （`curl -fsS -o castlist-backup.db http://127.0.0.1:8802/api/backup`）。
 //! - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す。記録の置き場がある時だけ。
+//! - `POST /v1/logs`: Claude Code の計測の出来事（OTLP/HTTP の JSON）を受ける（[`crate::otlp`]。3.2.0 から）。
 //!
 //! 誤りは、生成した層と同じ restJson1 の形（`Unavailable`・`InternalError`。[`crate::errors::reply`]）。
 use std::sync::Arc;
@@ -11,17 +12,18 @@ use axum::body::Body;
 use axum::extract::State;
 use axum::http::header;
 use axum::response::{IntoResponse, Response};
-use axum::routing::get;
+use axum::routing::{get, post};
 use tokio_util::io::ReaderStream;
 
 use crate::db::Db;
 use crate::errors::Failure;
 use crate::runlog::RunLog;
 
-/// backup と、記録の置き場があれば logs の道。
+/// backup と OTLP の受け口と、記録の置き場があれば logs の道。
 pub fn routes(db: Arc<Db>, runlog: Option<RunLog>) -> Router {
     let routes = Router::new()
         .route("/api/backup", get(backup))
+        .route("/v1/logs", post(crate::otlp::receive))
         .with_state(db);
     match runlog {
         Some(runlog) => routes.route("/api/logs", get(move || logs(runlog.clone()))),
