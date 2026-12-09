@@ -1,10 +1,10 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、取り置きの間の表（`cache_gaps`）は `0006_cache_gaps.sql` が足す（3.2.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、取り置きの間の表（`cache_gaps`）は `0006_cache_gaps.sql` が、道具の呼びの表（`tool_events`）は `0007_tool_events.sql` が足す（どちらも 3.2.0 から）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
-- WAL。書く接続は 1 本だけ（番号を数える所と、同じ物かを見る所が 1 列に並ぶ）。読む接続は 4 本で、読むだけ。書いている間も、読む物は待たない。図の点と線とタイムラインと取り置きの間の frame（`GetCacheGapFrame`）の重い読みは、別の読むだけの接続 2 本だけを使い、軽い読み（引き当て・検索・画面）の 4 本を取らない（並べて描いても、引き当てが空きを待たない）。
+- WAL。書く接続は 1 本だけ（番号を数える所と、同じ物かを見る所が 1 列に並ぶ）。読む接続は 4 本で、読むだけ。書いている間も、読む物は待たない。図の点と線とタイムラインと取り置きの間と道具の呼びの frame（`GetCacheGapFrame`・`GetToolUseFrame`）の重い読みは、別の読むだけの接続 2 本だけを使い、軽い読み（引き当て・検索・画面）の 4 本を取らない（並べて描いても、引き当てが空きを待たない）。
 - どの接続にも `foreign_keys=ON`・`recursive_triggers=ON`（置き換えの insert が行を消す時も、消しを断る trigger が動く）・`busy_timeout` 5 秒・一時の物は memory・`synchronous=NORMAL`。
 - commit では disk に書き切らない（`synchronous=NORMAL`）。書き切るのは server で、1 秒（`SYNC_EVERY`）ごとに、別の書き切る接続（1 本）で `PRAGMA wal_checkpoint(PASSIVE)` を流して DB の本体へ写し（書き手も読み手も待たせない）、続けて WAL の file を fsync する。長い読み（バックアップの `VACUUM INTO`・重い読み）が開いている間は checkpoint が写せない回があり、その回は SQLite が WAL を書き切らないので、WAL の fsync は写せたかに依らずにする。commit ごとに書き切ると、書く接続に並んだ書き手の待ちが「書き切る長さ × 並んだ数」になり、disk が遅い時に 2 秒を越えて 503 になった（AI-69）。
 - WAL が 1000 page を越えた時は、書く接続の commit も書き切る（SQLite の自動 checkpoint。1 秒ごとに写すので、ふだんは届かない）。
@@ -30,7 +30,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `clock_skew` | `sent_at` と `received_at` が 5 分より離れていれば 1。受けはする |
 
 - 「最新」は `seq`（大きい方）だけで決める。送り手の時計がずれていても、`sent_at` では決めない。
-- 時刻の窓で探すのは `received_at`。ただし使用量（`usage`）は区間の終わりの `to_at`、仕事の出来事（`work`）は起きた時刻の `occurred_at`、取り置きの間（`cache_gaps`）は要求の時刻の `at` で探す。
+- 時刻の窓で探すのは `received_at`。ただし使用量（`usage`）は区間の終わりの `to_at`、仕事の出来事（`work`）は起きた時刻の `occurred_at`、取り置きの間（`cache_gaps`）は要求の時刻の `at`、道具の呼び（`tool_events`）は出来事の時刻の `at` で探す。
 
 ## 表
 
@@ -150,12 +150,22 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <text x="300" y="88">間・token・結果・額</text>
 <text x="300" y="106">sent_at</text>
 </g>
+<g data-table="tool_events">
+<rect x="520" y="410" width="230" height="120" rx="6" style="fill:var(--bg);stroke:var(--table-border-color);stroke-width:2"/>
+<rect x="520" y="410" width="230" height="24" rx="6" style="fill:var(--table-header-bg);stroke:var(--table-border-color);stroke-width:2"/>
+<text x="530" y="427" font-weight="bold">tool_events（道具の呼び）</text>
+<text x="530" y="452">session_id（外のキーは無い）</text>
+<text x="530" y="470">event_seq・at・kind</text>
+<text x="530" y="488">tool・from_code・success</text>
+<text x="530" y="506">model・query_source</text>
+<text x="530" y="524">received_at</text>
+</g>
 </g>
 </svg>
-<figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す（<code>work</code> と <code>cache_gaps</code> はアクターだけ）。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
+<figcaption>表と外のキー（矢印の先が指される表）。どの表もアクター（<code>actors</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> も指す（<code>work</code> と <code>cache_gaps</code> はアクターだけ）。<code>links</code> は起こした側（<code>from_actor</code>）と起こされた側（<code>to_actor</code>）の 2 本。<code>tool_events</code> だけは外のキーを持たない（会話の id <code>session_id</code> を、読む時に <code>bindings</code> の <code>claude.session</code> で引いてアクターに当てる）。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
 </figure>
 
-図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
+図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
 
 | 表 | 中身 | 外のキー・決まり |
 |---|---|---|
@@ -169,10 +179,11 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `usage` | トークンの使用量（2.1.0 から）。1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（model・`agent`・`speed`・`service_tier`）の API リクエストのまとめ。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`・`model_id → models(id)`。数は `CHECK` で 0 以上（`api_request_count` は 1 以上）。同じアクター・同じ時・同じ種類の行は 2 つ以上在りうる（unique にしない）。**読む側は、数を足し、`peak_total_input_tokens` は大きい方を取る** |
 | `work` | 仕事の出来事（3.1.0 から）。1 行は、アクター 1 人の、課題（`key`）の上の出来事 1 つ（`review`・`done`・`merged`・`incident`）。`id` は送り手の id、`body_hash` は本文の写し | `actor_id → actors(id)`。種類・答え・先の種類・件の種類の字と、種類ごとの欄の決まり（要る欄・付けない欄）は `CHECK` で見る |
 | `cache_gaps` | 取り置きの間（3.2.0 から）。1 行は、アクター 1 人の、要求 1 つの前の取り置き（prompt の cache）の間と、当たったか外れたか。`id` は送り手の id、`body_hash` は本文の写し。`model` は送られた字のまま（`models` の表は引かない） | `actor_id → actors(id)`。結果の字（`hit`・`miss`）・数が 0 以上・`after_compaction` の 0・1 は `CHECK` で見る |
+| `tool_events` | 道具の呼びとリクエスト（3.2.0 から）。1 行は、Claude Code が OTLP で送った出来事 1 つ（`tool_result` は `kind = 'tool'`、`api_request` は `kind = 'request'`）。受け口（`POST /v1/logs`）が、許した属性だけを決まった形に直して残す。送り手の id・本文の写し・送り手の時刻は持たない | 外のキーは無い（アクターは、読む時に `session_id` を結び付き `claude.session` で引く）。`unique(session_id, at, event_seq, kind)`（同じ出来事は 1 行）。種類・名の形・決まった語と、種類ごとに在る列と無い列は `CHECK` で見る |
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `actors`
 
@@ -334,7 +345,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ### `cache_gaps`
 
-`0006_cache_gaps.sql`（3.2.0 から。AI-75）。1 行は、アクター 1 人の、要求 1 つの前の取り置き（prompt の cache）の間と、当たったか外れたか。時刻の列は `received_at` のほかに、要求の時刻の `at` を持つ（この表だけ）。
+`0006_cache_gaps.sql`（3.2.0 から。AI-75）。1 行は、アクター 1 人の、要求 1 つの前の取り置き（prompt の cache）の間と、当たったか外れたか。時刻の列は `received_at` のほかに、要求の時刻の `at` を持つ（`tool_events` も `at` を持つ）。
 
 | 列 | 型 | NULL | 既定 | 決まり・中身の形 |
 |---|---|---|---|---|
@@ -357,6 +368,31 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字 |
 | `clock_skew` | `INTEGER` | 不可 |  | `CHECK(clock_skew in (0, 1))`。`sent_at` と `received_at` が 5 分より離れていれば 1 |
 | `body_hash` | `TEXT` | 不可 |  | 本文の写し（SHA-256 の 16 進・64 字）。同じ `id` で違う本文なら 409 |
+
+### `tool_events`
+
+`0007_tool_events.sql`（3.2.0 から。AI-60）。1 行は、Claude Code が OTLP で送った出来事 1 つ（道具の呼びかリクエスト）。受け口（`POST /v1/logs`）が許した属性だけを、決まった形に直して残す（会話の中身・命令・path・アカウント・id は残さない）。ほかの表と違い、外のキー・送り手の id（`id`）・送り手の時刻（`sent_at`・`clock_skew`）・本文の写し（`body_hash`）を持たない。同じ出来事は `unique(session_id, at, event_seq, kind)` で見分け、2 度来ても 1 行にする（`insert … on conflict do nothing`）。
+
+| 列 | 型 | NULL | 既定 | 決まり・中身の形 |
+|---|---|---|---|---|
+| `seq` | `INTEGER` | 不可 |  | 主キー（`autoincrement`）。受けた順の番号 |
+| `session_id` | `TEXT` | 不可 |  | 会話の id（Claude Code の `session.id`）。`CHECK`: 1〜128 字。読む時に、結び付き `claude.session` でこの値を初めに持ったアクターに当てる |
+| `event_seq` | `INTEGER` | 不可 |  | 送り手の process の中の通し番号（`event.sequence`）。`CHECK`: 0 以上 |
+| `at` | `TEXT` | 不可 |  | 出来事の時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字）。`CHECK`: 24 字。`received_at` から 5 分より後でない（受け口が見る）。frame の口の窓（`from ≤ at < to`）は、この列で切る |
+| `kind` | `TEXT` | 不可 |  | `CHECK`: `tool`（道具の呼び）・`request`（リクエスト）のどちらか |
+| `tool` | `TEXT` | 可 |  | 道具の名。`mcp__` で始まる物は `mcp`、形に合わない物は `other`。`CHECK`: NULL か、英数字と `_` の 1〜64 字 |
+| `from_code` | `INTEGER` | 可 |  | JavaScript の中の呼びか（呼びの id の頭が `repl_` か `toolu_cc_`。id は残さない）。`CHECK`: NULL か 0・1 |
+| `success` | `INTEGER` | 可 |  | 呼びが出来たか。`CHECK`: NULL か 0・1 |
+| `duration_ms` | `INTEGER` | 可 |  | 長さ（ミリ秒）。どちらの種類にも在りうる。`CHECK`: NULL か 0 以上 |
+| `input_bytes` | `INTEGER` | 可 |  | 道具の入りの大きさ（byte）。`CHECK`: NULL か 0 以上 |
+| `result_bytes` | `INTEGER` | 可 |  | 道具の結果の大きさ（byte）。`CHECK`: NULL か 0 以上 |
+| `model` | `TEXT` | 可 |  | model の名（形に合わない物は `other`。`models` の表は引かない）。`CHECK`: NULL か、英数字と `.`・`_`・`-`・`[`・`]` の 1〜64 字 |
+| `query_source` | `TEXT` | 可 |  | リクエストの出どころ。`CHECK`: NULL か `main`・`subagent`・`compact`・`auxiliary`・`other` |
+| `effort` | `TEXT` | 可 |  | `CHECK`: NULL か `low`・`medium`・`high`・`xhigh`・`max`・`other`（`efforts` の表は引かない） |
+| `speed` | `TEXT` | 可 |  | `CHECK`: NULL か `normal`・`fast`・`other` |
+| `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字 |
+
+種類ごとの決まり（`CHECK`）: `tool` の行は `tool`・`from_code`・`success` が在り、`model`・`query_source`・`effort`・`speed` が無い。`request` の行は `model`・`query_source` が在り、`tool`・`from_code`・`success`・`input_bytes`・`result_bytes` が無い（`effort`・`speed` は無くてもよい）。
 
 ## view
 
@@ -400,9 +436,16 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `cache_gaps(at)` | frame の口（`GetCacheGapFrame`）の窓（`from ≤ at < to`）。新しい順に、frame に入りうる行の数まで読む（窓は 31 日まで） |
 | `cache_gaps(actor_id, seq)` | アクターごとの行を、受けた順に（ほかの表の `(actor_id, seq)` と同じ。3.2.0 の読む口は使わない） |
 
+道具の呼び（`0007_tool_events.sql`）:
+
+| 索引 | 使う所 |
+|---|---|
+| `tool_events(at)` | frame の口（`GetToolUseFrame`）の窓（`from ≤ at < to`）。窓の中の行だけを読み、アクター × 1 時間に束ねる（窓は 31 日まで）。会話の id からアクターを引くのは `bindings(type, value, received_at)` |
+| `tool_events(session_id, at, event_seq, kind)` | `unique` の自動の索引（`sqlite_autoindex_tool_events_1`）。受け口が、同じ出来事を 2 度足さないために使う。頭の `(session_id, at)` は、会話ごとに時刻で引く索引も兼ねる |
+
 ほかの検索の条件は、上の索引で引く: ラベル（`labels(key, value, actor_id)`）・時刻での付随する id（`bindings(type, value, received_at)`）・稼働した期間の窓（`events(type, received_at)`）・アクターごとの最初の登場と最後の退場（`events(actor_id, type, seq)`）・起動したアクターと線の上下（`links(from_actor, type, seq)`・`links(to_actor, type)`）・model と effort の名（`settings(model_id, received_at)`・`settings(effort_id, received_at)`）・その時の model と effort（`settings(actor_id, seq)`）。
 
-引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`・`work.rs`・`cache_gaps.rs`）。
+引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`・`work.rs`・`cache_gaps.rs`・`tool_events.rs`）。
 
 ## バックアップ
 

@@ -26,6 +26,11 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 
 network `default` の container は、`Host: 127.0.0.1` を付ければ castlist に読み書きできる（置き場はそうして聞く）。container の中で `0.0.0.0:8080` で待つため。
 
+道具の呼び（3.2.0 から）の行き来:
+
+- Claude Code は、OTLP の logs を `http://127.0.0.1:8802/v1/logs` に送る（host の上の process なので `Host` は `127.0.0.1`。送らせる環境変数は roster が Claude Code を起こす時に付ける）。castlist の側で設定は要らない。受け口の決まりは [API](api.md) の「操作」の手の道。
+- hexascope は、`http://castlist.box:8080/api/frames/tool-use` を外のデータソース `tool-use` として読む（`Host: 127.0.0.1` を付ける）。frame の形は [API](api.md) の「道具の呼び」。
+
 castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求。browser で開いたほかのページが castlist に書く・読む（DNS rebinding など）のを断る物。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
 
 ## 初めて起こす

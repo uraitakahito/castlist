@@ -621,7 +621,7 @@ fn field<'a>(frame: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("列 {name} が無い: {}", frame["fields"]))
 }
 
-/// 見本: Code Mode の席（a。s-1）と無しの席（b。s-2）と、名乗っていない会話（s-9）と、窓の外の 1 つ。
+/// 見本: Code Mode のアクター（a。s-1）と無しのアクター（b。s-2）と、名乗っていない会話（s-9）と、窓の外の 1 つ。
 /// s-1 は、別の出し手も同じ会話の結び付きで登録した（初めに持った a に当てる）。
 async fn sample() -> (App, Value, Value) {
     let app = App::start().await;

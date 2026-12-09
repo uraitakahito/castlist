@@ -17,7 +17,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 引けないアクター | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じアクターの時は、400 `ValidationException`（訳は `message`） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す（中は読まない）。終わりでは `nextToken` が無い |
 | 探す答え | どれも `asOf`（読み始める前の castlist の時刻）を付ける |
-| 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetCacheGapFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
+| 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetCacheGapFrame`・`GetToolUseFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
 | 決まった字の欄 | `kind` などの決まった字は、enum でなく `@pattern` の字で書く（codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って panic するため。wire の形は同じ） |
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
 | 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
@@ -50,11 +50,19 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `ListWork` | `GET /api/work` | 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から） |
 | `PutCacheGap` | `PUT /api/cache-gaps/{gapId}` | 取り置きの間を 1 行足す（3.2.0 から） |
 | `GetCacheGapFrame` | `GET /api/frames/cache-gaps` | 取り置きの間を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
+| `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）。画面は castlist に無い（2.0.0 で外した。アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`curl -fsS -o castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup`。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
+- `POST /v1/logs`（`crates/server/src/otlp.rs`。3.2.0 から）: Claude Code が OTLP/HTTP の JSON（`ExportLogsServiceRequest`）で送る計測の出来事（logs）の受け口。OTLP の形は Smithy の定義に書けないので、手の道にした。守りの層（Host・Origin・本文の上限 2 MiB・時間切れ）の中にある（`Host` が 127.0.0.1・localhost でないか、`Origin` が付けば 403。送り手は同じ機械の `http://127.0.0.1:8802/v1/logs` に送る）。Claude Code は、roster が OTEL の環境変数を付けて起こした時に送る。
+  - 受けるのは `Content-Type: application/json`（`; charset=…` は問わない）だけ。JSON でない型（protobuf など）・`Content-Type` が無い・`identity` でない `Content-Encoding`（gzip など）は 415 `UnsupportedMediaType`。JSON として読めない本文と、`ExportLogsServiceRequest` の形でない本文（`resourceLogs`・`scopeLogs`・`logRecords` が並びでない）は 400 `SerializationException`。どれも行を足さない。
+  - 残すのは、`event.name` が `tool_result`（道具の呼び）と `api_request`（リクエスト）の出来事だけ（頭の `claude_code.` は在っても無くてもよい）。ほかの出来事は捨てるだけで、断ったには数えない。
+  - 残す属性は決めた物だけで、決まった形に直す（列は [DB](db.md) の「`tool_events`」）。どちらにも `session.id`（会話の id。1〜128 字）・`event.timestamp`（RFC 3339）・`event.sequence`（0 以上）が要り、`duration_ms` は在れば残す。道具の呼びは `tool_name`・`success` が要り、`tool_input_size_bytes`・`tool_result_size_bytes` は在れば残す。道具の名は、`mcp__` で始まる物は `mcp`（server と道具の名は残さない）、英数字と `_` の 64 字までならそのまま、ほかは `other`。`tool_use_id` は、頭が `repl_` か `toolu_cc_` か（JavaScript の中の呼びか）だけを見て、id は残さない。リクエストは `model` が要る。model の名は、英数字と `.`・`_`・`-`・`[`・`]` の 64 字まで（`claude-opus-5-5[1m]` など）ならそのまま、ほかは `other`。`query_source` は `main`（`repl_main_thread…` も）・`subagent`（`agent:…` も）・`compact`・`auxiliary` のほかを `other` に、`effort` は `low`・`medium`・`high`・`xhigh`・`max` のほかを `other` に、`speed` は `normal`・`fast` のほかを `other` にする。会話の中身・命令・path・アカウント・id は残さない。数は `intValue`（数か字）・字の数・小数の無い `doubleValue` を読み、真偽は `boolValue` か字の `true`・`false` を読む。
+  - 要る属性が無いか、形の合わない属性（読めない時刻・負の数・`true`・`false` でない `success`・長すぎる会話の id など）の記録と、出来事の時刻が castlist の受けた時刻から 5 分より後の記録は、足さずに数える（ほかの記録は足す）。数えた物が無ければ 200 `{}`、在れば 200 `{"partialSuccess":{"rejectedLogRecords":"<数>","errorMessage":"…"}}`（OTLP の決まり。数は字。訳は頼みの言語）。
+  - 同じ出来事（会話の id・時刻・`event.sequence`・種類）が 2 度来ても 1 行にする（`unique(session_id, at, event_seq, kind)` に当たれば足さない。2 度目も数えずに 200）。1 つの本文の記録は 1 つの書く transaction で足す。書く接続が空かなければ 503 `Unavailable`。
+  - 例（手で確かめる時だけ。ふだんは Claude Code が送る）: `curl -s -H 'Content-Type: application/json' -d '{"resourceLogs":[]}' http://127.0.0.1:8802/v1/logs`（`{}` が返る）。
 
 ## 書く操作
 
@@ -574,6 +582,62 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）で試験が見る（[作る](development.md)）。
 
+## 道具の呼び
+
+### `GetToolUseFrame` 道具の呼びの frame
+
+`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、アクターと 1 時間ごとに束ね、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
+
+| 引数 | 中身 |
+|---|---|
+| `from`・`to` | 出来事の時刻（`at`）の窓。**始めは含み、終わりは含まない**（`from ≤ at < to`）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400 `ValidationException`） |
+
+```json
+{
+  "protocol": "hexascope/1",
+  "source": { "name": "tool-use", "title": { "ja": "道具の呼び", "en": "Tool use" } },
+  "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
+  "fields": [
+    { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "時刻", "en": "Time" }, "bucket": "PT1H", "…": "…" },
+    { "name": "actorId", "type": "string", "role": "dimension", "key": true, "entity": "actor", "hidden": true, "…": "…" },
+    { "name": "actor", "type": "string", "role": "dimension", "agg": "latest", "…": "…" },
+    { "name": "label_tpm_code_mode", "type": "string", "role": "dimension", "label": { "ja": "tpm.code-mode", "en": "tpm.code-mode" }, "agg": "latest", "…": "…" },
+    { "name": "toolCalls", "type": "integer", "role": "measure", "unit": "{call}", "agg": "sum", "…": "…" },
+    { "name": "callsPerRequest", "type": "number", "role": "measure", "agg": { "ratio": ["toolCalls", "requests"] }, "…": "…" }
+  ],
+  "values": [["2026-11-24T10:00:00.000Z"], ["019a…"], ["se.1"], ["…"], [42], [null]],
+  "truncated": false,
+  "hints": { "primary": "callsPerRequest", "defaults": { "scatter": { "x": "time", "y": "callsPerRequest", "color": "label_tpm_code_mode" } }, "joined": ["…"] },
+  "notes": { "unboundRows": 0 }
+}
+```
+
+- 1 行は「アクター × 1 時間（UTC の時）」で、時刻の順（同じ時はアクターの id の順）。出来事のアクターは、会話の id（`session_id`）を結び付き `claude.session` の値に初めに持ったアクター（出し手は問わない）。列は次の順:
+
+  | 列 | 型・役 | 中身 |
+  |---|---|---|
+  | `time` | `datetime`・time | 1 時間の始め（UTC。例 `2026-11-24T10:00:00.000Z`）。`bucket` は `PT1H` |
+  | `actorId` | `string`・dimension | アクターの id。`key`（束ねる鍵）・`entity` は `actor`（`hints.joined` の結びの鍵）・`hidden`（画面の欄の選び・絞り・表には出さない） |
+  | `actor` | `string`・dimension | アクターの名（`agg` は `latest`） |
+  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetCacheGapFrame` と同じ）。アクターに無い鍵は null（`agg` は `latest`） |
+  | `requests` | `integer`・measure | 本会話と subagent の model へのリクエストの数（`query_source` が `main`・`subagent`） |
+  | `otherRequests` | `integer`・measure | ほかのリクエスト（圧縮・補いなど）の数 |
+  | `toolCalls` | `integer`・measure | 終えた道具の呼びの数（JavaScript の中の呼びも含む） |
+  | `callsFromCode` | `integer`・measure | Code Mode の JavaScript の中から出た道具の呼びの数（`from_code` が 1） |
+  | `modelCalls` | `integer`・measure | model がじかに出した道具の呼びの数（`toolCalls − callsFromCode`） |
+  | `replRuns` | `integer`・measure | 道具 `REPL` の呼びの数（JavaScript を 1 度流した数） |
+  | `failedCalls` | `integer`・measure | `success` が false の道具の呼びの数 |
+  | `resultBytes` | `integer`・measure | 道具の結果の byte 数の和（`unit` は `By`） |
+  | `callsPerRequest` | `number`・measure | リクエスト 1 つあたりの道具の呼び（`agg` は `{"ratio": ["toolCalls", "requests"]}`。値はいつも null で、束ねる側が比を取る） |
+  | `fromCodeShare` | `number`・measure | 道具の呼びのうち JavaScript の中から出た割合（`agg` は `{"ratio": ["callsFromCode", "toolCalls"]}`。値はいつも null） |
+
+  数の列（`requests`〜`resultBytes`）の `agg` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
+- 当たるアクターの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
+- `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `actor`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
+- 頁に分けない。`GetCacheGapFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
+- `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
+- 答えの形は、`GetCacheGapFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
+
 ## 図と画面
 
 - `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: 画面（callboard）の相関図が使う、アクターの点と線。ラベルと、登録を受けた時刻の窓（両端を含む）でアクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
@@ -627,5 +691,5 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ## 後で決める物（候補）
 
 - 鍵でない付随する id に、鍵と同じ種類の物を入れられる（例 `[claude.session:s-1, claude.session:s-2]`。s-2 は鍵でない行で残り、後で s-2 を鍵にした登録は別のアクターを作る）。
-- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 9 つの表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
-- `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 9 つの表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。
+- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 10 の表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
+- `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 10 の表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。

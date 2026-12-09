@@ -31,7 +31,7 @@ const HEAD_SLACK: usize = 1024;
 /// frame の出どころの名（hexascope の `HEXASCOPE_SOURCES` の名と同じ）。
 const SOURCE: &str = "tool-use";
 
-/// 色の割り当てに使うラベルの鍵（roster が Code Mode の席に付ける）。
+/// 色の割り当てに使うラベルの鍵（roster が Code Mode の担当のアクターに付ける）。
 const CODE_MODE_LABEL: &str = "tpm.code-mode";
 
 /// 数の列（[`ToolRow::counts`] と同じ並び）の名・見出し・単位・説明。

@@ -4,14 +4,17 @@
 
 ## 3.2.0
 
-prompt の cache（取り置き）の間と、当たったか外れたかを残し、hexascope の受け渡しの形（`hexascope/1`）の frame で返す版（AI-75）。足しただけで、前からある操作と欄は変えていない（`common.smithy` は変えていない）。
+prompt の cache（取り置き）の間と、当たったか外れたかを残し（AI-75）、Claude Code が OTLP で送る道具の呼びとリクエストを残し（AI-60）、どちらも hexascope の受け渡しの形（`hexascope/1`）の frame で返す版。足しただけで、前からある操作と欄は変えていない（`common.smithy` は変えていない）。
 
 - **API（足しただけ）**: 操作 `PutCacheGap`（`PUT /api/cache-gaps/{gapId}`）を足した。1 行は、アクター 1 人の、要求 1 つの前の取り置きの間（`gapMs`）・文脈の大きさ・取り置きの読み書きの token・結果（`hit`・`miss`）・圧縮の直後か・取り置きを書いた額で、本会話でなければ subagent の種類（`agent`）も。要求の時刻（`at`）が受けた時刻から 5 分より後なら 400。同じ id で同じ本文は 200、違う本文は 409（`PutWork` と同じ）。
 - **API（足しただけ）**: 操作 `GetCacheGapFrame`（`GET /api/frames/cache-gaps`）を足した。`from`・`to`（必ず要る。`from <= at < to`。31 日まで）の行を、hexascope の `hexascope/1` の frame（`source.name` は `castlist-cache`）で返す。列は時刻・アクターの名・アクターの id（`actorId`。`entity: "actor"`・`hidden: true` で、hexascope の組み込みの castlist の表と同じ名と印）・窓に出たアクターのラベルの鍵ごとの列・model・agent（本会話は `main`）・結果（圧縮の直後は `after-compaction`）・間（分。log の軸で、下の端 `floor` は 0.01 分）・文脈の大きさ・書きの token・外れの額・要求の数・外れの数・外れの割合。頁に分けない。答えが 3.5 MiB を越えるなら古い方の行を切り、`truncated: true`・`truncatedBy: "size"` を立てる。
-- **誤りの文**: 先すぎる要求の時刻（`cache-gap-at-in-future`）・窓の長さ（`cache-gap-span-too-long`）・同じ id で違う本文（`conflict-cache-gap`）の文を、日本語と英語で足した。前からある文の字は替えていない。
-- **DB の移行 0006（`0006_cache_gaps.sql`）を足した**: 表 `cache_gaps` と索引 `cache_gaps(at)`・`cache_gaps(actor_id, seq)`、足すだけの trigger。今の表には触らない。**この版を当てた volume は、前の版（3.1.0）の image では開けない**（3.1.0 は後の版の移行を当てた DB を断る。戻すなら、上げる前のバックアップから: [動かす](docs/src/run.md) の「版を上げる」）。
-- **試験**: frame が hexascope の受け渡しの JSON Schema に合うことを、写し（`crates/server/tests/hexascope-1.schema.json`。hexascope の `v0.26.0` から）で見る（開発の依存に `jsonschema` を足した。image の中身には入らない）。
-- **読む側**: 替えなくてよい（新しい操作だけ）。roster が取り置きの間を送る・hexascope が frame を読むのは、それぞれの側の変更。
+- **API（足しただけ。手の道）**: `POST /v1/logs` を足した（Smithy の定義の外。守りの層の中）。Claude Code が OTLP/HTTP の JSON（`ExportLogsServiceRequest`）で送る計測の出来事のうち、`tool_result`（道具の呼び）と `api_request`（リクエスト）だけを、決めた属性だけ決まった形に直して残す（道具の名・model の名・リクエストの出どころ・effort・speed・出来たか・大きさ・長さ。`mcp__…` の道具は `mcp` に畳む）。会話の中身・命令・path・アカウント・id は残さない。ほかの出来事は捨てる。JSON でない型（protobuf など）と圧縮した本文は 415、読めない JSON は 400。形の読めない記録と、受けた時刻から 5 分より後の記録は足さず、200 の `partialSuccess.rejectedLogRecords` に数える（ほかの記録は足す）。同じ出来事（会話の id・時刻・通し番号・種類）は 2 度来ても 1 行。
+- **API（足しただけ）**: 操作 `GetToolUseFrame`（`GET /api/frames/tool-use`）を足した。`from`・`to`（必ず要る。`from <= at < to`。31 日まで）の出来事を「アクター × 1 時間」に束ね、`hexascope/1` の frame（`source.name` は `tool-use`）で返す。アクターは、会話の id を結び付き `claude.session` で初めに持ったアクター。当たるアクターの無い出来事は行にせず、数を `notes.unboundRows` に出す。列は時刻（`bucket` は `PT1H`）・アクターの id（`key`・`entity: "actor"`・`hidden`）・アクターの名・窓に出たアクターのラベルの鍵ごとの列・リクエスト・ほかのリクエスト・道具の呼び・コードからの呼び・model の呼び・REPL の実行・出来なかった呼び・結果の大きさ・リクエストあたりの呼びとコードからの割合（`agg` の比。値は null）。`hints` に主の量・散布図の初めの割り当て・使用量と仕事の表との結び（`joined`）。3.5 MiB を越えれば古い方の行を切る（`GetCacheGapFrame` と同じ）。
+- **API（足しただけ）**: frame の列の記述（`FrameField`）に、欄 `bucket`（time の列の束ねる枠）・`key`（束ねる鍵の dimension）を足した（無くてもよい欄。前の答えの形は変わらない）。
+- **誤りの文**: 先すぎる要求の時刻（`cache-gap-at-in-future`）・窓の長さ（`cache-gap-span-too-long`）・同じ id で違う本文（`conflict-cache-gap`）と、`POST /v1/logs` の型（`logs-unsupported-type`）・圧縮（`logs-unsupported-encoding`）・読めない JSON（`logs-unreadable-json`）・足さなかった記録（`logs-rejected`）と、道具の呼びの窓の長さ（`tool-use-span-too-long`）の文を、日本語と英語で足した。前からある文の字は替えていない。
+- **DB の移行 0006（`0006_cache_gaps.sql`）と 0007（`0007_tool_events.sql`）を足した**: 0006 は表 `cache_gaps` と索引 `cache_gaps(at)`・`cache_gaps(actor_id, seq)`、0007 は表 `tool_events`（外のキーは無い。`unique(session_id, at, event_seq, kind)`）と索引 `tool_events(at)`。どちらも足すだけの trigger を持つ。今の表には触らない。**この版を当てた volume は、前の版（3.1.0）の image では開けない**（3.1.0 は後の版の移行を当てた DB を断る。戻すなら、上げる前のバックアップから: [動かす](docs/src/run.md) の「版を上げる」）。
+- **試験**: 2 つの frame が hexascope の受け渡しの JSON Schema に合うことを、写し（`crates/server/tests/hexascope-1.schema.json`。hexascope の `v0.26.0` から）で見る（開発の依存に `jsonschema` を足した。image の中身には入らない）。
+- **読む側**: 替えなくてよい（新しい操作だけ）。roster が取り置きの間を送る・Claude Code を起こす時に OTEL の環境変数を付けて `POST /v1/logs` へ送らせる・hexascope が frame を読む（道具の呼びは外のデータソース `tool-use`）のは、それぞれの側の変更。
 - **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
 
 ## 3.1.0
