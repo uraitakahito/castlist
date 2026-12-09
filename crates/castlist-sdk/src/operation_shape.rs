@@ -647,3 +647,79 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// 仕事の出来事を 1 行足す（3.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、アクター 1 人の、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・ `merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。 - 種類ごとに付ける欄が決まっている。`verdict` は `review` に要り、ほかには付けない。`round`・`light` は `review` だけ、 `target` は `review`・`merged` だけ、`targetKind` は `target` と一緒にだけ。`incidentType` は `incident` に要り、ほかには付けない。 `tags` は `incident` だけ。外れれば 400。この決まりは、同じ id かを見るより先に見る。 - `occurredAt` は出来事の起きた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて 後なら 400（同じ id かを見た後に見る）。
+pub struct PutWork;
+
+impl ::aws_smithy_http_server::operation::OperationShape for PutWork {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "ai.castlist#PutWork",
+            "ai.castlist",
+            "PutWork",
+        );
+
+    type Input = crate::input::PutWorkInput;
+    type Output = crate::output::PutWorkOutput;
+    type Error = crate::error::PutWorkError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for PutWork {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
+/// 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。 `kind` は、その種類の行。 - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+pub struct ListWork;
+
+impl ::aws_smithy_http_server::operation::OperationShape for ListWork {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "ai.castlist#ListWork",
+            "ai.castlist",
+            "ListWork",
+        );
+
+    type Input = crate::input::ListWorkInput;
+    type Output = crate::output::ListWorkOutput;
+    type Error = crate::error::ListWorkError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ListWork {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

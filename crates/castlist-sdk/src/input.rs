@@ -977,6 +977,173 @@ impl ListUsageInput {
         crate::input::list_usage_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutWorkInput {
+    /// 送り手の決める id。
+    pub work_id: ::std::string::String,
+    /// 出し手。`by` は出し手の中で引く。
+    pub issuer: ::std::string::String,
+    /// 仕事をしたアクター（鍵の付随する id）。
+    pub by: ::std::string::String,
+    /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
+    pub kind: ::std::string::String,
+    /// 出来事の起きた時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+    pub occurred_at: ::aws_smithy_types::DateTime,
+    /// 課題の Key（例 `t-ytmq`）。
+    pub key: ::std::string::String,
+    /// レビューの答え。`kind` が `review` の時に要り、ほかでは付けない。
+    pub verdict: ::std::option::Option<::std::string::String>,
+    /// 何回目のレビューか（1 から）。`kind` が `review` の時だけ。
+    pub round: ::std::option::Option<i32>,
+    /// 軽いレビューか。`kind` が `review` の時だけ。
+    pub light: ::std::option::Option<bool>,
+    /// 出来事の先の URL（レビューしたページ・PR など）。`kind` が `review`・`merged` の時だけ。
+    pub target: ::std::option::Option<::std::string::String>,
+    /// `target` の種類（`page`・`pr`）。`target` と一緒にだけ。
+    pub target_kind: ::std::option::Option<::std::string::String>,
+    /// 件の種類。`kind` が `incident` の時に要り、ほかでは付けない。
+    pub incident_type: ::std::option::Option<::std::string::String>,
+    /// 件の印。`kind` が `incident` の時だけ。並びは送られたまま残す。
+    pub tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// 送り手の時刻。
+    pub sent_at: ::aws_smithy_types::DateTime,
+}
+impl PutWorkInput {
+    /// 送り手の決める id。
+    pub fn work_id(&self) -> &str {
+        use std::ops::Deref;
+        self.work_id.deref()
+    }
+    /// 出し手。`by` は出し手の中で引く。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 仕事をしたアクター（鍵の付随する id）。
+    pub fn by(&self) -> &str {
+        use std::ops::Deref;
+        self.by.deref()
+    }
+    /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 出来事の起きた時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+    pub fn occurred_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.occurred_at
+    }
+    /// 課題の Key（例 `t-ytmq`）。
+    pub fn key(&self) -> &str {
+        use std::ops::Deref;
+        self.key.deref()
+    }
+    /// レビューの答え。`kind` が `review` の時に要り、ほかでは付けない。
+    pub fn verdict(&self) -> ::std::option::Option<&str> {
+        self.verdict.as_deref()
+    }
+    /// 何回目のレビューか（1 から）。`kind` が `review` の時だけ。
+    pub fn round(&self) -> ::std::option::Option<i32> {
+        self.round
+    }
+    /// 軽いレビューか。`kind` が `review` の時だけ。
+    pub fn light(&self) -> ::std::option::Option<bool> {
+        self.light
+    }
+    /// 出来事の先の URL（レビューしたページ・PR など）。`kind` が `review`・`merged` の時だけ。
+    pub fn target(&self) -> ::std::option::Option<&str> {
+        self.target.as_deref()
+    }
+    /// `target` の種類（`page`・`pr`）。`target` と一緒にだけ。
+    pub fn target_kind(&self) -> ::std::option::Option<&str> {
+        self.target_kind.as_deref()
+    }
+    /// 件の種類。`kind` が `incident` の時に要り、ほかでは付けない。
+    pub fn incident_type(&self) -> ::std::option::Option<&str> {
+        self.incident_type.as_deref()
+    }
+    /// 件の印。`kind` が `incident` の時だけ。並びは送られたまま残す。
+    pub fn tags(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.tags.as_deref()
+    }
+    /// 送り手の時刻。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutWorkInput {
+    type Unconstrained = crate::input::put_work_input_internal::Builder;
+}
+impl PutWorkInput {
+    /// Creates a new builder-style object to manufacture [`PutWorkInput`](crate::input::PutWorkInput).
+    pub fn builder() -> crate::input::put_work_input::Builder {
+        crate::input::put_work_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListWorkInput {
+    /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
+    pub from: ::aws_smithy_types::DateTime,
+    /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+    pub to: ::aws_smithy_types::DateTime,
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// そのアクターの行。
+    pub actor_id: ::std::option::Option<::std::string::String>,
+    /// その種類の行。
+    pub kind: ::std::option::Option<::std::string::String>,
+    /// 1 頁の数（既定 100）。
+    pub max_results: ::std::option::Option<i32>,
+    /// 前の答えの `nextToken`。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListWorkInput {
+    /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
+    pub fn from(&self) -> &::aws_smithy_types::DateTime {
+        &self.from
+    }
+    /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+    pub fn to(&self) -> &::aws_smithy_types::DateTime {
+        &self.to
+    }
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.label.as_deref()
+    }
+    /// そのアクターの行。
+    pub fn actor_id(&self) -> ::std::option::Option<&str> {
+        self.actor_id.as_deref()
+    }
+    /// その種類の行。
+    pub fn kind(&self) -> ::std::option::Option<&str> {
+        self.kind.as_deref()
+    }
+    /// 1 頁の数（既定 100）。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 前の答えの `nextToken`。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListWorkInput {
+    type Unconstrained = crate::input::list_work_input_internal::Builder;
+}
+impl ListWorkInput {
+    /// Creates a new builder-style object to manufacture [`ListWorkInput`](crate::input::ListWorkInput).
+    pub fn builder() -> crate::input::list_work_input::Builder {
+        crate::input::list_work_input::Builder::default()
+    }
+}
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -6665,6 +6832,1000 @@ pub mod list_usage_input {
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
                 label: self.label,
                 actor_id: self.actor_id,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`PutWorkInput`](crate::input::PutWorkInput).
+pub(crate) mod put_work_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `work_id` was not provided but it is required when building `PutWorkInput`.
+        MissingWorkId,
+        /// Constraint violation occurred building member `work_id` when building `PutWorkInput`.
+        #[doc(hidden)]
+        WorkId(crate::model::sender_id_internal::ConstraintViolation),
+        /// `issuer` was not provided but it is required when building `PutWorkInput`.
+        MissingIssuer,
+        /// Constraint violation occurred building member `issuer` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Issuer(crate::model::name_internal::ConstraintViolation),
+        /// `by` was not provided but it is required when building `PutWorkInput`.
+        MissingBy,
+        /// Constraint violation occurred building member `by` when building `PutWorkInput`.
+        #[doc(hidden)]
+        By(crate::model::actor_ref_internal::ConstraintViolation),
+        /// `kind` was not provided but it is required when building `PutWorkInput`.
+        MissingKind,
+        /// Constraint violation occurred building member `kind` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Kind(crate::model::work_kind_internal::ConstraintViolation),
+        /// `occurred_at` was not provided but it is required when building `PutWorkInput`.
+        MissingOccurredAt,
+        /// `key` was not provided but it is required when building `PutWorkInput`.
+        MissingKey,
+        /// Constraint violation occurred building member `key` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Key(crate::model::text_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `verdict` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Verdict(crate::model::work_verdict_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `round` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Round(crate::model::work_round_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `target` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Target(crate::model::text_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `target_kind` when building `PutWorkInput`.
+        #[doc(hidden)]
+        TargetKind(crate::model::work_target_kind_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `incident_type` when building `PutWorkInput`.
+        #[doc(hidden)]
+        IncidentType(crate::model::work_incident_type_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `tags` when building `PutWorkInput`.
+        #[doc(hidden)]
+        Tags(crate::model::work_tags_internal::ConstraintViolation),
+        /// `sent_at` was not provided but it is required when building `PutWorkInput`.
+        MissingSentAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingWorkId => write!(f, "`work_id` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::WorkId(_) => write!(f, "constraint violation occurred building member `work_id` when building `PutWorkInput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::Issuer(_) => write!(f, "constraint violation occurred building member `issuer` when building `PutWorkInput`"),
+                ConstraintViolation::MissingBy => write!(f, "`by` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::By(_) => write!(f, "constraint violation occurred building member `by` when building `PutWorkInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `PutWorkInput`"),
+                ConstraintViolation::MissingOccurredAt => write!(f, "`occurred_at` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingKey => write!(f, "`key` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::Key(_) => write!(f, "constraint violation occurred building member `key` when building `PutWorkInput`"),
+                ConstraintViolation::Verdict(_) => write!(f, "constraint violation occurred building member `verdict` when building `PutWorkInput`"),
+                ConstraintViolation::Round(_) => write!(f, "constraint violation occurred building member `round` when building `PutWorkInput`"),
+                ConstraintViolation::Target(_) => write!(f, "constraint violation occurred building member `target` when building `PutWorkInput`"),
+                ConstraintViolation::TargetKind(_) => write!(f, "constraint violation occurred building member `target_kind` when building `PutWorkInput`"),
+                ConstraintViolation::IncidentType(_) => write!(f, "constraint violation occurred building member `incident_type` when building `PutWorkInput`"),
+                ConstraintViolation::Tags(_) => write!(f, "constraint violation occurred building member `tags` when building `PutWorkInput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutWorkInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingWorkId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/workId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/workId",
+                                            },
+            ConstraintViolation::WorkId(inner) => inner.as_validation_exception_field(path + "/workId"),
+            ConstraintViolation::MissingIssuer => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/issuer' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/issuer",
+                                            },
+            ConstraintViolation::Issuer(inner) => inner.as_validation_exception_field(path + "/issuer"),
+            ConstraintViolation::MissingBy => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/by' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/by",
+                                            },
+            ConstraintViolation::By(inner) => inner.as_validation_exception_field(path + "/by"),
+            ConstraintViolation::MissingKind => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/kind' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/kind",
+                                            },
+            ConstraintViolation::Kind(inner) => inner.as_validation_exception_field(path + "/kind"),
+            ConstraintViolation::MissingOccurredAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/occurredAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/occurredAt",
+                                            },
+            ConstraintViolation::MissingKey => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/key' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/key",
+                                            },
+            ConstraintViolation::Key(inner) => inner.as_validation_exception_field(path + "/key"),
+            ConstraintViolation::Verdict(inner) => inner.as_validation_exception_field(path + "/verdict"),
+            ConstraintViolation::Round(inner) => inner.as_validation_exception_field(path + "/round"),
+            ConstraintViolation::Target(inner) => inner.as_validation_exception_field(path + "/target"),
+            ConstraintViolation::TargetKind(inner) => inner.as_validation_exception_field(path + "/targetKind"),
+            ConstraintViolation::IncidentType(inner) => inner.as_validation_exception_field(path + "/incidentType"),
+            ConstraintViolation::Tags(inner) => inner.as_validation_exception_field(path + "/tags"),
+            ConstraintViolation::MissingSentAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sentAt",
+                                            },
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutWorkInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutWorkInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWorkInput`](crate::input::PutWorkInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) work_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SenderId>>,
+        pub(crate) issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) by:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorRef>>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WorkKind>>,
+        pub(crate) occurred_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) key:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
+        pub(crate) verdict:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WorkVerdict>>,
+        pub(crate) round:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WorkRound>>,
+        pub(crate) light: ::std::option::Option<bool>,
+        pub(crate) target:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
+        pub(crate) target_kind: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::WorkTargetKind>,
+        >,
+        pub(crate) incident_type: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::WorkIncidentType>,
+        >,
+        pub(crate) tags:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WorkTags>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 送り手の決める id。
+        pub(crate) fn set_work_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SenderId>,
+            >,
+        ) -> Self {
+            self.work_id = Some(input.into());
+            self
+        }
+        /// 出し手。`by` は出し手の中で引く。
+        pub(crate) fn set_issuer(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.issuer = Some(input.into());
+            self
+        }
+        /// 仕事をしたアクター（鍵の付随する id）。
+        pub(crate) fn set_by(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::ActorRef>,
+            >,
+        ) -> Self {
+            self.by = Some(input.into());
+            self
+        }
+        /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
+        pub(crate) fn set_kind(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::WorkKind>,
+            >,
+        ) -> Self {
+            self.kind = Some(input.into());
+            self
+        }
+        /// 出来事の起きた時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+        pub(crate) fn set_occurred_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.occurred_at = Some(input.into());
+            self
+        }
+        /// 課題の Key（例 `t-ytmq`）。
+        pub(crate) fn set_key(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Text>>,
+        ) -> Self {
+            self.key = Some(input.into());
+            self
+        }
+        /// レビューの答え。`kind` が `review` の時に要り、ほかでは付けない。
+        pub(crate) fn set_verdict(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::WorkVerdict>,
+                >,
+            >,
+        ) -> Self {
+            self.verdict = input.map(|v| v.into());
+            self
+        }
+        /// 何回目のレビューか（1 から）。`kind` が `review` の時だけ。
+        pub(crate) fn set_round(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::WorkRound>>,
+            >,
+        ) -> Self {
+            self.round = input.map(|v| v.into());
+            self
+        }
+        /// 軽いレビューか。`kind` が `review` の時だけ。
+        pub(crate) fn set_light(mut self, input: Option<impl ::std::convert::Into<bool>>) -> Self {
+            self.light = input.map(|v| v.into());
+            self
+        }
+        /// 出来事の先の URL（レビューしたページ・PR など）。`kind` が `review`・`merged` の時だけ。
+        pub(crate) fn set_target(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Text>>,
+            >,
+        ) -> Self {
+            self.target = input.map(|v| v.into());
+            self
+        }
+        /// `target` の種類（`page`・`pr`）。`target` と一緒にだけ。
+        pub(crate) fn set_target_kind(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::WorkTargetKind>,
+                >,
+            >,
+        ) -> Self {
+            self.target_kind = input.map(|v| v.into());
+            self
+        }
+        /// 件の種類。`kind` が `incident` の時に要り、ほかでは付けない。
+        pub(crate) fn set_incident_type(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::WorkIncidentType>,
+                >,
+            >,
+        ) -> Self {
+            self.incident_type = input.map(|v| v.into());
+            self
+        }
+        /// 件の印。`kind` が `incident` の時だけ。並びは送られたまま残す。
+        pub(crate) fn set_tags(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::WorkTags>>,
+            >,
+        ) -> Self {
+            self.tags = input.map(|v| v.into());
+            self
+        }
+        /// 送り手の時刻。
+        pub(crate) fn set_sent_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.sent_at = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWorkInput`](crate::input::PutWorkInput).
+        ///
+        /// The builder fails to construct a [`PutWorkInput`](crate::input::PutWorkInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutWorkInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutWorkInput, ConstraintViolation> {
+            Ok(crate::input::PutWorkInput {
+                work_id: self
+                    .work_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::WorkId))
+                    .transpose()?
+                    .map(|v: crate::model::SenderId| v.into())
+                    .ok_or(ConstraintViolation::MissingWorkId)?,
+                issuer: self
+                    .issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Issuer))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingIssuer)?,
+                by: self
+                    .by
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::By))
+                    .transpose()?
+                    .map(|v: crate::model::ActorRef| v.into())
+                    .ok_or(ConstraintViolation::MissingBy)?,
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::WorkKind| v.into())
+                    .ok_or(ConstraintViolation::MissingKind)?,
+                occurred_at: self
+                    .occurred_at
+                    .ok_or(ConstraintViolation::MissingOccurredAt)?,
+                key: self
+                    .key
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Key))
+                    .transpose()?
+                    .map(|v: crate::model::Text| v.into())
+                    .ok_or(ConstraintViolation::MissingKey)?,
+                verdict: self
+                    .verdict
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Verdict))
+                    .transpose()?
+                    .map(|v: crate::model::WorkVerdict| v.into()),
+                round: self
+                    .round
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Round))
+                    .transpose()?
+                    .map(|v: crate::model::WorkRound| v.into()),
+                light: self.light,
+                target: self
+                    .target
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Target))
+                    .transpose()?
+                    .map(|v: crate::model::Text| v.into()),
+                target_kind: self
+                    .target_kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::TargetKind))
+                    .transpose()?
+                    .map(|v: crate::model::WorkTargetKind| v.into()),
+                incident_type: self
+                    .incident_type
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::IncidentType))
+                    .transpose()?
+                    .map(|v: crate::model::WorkIncidentType| v.into()),
+                tags: self
+                    .tags
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Tags))
+                    .transpose()?
+                    .map(|v: crate::model::WorkTags| v.into()),
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+            })
+        }
+    }
+}
+/// See [`PutWorkInput`](crate::input::PutWorkInput).
+pub mod put_work_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `work_id` was not provided but it is required when building `PutWorkInput`.
+        MissingWorkId,
+        /// `issuer` was not provided but it is required when building `PutWorkInput`.
+        MissingIssuer,
+        /// `by` was not provided but it is required when building `PutWorkInput`.
+        MissingBy,
+        /// `kind` was not provided but it is required when building `PutWorkInput`.
+        MissingKind,
+        /// `occurred_at` was not provided but it is required when building `PutWorkInput`.
+        MissingOccurredAt,
+        /// `key` was not provided but it is required when building `PutWorkInput`.
+        MissingKey,
+        /// `sent_at` was not provided but it is required when building `PutWorkInput`.
+        MissingSentAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingWorkId => write!(f, "`work_id` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingBy => write!(f, "`by` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingOccurredAt => write!(f, "`occurred_at` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingKey => write!(f, "`key` was not provided but it is required when building `PutWorkInput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutWorkInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutWorkInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWorkInput`](crate::input::PutWorkInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) work_id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) by: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) occurred_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) key: ::std::option::Option<::std::string::String>,
+        pub(crate) verdict: ::std::option::Option<::std::string::String>,
+        pub(crate) round: ::std::option::Option<i32>,
+        pub(crate) light: ::std::option::Option<bool>,
+        pub(crate) target: ::std::option::Option<::std::string::String>,
+        pub(crate) target_kind: ::std::option::Option<::std::string::String>,
+        pub(crate) incident_type: ::std::option::Option<::std::string::String>,
+        pub(crate) tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 送り手の決める id。
+        pub fn work_id(mut self, input: ::std::string::String) -> Self {
+            self.work_id = Some(input);
+            self
+        }
+        /// 出し手。`by` は出し手の中で引く。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 仕事をしたアクター（鍵の付随する id）。
+        pub fn by(mut self, input: ::std::string::String) -> Self {
+            self.by = Some(input);
+            self
+        }
+        /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 出来事の起きた時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+        pub fn occurred_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.occurred_at = Some(input);
+            self
+        }
+        /// 課題の Key（例 `t-ytmq`）。
+        pub fn key(mut self, input: ::std::string::String) -> Self {
+            self.key = Some(input);
+            self
+        }
+        /// レビューの答え。`kind` が `review` の時に要り、ほかでは付けない。
+        pub fn verdict(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.verdict = input;
+            self
+        }
+        /// 何回目のレビューか（1 から）。`kind` が `review` の時だけ。
+        pub fn round(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.round = input;
+            self
+        }
+        /// 軽いレビューか。`kind` が `review` の時だけ。
+        pub fn light(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.light = input;
+            self
+        }
+        /// 出来事の先の URL（レビューしたページ・PR など）。`kind` が `review`・`merged` の時だけ。
+        pub fn target(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target = input;
+            self
+        }
+        /// `target` の種類（`page`・`pr`）。`target` と一緒にだけ。
+        pub fn target_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target_kind = input;
+            self
+        }
+        /// 件の種類。`kind` が `incident` の時に要り、ほかでは付けない。
+        pub fn incident_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.incident_type = input;
+            self
+        }
+        /// 件の印。`kind` が `incident` の時だけ。並びは送られたまま残す。
+        pub fn tags(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.tags = input;
+            self
+        }
+        /// 送り手の時刻。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWorkInput`](crate::input::PutWorkInput).
+        ///
+        /// The builder fails to construct a [`PutWorkInput`](crate::input::PutWorkInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutWorkInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutWorkInput, ConstraintViolation> {
+            Ok(crate::input::PutWorkInput {
+                work_id: self.work_id.ok_or(ConstraintViolation::MissingWorkId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                by: self.by.ok_or(ConstraintViolation::MissingBy)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                occurred_at: self
+                    .occurred_at
+                    .ok_or(ConstraintViolation::MissingOccurredAt)?,
+                key: self.key.ok_or(ConstraintViolation::MissingKey)?,
+                verdict: self.verdict,
+                round: self.round,
+                light: self.light,
+                target: self.target,
+                target_kind: self.target_kind,
+                incident_type: self.incident_type,
+                tags: self.tags,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+            })
+        }
+    }
+}
+/// See [`ListWorkInput`](crate::input::ListWorkInput).
+pub(crate) mod list_work_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `from` was not provided but it is required when building `ListWorkInput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `ListWorkInput`.
+        MissingTo,
+        /// Constraint violation occurred building member `label` when building `ListWorkInput`.
+        #[doc(hidden)]
+        Label(crate::model::label_filters_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `actor_id` when building `ListWorkInput`.
+        #[doc(hidden)]
+        ActorId(crate::model::actor_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `kind` when building `ListWorkInput`.
+        #[doc(hidden)]
+        Kind(crate::model::work_kind_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `ListWorkInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListWorkInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `ListWorkInput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `ListWorkInput`"),
+                ConstraintViolation::Label(_) => write!(f, "constraint violation occurred building member `label` when building `ListWorkInput`"),
+                ConstraintViolation::ActorId(_) => write!(f, "constraint violation occurred building member `actor_id` when building `ListWorkInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `ListWorkInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListWorkInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListWorkInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MissingFrom => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/from' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/from",
+                },
+                ConstraintViolation::MissingTo => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/to' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/to",
+                },
+                ConstraintViolation::Label(inner) => {
+                    inner.as_validation_exception_field(path + "/label")
+                }
+                ConstraintViolation::ActorId(inner) => {
+                    inner.as_validation_exception_field(path + "/actorId")
+                }
+                ConstraintViolation::Kind(inner) => {
+                    inner.as_validation_exception_field(path + "/kind")
+                }
+                ConstraintViolation::MaxResults(inner) => {
+                    inner.as_validation_exception_field(path + "/maxResults")
+                }
+                ConstraintViolation::NextToken(inner) => {
+                    inner.as_validation_exception_field(path + "/nextToken")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListWorkInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListWorkInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListWorkInput`](crate::input::ListWorkInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) label: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::constrained::label_filters_constrained::LabelFiltersConstrained,
+            >,
+        >,
+        pub(crate) actor_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WorkKind>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
+        pub(crate) fn set_from(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.from = Some(input.into());
+            self
+        }
+        /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+        pub(crate) fn set_to(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.to = Some(input.into());
+            self
+        }
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        pub(crate) fn set_label(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<
+                        crate::constrained::label_filters_constrained::LabelFiltersConstrained,
+                    >,
+                >,
+            >,
+        ) -> Self {
+            self.label = input.map(|v| v.into());
+            self
+        }
+        /// そのアクターの行。
+        pub(crate) fn set_actor_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
+            >,
+        ) -> Self {
+            self.actor_id = input.map(|v| v.into());
+            self
+        }
+        /// その種類の行。
+        pub(crate) fn set_kind(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::WorkKind>>,
+            >,
+        ) -> Self {
+            self.kind = input.map(|v| v.into());
+            self
+        }
+        /// 1 頁の数（既定 100）。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 前の答えの `nextToken`。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListWorkInput`](crate::input::ListWorkInput).
+        ///
+        /// The builder fails to construct a [`ListWorkInput`](crate::input::ListWorkInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListWorkInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListWorkInput, ConstraintViolation> {
+            Ok(crate::input::ListWorkInput {
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                label: self
+                    .label
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map(|v| v.into()).map_err(ConstraintViolation::Label))
+                    .transpose()?,
+                actor_id: self
+                    .actor_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::ActorId))
+                    .transpose()?
+                    .map(|v: crate::model::ActorId| v.into()),
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::WorkKind| v.into()),
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListWorkInput`](crate::input::ListWorkInput).
+pub mod list_work_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `from` was not provided but it is required when building `ListWorkInput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `ListWorkInput`.
+        MissingTo,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingFrom => write!(
+                    f,
+                    "`from` was not provided but it is required when building `ListWorkInput`"
+                ),
+                ConstraintViolation::MissingTo => write!(
+                    f,
+                    "`to` was not provided but it is required when building `ListWorkInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListWorkInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListWorkInput`](crate::input::ListWorkInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) actor_id: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
+        pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.from = Some(input);
+            self
+        }
+        /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+        pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.to = Some(input);
+            self
+        }
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        pub fn label(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.label = input;
+            self
+        }
+        /// そのアクターの行。
+        pub fn actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.actor_id = input;
+            self
+        }
+        /// その種類の行。
+        pub fn kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.kind = input;
+            self
+        }
+        /// 1 頁の数（既定 100）。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 前の答えの `nextToken`。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListWorkInput`](crate::input::ListWorkInput).
+        ///
+        /// The builder fails to construct a [`ListWorkInput`](crate::input::ListWorkInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::ListWorkInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ListWorkInput, ConstraintViolation> {
+            Ok(crate::input::ListWorkInput {
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                label: self.label,
+                actor_id: self.actor_id,
+                kind: self.kind,
                 max_results: self.max_results,
                 next_token: self.next_token,
             })

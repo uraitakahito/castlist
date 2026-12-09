@@ -254,6 +254,21 @@ impl App {
         .unwrap_or_else(|e| panic!("トークンの使用量 {id}: {e}"));
     }
 
+    /// 仕事の出来事の行（種類は done）を 1 つ、アクターの id で書く接続に直に置く（起きた時刻と受けた時刻を決めて置く試験のため）。
+    pub async fn work_at(&self, id: &str, actor: &str, occurred_at: &str, received: &str) {
+        sqlx::query(
+            "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash)
+             values(?1, 'tpm', ?2, 'done', ?3, 't-test', ?4, ?4, 0, 'x')",
+        )
+        .bind(id)
+        .bind(actor)
+        .bind(occurred_at)
+        .bind(received)
+        .execute(self.db.write())
+        .await
+        .unwrap_or_else(|e| panic!("仕事の出来事 {id}: {e}"));
+    }
+
     /// 書く接続で SQL を 1 つ流す（試験の見本を直に置く）。
     pub async fn execute(&self, sql: &str) {
         sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))

@@ -1360,7 +1360,7 @@ impl crate::constrained::Constrained for ActorRefs {
     type Unconstrained = crate::unconstrained::actor_refs_unconstrained::ActorRefsUnconstrained;
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`SenderId::try_from`] to construct values of this type.
@@ -2047,6 +2047,511 @@ impl crate::constrained::Constrained for UsageBuckets {
         crate::unconstrained::usage_buckets_unconstrained::UsageBucketsUnconstrained;
 }
 
+/// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkKind::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkKind(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl WorkKind {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl WorkKind {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::work_kind_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::work_kind_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(review|done|merged|incident)$"#).expect(r#"The regular expression ^(review|done|merged|incident)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for WorkKind {
+    type Error = crate::model::work_kind_internal::ConstraintViolation;
+
+    /// Constructs a `WorkKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for WorkKind {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::WorkKind>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WorkKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WorkKind> for ::std::string::String {
+    fn from(value: WorkKind) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_work_kind {
+    #[test]
+    fn regex_compiles() {
+        crate::model::WorkKind::compile_regex();
+    }
+}
+
+/// レビューの答え（4 種）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkVerdict::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkVerdict(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl WorkVerdict {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl WorkVerdict {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::work_verdict_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::work_verdict_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(approve|concerns|reject|not-assessed)$"#).expect(r#"The regular expression ^(approve|concerns|reject|not-assessed)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for WorkVerdict {
+    type Error = crate::model::work_verdict_internal::ConstraintViolation;
+
+    /// Constructs a `WorkVerdict` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for WorkVerdict {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::WorkVerdict>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WorkVerdict {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WorkVerdict> for ::std::string::String {
+    fn from(value: WorkVerdict) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_work_verdict {
+    #[test]
+    fn regex_compiles() {
+        crate::model::WorkVerdict::compile_regex();
+    }
+}
+
+/// 何回目のレビューか（1 以上）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkRound::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkRound(pub(crate) i32);
+#[allow(dead_code)]
+impl WorkRound {
+    /// Returns an immutable reference to the underlying [`i32`].
+    pub fn inner(&self) -> &i32 {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`i32`].
+    pub fn into_inner(self) -> i32 {
+        self.0
+    }
+}
+
+impl crate::constrained::Constrained for WorkRound {
+    type Unconstrained = i32;
+}
+
+impl ::std::convert::From<i32> for crate::constrained::MaybeConstrained<crate::model::WorkRound> {
+    fn from(value: i32) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WorkRound {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WorkRound> for i32 {
+    fn from(value: WorkRound) -> Self {
+        value.into_inner()
+    }
+}
+impl WorkRound {
+    fn check_range(
+        value: i32,
+    ) -> ::std::result::Result<(), crate::model::work_round_internal::ConstraintViolation> {
+        if 1 <= value {
+            Ok(())
+        } else {
+            Err(crate::model::work_round_internal::ConstraintViolation::Range(value))
+        }
+    }
+}
+impl ::std::convert::TryFrom<i32> for WorkRound {
+    type Error = crate::model::work_round_internal::ConstraintViolation;
+
+    /// Constructs a `WorkRound` from an [`i32`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: i32) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_range(value)?;
+
+        Ok(Self(value))
+    }
+}
+
+/// 出来事の先の種類（`page`・`pr`）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkTargetKind::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkTargetKind(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl WorkTargetKind {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl WorkTargetKind {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::work_target_kind_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::work_target_kind_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(page|pr)$"#).expect(r#"The regular expression ^(page|pr)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for WorkTargetKind {
+    type Error = crate::model::work_target_kind_internal::ConstraintViolation;
+
+    /// Constructs a `WorkTargetKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for WorkTargetKind {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::WorkTargetKind>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WorkTargetKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WorkTargetKind> for ::std::string::String {
+    fn from(value: WorkTargetKind) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_work_target_kind {
+    #[test]
+    fn regex_compiles() {
+        crate::model::WorkTargetKind::compile_regex();
+    }
+}
+
+/// 件の種類（3 種）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkIncidentType::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkIncidentType(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl WorkIncidentType {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl WorkIncidentType {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::work_incident_type_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::work_incident_type_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(reliability|safety|efficiency)$"#).expect(r#"The regular expression ^(reliability|safety|efficiency)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for WorkIncidentType {
+    type Error = crate::model::work_incident_type_internal::ConstraintViolation;
+
+    /// Constructs a `WorkIncidentType` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for WorkIncidentType {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::WorkIncidentType>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WorkIncidentType {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WorkIncidentType> for ::std::string::String {
+    fn from(value: WorkIncidentType) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_work_incident_type {
+    #[test]
+    fn regex_compiles() {
+        crate::model::WorkIncidentType::compile_regex();
+    }
+}
+
+/// 件の印の並び（1〜32 個）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WorkTags::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WorkTags(pub(crate) ::std::vec::Vec<crate::model::Text>);
+impl WorkTags {
+    /// Consumes the value, returning the underlying [`::std::vec::Vec<crate::model::Text>`].
+    pub fn into_inner(self) -> ::std::vec::Vec<crate::model::Text> {
+        self.0
+    }
+
+    fn check_length(
+        length: usize,
+    ) -> ::std::result::Result<(), crate::model::work_tags_internal::ConstraintViolation> {
+        if (1..=32).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::work_tags_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::vec::Vec<crate::model::Text>> for WorkTags {
+    type Error = crate::model::work_tags_internal::ConstraintViolation;
+
+    /// Constructs a `WorkTags` from an [`::std::vec::Vec<crate::model::Text>`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(
+        value: ::std::vec::Vec<crate::model::Text>,
+    ) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(value.len())?;
+
+        Ok(Self(value))
+    }
+}
+
+impl ::std::convert::From<WorkTags> for ::std::vec::Vec<crate::model::Text> {
+    fn from(value: WorkTags) -> Self {
+        value.into_inner()
+    }
+}
+impl ::std::convert::From<WorkTags> for ::std::vec::Vec<::std::string::String> {
+    fn from(value: WorkTags) -> Self {
+        value.into_inner().into_iter().map(|v| v.into()).collect()
+    }
+}
+impl crate::constrained::Constrained for WorkTags {
+    type Unconstrained = crate::unconstrained::work_tags_unconstrained::WorkTagsUnconstrained;
+}
+
 /// 付随する id 1 つ（claude.session・tpm.person・cmux.workspace.ref など）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -2165,7 +2670,7 @@ impl ActorBinding {
 /// 出来事 1 つ（欄は EventFields）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -2181,7 +2686,7 @@ pub struct Event {
     pub clock_skew: bool,
 }
 impl Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2225,7 +2730,7 @@ impl Event {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -2241,7 +2746,7 @@ pub struct Link {
     pub clock_skew: bool,
 }
 impl Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2440,7 +2945,7 @@ impl Resolution {
 /// 探した出来事の 1 行（出来事の欄に、アクターの名を足した物）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -2458,7 +2963,7 @@ pub struct EventRow {
     pub actor_name: ::std::string::String,
 }
 impl EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2953,6 +3458,157 @@ impl UsageActor {
     /// Creates a new builder-style object to manufacture [`UsageActor`](crate::model::UsageActor).
     pub fn builder() -> crate::model::usage_actor::Builder {
         crate::model::usage_actor::Builder::default()
+    }
+}
+
+/// 仕事の出来事の 1 行（欄は WorkFields）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct Work {
+    /// 送り手の id。
+    pub id: ::std::string::String,
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub actor_id: ::std::string::String,
+    /// 出し手。
+    pub issuer: ::std::string::String,
+    /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+    pub kind: ::std::string::String,
+    /// 出来事の起きた時刻（ミリ秒まで）。
+    pub occurred_at: ::aws_smithy_types::DateTime,
+    /// 課題の Key。
+    pub key: ::std::string::String,
+    /// レビューの答え（`review` の行だけ）。
+    pub verdict: ::std::option::Option<::std::string::String>,
+    /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+    pub round: ::std::option::Option<i32>,
+    /// 軽いレビューか（`review` の行で、送られた時だけ）。
+    pub light: ::std::option::Option<bool>,
+    /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+    pub target: ::std::option::Option<::std::string::String>,
+    /// `target` の種類（送られた時だけ）。
+    pub target_kind: ::std::option::Option<::std::string::String>,
+    /// 件の種類（`incident` の行だけ）。
+    pub incident_type: ::std::option::Option<::std::string::String>,
+    /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+    pub tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// 時刻（RFC 3339）。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub received_at: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub clock_skew: bool,
+}
+impl Work {
+    /// 送り手の id。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn actor_id(&self) -> &str {
+        use std::ops::Deref;
+        self.actor_id.deref()
+    }
+    /// 出し手。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 出来事の起きた時刻（ミリ秒まで）。
+    pub fn occurred_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.occurred_at
+    }
+    /// 課題の Key。
+    pub fn key(&self) -> &str {
+        use std::ops::Deref;
+        self.key.deref()
+    }
+    /// レビューの答え（`review` の行だけ）。
+    pub fn verdict(&self) -> ::std::option::Option<&str> {
+        self.verdict.as_deref()
+    }
+    /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+    pub fn round(&self) -> ::std::option::Option<i32> {
+        self.round
+    }
+    /// 軽いレビューか（`review` の行で、送られた時だけ）。
+    pub fn light(&self) -> ::std::option::Option<bool> {
+        self.light
+    }
+    /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+    pub fn target(&self) -> ::std::option::Option<&str> {
+        self.target.as_deref()
+    }
+    /// `target` の種類（送られた時だけ）。
+    pub fn target_kind(&self) -> ::std::option::Option<&str> {
+        self.target_kind.as_deref()
+    }
+    /// 件の種類（`incident` の行だけ）。
+    pub fn incident_type(&self) -> ::std::option::Option<&str> {
+        self.incident_type.as_deref()
+    }
+    /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+    pub fn tags(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.tags.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+}
+impl Work {
+    /// Creates a new builder-style object to manufacture [`Work`](crate::model::Work).
+    pub fn builder() -> crate::model::work::Builder {
+        crate::model::work::Builder::default()
+    }
+}
+
+/// 仕事の出来事の行に出てきたアクター（id・名・ラベル）。
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct WorkActor {
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub name: ::std::string::String,
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+}
+impl WorkActor {
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub fn labels(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+        &self.labels
+    }
+}
+impl WorkActor {
+    /// Creates a new builder-style object to manufacture [`WorkActor`](crate::model::WorkActor).
+    pub fn builder() -> crate::model::work_actor::Builder {
+        crate::model::work_actor::Builder::default()
     }
 }
 
@@ -4496,6 +5152,236 @@ pub(crate) mod usage_buckets_internal {
         }
     }
 }
+pub(crate) mod work_kind_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#WorkKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(review|done|merged|incident)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(review|done|merged|incident)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod work_verdict_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#WorkVerdict` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(approve|concerns|reject|not-assessed)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(approve|concerns|reject|not-assessed)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod work_round_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        Range(i32),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "Value for `ai.castlist#WorkRound`failed to satisfy constraint: Member must be greater than or equal to 1")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Range(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod work_target_kind_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#WorkTargetKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(page|pr)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(page|pr)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod work_incident_type_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#WorkIncidentType` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(reliability|safety|efficiency)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(reliability|safety|efficiency)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod work_tags_internal {
+
+    #[allow(clippy::enum_variant_names)]
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation error when the list doesn't have the required length
+        Length(usize),
+        /// Constraint violation error when an element doesn't satisfy its own constraints.
+        /// The first component of the tuple is the index in the collection where the
+        /// first constraint violation was found.
+        #[doc(hidden)]
+        Member(usize, crate::model::text_internal::ConstraintViolation),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'ai.castlist#WorkTags' failed to satisfy constraint: Member must have length between 1 and 32, inclusive", length)
+                }
+                Self::Member(index, failing_member) => format!(
+                    "Value at index {index} failed to satisfy constraint. {}",
+                    failing_member
+                ),
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                        Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 32, inclusive", length, &path),
+                                path,
+                            },
+    Self::Member(index, member_constraint_violation) =>
+                        member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
+                    }
+        }
+    }
+}
 /// See [`Binding`](crate::model::Binding).
 pub(crate) mod binding_internal {
 
@@ -4938,7 +5824,7 @@ pub mod event {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -5075,7 +5961,7 @@ pub mod link {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -5533,7 +6419,7 @@ pub mod event_row {
         pub(crate) actor_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -6653,6 +7539,312 @@ pub mod usage_actor {
             self,
         ) -> Result<crate::model::UsageActor, ConstraintViolation> {
             Ok(crate::model::UsageActor {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+            })
+        }
+    }
+}
+/// See [`Work`](crate::model::Work).
+pub mod work {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `Work`.
+        MissingId,
+        /// `actor_id` was not provided but it is required when building `Work`.
+        MissingActorId,
+        /// `issuer` was not provided but it is required when building `Work`.
+        MissingIssuer,
+        /// `kind` was not provided but it is required when building `Work`.
+        MissingKind,
+        /// `occurred_at` was not provided but it is required when building `Work`.
+        MissingOccurredAt,
+        /// `key` was not provided but it is required when building `Work`.
+        MissingKey,
+        /// `sent_at` was not provided but it is required when building `Work`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `Work`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `Work`.
+        MissingClockSkew,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingActorId => write!(
+                    f,
+                    "`actor_id` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingIssuer => write!(
+                    f,
+                    "`issuer` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingOccurredAt => write!(
+                    f,
+                    "`occurred_at` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingKey => write!(
+                    f,
+                    "`key` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingSentAt => write!(
+                    f,
+                    "`sent_at` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingReceivedAt => write!(
+                    f,
+                    "`received_at` was not provided but it is required when building `Work`"
+                ),
+                ConstraintViolation::MissingClockSkew => write!(
+                    f,
+                    "`clock_skew` was not provided but it is required when building `Work`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::Work {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`Work`](crate::model::Work).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) actor_id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) occurred_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) key: ::std::option::Option<::std::string::String>,
+        pub(crate) verdict: ::std::option::Option<::std::string::String>,
+        pub(crate) round: ::std::option::Option<i32>,
+        pub(crate) light: ::std::option::Option<bool>,
+        pub(crate) target: ::std::option::Option<::std::string::String>,
+        pub(crate) target_kind: ::std::option::Option<::std::string::String>,
+        pub(crate) incident_type: ::std::option::Option<::std::string::String>,
+        pub(crate) tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+    }
+    impl Builder {
+        /// 送り手の id。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn actor_id(mut self, input: ::std::string::String) -> Self {
+            self.actor_id = Some(input);
+            self
+        }
+        /// 出し手。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 出来事の起きた時刻（ミリ秒まで）。
+        pub fn occurred_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.occurred_at = Some(input);
+            self
+        }
+        /// 課題の Key。
+        pub fn key(mut self, input: ::std::string::String) -> Self {
+            self.key = Some(input);
+            self
+        }
+        /// レビューの答え（`review` の行だけ）。
+        pub fn verdict(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.verdict = input;
+            self
+        }
+        /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+        pub fn round(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.round = input;
+            self
+        }
+        /// 軽いレビューか（`review` の行で、送られた時だけ）。
+        pub fn light(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.light = input;
+            self
+        }
+        /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+        pub fn target(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target = input;
+            self
+        }
+        /// `target` の種類（送られた時だけ）。
+        pub fn target_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target_kind = input;
+            self
+        }
+        /// 件の種類（`incident` の行だけ）。
+        pub fn incident_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.incident_type = input;
+            self
+        }
+        /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+        pub fn tags(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.tags = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`Work`](crate::model::Work).
+        ///
+        /// The builder fails to construct a [`Work`](crate::model::Work) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::Work, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::Work, ConstraintViolation> {
+            Ok(crate::model::Work {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                actor_id: self.actor_id.ok_or(ConstraintViolation::MissingActorId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                occurred_at: self
+                    .occurred_at
+                    .ok_or(ConstraintViolation::MissingOccurredAt)?,
+                key: self.key.ok_or(ConstraintViolation::MissingKey)?,
+                verdict: self.verdict,
+                round: self.round,
+                light: self.light,
+                target: self.target,
+                target_kind: self.target_kind,
+                incident_type: self.incident_type,
+                tags: self.tags,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+            })
+        }
+    }
+}
+/// See [`WorkActor`](crate::model::WorkActor).
+pub mod work_actor {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `WorkActor`.
+        MissingId,
+        /// `name` was not provided but it is required when building `WorkActor`.
+        MissingName,
+        /// `labels` was not provided but it is required when building `WorkActor`.
+        MissingLabels,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `WorkActor`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `WorkActor`"
+                ),
+                ConstraintViolation::MissingLabels => write!(
+                    f,
+                    "`labels` was not provided but it is required when building `WorkActor`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::WorkActor {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`WorkActor`](crate::model::WorkActor).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+    }
+    impl Builder {
+        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// ラベル（JSON の鍵の順は決まらない）。
+        pub fn labels(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        ) -> Self {
+            self.labels = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`WorkActor`](crate::model::WorkActor).
+        ///
+        /// The builder fails to construct a [`WorkActor`](crate::model::WorkActor) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::WorkActor, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::WorkActor, ConstraintViolation> {
+            Ok(crate::model::WorkActor {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,

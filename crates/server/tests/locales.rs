@@ -251,6 +251,44 @@ const JA: &[Copied] = &[
         "同じ id（u-1）のトークンの使用量が、違う中身で既にある",
     ),
     (
+        "conflict-work",
+        &[("id", "w-1")],
+        "同じ id（w-1）の仕事の出来事が、違う中身で既にある",
+    ),
+    (
+        "token-other-work",
+        &[],
+        "nextToken が読めない（仕事の出来事の検索の nextToken ではない）",
+    ),
+    ("work-span-too-long", &[], "from から to までは 31 日まで"),
+    (
+        "work-field-required",
+        &[("kind", "review"), ("field", "verdict")],
+        "kind が review の行には、verdict が要る",
+    ),
+    (
+        "work-field-not-allowed",
+        &[
+            ("field", "target"),
+            ("allowed", "review, merged"),
+            ("kind", "done"),
+        ],
+        "target は、kind が review, merged の行にだけ付ける（この行の kind は done）",
+    ),
+    (
+        "work-target-kind-without-target",
+        &[],
+        "targetKind は、target と一緒にだけ付ける",
+    ),
+    (
+        "work-occurred-in-future",
+        &[
+            ("occurredAt", "2026-11-24T10:10:00.001Z"),
+            ("receivedAt", "2026-11-24T10:05:00.000Z"),
+        ],
+        "occurredAt（2026-11-24T10:10:00.001Z）が、castlist の受けた時刻（2026-11-24T10:05:00.000Z）より 5 分を越えて後（起きた時刻は、送り手の時計の今までの時刻にする）",
+    ),
+    (
         "ref-not-found",
         &[
             ("field", "by"),

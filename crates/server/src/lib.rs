@@ -23,6 +23,7 @@ mod list_actors;
 mod list_events;
 mod list_settings;
 mod list_usage;
+mod list_work;
 mod register;
 mod resolve;
 mod rows;
@@ -31,6 +32,7 @@ pub mod search;
 mod setting;
 mod token;
 mod usage;
+mod work;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -142,6 +144,14 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .list_usage({
             let db = db.clone();
             move |input| list_usage::list_usage(db.clone(), input)
+        })
+        .put_work({
+            let db = db.clone();
+            move |input| work::put_work(db.clone(), input)
+        })
+        .list_work({
+            let db = db.clone();
+            move |input| list_work::list_work(db.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");

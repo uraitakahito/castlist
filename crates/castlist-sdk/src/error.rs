@@ -1702,6 +1702,210 @@ impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListU
     }
 }
 
+/// Error type for the `PutWork` operation.
+/// Each variant represents an error that can occur for the `PutWork` operation.
+#[derive(::std::fmt::Debug)]
+pub enum PutWorkError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 同じ id の物がもうあり、中身が違う。
+    Conflict(crate::error::Conflict),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for PutWorkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            PutWorkError::ValidationException(_inner) => _inner.fmt(f),
+            PutWorkError::Conflict(_inner) => _inner.fmt(f),
+            PutWorkError::Unavailable(_inner) => _inner.fmt(f),
+            PutWorkError::InternalError(_inner) => _inner.fmt(f),
+            PutWorkError::Forbidden(_inner) => _inner.fmt(f),
+            PutWorkError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl PutWorkError {
+    /// Returns `true` if the error kind is `PutWorkError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, PutWorkError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `PutWorkError::Conflict`.
+    pub fn is_conflict(&self) -> bool {
+        matches!(&self, PutWorkError::Conflict(_))
+    }
+    /// Returns `true` if the error kind is `PutWorkError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, PutWorkError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `PutWorkError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, PutWorkError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `PutWorkError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, PutWorkError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `PutWorkError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, PutWorkError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            PutWorkError::ValidationException(_inner) => _inner.name(),
+            PutWorkError::Conflict(_inner) => _inner.name(),
+            PutWorkError::Unavailable(_inner) => _inner.name(),
+            PutWorkError::InternalError(_inner) => _inner.name(),
+            PutWorkError::Forbidden(_inner) => _inner.name(),
+            PutWorkError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for PutWorkError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            PutWorkError::ValidationException(_inner) => Some(_inner),
+            PutWorkError::Conflict(_inner) => Some(_inner),
+            PutWorkError::Unavailable(_inner) => Some(_inner),
+            PutWorkError::InternalError(_inner) => Some(_inner),
+            PutWorkError::Forbidden(_inner) => Some(_inner),
+            PutWorkError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutWorkError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutWorkError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Conflict> for crate::error::PutWorkError {
+    fn from(variant: crate::error::Conflict) -> crate::error::PutWorkError {
+        Self::Conflict(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutWorkError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutWorkError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutWorkError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutWorkError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutWorkError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutWorkError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutWorkError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutWorkError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `ListWork` operation.
+/// Each variant represents an error that can occur for the `ListWork` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListWorkError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for ListWorkError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListWorkError::ValidationException(_inner) => _inner.fmt(f),
+            ListWorkError::Unavailable(_inner) => _inner.fmt(f),
+            ListWorkError::InternalError(_inner) => _inner.fmt(f),
+            ListWorkError::Forbidden(_inner) => _inner.fmt(f),
+            ListWorkError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListWorkError {
+    /// Returns `true` if the error kind is `ListWorkError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListWorkError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListWorkError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListWorkError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ListWorkError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListWorkError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListWorkError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListWorkError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListWorkError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListWorkError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListWorkError::ValidationException(_inner) => _inner.name(),
+            ListWorkError::Unavailable(_inner) => _inner.name(),
+            ListWorkError::InternalError(_inner) => _inner.name(),
+            ListWorkError::Forbidden(_inner) => _inner.name(),
+            ListWorkError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListWorkError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListWorkError::ValidationException(_inner) => Some(_inner),
+            ListWorkError::Unavailable(_inner) => Some(_inner),
+            ListWorkError::InternalError(_inner) => Some(_inner),
+            ListWorkError::Forbidden(_inner) => Some(_inner),
+            ListWorkError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListWorkError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListWorkError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListWorkError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListWorkError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListWorkError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListWorkError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListWorkError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListWorkError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListWorkError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListWorkError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
 /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
