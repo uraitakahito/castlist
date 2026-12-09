@@ -31,6 +31,8 @@ async fn filled() -> (App, String) {
         .await;
     app.work_at("w-1", &id, "2026-11-24T10:00:00.000Z", &castlist::db::now())
         .await;
+    app.cache_gap_at("g-1", &id, "2026-11-24T10:00:00.000Z", &castlist::db::now())
+        .await;
     (app, id)
 }
 
@@ -44,6 +46,7 @@ const TABLES: &[(&str, &str, &str)] = &[
     ("settings", "seq", "sent_at"),
     ("usage", "seq", "sent_at"),
     ("work", "seq", "sent_at"),
+    ("cache_gaps", "seq", "sent_at"),
     ("models", "id", "name"),
     ("efforts", "id", "name"),
 ];
@@ -63,6 +66,7 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
         vec![
             "table actors",
             "table bindings",
+            "table cache_gaps",
             "table efforts",
             "table events",
             "table labels",
@@ -78,7 +82,14 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
     );
     // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。at の列はどこにも無い。
     for table in [
-        "actors", "bindings", "links", "events", "settings", "usage", "work",
+        "actors",
+        "bindings",
+        "links",
+        "events",
+        "settings",
+        "usage",
+        "work",
+        "cache_gaps",
     ] {
         let columns: Vec<String> = app
             .column(&format!("select name from pragma_table_info('{table}')"))
@@ -226,6 +237,10 @@ async fn every_foreign_key_refuses_a_missing_parent() {
             "work.actor_id",
             "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash) values('fk-6', 'tpm', 'missing', 'done', ?2, 't-1', ?2, ?2, 0, 'x')",
         ),
+        (
+            "cache_gaps.actor_id",
+            "insert into cache_gaps(id, issuer, actor_id, at, model, gap_ms, context_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash) values('fk-7', 'tpm', 'missing', ?2, 'm', 0, 0, 0, 0, 0, 'hit', 0, 0, ?2, ?2, 0, 'x')",
+        ),
     ];
     for (column, sql) in cases {
         let refused = sqlx::query(sql)
@@ -288,8 +303,9 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql の 5 つ。
-    assert_eq!((actors, migrations), (1, 5));
+    // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
+    // 0006_cache_gaps.sql の 6 つ。
+    assert_eq!((actors, migrations), (1, 6));
     db.close().await;
     remove_db(&path);
 }
@@ -318,6 +334,9 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
         "usage_hash",
         "work",
         "work_hash",
+        "cache_gap",
+        "cache_gap_hash",
+        "cache_gap_window",
     ] {
         assert!(names.contains(&want), "{want} が LOOKUPS に無い: {names:?}");
     }

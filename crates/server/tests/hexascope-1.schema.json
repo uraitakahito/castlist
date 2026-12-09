@@ -1,0 +1,389 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://uraitakahito.github.io/hexascope/protocol/hexascope-1.schema.json",
+  "title": "hexascope/1 の frame",
+  "description": "hexascope の受け渡しの形（docs/src/protocol.md）。知らない欄は許す（読む側が捨てる）。列の数と values の数・各列の長さが揃うことは、JSON Schema では書けないので hexascope が確かめる。 列の type・role・agg の語は今の版の語で閉じてある（読む側は、知らない語の列だけを捨てる）。 列の entity と手がかりの joined（表と結び）も、今の版の形で閉じてある（読む側は、形の違う結びだけを捨てる）。",
+  "type": "object",
+  "required": [
+    "protocol",
+    "source",
+    "from",
+    "to",
+    "fields",
+    "values"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "hexascope/1"
+    },
+    "source": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        },
+        "title": {
+          "type": "object",
+          "properties": {
+            "ja": {
+              "type": "string"
+            },
+            "en": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": true
+        }
+      },
+      "additionalProperties": true
+    },
+    "table": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "from": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "to": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "asOf": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "type",
+          "role"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+          },
+          "type": {
+            "enum": [
+              "datetime",
+              "string",
+              "integer",
+              "number"
+            ]
+          },
+          "role": {
+            "enum": [
+              "time",
+              "dimension",
+              "measure"
+            ]
+          },
+          "label": {
+            "type": "object",
+            "properties": {
+              "ja": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "description": {
+            "type": "object",
+            "properties": {
+              "ja": {
+                "type": "string"
+              },
+              "en": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "term": {
+            "type": "string",
+            "pattern": "^https?://(?:[A-Za-z0-9.-]+|\\[[0-9A-Fa-f:.]+\\])(?::[0-9]+)?(?:[/?#][^\\s\\u0000-\\u001F\\u007F-\\u009F\\\\\\u200B-\\u200F\\u202A-\\u202E\\u2060-\\u2064\\u2066-\\u2069\\uFEFF]*)?$"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "log": {
+            "type": "boolean"
+          },
+          "bucket": {
+            "type": "string",
+            "pattern": "^P"
+          },
+          "key": {
+            "type": "boolean"
+          },
+          "entity": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "hidden": {
+            "type": "boolean"
+          },
+          "agg": {
+            "oneOf": [
+              {
+                "enum": [
+                  "sum",
+                  "max",
+                  "min",
+                  "latest",
+                  "median"
+                ]
+              },
+              {
+                "type": "object",
+                "required": [
+                  "ratio"
+                ],
+                "properties": {
+                  "ratio": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    },
+                    "minItems": 2,
+                    "maxItems": 2
+                  }
+                }
+              }
+            ]
+          },
+          "floor": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "decimals": {
+            "oneOf": [
+              {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 12
+              },
+              {
+                "type": "object",
+                "required": [
+                  "min",
+                  "max"
+                ],
+                "properties": {
+                  "min": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  },
+                  "max": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 12
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "not": {
+          "required": [
+            "unit",
+            "currency"
+          ]
+        },
+        "if": {
+          "required": [
+            "entity"
+          ]
+        },
+        "then": {
+          "properties": {
+            "role": {
+              "const": "dimension"
+            },
+            "type": {
+              "enum": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        },
+        "additionalProperties": true
+      }
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "array"
+      }
+    },
+    "next": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "truncated": {
+      "type": "boolean"
+    },
+    "truncatedBy": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "hints": {
+      "type": "object",
+      "properties": {
+        "defaults": {
+          "type": "object",
+          "properties": {
+            "scatter": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              }
+            },
+            "space": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+              }
+            }
+          },
+          "additionalProperties": true
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+        },
+        "explain": {
+          "type": "object",
+          "required": [
+            "field",
+            "docs"
+          ],
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+            },
+            "docs": {
+              "type": "string",
+              "format": "uri"
+            }
+          }
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "joined": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "tables",
+              "on"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "label": {
+                "type": "object",
+                "properties": {
+                  "ja": {
+                    "type": "string"
+                  },
+                  "en": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": true
+              },
+              "tables": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "type": "object",
+                  "required": [
+                    "source"
+                  ],
+                  "properties": {
+                    "source": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*$"
+                    },
+                    "table": {
+                      "type": "string",
+                      "pattern": "^[a-z0-9][a-z0-9-]*$"
+                    },
+                    "within": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_]*$"
+                    }
+                  },
+                  "additionalProperties": true
+                }
+              },
+              "on": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]*$"
+              },
+              "require": {
+                "oneOf": [
+                  {
+                    "enum": [
+                      "all",
+                      "any"
+                    ]
+                  },
+                  {
+                    "type": "object",
+                    "required": [
+                      "left"
+                    ],
+                    "properties": {
+                      "left": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  }
+                ]
+              }
+            },
+            "additionalProperties": true
+          }
+        }
+      },
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": true
+}
