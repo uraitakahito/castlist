@@ -376,7 +376,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | 列 | 型 | NULL | 既定 | 決まり・中身の形 |
 |---|---|---|---|---|
 | `seq` | `INTEGER` | 不可 |  | 主キー（`autoincrement`）。受けた順の番号 |
-| `session_id` | `TEXT` | 不可 |  | 会話の id（Claude Code の `session.id`）。`CHECK`: 1〜128 字。読む時に、結び付き `claude.session` でこの値を初めに持ったアクターに当てる |
+| `session_id` | `TEXT` | 不可 |  | 会話の id（Claude Code の `session.id`）。`CHECK`: 英数字と `-` の 1〜128 字。読む時に、結び付き `claude.session` の鍵でこの値を初めに持ったアクターに当てる |
 | `event_seq` | `INTEGER` | 不可 |  | 送り手の process の中の通し番号（`event.sequence`）。`CHECK`: 0 以上 |
 | `at` | `TEXT` | 不可 |  | 出来事の時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字）。`CHECK`: 24 字。`received_at` から 5 分より後でない（受け口が見る）。frame の口の窓（`from ≤ at < to`）は、この列で切る |
 | `kind` | `TEXT` | 不可 |  | `CHECK`: `tool`（道具の呼び）・`request`（リクエスト）のどちらか |

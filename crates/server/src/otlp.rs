@@ -154,13 +154,18 @@ fn event(record: &Value) -> Option<Result<NewToolEvent, ()>> {
 /// 残す出来事の属性を、決まった形に直す。要る属性が無いか、形の合わない属性があれば None。
 fn fields(kind: &'static str, attrs: &HashMap<&str, &Value>) -> Option<NewToolEvent> {
     let get = |key: &str| attrs.get(key).copied();
+    // 会話の id は英数字と `-` の 128 字まで（UUID の形を含む）。表の check と同じ形（SQLite の length は NUL の前で止まるので、字の種類で縛る）。
     let session_id = string(get("session.id"))?;
-    if session_id.is_empty() || session_id.chars().count() > SESSION_MAX {
+    if !(1..=SESSION_MAX).contains(&session_id.len())
+        || !session_id
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'-')
+    {
         return None;
     }
     let at = OffsetDateTime::parse(string(get("event.timestamp"))?, &Rfc3339).ok()?;
     let event_seq = integer(get("event.sequence")?).filter(|n| *n >= 0)?;
-    let duration_ms = optional_count(get("duration_ms"))?;
+    let duration_ms = optional_count(get("duration_ms"));
     let mut event = NewToolEvent {
         session_id: session_id.to_owned(),
         event_seq,
@@ -184,8 +189,8 @@ fn fields(kind: &'static str, attrs: &HashMap<&str, &Value>) -> Option<NewToolEv
                 .is_some_and(|id| id.starts_with("repl_") || id.starts_with("toolu_cc_")),
         );
         event.success = Some(flag(get("success")?)?);
-        event.input_bytes = optional_count(get("tool_input_size_bytes"))?;
-        event.result_bytes = optional_count(get("tool_result_size_bytes"))?;
+        event.input_bytes = optional_count(get("tool_input_size_bytes"));
+        event.result_bytes = optional_count(get("tool_result_size_bytes"));
     } else {
         event.model = Some(model_name(string(get("model"))?));
         event.query_source = Some(query_source(string(get("query_source")).unwrap_or("")));
@@ -211,12 +216,18 @@ fn integer(value: &Value) -> Option<i64> {
     value.get("stringValue")?.as_str()?.trim().parse().ok()
 }
 
-/// 無くてもよい 0 以上の数。無ければ Some(None)、在って読めないか負なら None。
-fn optional_count(value: Option<&Value>) -> Option<Option<i64>> {
-    match value {
-        None => Some(None),
-        Some(v) => integer(v).filter(|n| *n >= 0).map(Some),
-    }
+/// 無くてもよい 0 以上の数。小数（`doubleValue` か字の小数）は丸める。無いか、読めないか負なら None（記録は残す。
+/// 送り手の版で数の形が替わっても、道具の呼びを数から落とさない）。
+fn optional_count(value: Option<&Value>) -> Option<i64> {
+    let value = value?;
+    let number = integer(value).or_else(|| {
+        let v = value
+            .get("doubleValue")
+            .and_then(Value::as_f64)
+            .or_else(|| value.get("stringValue")?.as_str()?.trim().parse().ok())?;
+        (v.is_finite() && v.abs() < 9.0e15).then(|| v.round() as i64)
+    })?;
+    (number >= 0).then_some(number)
 }
 
 /// AnyValue の真偽（`boolValue` か、字の `true`・`false`）。
@@ -254,10 +265,11 @@ fn shaped(name: &str, allowed: impl Fn(char) -> bool) -> String {
     }
 }
 
-/// リクエストの出どころ: 本会話（`main`・`repl_main_thread…`）・subagent（`subagent`・`agent:…`）・圧縮・補い・ほか。
+/// リクエストの出どころ: 本会話（`main`・`repl_main_thread…`・`claude -p` の `sdk`）・subagent（`subagent`・`agent:…`）・圧縮・補い・ほか。
+/// Claude Code 2.1.340 で見た実の値は `sdk`（`-p` の本会話）と `agent:builtin:general-purpose`（subagent）。
 fn query_source(source: &str) -> &'static str {
     match source {
-        "main" => "main",
+        "main" | "sdk" => "main",
         s if s.starts_with("repl_main_thread") => "main",
         "subagent" => "subagent",
         s if s.starts_with("agent:") => "subagent",
@@ -319,6 +331,7 @@ mod tests {
         assert_eq!(model_name("Opus 5"), "other");
         assert_eq!(query_source("repl_main_thread:x"), "main");
         assert_eq!(query_source("agent:builtin:Explore"), "subagent");
-        assert_eq!(query_source("sdk"), "other");
+        assert_eq!(query_source("sdk"), "main");
+        assert_eq!(query_source("my-private-agent"), "other");
     }
 }

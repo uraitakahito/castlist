@@ -262,6 +262,65 @@ async fn numbers_and_flags_are_read_from_strings_and_from_json_values() {
     assert_eq!(row["resultBytes"], 9);
 }
 
+/// 無くてもよい数（長さ・入りと結果の大きさ）は、小数なら丸め、読めないか負なら空にして、記録は残す（レビュー #1550 の 3）。
+#[tokio::test]
+async fn optional_numbers_that_cannot_be_read_are_left_empty_and_the_record_is_kept() {
+    let app = App::start().await;
+    let mut odd = tool("s-1", 5, T10, "Read", "toolu_02", "true");
+    for a in odd["attributes"].as_array_mut().unwrap() {
+        match a["key"].as_str().unwrap() {
+            "duration_ms" => a["value"] = json!({ "doubleValue": 12.5 }),
+            "tool_input_size_bytes" => a["value"] = s("many"),
+            "tool_result_size_bytes" => a["value"] = json!({ "intValue": "-3" }),
+            _ => {}
+        }
+    }
+    let mut text = request("s-1", 6, T10, "claude-opus-5-5", "main");
+    for a in text["attributes"].as_array_mut().unwrap() {
+        if a["key"] == "duration_ms" {
+            a["value"] = s("40.4");
+        }
+    }
+    accepted(&app, &logs(vec![odd, text])).await;
+    let rows = rows(&app).await;
+    assert_eq!(rows.len(), 2, "{rows:?}");
+    assert_eq!(rows[0]["durationMs"], 13);
+    assert_eq!(rows[0]["inputBytes"], Value::Null);
+    assert_eq!(rows[0]["resultBytes"], Value::Null);
+    assert_eq!(rows[1]["durationMs"], 40);
+}
+
+/// session.id は英数字と `-` の 128 字まで。NUL や空白の入った記録だけを断り、同じ本文のほかの記録は残す（レビュー #1550 の 2）。
+#[tokio::test]
+async fn a_session_id_out_of_shape_rejects_that_record_only() {
+    let app = App::start().await;
+    let (status, answer) = send(
+        &app,
+        &logs(vec![
+            tool("s-1", 1, T10, "Bash", "toolu_01", "true"),
+            tool("\u{0}s-2", 1, T10, "Bash", "toolu_01", "true"),
+            tool("s 3", 1, T10, "Bash", "toolu_01", "true"),
+            tool("s-4\n", 1, T10, "Bash", "toolu_01", "true"),
+            tool(
+                "5f0c6a2e-1b7d-4c1e-9a43-1d2f3e4a5b6c",
+                1,
+                T10,
+                "Bash",
+                "toolu_01",
+                "true",
+            ),
+        ]),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(
+        answer["partialSuccess"]["rejectedLogRecords"],
+        json!("3"),
+        "{answer}"
+    );
+    assert_eq!(app.count("tool_events").await, 2);
+}
+
 /// 道具の名・呼びの出どころ・リクエストの出どころ・model・effort・speed は、決まった形に直して残す。
 #[tokio::test]
 async fn names_are_folded_into_the_fixed_shapes() {
@@ -285,9 +344,17 @@ async fn names_are_folded_into_the_fixed_shapes() {
             tool("s-1", 6, T10, "REPL", "toolu_04", "true"),
             request("s-1", 7, T10, "claude-opus-5-5", "main"),
             request("s-1", 8, T10, "claude-opus-5-5", "subagent"),
-            request("s-1", 9, T10, "claude-opus-5-5", "agent:custom"),
+            // Claude Code 2.1.340 の subagent の実の値（AI-60 の plan-4 の 8 章の 2 の試し）。
+            request(
+                "s-1",
+                9,
+                T10,
+                "claude-opus-5-5",
+                "agent:builtin:general-purpose",
+            ),
             request("s-1", 10, T10, "claude-opus-5-5", "compact"),
             request("s-1", 11, T10, "claude-opus-5-5", "auxiliary"),
+            // `claude -p`（SDK）の本会話の実の値。
             request("s-1", 12, T10, "claude-opus-5-5", "sdk"),
             request("s-1", 13, T10, "claude-opus-5-5", "my-private-agent"),
             request("s-1", 14, T10, "Opus 5 (secret)", "main"),
@@ -323,7 +390,7 @@ async fn names_are_folded_into_the_fixed_shapes() {
             "subagent",
             "compact",
             "auxiliary",
-            "other",
+            "main",
             "other"
         ]
     );
@@ -424,7 +491,6 @@ async fn other_events_are_dropped_and_unreadable_records_are_counted_as_rejected
             set(good.clone(), "event.timestamp", s("noon")),
             set(good.clone(), "event.sequence", json!({ "intValue": "-1" })),
             set(good.clone(), "success", s("maybe")),
-            set(good.clone(), "duration_ms", s("-5")),
             set(good.clone(), "session.id", s(&"x".repeat(129))),
             set(good.clone(), "session.id", s("")),
             // 受けた時刻より 5 分を越えて先の出来事。
@@ -440,7 +506,7 @@ async fn other_events_are_dropped_and_unreadable_records_are_counted_as_rejected
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(
         answer["partialSuccess"]["rejectedLogRecords"],
-        json!("13"),
+        json!("12"),
         "{answer}"
     );
     assert!(
@@ -543,6 +609,10 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
         ("tool の形", insert("tool", "'Bad Name!'", "null")),
         ("request に tool", insert("request", "'Bash'", "'main'")),
         ("query_source の語", insert("request", "null", "'secret'")),
+        (
+            "session_id の字",
+            insert("tool", "'Bash'", "null").replace("'s-9'", "'s 9'"),
+        ),
     ] {
         let refused = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
             .execute(app.db.write())
@@ -625,6 +695,13 @@ fn field<'a>(frame: &'a Value, name: &str) -> &'a Value {
 /// s-1 は、別の出し手も同じ会話の結び付きで登録した（初めに持った a に当てる）。
 async fn sample() -> (App, Value, Value) {
     let app = App::start().await;
+    // b より先に、s-2 を鍵でない結び付きに持つアクター（引くのは鍵の結び付きだけ。レビュー #1550 の 6）。
+    let mut early = ai("early", "s-0");
+    early["bindings"] = json!([
+        { "type": "claude.session", "value": "s-0" },
+        { "type": "claude.session", "value": "s-2" }
+    ]);
+    app.register(&early).await;
     let mut a = ai("se", "s-1");
     a["labels"] = json!({ "project": "castlist", "tpm.code-mode": "on", "tpm.key": "AI-60" });
     let mut b = ai("tpm", "s-2");
@@ -972,11 +1049,22 @@ async fn the_tool_use_sql_uses_an_index_and_does_not_scan_a_big_table() {
             .await
             .unwrap_or_else(|e| panic!("tool_use_window: {e}"));
     let details: Vec<&str> = plan.iter().map(|row| row.3.as_str()).collect();
+    // 束ねた途中の行（hour_session・hour_session_actor。会話 × 1 時間）を読むのはよい。表を端から読まない。
     assert!(
         !details.iter().any(|d| d.starts_with("SCAN ")
             && !d.starts_with("SCAN CONSTANT")
+            && !matches!(*d, "SCAN hour_session" | "SCAN hour_session_actor")
             && !d.contains("USING")),
         "端から読む: {details:?}"
+    );
+    // アクターを引く副問い合わせは 1 度だけ（出来事ごと・列ごとに引き直さない）。
+    assert_eq!(
+        details
+            .iter()
+            .filter(|d| d.contains("bindings_type_value"))
+            .count(),
+        1,
+        "{details:?}"
     );
     for index in ["tool_events_at", "bindings_type_value"] {
         assert!(

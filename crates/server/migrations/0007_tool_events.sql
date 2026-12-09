@@ -12,7 +12,7 @@
 -- duration_ms は長さ（ミリ秒）。どちらの行にも在りうる。
 create table tool_events(
   seq          integer primary key autoincrement,
-  session_id   text not null check(length(session_id) between 1 and 128),
+  session_id   text not null check(length(session_id) between 1 and 128 and session_id not glob '*[^A-Za-z0-9-]*'),
   event_seq    integer not null check(event_seq >= 0),
   at           text not null check(length(at) = 24),
   kind         text not null check(kind in ('tool', 'request')),

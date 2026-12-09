@@ -153,26 +153,34 @@ pub(crate) const CACHE_GAP_WINDOW: &str = "select g.at, g.actor_id, a.name as ac
      from cache_gaps g join actors a on a.id = g.actor_id
      where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
 /// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「アクター × 1 時間」に束ねて、新しい順に（frame）。
-/// アクターは、会話の id を結び付き `claude.session` で初めに持ったアクター（出し手は問わない）。当たらない出来事は
-/// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。
-pub(crate) const TOOL_USE_WINDOW: &str = "with e as (
-       select substr(t.at, 1, 13) || ':00:00.000Z' as hour,
-              (select b.actor_id from bindings b where b.type = 'claude.session' and b.value = t.session_id
-               order by b.seq limit 1) as actor_id,
-              t.kind, t.tool, t.from_code, t.success, t.result_bytes, t.query_source
-       from tool_events t where t.at >= ?1 and t.at < ?2)
-     select e.hour, e.actor_id, a.name as actor_name,
-            count(*) filter (where e.kind = 'request' and e.query_source in ('main', 'subagent')) as requests,
-            count(*) filter (where e.kind = 'request' and e.query_source not in ('main', 'subagent')) as other_requests,
-            count(*) filter (where e.kind = 'tool') as tool_calls,
-            count(*) filter (where e.kind = 'tool' and e.from_code = 1) as calls_from_code,
-            count(*) filter (where e.kind = 'tool' and e.tool = 'REPL') as repl_runs,
-            count(*) filter (where e.kind = 'tool' and e.success = 0) as failed_calls,
-            coalesce(sum(e.result_bytes) filter (where e.kind = 'tool'), 0) as result_bytes,
-            count(*) as events
-     from e left join actors a on a.id = e.actor_id
-     group by e.hour, e.actor_id
-     order by e.hour desc, e.actor_id desc";
+/// アクターは、会話の id を結び付き `claude.session` の鍵で初めに持ったアクター（出し手は問わない）。当たらない出来事は
+/// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからアクターを引く
+/// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_actor は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
+pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
+       select substr(t.at, 1, 13) || ':00:00.000Z' as hour, t.session_id,
+              count(*) filter (where t.kind = 'request' and t.query_source in ('main', 'subagent')) as requests,
+              count(*) filter (where t.kind = 'request' and t.query_source not in ('main', 'subagent')) as other_requests,
+              count(*) filter (where t.kind = 'tool') as tool_calls,
+              count(*) filter (where t.kind = 'tool' and t.from_code = 1) as calls_from_code,
+              count(*) filter (where t.kind = 'tool' and t.tool = 'REPL') as repl_runs,
+              count(*) filter (where t.kind = 'tool' and t.success = 0) as failed_calls,
+              coalesce(sum(t.result_bytes) filter (where t.kind = 'tool'), 0) as result_bytes,
+              count(*) as events
+       from tool_events t where t.at >= ?1 and t.at < ?2
+       group by hour, t.session_id),
+     hour_session_actor as materialized (
+       select hour_session.*,
+              (select b.actor_id from bindings b
+               where b.type = 'claude.session' and b.value = hour_session.session_id and b.is_key = 1
+               order by b.seq limit 1) as actor_id
+       from hour_session)
+     select hour, hour_session_actor.actor_id, a.name as actor_name,
+            sum(requests) as requests, sum(other_requests) as other_requests, sum(tool_calls) as tool_calls,
+            sum(calls_from_code) as calls_from_code, sum(repl_runs) as repl_runs, sum(failed_calls) as failed_calls,
+            sum(result_bytes) as result_bytes, sum(events) as events
+     from hour_session_actor left join actors a on a.id = hour_session_actor.actor_id
+     group by hour, hour_session_actor.actor_id
+     order by hour desc, hour_session_actor.actor_id desc";
 
 /// 引き当てと見る SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[

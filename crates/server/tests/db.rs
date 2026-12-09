@@ -354,13 +354,22 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
                 .unwrap_or_else(|e| panic!("{name}: {e}"));
         let details: Vec<&str> = plan.iter().map(|row| row.3.as_str()).collect();
         // 計画の字は表の別名（a・e など）で出るので、端から読んでよい物の方を名指す:
-        // 小さな master（models・efforts を別名なしで）だけ。
+        // 小さな master（models・efforts を別名なしで）と、束ねた途中の行（道具の呼びの「会話 × 1 時間」の CTE）だけ。
         let scans: Vec<&&str> = details
             .iter()
             .filter(|d| {
                 d.strip_prefix("SCAN ")
                     .and_then(|rest| rest.split_whitespace().next())
-                    .is_some_and(|target| !["models", "efforts", "CONSTANT"].contains(&target))
+                    .is_some_and(|target| {
+                        ![
+                            "models",
+                            "efforts",
+                            "CONSTANT",
+                            "hour_session",
+                            "hour_session_actor",
+                        ]
+                        .contains(&target)
+                    })
             })
             .collect();
         assert!(scans.is_empty(), "{name} が端から読む: {details:?}\n{sql}");
