@@ -248,7 +248,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `model` | 要求の model の名（`Name`。models の表は引かない） |
 | `agent` | subagent の種類の名（`Text`。例 `Explore`）。本会話の要求には付けない |
 | `gapMs` | 前の要求からの間（ミリ秒。0 以上） |
-| `contextTokens` | 要求の文脈の token の数（0 以上） |
+| `contextTokens` | 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和（0 以上） |
 | `cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens` | 取り置きから読んだ・5 分の取り置きに書いた・1 時間の取り置きに書いた token の数（0 以上） |
 | `result` | `hit`（取り置きを読めた）か `miss`（書き直した） |
 | `afterCompaction` | 圧縮（compaction）の直後の要求か（真偽） |
@@ -562,7 +562,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後の要求は、当たりも外れもこれ） |
   | `gapMinutes` | `number`・measure | 前の要求からの間（分）。`unit` は `min`・`log`・`agg` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る） |
-  | `contextTokens` | `integer`・measure | 文脈の token の数（`agg` は `max`） |
+  | `contextTokens` | `integer`・measure | 文脈の大きさ（1 つ前の要求の読み + 書きの token。`agg` は `max`） |
   | `writeTokens` | `integer`・measure | 取り置きに書いた token の数（5 分と 1 時間の和。`agg` は `sum`） |
   | `missCost` | `number`・measure | 外れの要求の、取り置きを書いた額（USD。`currency` は `USD`。当たりは 0。`agg` は `sum`） |
   | `requests` | `integer`・measure | 要求の数（いつも 1。`agg` は `sum`） |

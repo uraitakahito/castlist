@@ -3056,7 +3056,7 @@ operation PutCacheGap {
         @required
         gapMs: Amount
 
-        /// 要求の文脈の token の数。
+        /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
         @required
         contextTokens: Amount
 

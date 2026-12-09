@@ -1164,7 +1164,7 @@ pub struct PutCacheGapInput {
     pub agent: ::std::option::Option<::std::string::String>,
     /// 前の要求からの間（ミリ秒）。
     pub gap_ms: i64,
-    /// 要求の文脈の token の数。
+    /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
     pub context_tokens: i64,
     /// 取り置きから読んだ token の数。
     pub cache_read_tokens: i64,
@@ -1214,7 +1214,7 @@ impl PutCacheGapInput {
     pub fn gap_ms(&self) -> i64 {
         self.gap_ms
     }
-    /// 要求の文脈の token の数。
+    /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
     pub fn context_tokens(&self) -> i64 {
         self.context_tokens
     }
@@ -8286,7 +8286,7 @@ pub(crate) mod put_cache_gap_input_internal {
             self.gap_ms = Some(input.into());
             self
         }
-        /// 要求の文脈の token の数。
+        /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
         pub(crate) fn set_context_tokens(
             mut self,
             input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Amount>>,
@@ -8611,7 +8611,7 @@ pub mod put_cache_gap_input {
             self.gap_ms = Some(input);
             self
         }
-        /// 要求の文脈の token の数。
+        /// 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。
         pub fn context_tokens(mut self, input: i64) -> Self {
             self.context_tokens = Some(input);
             self
