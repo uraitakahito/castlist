@@ -1287,6 +1287,36 @@ impl GetCacheGapFrameInput {
         crate::input::get_cache_gap_frame_input::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetToolUseFrameInput {
+    /// 出来事の時刻（`at`）の窓の始め（含む）。
+    pub from: ::aws_smithy_types::DateTime,
+    /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+    pub to: ::aws_smithy_types::DateTime,
+}
+impl GetToolUseFrameInput {
+    /// 出来事の時刻（`at`）の窓の始め（含む）。
+    pub fn from(&self) -> &::aws_smithy_types::DateTime {
+        &self.from
+    }
+    /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+    pub fn to(&self) -> &::aws_smithy_types::DateTime {
+        &self.to
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetToolUseFrameInput {
+    type Unconstrained = crate::input::get_tool_use_frame_input_internal::Builder;
+}
+impl GetToolUseFrameInput {
+    /// Creates a new builder-style object to manufacture [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+    pub fn builder() -> crate::input::get_tool_use_frame_input::Builder {
+        crate::input::get_tool_use_frame_input::Builder::default()
+    }
+}
 /// See [`GetHealthInput`](crate::input::GetHealthInput).
 pub(crate) mod get_health_input_internal {
 
@@ -8868,6 +8898,187 @@ pub mod get_cache_gap_frame_input {
             self,
         ) -> Result<crate::input::GetCacheGapFrameInput, ConstraintViolation> {
             Ok(crate::input::GetCacheGapFrameInput {
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+            })
+        }
+    }
+}
+/// See [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+pub(crate) mod get_tool_use_frame_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `from` was not provided but it is required when building `GetToolUseFrameInput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `GetToolUseFrameInput`.
+        MissingTo,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetToolUseFrameInput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetToolUseFrameInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::MissingFrom => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/from' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/from",
+                },
+                ConstraintViolation::MissingTo => crate::model::ValidationExceptionField {
+                    message: format!(
+                        "Value at '{}/to' failed to satisfy constraint: Member must not be null",
+                        path
+                    ),
+                    path: path + "/to",
+                },
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetToolUseFrameInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetToolUseFrameInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 出来事の時刻（`at`）の窓の始め（含む）。
+        pub(crate) fn set_from(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.from = Some(input.into());
+            self
+        }
+        /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+        pub(crate) fn set_to(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.to = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+        ///
+        /// The builder fails to construct a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetToolUseFrameInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetToolUseFrameInput, ConstraintViolation> {
+            Ok(crate::input::GetToolUseFrameInput {
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+            })
+        }
+    }
+}
+/// See [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+pub mod get_tool_use_frame_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `from` was not provided but it is required when building `GetToolUseFrameInput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `GetToolUseFrameInput`.
+        MissingTo,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetToolUseFrameInput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetToolUseFrameInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetToolUseFrameInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 出来事の時刻（`at`）の窓の始め（含む）。
+        pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.from = Some(input);
+            self
+        }
+        /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
+        pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.to = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
+        ///
+        /// The builder fails to construct a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetToolUseFrameInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetToolUseFrameInput, ConstraintViolation> {
+            Ok(crate::input::GetToolUseFrameInput {
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
             })

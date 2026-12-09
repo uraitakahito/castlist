@@ -799,3 +799,41 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
         ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
     }
 }
+
+/// 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。 hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「アクター × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったアクターに当てる。 当たるアクターの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め）・アクターの id（隠した列）・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+pub struct GetToolUseFrame;
+
+impl ::aws_smithy_http_server::operation::OperationShape for GetToolUseFrame {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "ai.castlist#GetToolUseFrame",
+            "ai.castlist",
+            "GetToolUseFrame",
+        );
+
+    type Input = crate::input::GetToolUseFrameInput;
+    type Output = crate::output::GetToolUseFrameOutput;
+    type Error = crate::error::GetToolUseFrameError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetToolUseFrame {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}

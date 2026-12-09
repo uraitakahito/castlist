@@ -2676,6 +2676,27 @@ impl FrameSource {
     }
 }
 
+/// 道具の呼びの frame の、行にしなかった物の数。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ToolUseNotes {
+    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    pub unbound_rows: i64,
+}
+impl ToolUseNotes {
+    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    pub fn unbound_rows(&self) -> i64 {
+        self.unbound_rows
+    }
+}
+impl ToolUseNotes {
+    /// Creates a new builder-style object to manufacture [`ToolUseNotes`](crate::model::ToolUseNotes).
+    pub fn builder() -> crate::model::tool_use_notes::Builder {
+        crate::model::tool_use_notes::Builder::default()
+    }
+}
+
 /// 付随する id 1 つ（claude.session・tpm.person・cmux.workspace.ref など）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -3786,6 +3807,10 @@ pub struct FrameField {
     pub log: ::std::option::Option<bool>,
     /// log の軸の下の端（正の数）。無ければ 1。
     pub floor: ::std::option::Option<f64>,
+    /// `time` の列だけ。点に束ねる時の枠（ISO 8601 の長さ。例 `PT1H`）。
+    pub bucket: ::std::option::Option<::std::string::String>,
+    /// `dimension` の列だけ。真なら、束ねる時の鍵。
+    pub key: ::std::option::Option<bool>,
     /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub entity: ::std::option::Option<::std::string::String>,
     /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
@@ -3832,6 +3857,14 @@ impl FrameField {
     /// log の軸の下の端（正の数）。無ければ 1。
     pub fn floor(&self) -> ::std::option::Option<f64> {
         self.floor
+    }
+    /// `time` の列だけ。点に束ねる時の枠（ISO 8601 の長さ。例 `PT1H`）。
+    pub fn bucket(&self) -> ::std::option::Option<&str> {
+        self.bucket.as_deref()
+    }
+    /// `dimension` の列だけ。真なら、束ねる時の鍵。
+    pub fn key(&self) -> ::std::option::Option<bool> {
+        self.key
     }
     /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
     pub fn entity(&self) -> ::std::option::Option<&str> {
@@ -5720,6 +5753,60 @@ pub mod frame_source {
             Ok(crate::model::FrameSource {
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 title: self.title,
+            })
+        }
+    }
+}
+/// See [`ToolUseNotes`](crate::model::ToolUseNotes).
+pub mod tool_use_notes {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `unbound_rows` was not provided but it is required when building `ToolUseNotes`.
+        MissingUnboundRows,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingUnboundRows => write!(f, "`unbound_rows` was not provided but it is required when building `ToolUseNotes`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ToolUseNotes {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ToolUseNotes`](crate::model::ToolUseNotes).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) unbound_rows: ::std::option::Option<i64>,
+    }
+    impl Builder {
+        /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+        pub fn unbound_rows(mut self, input: i64) -> Self {
+            self.unbound_rows = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ToolUseNotes`](crate::model::ToolUseNotes).
+        ///
+        /// The builder fails to construct a [`ToolUseNotes`](crate::model::ToolUseNotes) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ToolUseNotes, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ToolUseNotes, ConstraintViolation> {
+            Ok(crate::model::ToolUseNotes {
+                unbound_rows: self
+                    .unbound_rows
+                    .ok_or(ConstraintViolation::MissingUnboundRows)?,
             })
         }
     }
@@ -8314,6 +8401,8 @@ pub mod frame_field {
         pub(crate) currency: ::std::option::Option<::std::string::String>,
         pub(crate) log: ::std::option::Option<bool>,
         pub(crate) floor: ::std::option::Option<f64>,
+        pub(crate) bucket: ::std::option::Option<::std::string::String>,
+        pub(crate) key: ::std::option::Option<bool>,
         pub(crate) entity: ::std::option::Option<::std::string::String>,
         pub(crate) hidden: ::std::option::Option<bool>,
         pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
@@ -8367,6 +8456,16 @@ pub mod frame_field {
             self.floor = input;
             self
         }
+        /// `time` の列だけ。点に束ねる時の枠（ISO 8601 の長さ。例 `PT1H`）。
+        pub fn bucket(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.bucket = input;
+            self
+        }
+        /// `dimension` の列だけ。真なら、束ねる時の鍵。
+        pub fn key(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.key = input;
+            self
+        }
         /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
         pub fn entity(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.entity = input;
@@ -8402,6 +8501,8 @@ pub mod frame_field {
                 currency: self.currency,
                 log: self.log,
                 floor: self.floor,
+                bucket: self.bucket,
+                key: self.key,
                 entity: self.entity,
                 hidden: self.hidden,
                 agg: self.agg,

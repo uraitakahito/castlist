@@ -1,7 +1,7 @@
 //! 新しい castlist の server（AI-36）。
 //!
 //! 定義（model/）から作った骨（crates/castlist-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
-//! 手の道（Smithy の定義の外）の backup・logs（[`hand`]）は、同じ Router に並べる。画面は持たない（2.0.0 で外した。
+//! 手の道（Smithy の定義の外）の backup・logs と OTLP の受け口（[`hand`]）は、同じ Router に並べる。画面は持たない（2.0.0 で外した。
 //! 画面は、API を通して callboard が出す）。
 //! 起こす binary（src/main.rs）は、 0.4.x の server と同じく記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
 mod actor;
@@ -26,6 +26,7 @@ mod list_events;
 mod list_settings;
 mod list_usage;
 mod list_work;
+mod otlp;
 mod register;
 mod resolve;
 mod rows;
@@ -33,6 +34,7 @@ pub mod runlog;
 pub mod search;
 mod setting;
 mod token;
+mod tool_use_frame;
 mod usage;
 mod work;
 
@@ -162,6 +164,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .get_cache_gap_frame({
             let db = db.clone();
             move |input| cache_gap_frame::get_cache_gap_frame(db.clone(), input)
+        })
+        .get_tool_use_frame({
+            let db = db.clone();
+            move |input| tool_use_frame::get_tool_use_frame(db.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");

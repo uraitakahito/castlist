@@ -71,6 +71,13 @@ conflict-cache-gap = 同じ id（{ $id }）の取り置きの間が、違う中�
 cache-gap-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（要求の時刻は、送り手の時計の今までの時刻にする）
 cache-gap-span-too-long = from から to までは 31 日まで
 
+## 道具の呼び（POST /v1/logs・GetToolUseFrame）
+logs-unsupported-type = OTLP/HTTP の JSON（Content-Type: application/json）だけを受ける（protobuf は受けない）
+logs-unsupported-encoding = 圧縮した本文は受けない（Content-Encoding は identity だけ）
+logs-unreadable-json = 本文を OTLP の JSON（ExportLogsServiceRequest）として読めない
+logs-rejected = 形の読めない記録か、受けた時刻より 5 分を越えて後の記録を { $count } 件、足さなかった
+tool-use-span-too-long = from から to までは 31 日まで
+
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
 usage = 使い方: castlist-server（環境変数 CASTLIST_DB・CASTLIST_LISTEN で起きる）

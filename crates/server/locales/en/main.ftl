@@ -71,6 +71,13 @@ conflict-cache-gap = A cache gap with the same id ({ $id }) already exists with 
 cache-gap-at-in-future = at ({ $at }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time of the request by the sender's clock, not a future time
 cache-gap-span-too-long = from and to must be at most 31 days apart
 
+## Tool use (POST /v1/logs, GetToolUseFrame)
+logs-unsupported-type = Only OTLP/HTTP JSON (Content-Type: application/json) is accepted, not protobuf
+logs-unsupported-encoding = Compressed bodies are not accepted (Content-Encoding must be identity)
+logs-unreadable-json = The body cannot be read as OTLP JSON (ExportLogsServiceRequest)
+logs-rejected = { $count } records were not added: unreadable, or more than 5 minutes after the time castlist received them
+tool-use-span-too-long = from and to must be at most 31 days apart
+
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
 usage = Usage: castlist-server (starts from the environment variables CASTLIST_DB and CASTLIST_LISTEN)

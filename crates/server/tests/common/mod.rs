@@ -287,6 +287,22 @@ impl App {
         .unwrap_or_else(|e| panic!("取り置きの間 {id}: {e}"));
     }
 
+    /// 道具の呼びを 1 行、DB に直に置く（会話 `session` の通し番号 `seq`・起きた時刻 `at`・受けた時刻 `received`。Bash）。
+    pub async fn tool_event_at(&self, session: &str, seq: i64, at: &str, received: &str) {
+        sqlx::query(
+            "insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
+                                     result_bytes, model, query_source, effort, speed, received_at)
+             values(?1, ?2, ?3, 'tool', 'Bash', 0, 1, 12, 40, 300, null, null, null, null, ?4)",
+        )
+        .bind(session)
+        .bind(seq)
+        .bind(at)
+        .bind(received)
+        .execute(self.db.write())
+        .await
+        .unwrap_or_else(|e| panic!("道具の呼び {session} {seq}: {e}"));
+    }
+
     /// 書く接続で SQL を 1 つ流す（試験の見本を直に置く）。
     pub async fn execute(&self, sql: &str) {
         sqlx::query(sqlx::AssertSqlSafe(sql.to_owned()))

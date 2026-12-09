@@ -255,7 +255,7 @@ fn head_bytes(frame: &GetCacheGapFrameOutput, fields: &[FrameField]) -> usize {
 }
 
 /// 列の記述を、答えと同じ欄の JSON にする（大きさの見積もりだけに使う）。
-fn field_json(f: &FrameField) -> Value {
+pub(crate) fn field_json(f: &FrameField) -> Value {
     let text = |t: &Option<FrameText>| t.as_ref().map(|t| json!({ "ja": t.ja, "en": t.en }));
     json!({
         "name": f.name,
@@ -267,6 +267,8 @@ fn field_json(f: &FrameField) -> Value {
         "currency": f.currency,
         "log": f.log,
         "floor": f.floor,
+        "bucket": f.bucket,
+        "key": f.key,
         "entity": f.entity,
         "hidden": f.hidden,
         // agg の字は短い（ratio でも 40 字ほど）。上の余りで足りる。
@@ -275,7 +277,7 @@ fn field_json(f: &FrameField) -> Value {
 }
 
 /// 値の JSON の字の数（字を作らずに数える）。
-fn json_len(value: &Value) -> usize {
+pub(crate) fn json_len(value: &Value) -> usize {
     struct Count(usize);
     impl std::io::Write for Count {
         fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
@@ -313,7 +315,7 @@ fn columns(
     columns
 }
 
-fn both(ja: &str, en: &str) -> FrameText {
+pub(crate) fn both(ja: &str, en: &str) -> FrameText {
     FrameText {
         ja: ja.to_owned(),
         en: en.to_owned(),
@@ -321,7 +323,12 @@ fn both(ja: &str, en: &str) -> FrameText {
 }
 
 /// 列の記述の素（名・型・役）。
-fn field(name: impl Into<String>, kind: &str, role: &str, label: FrameText) -> FrameField {
+pub(crate) fn field(
+    name: impl Into<String>,
+    kind: &str,
+    role: &str,
+    label: FrameText,
+) -> FrameField {
     FrameField {
         name: name.into(),
         r#type: kind.to_owned(),
@@ -332,6 +339,8 @@ fn field(name: impl Into<String>, kind: &str, role: &str, label: FrameText) -> F
         currency: None,
         log: None,
         floor: None,
+        bucket: None,
+        key: None,
         entity: None,
         hidden: None,
         agg: None,
@@ -339,7 +348,13 @@ fn field(name: impl Into<String>, kind: &str, role: &str, label: FrameText) -> F
 }
 
 /// 数の列（単位 `unit`（UCUM）と、束ねる時のまとめ方 `agg`）。
-fn measure(name: &str, kind: &str, label: FrameText, unit: Option<&str>, agg: Value) -> FrameField {
+pub(crate) fn measure(
+    name: &str,
+    kind: &str,
+    label: FrameText,
+    unit: Option<&str>,
+    agg: Value,
+) -> FrameField {
     FrameField {
         unit: unit.map(str::to_owned),
         agg: Some(document(agg)),
@@ -348,7 +363,7 @@ fn measure(name: &str, kind: &str, label: FrameText, unit: Option<&str>, agg: Va
 }
 
 /// ラベルの鍵を列の名にする（`label_` と、字・数字・`_` のほかを `_` にした鍵。重なれば後ろに番号）。
-fn label_names(keys: &[String]) -> Vec<String> {
+pub(crate) fn label_names(keys: &[String]) -> Vec<String> {
     let mut used = HashSet::new();
     keys.iter()
         .map(|key| {

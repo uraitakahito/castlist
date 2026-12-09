@@ -183,6 +183,7 @@
 //!        .get_health(get_health)
 //!        .get_lineage(get_lineage)
 //!        .get_timeline(get_timeline)
+//!        .get_tool_use_frame(get_tool_use_frame)
 //!        .list_actors(list_actors)
 //!        .list_actor_settings(list_actor_settings)
 //!        .list_events(list_events)
@@ -239,6 +240,10 @@
 //! }
 //!
 //! async fn get_timeline(input: input::GetTimelineInput) -> Result<output::GetTimelineOutput, error::GetTimelineError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_tool_use_frame(input: input::GetToolUseFrameInput) -> Result<output::GetToolUseFrameOutput, error::GetToolUseFrameError> {
 //!     todo!()
 //! }
 //!

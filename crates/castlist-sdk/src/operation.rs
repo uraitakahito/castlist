@@ -5662,6 +5662,8 @@ mod get_cache_gap_frame_test {
                 currency: ::std::option::Option::None,
                 log: ::std::option::Option::None,
                 floor: ::std::option::Option::None,
+                bucket: ::std::option::Option::None,
+                key: ::std::option::Option::None,
                 entity: ::std::option::Option::None,
                 hidden: ::std::option::Option::None,
             }],
@@ -5708,6 +5710,285 @@ mod get_cache_gap_frame_test {
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
         ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"castlist-cache\",\"title\":{\"ja\":\"取り置きの間\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"要求\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\"}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"gapMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        );
+    }
+}
+
+::pin_project_lite::pin_project! {
+    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
+    /// [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput) using modelled bindings.
+    pub struct GetToolUseFrameInputFuture {
+        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetToolUseFrameInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
+    }
+}
+
+impl std::future::Future for GetToolUseFrameInputFuture {
+    type Output = Result<
+        crate::input::GetToolUseFrameInput,
+        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
+    >;
+
+    fn poll(
+        self: std::pin::Pin<&mut Self>,
+        cx: &mut std::task::Context<'_>,
+    ) -> std::task::Poll<Self::Output> {
+        let this = self.project();
+        this.inner.as_mut().poll(cx)
+    }
+}
+
+impl<B>
+    ::aws_smithy_http_server::request::FromRequest<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+        B,
+    > for crate::input::GetToolUseFrameInput
+where
+    B: ::aws_smithy_http_server::body::HttpBody + Send,
+    B: 'static,
+
+    B::Data: Send,
+    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
+        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
+{
+    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
+    type Future = GetToolUseFrameInputFuture;
+
+    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
+        let fut = async move {
+            if !::aws_smithy_http_server::protocol::accept_header_classifier(
+                request.headers(),
+                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
+            ) {
+                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
+            }
+            crate::protocol_serde::shape_get_tool_use_frame::de_get_tool_use_frame_http_request(
+                request,
+            )
+            .await
+        };
+        use ::futures_util::future::TryFutureExt;
+        let fut = fut.map_err(
+            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
+                ::tracing::debug!(error = %e, "failed to deserialize request");
+                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
+                    e,
+                )
+            },
+        );
+        GetToolUseFrameInputFuture {
+            inner: Box::pin(fut),
+        }
+    }
+}
+impl
+    ::aws_smithy_http_server::response::IntoResponse<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+    > for crate::output::GetToolUseFrameOutput
+{
+    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
+        match crate::protocol_serde::shape_get_tool_use_frame::ser_get_tool_use_frame_http_response(
+            self,
+        ) {
+            Ok(response) => response,
+            Err(e) => {
+                ::tracing::error!(error = %e, "failed to serialize response");
+                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
+            }
+        }
+    }
+}
+impl
+    ::aws_smithy_http_server::response::IntoResponse<
+        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+    > for crate::error::GetToolUseFrameError
+{
+    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
+        match crate::protocol_serde::shape_get_tool_use_frame::ser_get_tool_use_frame_http_error(
+            &self,
+        ) {
+            Ok(mut response) => {
+                response.extensions_mut().insert(
+                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
+                );
+                response
+            }
+            Err(e) => {
+                ::tracing::error!(error = %e, "failed to serialize response");
+                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
+            }
+        }
+    }
+}
+
+#[allow(unreachable_code, unused_variables)]
+#[cfg(test)]
+mod get_tool_use_frame_test {
+
+    /// 窓は from と to
+    /// Test ID: GetToolUseFrameRequest
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn get_tool_use_frame_request_request() {
+        #[allow(unused_mut)]
+        let mut http_request = ::http_1x::Request::builder()
+            .uri("/api/frames/tool-use")
+            .method("GET")
+            .body(::aws_smithy_http_server::body::boxed(
+                ::http_body_util::Empty::new(),
+            ))
+            .unwrap();
+        *http_request.uri_mut() =
+            "/api/frames/tool-use?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z"
+                .parse()
+                .unwrap();
+        #[allow(unused_mut)]
+        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
+        let config = crate::service::CastlistConfig::builder().build();
+        let service = crate::service::Castlist::builder::<
+            ::aws_smithy_http_server::body::BoxBody,
+            _,
+            _,
+            _,
+        >(config)
+        .get_tool_use_frame(
+            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
+            // since `send()` only borrows it.
+            #[allow(unused_assignments)]
+            move |input: crate::input::GetToolUseFrameInput| {
+                let sender = sender.clone();
+                async move {
+                    let result = {
+                        let expected = crate::input::GetToolUseFrameInput {
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795478400, 0_f64,
+                            ),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795564800, 0_f64,
+                            ),
+                        };
+                        ::pretty_assertions::assert_eq!(input, expected);
+                        let output = crate::output::GetToolUseFrameOutput {
+                            protocol: "".to_owned(),
+                            source: crate::model::FrameSource {
+                                name: "".to_owned(),
+                                title: ::std::option::Option::None,
+                            },
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            fields: vec![],
+                            values: vec![],
+                            truncated: false,
+                            hints: {
+                                let json_bytes = br#"{}"#;
+                                let mut tokens =
+                                    ::aws_smithy_json::deserialize::json_token_iter(json_bytes)
+                                        .peekable();
+                                ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                                    .expect("well formed json")
+                            },
+                            notes: crate::model::ToolUseNotes { unbound_rows: 0 },
+                            truncated_by: ::std::option::Option::None,
+                        };
+                        Ok(output)
+                    };
+                    sender.send(()).await.expect("receiver dropped early");
+                    result
+                }
+            },
+        )
+        .build_unchecked();
+        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
+            .await
+            .expect("unable to make an HTTP request");
+        assert!(
+            receiver.recv().await.is_some(),
+            "we expected operation handler to be invoked but it was not entered"
+        );
+    }
+
+    /// values は列ごとの並び。名乗っていない会話の行の数は notes に出す
+    /// Test ID: GetToolUseFrameResponse
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn get_tool_use_frame_response_response() {
+        let output = crate::output::GetToolUseFrameOutput {
+            protocol: "hexascope/1".to_owned(),
+            source: crate::model::FrameSource {
+                name: "tool-use".to_owned(),
+                title: ::std::option::Option::Some(crate::model::FrameText {
+                    ja: "道具の呼び".to_owned(),
+                    en: "Tool use".to_owned(),
+                }),
+            },
+            from: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
+            to: ::aws_smithy_types::DateTime::from_fractional_secs(1795564800, 0_f64),
+            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
+            fields: vec![crate::model::FrameField {
+                name: "actor".to_owned(),
+                r#type: "string".to_owned(),
+                role: "dimension".to_owned(),
+                label: ::std::option::Option::Some(crate::model::FrameText {
+                    ja: "アクター".to_owned(),
+                    en: "Actor".to_owned(),
+                }),
+                agg: ::std::option::Option::Some({
+                    let json_bytes = br#""latest""#;
+                    let mut tokens =
+                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                        .expect("well formed json")
+                }),
+                description: ::std::option::Option::None,
+                unit: ::std::option::Option::None,
+                currency: ::std::option::Option::None,
+                log: ::std::option::Option::None,
+                floor: ::std::option::Option::None,
+                bucket: ::std::option::Option::None,
+                key: ::std::option::Option::None,
+                entity: ::std::option::Option::None,
+                hidden: ::std::option::Option::None,
+            }],
+            values: vec![vec![::std::option::Option::Some({
+                let json_bytes = br#""t-x7k2-swe.1""#;
+                let mut tokens =
+                    ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                    .expect("well formed json")
+            })]],
+            truncated: false,
+            hints: {
+                let json_bytes = br#"{
+                        "primary": "callsPerRequest"
+                    }"#;
+                let mut tokens =
+                    ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                    .expect("well formed json")
+            },
+            notes: crate::model::ToolUseNotes { unbound_rows: 0 },
+            truncated_by: ::std::option::Option::None,
+        };
+        use ::aws_smithy_http_server::response::IntoResponse;
+        let http_response = output.into_response();
+        ::pretty_assertions::assert_eq!(
+            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
+            http_response.status()
+        );
+        let expected_headers = [("Content-Type", "application/json")];
+        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
+            http_response.headers(),
+            expected_headers,
+        ));
+        use ::http_body_util::BodyExt;
+        let body = http_response
+            .into_body()
+            .collect()
+            .await
+            .expect("unable to collect body")
+            .to_bytes();
+        ::aws_smithy_protocol_test::assert_ok(
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"actor\",\"type\":\"string\",\"role\":\"dimension\",\"label\":{\"ja\":\"アクター\",\"en\":\"Actor\"},\"agg\":\"latest\"}],\"values\":[[\"t-x7k2-swe.1\"]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
