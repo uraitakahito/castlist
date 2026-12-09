@@ -15,7 +15,7 @@
 # 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
 # 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）
 # 1 つでも当たれば、file と行を出して exit 1。
-# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も）
+# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」は model/model と crates（*.rs・*.ftl）も）
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
@@ -59,9 +59,9 @@ if [ -n "$rest" ] && grep -Hn '席' $rest >&2; then
   exit 1
 fi
 if [ -n "${code-}" ]; then
-  if find "$code" -type f -name '*.rs' -not -path "$code/server/migrations/*" -print0 \
+  if find "$code" -type f \( -name '*.rs' -o -name '*.ftl' \) -not -path "$code/server/migrations/*" -print0 \
     | LC_ALL=C sort -z | xargs -0 grep -Hn '席' >&2; then
-    echo "NG: コードの注釈に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く" >&2
+    echo "NG: コードの注釈か server の字（*.ftl）に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く" >&2
     exit 1
   fi
 fi
