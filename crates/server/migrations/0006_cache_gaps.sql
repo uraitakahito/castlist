@@ -4,7 +4,7 @@
 -- at は要求の時刻（送り手の時計）。received_at と同じ形（UTC・ミリ秒まで・24 字）で残すので、字の順が時刻の順になる。
 -- 受けた時刻より 5 分を越えて後の物は、API が断る。
 -- model は送られた model の名の字（models の表は引かない）。agent は subagent の種類の名で、本会話は NULL。
--- gap_ms は前の要求からの間（ミリ秒）。context_tokens は要求の文脈の token の数。cache_* は要求の答えの usage の数。
+-- gap_ms は前の要求からの間（ミリ秒）。context_tokens は文脈の大きさ（同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和）。cache_* は要求の答えの usage の数。
 -- result は hit（取り置きを読めた）か miss（書き直した）。after_compaction は圧縮の直後の要求か（0・1）。
 -- write_cost_micro_usd は取り置きを書いた額（100 万分の 1 USD）。
 create table cache_gaps(

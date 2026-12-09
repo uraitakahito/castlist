@@ -430,13 +430,19 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             )),
             ..measure("gapMinutes", "number", both("間", "Gap"), Some("min"), json!("median"))
         },
-        measure(
-            "contextTokens",
-            "integer",
-            both("文脈の token", "Context tokens"),
-            Some("{token}"),
-            json!("max"),
-        ),
+        FrameField {
+            description: Some(both(
+                "同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和",
+                "Cache read plus cache write tokens (5-minute and 1-hour) of the previous request on the same model",
+            )),
+            ..measure(
+                "contextTokens",
+                "integer",
+                both("文脈の token", "Context tokens"),
+                Some("{token}"),
+                json!("max"),
+            )
+        },
         FrameField {
             description: Some(both(
                 "取り置きに書いた token（5 分と 1 時間の和）",

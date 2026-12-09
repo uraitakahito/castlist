@@ -346,7 +346,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `model` | `TEXT` | 不可 |  | model の名（送られた字のまま）。`CHECK`: 1 字以上 |
 | `agent` | `TEXT` | 可 |  | subagent の種類の名。本会話は NULL。`CHECK`: NULL か、1 字以上 |
 | `gap_ms` | `INTEGER` | 不可 |  | 前の要求からの間（ミリ秒）。`CHECK`: 0 以上 |
-| `context_tokens` | `INTEGER` | 不可 |  | 要求の文脈の token の数。`CHECK`: 0 以上 |
+| `context_tokens` | `INTEGER` | 不可 |  | 文脈の大きさ: 同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和。`CHECK`: 0 以上 |
 | `cache_read_tokens` | `INTEGER` | 不可 |  | 取り置きから読んだ token の数。`CHECK`: 0 以上 |
 | `cache_write_5m_tokens` | `INTEGER` | 不可 |  | 5 分の取り置きに書いた token の数。`CHECK`: 0 以上 |
 | `cache_write_1h_tokens` | `INTEGER` | 不可 |  | 1 時間の取り置きに書いた token の数。`CHECK`: 0 以上 |
