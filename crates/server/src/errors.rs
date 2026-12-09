@@ -4,8 +4,8 @@ use axum::response::{IntoResponse, Response};
 use castlist_sdk::error::{
     Conflict, GetActorError, GetActorSettingAtError, GetGraphError, GetLineageError,
     GetTimelineError, InternalError, ListActorSettingsError, ListActorsError, ListEventsError,
-    ListSettingsError, ListUsageError, PutEventError, PutLinkError, PutSettingError, PutUsageError,
-    ResolveActorsError, Unavailable, ValidationException,
+    ListSettingsError, ListUsageError, ListWorkError, PutEventError, PutLinkError, PutSettingError,
+    PutUsageError, PutWorkError, ResolveActorsError, Unavailable, ValidationException,
 };
 
 use crate::db::WriteError;
@@ -101,7 +101,8 @@ from_failure!(
     ListEventsError,
     GetGraphError,
     GetTimelineError,
-    ListUsageError
+    ListUsageError,
+    ListWorkError
 );
 
 /// 送り手の id で足す操作（Put…）の失敗: 中身の誤り（400）・同じ id で違う中身など（409）・混んでいる（503）・中の失敗（500）。
@@ -152,4 +153,10 @@ macro_rules! from_put_failure {
     )*};
 }
 
-from_put_failure!(PutEventError, PutLinkError, PutSettingError, PutUsageError);
+from_put_failure!(
+    PutEventError,
+    PutLinkError,
+    PutSettingError,
+    PutUsageError,
+    PutWorkError
+);

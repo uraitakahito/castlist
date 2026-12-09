@@ -40,8 +40,9 @@ token-other-actors = nextToken が読めない（アクターの検索の nextTo
 token-other-events = nextToken が読めない（出来事の検索の nextToken ではない）
 token-other-settings = nextToken が読めない（model と effort の検索の nextToken ではない）
 token-other-usage = nextToken が読めない（使用量の検索の nextToken ではない）
+token-other-work = nextToken が読めない（仕事の出来事の検索の nextToken ではない）
 
-## 出来事・線・model と effort・使用量を足す（src/event.rs・db.rs・usage.rs・list_usage.rs）
+## 出来事・線・model と effort・使用量・仕事の出来事を足す（src/event.rs・db.rs・usage.rs・list_usage.rs・work.rs・list_work.rs）
 
 event-detail-object = detail は JSON の物（{"{"}…{"}"}）
 ref-not-found = { $field } のアクター（{ $ref }）が、出し手 { $issuer } の鍵の付随する id に無い
@@ -49,6 +50,7 @@ conflict-event = 同じ id（{ $id }）の出来事が、違う中身で既に�
 conflict-link = 同じ id（{ $id }）の線が、違う中身で既にある
 conflict-setting = 同じ id（{ $id }）の model と effort が、違う中身で既にある
 conflict-usage = 同じ id（{ $id }）のトークンの使用量が、違う中身で既にある
+conflict-work = 同じ id（{ $id }）の仕事の出来事が、違う中身で既にある
 link-same-actor = from と to が同じアクター（{ $actor }）
 link-already-launched = { $actor } は、もう別の線で起こされている
 usage-span-too-long = from から to までは 31 日まで
@@ -58,6 +60,11 @@ usage-bucket-twice = buckets に、同じ bucket（{ $bucket }）が 2 つある
 usage-bucket-sum = buckets の { $name } の和（{ $sum }）が、行の { $name }（{ $row }）と合わない
 usage-cost-parts-partial = 額の内訳（inputCostMicroUsd・outputCostMicroUsd・cacheReadCostMicroUsd・cacheWrite5mCostMicroUsd・cacheWrite1hCostMicroUsd）は、5 つみな付けるか、みな付けない（無い物: { $missing }）
 usage-cost-parts-sum = 額の内訳の和（{ $sum }）が、行の costMicroUsd（{ $row }）と合わない
+work-span-too-long = from から to までは 31 日まで
+work-field-required = kind が { $kind } の行には、{ $field } が要る
+work-field-not-allowed = { $field } は、kind が { $allowed } の行にだけ付ける（この行の kind は { $kind }）
+work-target-kind-without-target = targetKind は、target と一緒にだけ付ける
+work-occurred-in-future = occurredAt（{ $occurredAt }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（起きた時刻は、送り手の時計の今までの時刻にする）
 
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
