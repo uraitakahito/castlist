@@ -33,8 +33,20 @@ pub fn ser_frame_field(
     if let Some(var_7) = &input.log {
         object.key("log").boolean(*var_7);
     }
-    if let Some(var_8) = &input.agg {
-        object.key("agg").document(var_8);
+    if let Some(var_8) = &input.floor {
+        object.key("floor").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::Float((*var_8).into()),
+        );
+    }
+    if let Some(var_9) = &input.entity {
+        object.key("entity").string(var_9.as_str());
+    }
+    if let Some(var_10) = &input.hidden {
+        object.key("hidden").boolean(*var_10);
+    }
+    if let Some(var_11) = &input.agg {
+        object.key("agg").document(var_11);
     }
     Ok(())
 }

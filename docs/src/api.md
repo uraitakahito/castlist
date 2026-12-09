@@ -539,11 +539,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   "fields": [
     { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "要求の時刻", "en": "Request time" } },
     { "name": "actor", "type": "string", "role": "dimension", "label": { "ja": "アクター", "en": "Actor" } },
+    { "name": "actorId", "type": "string", "role": "dimension", "entity": "actor", "hidden": true, "…": "…" },
     { "name": "label_tpm_role", "type": "string", "role": "dimension", "label": { "ja": "tpm.role", "en": "tpm.role" }, "…": "…" },
-    { "name": "gapMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "agg": "median", "…": "…" },
+    { "name": "gapMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "floor": 0.01, "agg": "median", "…": "…" },
     { "name": "missRatio", "type": "number", "role": "measure", "agg": { "ratio": ["misses", "requests"] }, "…": "…" }
   ],
-  "values": [["2026-11-24T10:00:00.000Z"], ["se.1"], ["software-engineer"], [65.0], [null]],
+  "values": [["2026-11-24T10:00:00.000Z"], ["se.1"], ["019a…"], ["software-engineer"], [65.0], [null]],
   "truncated": false,
   "hints": { "defaults": { "scatter": { "x": "gapMinutes", "y": "contextTokens", "color": "result" } } }
 }
@@ -555,11 +556,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   |---|---|---|
   | `time` | `datetime`・time | 要求の時刻（DB に残す字。UTC・ミリ秒まで） |
   | `actor` | `string`・dimension | アクターの名 |
+  | `actorId` | `string`・dimension | アクターの id。`entity` は `actor`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。アクターの名は出し手の違うアクターで重なりうるので、hexascope は id で表を結ぶ。画面の欄の選びには出ない）。束ねの鍵（`key`）は付けない（要求 1 つで 1 点） |
   | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。アクターに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | 要求の model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後の要求は、当たりも外れもこれ） |
-  | `gapMinutes` | `number`・measure | 前の要求からの間（分）。`unit` は `min`・`log`・`agg` は `median` |
+  | `gapMinutes` | `number`・measure | 前の要求からの間（分）。`unit` は `min`・`log`・`agg` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る） |
   | `contextTokens` | `integer`・measure | 文脈の token の数（`agg` は `max`） |
   | `writeTokens` | `integer`・measure | 取り置きに書いた token の数（5 分と 1 時間の和。`agg` は `sum`） |
   | `missCost` | `number`・measure | 外れの要求の、取り置きを書いた額（USD。`currency` は `USD`。当たりは 0。`agg` は `sum`） |
@@ -569,7 +571,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 - `hints.defaults.scatter` は、散布図の初めの割り当て（X に間・Y に文脈の大きさ・色に結果）。
 - 頁に分けない（`next` は無い。hexascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
-- `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 12 本で、どれも空の並び）。
+- `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）で試験が見る（[作る](development.md)）。
 
 ## 図と画面

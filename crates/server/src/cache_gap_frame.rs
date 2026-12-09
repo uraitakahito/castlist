@@ -26,7 +26,13 @@ const MAX_WINDOW: time::Duration = time::Duration::days(31);
 /// 答えの大きさの上限（3.5 MiB）。越える所で古い方の行を切る。
 pub const FRAME_MAX: usize = 3_670_016;
 
-/// 1 行の値の字の数の下限（時刻だけで 26 字。列 13 本と区切り）。読む行の数の上限を、これで決める（越えて読んでも、みな切る）。
+/// ラベルの列のほかの列の数（[`GapRow::cells`] の前と後）。
+const COLUMNS: usize = 13;
+
+/// `gapMinutes`（log の軸）の下の端（分。0.6 秒）。
+const GAP_FLOOR_MINUTES: f64 = 0.01;
+
+/// 1 行の値の字の数の下限（時刻だけで 26 字。列 14 本と区切り）。読む行の数の上限を、これで決める（越えて読んでも、みな切る）。
 const MIN_ROW_BYTES: usize = 60;
 
 /// 行の外（列の記述など）の大きさの見積もりに足す余り（見積もりと答えの字の違い。時刻の書き方など）。
@@ -61,8 +67,8 @@ struct GapRow {
 }
 
 impl GapRow {
-    /// ラベルの列より前の値（時刻・アクター）と、後の値（model から後）。
-    fn cells(&self) -> ([Value; 2], [Value; 10]) {
+    /// ラベルの列より前の値（時刻・アクターの名と id）と、後の値（model から後）。
+    fn cells(&self) -> ([Value; 3], [Value; 10]) {
         let miss = self.result == "miss";
         let result = if self.after_compaction {
             "after-compaction"
@@ -75,14 +81,17 @@ impl GapRow {
             0.0
         };
         (
-            [json!(self.at), json!(self.actor_name)],
+            [json!(self.at), json!(self.actor_name), json!(self.actor_id)],
             [
                 json!(self.model),
                 json!(self.agent.as_deref().unwrap_or("main")),
                 json!(result),
                 json!(self.gap_ms as f64 / 60_000.0),
                 json!(self.context_tokens),
-                json!(self.cache_write_5m_tokens + self.cache_write_1h_tokens),
+                json!(
+                    self.cache_write_5m_tokens
+                        .saturating_add(self.cache_write_1h_tokens)
+                ),
                 json!(miss_cost),
                 json!(1),
                 json!(i64::from(miss)),
@@ -206,7 +215,7 @@ fn fit(
     keys: &[String],
     head: usize,
 ) -> usize {
-    let columns = 12 + keys.len();
+    let columns = COLUMNS + keys.len();
     let mut total = head;
     for (n, row) in rows.iter().enumerate() {
         let (front, back) = row.cells();
@@ -257,6 +266,9 @@ fn field_json(f: &FrameField) -> Value {
         "unit": f.unit,
         "currency": f.currency,
         "log": f.log,
+        "floor": f.floor,
+        "entity": f.entity,
+        "hidden": f.hidden,
         // agg の字は短い（ratio でも 40 字ほど）。上の余りで足りる。
         "agg": "median",
     })
@@ -287,7 +299,7 @@ fn columns(
     keys: &[String],
 ) -> Vec<Vec<Option<aws_smithy_types::Document>>> {
     let mut columns: Vec<Vec<Option<aws_smithy_types::Document>>> =
-        vec![Vec::with_capacity(rows.len()); 12 + keys.len()];
+        vec![Vec::with_capacity(rows.len()); COLUMNS + keys.len()];
     for row in rows {
         let (front, back) = row.cells();
         let cells = front
@@ -319,6 +331,9 @@ fn field(name: impl Into<String>, kind: &str, role: &str, label: FrameText) -> F
         unit: None,
         currency: None,
         log: None,
+        floor: None,
+        entity: None,
+        hidden: None,
         agg: None,
     }
 }
@@ -368,6 +383,18 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             both("要求の時刻", "Request time"),
         ),
         field("actor", "string", "dimension", both("アクター", "Actor")),
+        // hexascope の組み込みの castlist の表と同じ名と印（アクターの名は出し手の違うアクターで重なりうるので、id で結ぶ）。
+        // 束ねの鍵（key）は付けない: この frame は要求 1 つで 1 点にする。
+        FrameField {
+            entity: Some("actor".to_owned()),
+            hidden: Some(true),
+            ..field(
+                "actorId",
+                "string",
+                "dimension",
+                both("アクターの id", "Actor id"),
+            )
+        },
     ];
     for (key, name) in keys.iter().zip(label_names(keys)) {
         fields.push(FrameField {
@@ -396,7 +423,11 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         },
         FrameField {
             log: Some(true),
-            description: Some(both("前の要求からの間", "Time since the previous request")),
+            floor: Some(GAP_FLOOR_MINUTES),
+            description: Some(both(
+                "前の要求からの間（log の軸の下の端は 0.01 分）",
+                "Time since the previous request (log axis floor: 0.01 min)",
+            )),
             ..measure("gapMinutes", "number", both("間", "Gap"), Some("min"), json!("median"))
         },
         measure(

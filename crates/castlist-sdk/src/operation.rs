@@ -5661,6 +5661,9 @@ mod get_cache_gap_frame_test {
                 description: ::std::option::Option::None,
                 currency: ::std::option::Option::None,
                 log: ::std::option::Option::None,
+                floor: ::std::option::Option::None,
+                entity: ::std::option::Option::None,
+                hidden: ::std::option::Option::None,
             }],
             values: vec![vec![::std::option::Option::Some({
                 let json_bytes = br#"1"#;

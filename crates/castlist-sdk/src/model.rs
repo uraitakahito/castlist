@@ -3784,6 +3784,12 @@ pub struct FrameField {
     pub currency: ::std::option::Option<::std::string::String>,
     /// 既定で log の軸にするか。
     pub log: ::std::option::Option<bool>,
+    /// log の軸の下の端（正の数）。無ければ 1。
+    pub floor: ::std::option::Option<f64>,
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    pub entity: ::std::option::Option<::std::string::String>,
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    pub hidden: ::std::option::Option<bool>,
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
     pub agg: ::std::option::Option<::aws_smithy_types::Document>,
 }
@@ -3822,6 +3828,18 @@ impl FrameField {
     /// 既定で log の軸にするか。
     pub fn log(&self) -> ::std::option::Option<bool> {
         self.log
+    }
+    /// log の軸の下の端（正の数）。無ければ 1。
+    pub fn floor(&self) -> ::std::option::Option<f64> {
+        self.floor
+    }
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    pub fn entity(&self) -> ::std::option::Option<&str> {
+        self.entity.as_deref()
+    }
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    pub fn hidden(&self) -> ::std::option::Option<bool> {
+        self.hidden
     }
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
     pub fn agg(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
@@ -8295,6 +8313,9 @@ pub mod frame_field {
         pub(crate) unit: ::std::option::Option<::std::string::String>,
         pub(crate) currency: ::std::option::Option<::std::string::String>,
         pub(crate) log: ::std::option::Option<bool>,
+        pub(crate) floor: ::std::option::Option<f64>,
+        pub(crate) entity: ::std::option::Option<::std::string::String>,
+        pub(crate) hidden: ::std::option::Option<bool>,
         pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
     }
     impl Builder {
@@ -8341,6 +8362,21 @@ pub mod frame_field {
             self.log = input;
             self
         }
+        /// log の軸の下の端（正の数）。無ければ 1。
+        pub fn floor(mut self, input: ::std::option::Option<f64>) -> Self {
+            self.floor = input;
+            self
+        }
+        /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+        pub fn entity(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.entity = input;
+            self
+        }
+        /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+        pub fn hidden(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.hidden = input;
+            self
+        }
         /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
         pub fn agg(mut self, input: ::std::option::Option<::aws_smithy_types::Document>) -> Self {
             self.agg = input;
@@ -8365,6 +8401,9 @@ pub mod frame_field {
                 unit: self.unit,
                 currency: self.currency,
                 log: self.log,
+                floor: self.floor,
+                entity: self.entity,
+                hidden: self.hidden,
                 agg: self.agg,
             })
         }

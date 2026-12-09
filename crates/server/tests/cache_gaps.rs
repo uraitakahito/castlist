@@ -381,7 +381,8 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
 // --- GetCacheGapFrame ---
 
 /// 見本: ラベルの違う 2 人の行（本会話の外れ・subagent の当たり・圧縮の後）と、窓の外の 1 行。
-async fn sample() -> (App, String, String) {
+/// 窓の 3 行と窓の外の 1 行。アクター a・b の名と id を返す。
+async fn sample() -> (App, [String; 2], [String; 2]) {
     let app = App::start().await;
     let mut a = ai("se", "s-1");
     a["labels"] =
@@ -418,16 +419,13 @@ async fn sample() -> (App, String, String) {
     )
     .await;
     created(&app, "g-out", &gap(SE1, "2026-11-25T00:00:00Z")).await;
-    (
-        app,
-        a["actor"]["name"].as_str().unwrap().to_owned(),
-        b["actor"]["name"].as_str().unwrap().to_owned(),
-    )
+    let name = |r: &Value| r["actor"]["name"].as_str().unwrap().to_owned();
+    (app, [name(&a), name(&b)], [id(&a), id(&b)])
 }
 
 #[tokio::test]
 async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
-    let (app, a, b) = sample().await;
+    let (app, [a, b], [a_id, b_id]) = sample().await;
     let (_, frame) = read_frame(&app, DAY).await;
     assert_eq!(conforms(&frame), 3, "{frame}");
     assert_eq!(frame["protocol"], "hexascope/1");
@@ -452,7 +450,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "gapMinutes", "y": "contextTokens", "color": "result" })
     );
-    // 列の並び: 時刻・アクター・ラベルの鍵ごと（窓に出たアクターの鍵の和。鍵の順）・model・agent・結果・数の列。
+    // 列の並び: 時刻・アクター（名と id）・ラベルの鍵ごと（窓に出たアクターの鍵の和。鍵の順）・model・agent・結果・数の列。
     let names: Vec<&str> = frame["fields"]
         .as_array()
         .unwrap()
@@ -464,6 +462,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         [
             "time",
             "actor",
+            "actorId",
             "label_project",
             "label_tpm_compact_window",
             "label_tpm_key",
@@ -486,6 +485,27 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "label_tpm_role")["role"], "dimension");
     assert_eq!(field(&frame, "gapMinutes")["log"], true);
     assert_eq!(field(&frame, "gapMinutes")["unit"], "min");
+    // log の軸の下の端は 0.01 分（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
+    assert_eq!(field(&frame, "gapMinutes")["floor"], 0.01);
+    // アクターの id の列は、hexascope の組み込みの castlist の表と同じ名と印（隠した、actor の鍵の列）。束ねの鍵にはしない。
+    let actor_id = field(&frame, "actorId");
+    assert_eq!(actor_id["type"], "string");
+    assert_eq!(actor_id["role"], "dimension");
+    assert_eq!(actor_id["entity"], "actor");
+    assert_eq!(actor_id["hidden"], true);
+    assert!(actor_id.get("key").is_none(), "{actor_id}");
+    // ほかの列には、floor・entity・hidden を書かない。
+    for f in frame["fields"].as_array().unwrap() {
+        if f["name"] != "actorId" {
+            assert!(
+                f.get("entity").is_none() && f.get("hidden").is_none(),
+                "{f}"
+            );
+        }
+        if f["name"] != "gapMinutes" {
+            assert!(f.get("floor").is_none(), "{f}");
+        }
+    }
     assert_eq!(field(&frame, "missCost")["currency"], "USD");
     assert!(field(&frame, "missCost").get("unit").is_none());
     let ratio = field(&frame, "missRatio");
@@ -507,6 +527,10 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         ]
     );
     assert_eq!(column(&frame, "actor"), &vec![json!(a), json!(b), json!(a)]);
+    assert_eq!(
+        column(&frame, "actorId"),
+        &vec![json!(a_id), json!(b_id), json!(a_id)]
+    );
     assert_eq!(
         column(&frame, "label_tpm_role"),
         &vec![

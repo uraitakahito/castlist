@@ -3329,6 +3329,15 @@ structure FrameField {
     /// 既定で log の軸にするか。
     log: Boolean
 
+    /// log の軸の下の端（正の数）。無ければ 1。
+    floor: Double
+
+    /// `dimension` の列の値が何の鍵か（例 `actor`）。hexascope が同じ印の列どうしで表を結ぶ。
+    entity: String
+
+    /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
+    hidden: Boolean
+
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": [分子, 分母]}`）。
     agg: Document
 }
