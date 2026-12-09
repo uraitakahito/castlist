@@ -30,7 +30,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `clock_skew` | `sent_at` と `received_at` が 5 分より離れていれば 1。受けはする |
 
 - 「最新」は `seq`（大きい方）だけで決める。送り手の時計がずれていても、`sent_at` では決めない。
-- 時刻の窓で探すのは `received_at`。
+- 時刻の窓で探すのは `received_at`。ただし使用量（`usage`）は区間の終わりの `to_at`、仕事の出来事（`work`）は起きた時刻の `occurred_at` で探す。
 
 ## 表
 
