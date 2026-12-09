@@ -57,8 +57,8 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 - 入力・cache 読み・cache 書き・出力の項の小さな図は、`docs/src/figures/call-mini.svg` の 1 つを include し、`glossary.md` の `<style>` で項の分を青くする。1 回の内訳の図（`fig-call`）の分を足す・分ける・替える時は、小さな図と `<style>` も一緒に直す（`ci/check-glossary-figures.sh` が、分の鍵と名・青くする selector・置いた項が合うかを見る）。
 - 引く語と版は `docs/glossary.json`。版を上げる時は、`version` を替えて glossary の clone の `bin/pull` をこの repo の root で打ち、`.github/workflows/glossary.yml` の `uses:` の commit の SHA も、その版の tag の commit に替える。
 - CI の `glossary`（`.github/workflows/glossary.yml`）が、断片が版の物のままか・一覧の語がみな在るかを見る。新しい版があれば警告を出す（落とさない）。
-- 新しい項を引く時は、`docs/glossary.json` の `terms` に足すだけでなく、`glossary.md` にも include する（OpenMetadata の説明の中の項へのリンクは、glossary の書き出しが本の中の `#<name>` に書き戻すので、本に無い項を指すと届かない）。
-- `glossary.md` の名（本の頁の名）や図の印（`fig-call`・`fig-request`）を替える時は、glossary の repo の `glossaries.txt` の本の頁の URL と、OpenMetadata の説明の中の本への URL も直す。
+- 新しい項を引く時は、`docs/glossary.json` の `terms` に足すだけでなく、`glossary.md` にも `\{{#include glossary/castlist.<name>.md}}` で include する（OpenMetadata の説明の中の項へのリンクは、glossary の書き出しが本の中の `#<name>` に書き戻すので、本に無い項を指すと届かない）。
+- OpenMetadata の説明が URL で指す本の物（`glossary.md` の名（本の頁の名）・その中の印 `fig-call`・`fig-request`・`prompt`・`api.md` の `PutUsage` の節の見出し）を替える時は、glossary の repo の `glossaries.txt` の本の頁の URL と、OpenMetadata の説明の中の本への URL も直す（OpenMetadata の castlist の説明で `uraitakahito.github.io/castlist/` を探す）。替えても CI は落ちず、OpenMetadata の頁のリンクが黙って届かなくなる。
 
 ## 外に出す文
 
