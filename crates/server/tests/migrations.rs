@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 5] = [
+const RELEASED: [(&str, &str); 7] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -33,9 +33,17 @@ const RELEASED: [(&str, &str); 5] = [
         "0005_work.sql",
         "e26dcad61476d775790c64c5db61325629cfbe939e980289fb7527584ff57cdd",
     ),
+    (
+        "0006_cache_gaps.sql",
+        "d6a62f7405ed4897c0ddfa1ab0cbab58831a35ce613378103eaf97e451da1425",
+    ),
+    (
+        "0007_tool_events.sql",
+        "1575e00403fa68ce20ff18b5fc21135d43ebad37402d37e15d45fa2dd422d25b",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 2] = ["0006_cache_gaps.sql", "0007_tool_events.sql"];
+const UNRELEASED: [&str; 0] = [];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
