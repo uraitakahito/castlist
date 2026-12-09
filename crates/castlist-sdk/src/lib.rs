@@ -187,10 +187,12 @@
 //!        .list_events(list_events)
 //!        .list_settings(list_settings)
 //!        .list_usage(list_usage)
+//!        .list_work(list_work)
 //!        .put_event(put_event)
 //!        .put_link(put_link)
 //!        .put_setting(put_setting)
 //!        .put_usage(put_usage)
+//!        .put_work(put_work)
 //!        .register_actor(register_actor)
 //!        .resolve_actors(resolve_actors)
 //!        .build()
@@ -254,6 +256,10 @@
 //!     todo!()
 //! }
 //!
+//! async fn list_work(input: input::ListWorkInput) -> Result<output::ListWorkOutput, error::ListWorkError> {
+//!     todo!()
+//! }
+//!
 //! async fn put_event(input: input::PutEventInput) -> Result<output::PutEventOutput, error::PutEventError> {
 //!     todo!()
 //! }
@@ -267,6 +273,10 @@
 //! }
 //!
 //! async fn put_usage(input: input::PutUsageInput) -> Result<output::PutUsageOutput, error::PutUsageError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_work(input: input::PutWorkInput) -> Result<output::PutWorkOutput, error::PutWorkError> {
 //!     todo!()
 //! }
 //!

@@ -3,7 +3,7 @@
 use aws_smithy_types::{Document, Number};
 use castlist_sdk::model::{
     ActorRow, ActorState, Event, EventRow, GraphNode, Link, Setting, SettingRow, TimelineEvent,
-    Usage, UsageActor, UsageBucket,
+    Usage, UsageActor, UsageBucket, Work, WorkActor,
 };
 
 use crate::datetime;
@@ -112,8 +112,51 @@ fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
 }
 
 /// トークンの使用量の行に出てきたアクターを、答えの形にする。
-pub fn usage_actor(a: search::UsageActor) -> UsageActor {
+pub fn usage_actor(a: search::PageActor) -> UsageActor {
     UsageActor {
+        id: a.id,
+        name: a.name,
+        labels: a.labels.into_iter().collect(),
+    }
+}
+
+/// 仕事の出来事の行を、答えの形にする（PutWork の答えと、ListWork の行で同じ形）。
+pub fn work(w: db::Work) -> Result<Work, String> {
+    let tags = w
+        .tags
+        .as_deref()
+        .map(|t| {
+            serde_json::from_str::<Vec<String>>(t)
+                .map_err(|_| format!("unreadable tags of work {}: {t}", w.id))
+        })
+        .transpose()?;
+    let round = w
+        .round
+        .map(|r| i32::try_from(r).map_err(|_| format!("unreadable round of work {}: {r}", w.id)))
+        .transpose()?;
+    Ok(Work {
+        occurred_at: datetime(&w.occurred_at)?,
+        sent_at: datetime(&w.sent_at)?,
+        received_at: datetime(&w.received_at)?,
+        id: w.id,
+        actor_id: w.actor_id,
+        issuer: w.issuer,
+        kind: w.kind,
+        key: w.key,
+        verdict: w.verdict,
+        round,
+        light: w.light,
+        target: w.target,
+        target_kind: w.target_kind,
+        incident_type: w.incident_type,
+        tags,
+        clock_skew: w.clock_skew,
+    })
+}
+
+/// 仕事の出来事の行に出てきたアクターを、答えの形にする。
+pub fn work_actor(a: search::PageActor) -> WorkActor {
+    WorkActor {
         id: a.id,
         name: a.name,
         labels: a.labels.into_iter().collect(),

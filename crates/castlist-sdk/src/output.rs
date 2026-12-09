@@ -372,7 +372,7 @@ impl ResolveActorsOutput {
 /// 出来事の欄（GetActor の出来事と、PutEvent の答えで同じ形）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -390,7 +390,7 @@ pub struct PutEventOutput {
     pub status: i32,
 }
 impl PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -470,7 +470,7 @@ impl ListEventsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -488,7 +488,7 @@ pub struct PutLinkOutput {
     pub status: i32,
 }
 impl PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -954,6 +954,167 @@ impl ListUsageOutput {
     /// Creates a new builder-style object to manufacture [`ListUsageOutput`](crate::output::ListUsageOutput).
     pub fn builder() -> crate::output::list_usage_output::Builder {
         crate::output::list_usage_output::Builder::default()
+    }
+}
+
+/// 仕事の出来事の欄（PutWork の答えと、ListWork の行で同じ形）。付けなかった欄は無い。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutWorkOutput {
+    /// 送り手の id。
+    pub id: ::std::string::String,
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub actor_id: ::std::string::String,
+    /// 出し手。
+    pub issuer: ::std::string::String,
+    /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+    pub kind: ::std::string::String,
+    /// 出来事の起きた時刻（ミリ秒まで）。
+    pub occurred_at: ::aws_smithy_types::DateTime,
+    /// 課題の Key。
+    pub key: ::std::string::String,
+    /// レビューの答え（`review` の行だけ）。
+    pub verdict: ::std::option::Option<::std::string::String>,
+    /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+    pub round: ::std::option::Option<i32>,
+    /// 軽いレビューか（`review` の行で、送られた時だけ）。
+    pub light: ::std::option::Option<bool>,
+    /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+    pub target: ::std::option::Option<::std::string::String>,
+    /// `target` の種類（送られた時だけ）。
+    pub target_kind: ::std::option::Option<::std::string::String>,
+    /// 件の種類（`incident` の行だけ）。
+    pub incident_type: ::std::option::Option<::std::string::String>,
+    /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+    pub tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// 時刻（RFC 3339）。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub received_at: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub clock_skew: bool,
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub status: i32,
+}
+impl PutWorkOutput {
+    /// 送り手の id。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn actor_id(&self) -> &str {
+        use std::ops::Deref;
+        self.actor_id.deref()
+    }
+    /// 出し手。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 出来事の起きた時刻（ミリ秒まで）。
+    pub fn occurred_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.occurred_at
+    }
+    /// 課題の Key。
+    pub fn key(&self) -> &str {
+        use std::ops::Deref;
+        self.key.deref()
+    }
+    /// レビューの答え（`review` の行だけ）。
+    pub fn verdict(&self) -> ::std::option::Option<&str> {
+        self.verdict.as_deref()
+    }
+    /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+    pub fn round(&self) -> ::std::option::Option<i32> {
+        self.round
+    }
+    /// 軽いレビューか（`review` の行で、送られた時だけ）。
+    pub fn light(&self) -> ::std::option::Option<bool> {
+        self.light
+    }
+    /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+    pub fn target(&self) -> ::std::option::Option<&str> {
+        self.target.as_deref()
+    }
+    /// `target` の種類（送られた時だけ）。
+    pub fn target_kind(&self) -> ::std::option::Option<&str> {
+        self.target_kind.as_deref()
+    }
+    /// 件の種類（`incident` の行だけ）。
+    pub fn incident_type(&self) -> ::std::option::Option<&str> {
+        self.incident_type.as_deref()
+    }
+    /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+    pub fn tags(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.tags.as_deref()
+    }
+    /// 時刻（RFC 3339）。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub fn status(&self) -> i32 {
+        self.status
+    }
+}
+impl PutWorkOutput {
+    /// Creates a new builder-style object to manufacture [`PutWorkOutput`](crate::output::PutWorkOutput).
+    pub fn builder() -> crate::output::put_work_output::Builder {
+        crate::output::put_work_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct ListWorkOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// 受けた順。
+    pub work: ::std::vec::Vec<crate::model::Work>,
+    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    pub actors: ::std::vec::Vec<crate::model::WorkActor>,
+    /// 次の頁の印。終わりなら無い。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListWorkOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// 受けた順。
+    pub fn work(&self) -> &[crate::model::Work] {
+        use std::ops::Deref;
+        self.work.deref()
+    }
+    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    pub fn actors(&self) -> &[crate::model::WorkActor] {
+        use std::ops::Deref;
+        self.actors.deref()
+    }
+    /// 次の頁の印。終わりなら無い。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListWorkOutput {
+    /// Creates a new builder-style object to manufacture [`ListWorkOutput`](crate::output::ListWorkOutput).
+    pub fn builder() -> crate::output::list_work_output::Builder {
+        crate::output::list_work_output::Builder::default()
     }
 }
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
@@ -1765,7 +1926,7 @@ pub mod put_event_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -1966,7 +2127,7 @@ pub mod put_link_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2827,6 +2988,297 @@ pub mod list_usage_output {
             Ok(crate::output::ListUsageOutput {
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 usage: self.usage.ok_or(ConstraintViolation::MissingUsage)?,
+                actors: self.actors.ok_or(ConstraintViolation::MissingActors)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`PutWorkOutput`](crate::output::PutWorkOutput).
+pub mod put_work_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `PutWorkOutput`.
+        MissingId,
+        /// `actor_id` was not provided but it is required when building `PutWorkOutput`.
+        MissingActorId,
+        /// `issuer` was not provided but it is required when building `PutWorkOutput`.
+        MissingIssuer,
+        /// `kind` was not provided but it is required when building `PutWorkOutput`.
+        MissingKind,
+        /// `occurred_at` was not provided but it is required when building `PutWorkOutput`.
+        MissingOccurredAt,
+        /// `key` was not provided but it is required when building `PutWorkOutput`.
+        MissingKey,
+        /// `sent_at` was not provided but it is required when building `PutWorkOutput`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `PutWorkOutput`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `PutWorkOutput`.
+        MissingClockSkew,
+        /// `status` was not provided but it is required when building `PutWorkOutput`.
+        MissingStatus,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingActorId => write!(f, "`actor_id` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingOccurredAt => write!(f, "`occurred_at` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingKey => write!(f, "`key` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutWorkOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutWorkOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWorkOutput`](crate::output::PutWorkOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) actor_id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) occurred_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) key: ::std::option::Option<::std::string::String>,
+        pub(crate) verdict: ::std::option::Option<::std::string::String>,
+        pub(crate) round: ::std::option::Option<i32>,
+        pub(crate) light: ::std::option::Option<bool>,
+        pub(crate) target: ::std::option::Option<::std::string::String>,
+        pub(crate) target_kind: ::std::option::Option<::std::string::String>,
+        pub(crate) incident_type: ::std::option::Option<::std::string::String>,
+        pub(crate) tags: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) status: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        /// 送り手の id。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn actor_id(mut self, input: ::std::string::String) -> Self {
+            self.actor_id = Some(input);
+            self
+        }
+        /// 出し手。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 出来事の起きた時刻（ミリ秒まで）。
+        pub fn occurred_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.occurred_at = Some(input);
+            self
+        }
+        /// 課題の Key。
+        pub fn key(mut self, input: ::std::string::String) -> Self {
+            self.key = Some(input);
+            self
+        }
+        /// レビューの答え（`review` の行だけ）。
+        pub fn verdict(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.verdict = input;
+            self
+        }
+        /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+        pub fn round(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.round = input;
+            self
+        }
+        /// 軽いレビューか（`review` の行で、送られた時だけ）。
+        pub fn light(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.light = input;
+            self
+        }
+        /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+        pub fn target(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target = input;
+            self
+        }
+        /// `target` の種類（送られた時だけ）。
+        pub fn target_kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.target_kind = input;
+            self
+        }
+        /// 件の種類（`incident` の行だけ）。
+        pub fn incident_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.incident_type = input;
+            self
+        }
+        /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+        pub fn tags(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.tags = input;
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        pub fn status(mut self, input: i32) -> Self {
+            self.status = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWorkOutput`](crate::output::PutWorkOutput).
+        ///
+        /// The builder fails to construct a [`PutWorkOutput`](crate::output::PutWorkOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutWorkOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutWorkOutput, ConstraintViolation> {
+            Ok(crate::output::PutWorkOutput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                actor_id: self.actor_id.ok_or(ConstraintViolation::MissingActorId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                occurred_at: self
+                    .occurred_at
+                    .ok_or(ConstraintViolation::MissingOccurredAt)?,
+                key: self.key.ok_or(ConstraintViolation::MissingKey)?,
+                verdict: self.verdict,
+                round: self.round,
+                light: self.light,
+                target: self.target,
+                target_kind: self.target_kind,
+                incident_type: self.incident_type,
+                tags: self.tags,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+                status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+            })
+        }
+    }
+}
+/// See [`ListWorkOutput`](crate::output::ListWorkOutput).
+pub mod list_work_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `ListWorkOutput`.
+        MissingAsOf,
+        /// `work` was not provided but it is required when building `ListWorkOutput`.
+        MissingWork,
+        /// `actors` was not provided but it is required when building `ListWorkOutput`.
+        MissingActors,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(
+                    f,
+                    "`as_of` was not provided but it is required when building `ListWorkOutput`"
+                ),
+                ConstraintViolation::MissingWork => write!(
+                    f,
+                    "`work` was not provided but it is required when building `ListWorkOutput`"
+                ),
+                ConstraintViolation::MissingActors => write!(
+                    f,
+                    "`actors` was not provided but it is required when building `ListWorkOutput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListWorkOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListWorkOutput`](crate::output::ListWorkOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) work: ::std::option::Option<::std::vec::Vec<crate::model::Work>>,
+        pub(crate) actors: ::std::option::Option<::std::vec::Vec<crate::model::WorkActor>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// 受けた順。
+        pub fn work(mut self, input: ::std::vec::Vec<crate::model::Work>) -> Self {
+            self.work = Some(input);
+            self
+        }
+        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        pub fn actors(mut self, input: ::std::vec::Vec<crate::model::WorkActor>) -> Self {
+            self.actors = Some(input);
+            self
+        }
+        /// 次の頁の印。終わりなら無い。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListWorkOutput`](crate::output::ListWorkOutput).
+        ///
+        /// The builder fails to construct a [`ListWorkOutput`](crate::output::ListWorkOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListWorkOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListWorkOutput, ConstraintViolation> {
+            Ok(crate::output::ListWorkOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                work: self.work.ok_or(ConstraintViolation::MissingWork)?,
                 actors: self.actors.ok_or(ConstraintViolation::MissingActors)?,
                 next_token: self.next_token,
             })

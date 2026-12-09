@@ -15,6 +15,7 @@ pub enum Search {
     Events,
     Settings,
     Usage,
+    Work,
 }
 
 impl Search {
@@ -25,6 +26,7 @@ impl Search {
             Search::Events => text("token-other-events"),
             Search::Settings => text("token-other-settings"),
             Search::Usage => text("token-other-usage"),
+            Search::Work => text("token-other-work"),
         }
     }
 }

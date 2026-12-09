@@ -7,7 +7,7 @@ AI と人の「アクター」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v3.0.0 を出した（image は `ghcr.io/uraitakahito/castlist:v3.0.0`。トークンの使用量の欄の前の名 `turns`・`maxContext`（段の `turns` も）を外し、`apiRequestCount`・`peakTotalInputTokens` だけにした版。DB の移行 0004 で、列の名と段の JSON の鍵も新しい名にした（当てた後は 2.5.0 の image へ同じ volume で戻せない）。API を壊す版なので、読む側を先に新しい名へ移してから上げる）。**2.0.0 から、castlist は画面を持たない。**アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v3.1.0 を出した（image は `ghcr.io/uraitakahito/castlist:v3.1.0`。仕事の出来事（レビュー・終えた・merge・件）の操作 `PutWork`・`ListWork` と、表 `work` を足した版。DB の移行 0005 で表を足した（当てた後は 3.0.0 の image へ同じ volume で戻せない）。前からある操作と欄は変えていない）。**2.0.0 から、castlist は画面を持たない。**アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 

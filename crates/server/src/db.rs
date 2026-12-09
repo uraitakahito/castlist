@@ -125,6 +125,21 @@ pub(crate) use usage_sql;
 const USAGE: &str = usage_sql!(" where u.id = ?1");
 const USAGE_HASH: &str = "select body_hash from usage where id = ?1";
 
+/// 仕事の出来事の行（受けた順も）。`$tail` は where から後ろ。読む口（search.rs）でも同じ列を使う。
+macro_rules! work_sql {
+    ($tail:literal) => {
+        concat!(
+            "select w.seq, w.id, w.actor_id, w.issuer, w.kind, w.occurred_at, w.key, w.verdict, w.round, w.light,
+                    w.target, w.target_kind, w.incident_type, w.tags, w.sent_at, w.received_at, w.clock_skew
+             from work w",
+            $tail
+        )
+    };
+}
+pub(crate) use work_sql;
+const WORK: &str = work_sql!(" where w.id = ?1");
+const WORK_HASH: &str = "select body_hash from work where id = ?1";
+
 /// 引き当てと見る SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[
     ("resolve", RESOLVE),
@@ -147,6 +162,8 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("latest_setting", LATEST_SETTING),
     ("usage", USAGE),
     ("usage_hash", USAGE_HASH),
+    ("work", WORK),
+    ("work_hash", WORK_HASH),
 ];
 
 /// どの表の最新の received_at より前にならないよう、表ごとの最新（seq の大きい方）を見る。
@@ -157,7 +174,8 @@ const CLOCK: &str = "select max(t) from (
        union all select (select received_at from links order by seq desc limit 1)
        union all select (select received_at from events order by seq desc limit 1)
        union all select (select received_at from settings order by seq desc limit 1)
-       union all select (select received_at from usage order by seq desc limit 1))";
+       union all select (select received_at from usage order by seq desc limit 1)
+       union all select (select received_at from work order by seq desc limit 1))";
 
 pub struct Db {
     /// DB の file（バックアップの一時の file を、この隣に作る）。
@@ -285,6 +303,26 @@ pub struct NewUsage<'a> {
     pub sent_at: OffsetDateTime,
 }
 
+/// 仕事の出来事の中身（形は定義が、種類ごとの欄の決まりは handler が見てある）。
+pub struct NewWork<'a> {
+    pub issuer: &'a str,
+    pub by: &'a Ref,
+    pub kind: &'a str,
+    /// 起きた時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
+    pub occurred_at: &'a str,
+    pub key: &'a str,
+    /// 種類ごとの欄。送られなければ無い。
+    pub verdict: Option<&'a str>,
+    pub round: Option<i32>,
+    pub light: Option<bool>,
+    pub target: Option<&'a str>,
+    pub target_kind: Option<&'a str>,
+    pub incident_type: Option<&'a str>,
+    /// 送られた並び。
+    pub tags: Option<&'a [String]>,
+    pub sent_at: OffsetDateTime,
+}
+
 /// 送り手の id で足した結果。
 #[derive(Debug)]
 pub enum Put<T> {
@@ -381,6 +419,28 @@ pub struct Usage {
     pub cache_write_1h_cost_micro_usd: Option<i64>,
     pub peak_total_input_tokens: i64,
     pub buckets: String,
+    pub sent_at: String,
+    pub received_at: String,
+    pub clock_skew: bool,
+}
+
+/// 仕事の出来事の行。tags は JSON の配列の字。
+#[derive(Clone, Debug, FromRow)]
+pub struct Work {
+    pub seq: i64,
+    pub id: String,
+    pub actor_id: String,
+    pub issuer: String,
+    pub kind: String,
+    pub occurred_at: String,
+    pub key: String,
+    pub verdict: Option<String>,
+    pub round: Option<i64>,
+    pub light: Option<bool>,
+    pub target: Option<String>,
+    pub target_kind: Option<String>,
+    pub incident_type: Option<String>,
+    pub tags: Option<String>,
     pub sent_at: String,
     pub received_at: String,
     pub clock_skew: bool,
@@ -515,6 +575,11 @@ async fn received_at(tx: &mut Transaction<'_, Sqlite>) -> Result<String, sqlx::E
 /// 送り手の時刻が、受けた時刻から 5 分より離れているか。
 fn skewed(sent: OffsetDateTime, received: &str) -> bool {
     OffsetDateTime::parse(received, &Rfc3339).is_ok_and(|r| (r - sent).abs() > SKEW)
+}
+
+/// 起きた時刻（DB に残す字）が、受けた時刻から 5 分より後か（ちょうどなら後でない）。
+fn ahead(occurred: &str, received: &str) -> bool {
+    OffsetDateTime::parse(received, &Rfc3339).is_ok_and(|r| occurred > stamp(r + SKEW).as_str())
 }
 
 /// 送り手の時刻の字（RFC 3339・UTC。秒の下は要る桁だけ）。年が 4 桁に収まらなければ読めない時刻。
@@ -887,6 +952,7 @@ enum Stored {
     Link,
     Setting,
     Usage,
+    Work,
 }
 
 impl Stored {
@@ -898,6 +964,7 @@ impl Stored {
             Stored::Link => text_with("conflict-link", id),
             Stored::Setting => text_with("conflict-setting", id),
             Stored::Usage => text_with("conflict-usage", id),
+            Stored::Work => text_with("conflict-work", id),
         }
     }
 }
@@ -1192,6 +1259,75 @@ impl Db {
         tx.commit().await?;
         Ok(Put::Created(usage))
     }
+
+    /// 仕事の出来事を 1 行足す。同じ id の扱いは出来事と同じ。起きた時刻が、受けた時刻から 5 分より後なら中身の誤り
+    /// （同じ id かと、by を見た後）。
+    pub async fn put_work(&self, id: &str, new: &NewWork<'_>) -> Result<Put<Work>, WriteError> {
+        let sent_at = sent_text(new.sent_at)?;
+        let tags = new.tags.map(|t| body::canonical(&json!(t)));
+        let mut body = json!({
+            "issuer": new.issuer,
+            "by": new.by.to_string(),
+            "kind": new.kind,
+            "occurredAt": new.occurred_at,
+            "key": new.key,
+            "sentAt": sent_at,
+        });
+        // 種類ごとの欄は、送られた時だけ入れる（送られなければ欄ごと無い）。
+        for (name, value) in [
+            ("verdict", new.verdict.map(|v| json!(v))),
+            ("round", new.round.map(|v| json!(v))),
+            ("light", new.light.map(|v| json!(v))),
+            ("target", new.target.map(|v| json!(v))),
+            ("targetKind", new.target_kind.map(|v| json!(v))),
+            ("incidentType", new.incident_type.map(|v| json!(v))),
+            ("tags", new.tags.map(|v| json!(v))),
+        ] {
+            if let Some(value) = value {
+                body[name] = value;
+            }
+        }
+        let hash = body::hash(&body);
+        let mut tx = self.write.begin().await?;
+        if let Some(stored) = stored_hash(&mut tx, WORK_HASH, id).await? {
+            return same_or_conflict(tx, stored, &hash, WORK, id, Stored::Work).await;
+        }
+        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let received = received_at(&mut tx).await?;
+        if ahead(new.occurred_at, &received) {
+            return Err(WriteError::Invalid(text_with(
+                "work-occurred-in-future",
+                &[("occurredAt", &new.occurred_at), ("receivedAt", &received)],
+            )));
+        }
+        sqlx::query(
+            "insert into work(id, issuer, actor_id, kind, occurred_at, key, verdict, round, light, target, target_kind,
+                              incident_type, tags, sent_at, received_at, clock_skew, body_hash)
+             values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17)",
+        )
+        .bind(id)
+        .bind(new.issuer)
+        .bind(&actor.id)
+        .bind(new.kind)
+        .bind(new.occurred_at)
+        .bind(new.key)
+        .bind(new.verdict)
+        .bind(new.round)
+        .bind(new.light)
+        .bind(new.target)
+        .bind(new.target_kind)
+        .bind(new.incident_type)
+        .bind(&tags)
+        .bind(&sent_at)
+        .bind(&received)
+        .bind(skewed(new.sent_at, &received))
+        .bind(&hash)
+        .execute(&mut *tx)
+        .await?;
+        let work = sqlx::query_as(WORK).bind(id).fetch_one(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(Put::Created(work))
+    }
 }
 
 // --- 読む ---
@@ -1291,6 +1427,15 @@ mod tests {
             sent_text(t("2099-01-01T08:59:59.999+09:00")).unwrap(),
             "2098-12-31T23:59:59.999Z"
         );
+    }
+
+    #[test]
+    fn ahead_is_more_than_5_minutes_after_the_received_time() {
+        let received = "2099-01-01T00:05:00.000Z";
+        assert!(!ahead("2099-01-01T00:10:00.000Z", received));
+        assert!(!ahead("2000-01-01T00:00:00.000Z", received));
+        assert!(ahead("2099-01-01T00:10:00.001Z", received));
+        assert!(!ahead("2099-01-01T00:10:00.001Z", "not-a-time"));
     }
 
     #[test]
