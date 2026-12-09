@@ -777,7 +777,7 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     }
 }
 
-/// 見本: 3 つの席（a と b は software-engineer、c は auditor）が、同じ時に 2・1・1 行。受けた順は a・b・a・c。
+/// 見本: 3 つのアクター（a と b は software-engineer、c は auditor）が、同じ時に 2・1・1 行。受けた順は a・b・a・c。
 async fn seats() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app
