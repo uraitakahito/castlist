@@ -208,7 +208,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ## 監査の検索
 
-Auditor（台帳の件を監査する AI の席）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・cmux の workspace（付随する id `cmux.workspace.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
+Auditor（台帳の件を監査する AI の担当）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・cmux の workspace（付随する id `cmux.workspace.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
 
 ### 時刻の決まり
 
@@ -280,8 +280,8 @@ Auditor（台帳の件を監査する AI の席）が、件の記録に残って
 
 Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:00Z`〜`03:00:00Z`）:
 
-- t-23zs の席のアクター（/clear で引き継いだアクターも。引き継いだアクターも同じラベルで登録される）: `?label=tpm.key:t-23zs`
-- t-23zs の席のアクターで、11:00〜12:00 に稼働したアクター: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
+- t-23zs の担当のアクター（/clear で引き継いだアクターも。引き継いだアクターも同じラベルで登録される）: `?label=tpm.key:t-23zs`
+- t-23zs の担当のアクターで、11:00〜12:00 に稼働したアクター: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
 - t-23zs の software-engineer で、その時間に稼働したアクター: 上に `&label=tpm.role:software-engineer` を足す
 - workspace:3 を、11:30 に使っていたのは誰か: `?binding=cmux.workspace.ref:workspace:3&at=2026-11-22T02:30:00Z`
 - tpm.1 が起動したアクター: `?launchedBy=<tpm.1 の id>`
@@ -375,7 +375,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ```
 
 - 行（`EventRow`）は、出来事の欄（mixin の `EventFields`）に `actorName` を足した形。
-- model が読めなかった所（席をまたいで）: `?type=model_unreadable`、訳で絞るなら `&reason=timeout`
+- model が読めなかった所（アクターをまたいで）: `?type=model_unreadable`、訳で絞るなら `&reason=timeout`
 - 11:00〜12:00 の退場: `?type=cleared&type=exited&type=closed&from=…&to=…`
 - /clear で入った者の登場: `?type=entered&source=clear`
 - 前の答えの後に起きた物: `?from=<前の答えの asOf>`
@@ -405,7 +405,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - `actors` は、**その頁の行に出てきたアクターを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のアクターがまた付く。
 - **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
 - `from > to` の窓と、行の無い窓は、空の答え（`usage` も `actors` も空）。
-- 2026-11-24 の 1 日（UTC）の、castlist の席の行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
+- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のアクターの行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
 
 ## 図と画面
 

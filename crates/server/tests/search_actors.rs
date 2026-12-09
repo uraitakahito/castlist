@@ -170,7 +170,7 @@ async fn the_actors_active_in_a_window() {
         ["tpm.1", "auditor.1", "se.3"],
         "{answer}"
     );
-    // /model の時: 初めの 5 席が居た（se.3 はまだ）。
+    // /model の時: 初めの 5 アクターが居た（se.3 はまだ）。
     let answer = ok(&s.app, &window(&s.model_changed, &s.model_changed)).await;
     assert_eq!(
         names(&answer["actors"]),

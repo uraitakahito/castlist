@@ -10,7 +10,10 @@
 # 広がるため。出した移行の file（crates/server/migrations）は替えると試験（migrations.rs）が落ちるので見ない。
 # 用語集（glossary.md と断片の glossary/）では、API にリクエストを送る側を「Claude Code」と書く。roster の中の言葉の「席」は
 # 外の読み手に通じないので書かない（Product Manager の答え。t-mhus）。断片は OpenMetadata から引く物なので、当たれば正本を直す。
-# 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・用語集の席
+# 「席」は、用語集の外でも書かない。roster は「席」を、人・物は「担当」、Claude Code の session 1 つは「アクター」に言い替えた
+# （roster の t-mmen。この repo は t-m63k）。CHANGELOG.md は出した版の記録に残りうるので見ず、「札」と同じく model/model と crates の注釈も見る。
+# 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
+# 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）
 # 1 つでも当たれば、file と行を出して exit 1。
 # 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も）
 set -euo pipefail
@@ -51,8 +54,20 @@ if [ -n "${model-}" ]; then
   rest=$(printf '%s\n%s\n' "$rest" "$(find "$model" -type f | LC_ALL=C sort)" | grep -v '^$')
 fi
 # shellcheck disable=SC2086
+if [ -n "$rest" ] && grep -Hn '席' $rest >&2; then
+  echo "NG: 公開する字に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く（roster の t-mmen と同じ呼び名）" >&2
+  exit 1
+fi
+if [ -n "${code-}" ]; then
+  if find "$code" -type f -name '*.rs' -not -path "$code/server/migrations/*" -print0 \
+    | LC_ALL=C sort -z | xargs -0 grep -Hn '席' >&2; then
+    echo "NG: コードの注釈に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く" >&2
+    exit 1
+  fi
+fi
+# shellcheck disable=SC2086
 if [ -n "$rest" ] && grep -Hn '費え' $rest >&2; then
   echo "NG: 公開する字に、前の呼び方「費え」がある（上の行）。「トークンの使用量」と書く" >&2
   exit 1
 fi
-echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」、用語集の「席」は無い"
+echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」は無い"
