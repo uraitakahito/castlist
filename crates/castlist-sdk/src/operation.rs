@@ -5925,29 +5925,32 @@ mod get_tool_use_frame_test {
             to: ::aws_smithy_types::DateTime::from_fractional_secs(1795564800, 0_f64),
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             fields: vec![crate::model::FrameField {
-                name: "actorId".to_owned(),
+                name: "actor".to_owned(),
                 r#type: "string".to_owned(),
                 role: "dimension".to_owned(),
-                key: ::std::option::Option::Some(true),
-                entity: ::std::option::Option::Some("actor".to_owned()),
-                hidden: ::std::option::Option::Some(true),
-                label: ::std::option::Option::None,
+                label: ::std::option::Option::Some(crate::model::FrameText {
+                    ja: "アクター".to_owned(),
+                    en: "Actor".to_owned(),
+                }),
+                agg: ::std::option::Option::Some({
+                    let json_bytes = br#""latest""#;
+                    let mut tokens =
+                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                        .expect("well formed json")
+                }),
                 description: ::std::option::Option::None,
                 unit: ::std::option::Option::None,
                 currency: ::std::option::Option::None,
                 log: ::std::option::Option::None,
                 floor: ::std::option::Option::None,
                 bucket: ::std::option::Option::None,
-                agg: ::std::option::Option::Some({
-                    let json_bytes = br#"null"#;
-                    let mut tokens =
-                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                        .expect("well formed json")
-                }),
+                key: ::std::option::Option::None,
+                entity: ::std::option::Option::None,
+                hidden: ::std::option::Option::None,
             }],
             values: vec![vec![::std::option::Option::Some({
-                let json_bytes = br#""actor-1""#;
+                let json_bytes = br#""t-x7k2-swe.1""#;
                 let mut tokens =
                     ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
                 ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
@@ -5985,7 +5988,7 @@ mod get_tool_use_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"actorId\",\"type\":\"string\",\"role\":\"dimension\",\"key\":true,\"entity\":\"actor\",\"hidden\":true}],\"values\":[[\"actor-1\"]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"actor\",\"type\":\"string\",\"role\":\"dimension\",\"label\":{\"ja\":\"アクター\",\"en\":\"Actor\"},\"agg\":\"latest\"}],\"values\":[[\"t-x7k2-swe.1\"]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }

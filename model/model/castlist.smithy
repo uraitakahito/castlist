@@ -3323,7 +3323,7 @@ operation GetCacheGapFrame {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"actorId","type":"string","role":"dimension","key":true,"entity":"actor","hidden":true}],"values":[["actor-1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"actor","type":"string","role":"dimension","label":{"ja":"アクター","en":"Actor"},"agg":"latest"}],"values":[["t-x7k2-swe.1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "hexascope/1"
@@ -3336,15 +3336,14 @@ operation GetCacheGapFrame {
             asOf: 1795521600
             fields: [
                 {
-                    name: "actorId"
+                    name: "actor"
                     type: "string"
                     role: "dimension"
-                    key: true
-                    entity: "actor"
-                    hidden: true
+                    label: { ja: "アクター", en: "Actor" }
+                    agg: "latest"
                 }
             ]
-            values: [["actor-1"]]
+            values: [["t-x7k2-swe.1"]]
             truncated: false
             hints: { primary: "callsPerRequest" }
             notes: { unboundRows: 0 }
