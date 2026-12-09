@@ -33,6 +33,8 @@ async fn filled() -> (App, String) {
         .await;
     app.cache_gap_at("g-1", &id, "2026-11-24T10:00:00.000Z", &castlist::db::now())
         .await;
+    app.tool_event_at("s-1", 1, "2026-11-24T10:00:00.000Z", &castlist::db::now())
+        .await;
     (app, id)
 }
 
@@ -47,6 +49,7 @@ const TABLES: &[(&str, &str, &str)] = &[
     ("usage", "seq", "sent_at"),
     ("work", "seq", "sent_at"),
     ("cache_gaps", "seq", "sent_at"),
+    ("tool_events", "seq", "tool"),
     ("models", "id", "name"),
     ("efforts", "id", "name"),
 ];
@@ -73,6 +76,7 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
             "table links",
             "table models",
             "table settings",
+            "table tool_events",
             "table usage",
             "table work",
             "view actor_current_bindings",
@@ -305,8 +309,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .await
         .unwrap();
     // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
-    // 0006_cache_gaps.sql の 6 つ。
-    assert_eq!((actors, migrations), (1, 6));
+    // 0006_cache_gaps.sql・0007_tool_events.sql の 7 つ。
+    assert_eq!((actors, migrations), (1, 7));
     db.close().await;
     remove_db(&path);
 }
@@ -338,6 +342,7 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
         "cache_gap",
         "cache_gap_hash",
         "cache_gap_window",
+        "tool_use_window",
     ] {
         assert!(names.contains(&want), "{want} が LOOKUPS に無い: {names:?}");
     }

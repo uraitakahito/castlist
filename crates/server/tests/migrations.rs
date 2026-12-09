@@ -35,7 +35,7 @@ const RELEASED: [(&str, &str); 5] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0006_cache_gaps.sql"];
+const UNRELEASED: [&str; 2] = ["0006_cache_gaps.sql", "0007_tool_events.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -159,22 +159,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜6 を当てていない DB に、後の版 7 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜7 を当てていない DB に、後の版 8 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(7, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(8, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 7 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 8 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![7])
+        (vec!["_sqlx_migrations".to_owned()], vec![8])
     );
     common::remove_db(&path);
 }
@@ -311,7 +311,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
