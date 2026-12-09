@@ -1,4 +1,4 @@
-<!-- glossary: castlist.agent-type 版 0.3 sha256:2090fcc191ce（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.agent-type 版 0.6 sha256:2090fcc191ce（書き出した物。直すのは OpenMetadata で） -->
 ## agent type {#agent-type}
 
 Claude Code が subagent（Claude Code が自分の session の中で起こす子の agent。Agent tool や skill から起こす）の種類に付ける名。例: `Explore`・`general-purpose`・`fork`。Claude Code は hooks の入力の `agent_type` と、subagent の会話の記録の隣の `*.meta.json` の `agentType` にこの名を書く。英語の名のまま、日本語の文でも訳さずに agent type と書く（前の名は「手伝いの種類」）。

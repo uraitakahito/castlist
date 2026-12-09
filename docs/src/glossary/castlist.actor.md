@@ -1,4 +1,4 @@
-<!-- glossary: castlist.actor 版 0.6 sha256:3f9eef6c8aed（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.actor 版 0.9 sha256:3f9eef6c8aed（書き出した物。直すのは OpenMetadata で） -->
 ## アクター {#actor}
 
 castlist の台帳に載る、動き手の 1 つ。AI のアクターは Claude Code の session 1 つ（起動 1 回）で、`/clear` と fork で新しいアクターに替わり、resume（続きから開く）では同じアクターが続く。人（Product Manager）も 1 つのアクター。本当の id（UUID）と名（接頭辞と番号を `.` でつないだ形。例: `se.1`・`pm.1`）は castlist が出す。英語は actor。
