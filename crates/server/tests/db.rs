@@ -7,7 +7,7 @@ use serde_json::json;
 use sqlx::sqlite::SqliteConnectOptions;
 use sqlx::{ConnectOptions, Connection};
 
-/// どの表にも 1 行以上ある DB を作る（線と出来事とトークンの使用量は、直に置く）。
+/// どの表にも 1 行以上ある DB を作る（線と出来事とトークンの使用量と仕事の出来事は、直に置く）。
 async fn filled() -> (App, String) {
     let app = App::start().await;
     let mut body = ai("se", "s-1");
@@ -29,6 +29,8 @@ async fn filled() -> (App, String) {
     .await;
     app.usage_at("u-1", &id, "2026-11-24T10:00:00.000Z", &castlist::db::now())
         .await;
+    app.work_at("w-1", &id, "2026-11-24T10:00:00.000Z", &castlist::db::now())
+        .await;
     (app, id)
 }
 
@@ -41,6 +43,7 @@ const TABLES: &[(&str, &str, &str)] = &[
     ("events", "seq", "sent_at"),
     ("settings", "seq", "sent_at"),
     ("usage", "seq", "sent_at"),
+    ("work", "seq", "sent_at"),
     ("models", "id", "name"),
     ("efforts", "id", "name"),
 ];
@@ -67,13 +70,16 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
             "table models",
             "table settings",
             "table usage",
+            "table work",
             "view actor_current_bindings",
             "view actor_current_settings",
             "view actor_state",
         ]
     );
     // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。at の列はどこにも無い。
-    for table in ["actors", "bindings", "links", "events", "settings", "usage"] {
+    for table in [
+        "actors", "bindings", "links", "events", "settings", "usage", "work",
+    ] {
         let columns: Vec<String> = app
             .column(&format!("select name from pragma_table_info('{table}')"))
             .await;
@@ -216,6 +222,10 @@ async fn every_foreign_key_refuses_a_missing_parent() {
             "usage.model_id",
             "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, api_request_count, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash) values('fk-5', ?1, 999999, 's', 's', ?2, ?2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '[]', ?2, ?2, 0, 'x')",
         ),
+        (
+            "work.actor_id",
+            "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash) values('fk-6', 'tpm', 'missing', 'done', ?2, 't-1', ?2, ?2, 0, 'x')",
+        ),
     ];
     for (column, sql) in cases {
         let refused = sqlx::query(sql)
@@ -278,8 +288,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .fetch_one(db.read())
         .await
         .unwrap();
-    // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql の 4 つ。
-    assert_eq!((actors, migrations), (1, 4));
+    // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql の 5 つ。
+    assert_eq!((actors, migrations), (1, 5));
     db.close().await;
     remove_db(&path);
 }
@@ -306,6 +316,8 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
         "latest_setting",
         "usage",
         "usage_hash",
+        "work",
+        "work_hash",
     ] {
         assert!(names.contains(&want), "{want} が LOOKUPS に無い: {names:?}");
     }

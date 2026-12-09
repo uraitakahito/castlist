@@ -40,8 +40,9 @@ token-other-actors = Cannot read nextToken (it is not a nextToken of the actor s
 token-other-events = Cannot read nextToken (it is not a nextToken of the event search)
 token-other-settings = Cannot read nextToken (it is not a nextToken of the model and effort search)
 token-other-usage = Cannot read nextToken (it is not a nextToken of the usage search)
+token-other-work = Cannot read nextToken (it is not a nextToken of the work event search)
 
-## Putting events, links, model and effort, usage (src/event.rs, db.rs, usage.rs, list_usage.rs)
+## Putting events, links, model and effort, usage, work events (src/event.rs, db.rs, usage.rs, list_usage.rs, work.rs, list_work.rs)
 
 event-detail-object = detail must be a JSON object ({"{"}…{"}"})
 ref-not-found = The actor in { $field } ({ $ref }) is not among the key bindings of issuer { $issuer }
@@ -49,6 +50,7 @@ conflict-event = An event with the same id ({ $id }) already exists with differe
 conflict-link = A link with the same id ({ $id }) already exists with different content
 conflict-setting = A model and effort record with the same id ({ $id }) already exists with different content
 conflict-usage = A token usage record with the same id ({ $id }) already exists with different content
+conflict-work = A work event with the same id ({ $id }) already exists with different content
 link-same-actor = from and to are the same actor ({ $actor })
 link-already-launched = { $actor } has already been launched by another link
 usage-span-too-long = from and to must be at most 31 days apart
@@ -58,6 +60,11 @@ usage-bucket-twice = buckets has the same bucket ({ $bucket }) twice
 usage-bucket-sum = The sum of { $name } in buckets ({ $sum }) does not match the row's { $name } ({ $row })
 usage-cost-parts-partial = The cost parts (inputCostMicroUsd, outputCostMicroUsd, cacheReadCostMicroUsd, cacheWrite5mCostMicroUsd, cacheWrite1hCostMicroUsd) must be sent all together or not at all (missing: { $missing })
 usage-cost-parts-sum = The sum of the cost parts ({ $sum }) does not match the row's costMicroUsd ({ $row })
+work-span-too-long = from and to must be at most 31 days apart
+work-field-required = A row of kind { $kind } needs { $field }
+work-field-not-allowed = { $field } is only for rows of kind { $allowed } (this row is of kind { $kind })
+work-target-kind-without-target = targetKind is only sent together with target
+work-occurred-in-future = occurredAt ({ $occurredAt }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time it happened by the sender's clock, not a future time
 
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 

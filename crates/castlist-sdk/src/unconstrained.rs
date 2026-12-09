@@ -232,3 +232,35 @@ pub(crate) mod usage_buckets_unconstrained {
         }
     }
 }
+pub(crate) mod work_tags_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct WorkTagsUnconstrained(pub(crate) std::vec::Vec<::std::string::String>);
+
+    impl From<WorkTagsUnconstrained> for crate::constrained::MaybeConstrained<crate::model::WorkTags> {
+        fn from(value: WorkTagsUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<WorkTagsUnconstrained> for crate::model::WorkTags {
+        type Error = crate::model::work_tags_internal::ConstraintViolation;
+        fn try_from(value: WorkTagsUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::Text>,
+                (usize, crate::model::text_internal::ConstraintViolation),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}

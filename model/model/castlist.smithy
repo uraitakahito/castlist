@@ -43,6 +43,8 @@ service Castlist {
         GetTimeline
         PutUsage
         ListUsage
+        PutWork
+        ListWork
     ]
 
     // 操作の前の守りの層（server の生成した骨の外）が返す誤り。どの操作の答えにもなり得る。
@@ -2522,7 +2524,437 @@ list UsageActors {
     member: UsageActor
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 仕事の出来事を 1 行足す（3.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
+/// 同じ id かは、`by` を引くより先に見る。
+/// - 1 行は、アクター 1 人の、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・
+///   `merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。
+/// - 種類ごとに付ける欄が決まっている。`verdict` は `review` に要り、ほかには付けない。`round`・`light` は `review` だけ、
+///   `target` は `review`・`merged` だけ、`targetKind` は `target` と一緒にだけ。`incidentType` は `incident` に要り、ほかには付けない。
+///   `tags` は `incident` だけ。外れれば 400。この決まりは、同じ id かを見るより先に見る。
+/// - `occurredAt` は出来事の起きた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて
+///   後なら 400（同じ id かを見た後に見る）。
+@idempotent
+@http(method: "PUT", uri: "/api/work/{workId}")
+@httpRequestTests([
+    {
+        id: "PutWorkRequest"
+        documentation: "id は道に、本文は camelCase。by は鍵の付随する id。review には verdict が要る"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/work/w-1"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","kind":"review","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","verdict":"concerns","round":2,"light":true,"target":"https://github.com/o/r/pull/1","targetKind":"pr","sentAt":"2026-11-24T10:05:01Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            workId: "w-1"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            kind: "review"
+            occurredAt: 1795514700
+            key: "t-ytmq"
+            verdict: "concerns"
+            round: 2
+            light: true
+            target: "https://github.com/o/r/pull/1"
+            targetKind: "pr"
+            sentAt: 1795514701
+        }
+    }
+    {
+        id: "PutWorkIncidentRequest"
+        documentation: "incident には incidentType が要り、tags を付けられる"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/work/w-2"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","kind":"incident","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","incidentType":"reliability","tags":["flaky","ci"],"sentAt":"2026-11-24T10:05:01Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            workId: "w-2"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            kind: "incident"
+            occurredAt: 1795514700
+            key: "t-ytmq"
+            incidentType: "reliability"
+            tags: ["flaky", "ci"]
+            sentAt: 1795514701
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "PutWorkCreated"
+        documentation: "新しく足せば 201 で、足した行を返す（付けなかった欄は無い）"
+        protocol: restJson1
+        code: 201
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"done","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "w-1"
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            issuer: "tpm"
+            kind: "done"
+            occurredAt: 1795514700
+            key: "t-ytmq"
+            sentAt: 1795514701
+            receivedAt: 1795514702
+            clockSkew: false
+            status: 201
+        }
+    }
+    {
+        id: "PutWorkSame"
+        documentation: "同じ id で同じ本文なら 200 で、前の行を返す"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"w-2","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"review","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","verdict":"approve","round":1,"light":false,"target":"https://example.com/p","targetKind":"page","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "w-2"
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            issuer: "tpm"
+            kind: "review"
+            occurredAt: 1795514700
+            key: "t-ytmq"
+            verdict: "approve"
+            round: 1
+            light: false
+            target: "https://example.com/p"
+            targetKind: "page"
+            sentAt: 1795514701
+            receivedAt: 1795514702
+            clockSkew: false
+            status: 200
+        }
+    }
+])
+operation PutWork {
+    input := {
+        /// 送り手の決める id。
+        @required
+        @httpLabel
+        workId: SenderId
+
+        /// 出し手。`by` は出し手の中で引く。
+        @required
+        issuer: Name
+
+        /// 仕事をしたアクター（鍵の付随する id）。
+        @required
+        by: ActorRef
+
+        /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
+        @required
+        kind: WorkKind
+
+        /// 出来事の起きた時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
+        @required
+        occurredAt: DateTime
+
+        /// 課題の Key（例 `t-ytmq`）。
+        @required
+        key: Text
+
+        /// レビューの答え。`kind` が `review` の時に要り、ほかでは付けない。
+        verdict: WorkVerdict
+
+        /// 何回目のレビューか（1 から）。`kind` が `review` の時だけ。
+        round: WorkRound
+
+        /// 軽いレビューか。`kind` が `review` の時だけ。
+        light: Boolean
+
+        /// 出来事の先の URL（レビューしたページ・PR など）。`kind` が `review`・`merged` の時だけ。
+        target: Text
+
+        /// `target` の種類（`page`・`pr`）。`target` と一緒にだけ。
+        targetKind: WorkTargetKind
+
+        /// 件の種類。`kind` が `incident` の時に要り、ほかでは付けない。
+        incidentType: WorkIncidentType
+
+        /// 件の印。`kind` が `incident` の時だけ。並びは送られたまま残す。
+        tags: WorkTags
+
+        /// 送り手の時刻。
+        @required
+        sentAt: DateTime
+    }
+
+    output := with [WorkFields] {
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        @required
+        @httpResponseCode
+        status: Integer
+    }
+
+    errors: [
+        ValidationException
+        Conflict
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
+/// - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from <= occurredAt < to`。始めは含み、終わりは含まない）。どちらも要る。
+///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
+/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。
+///   `kind` は、その種類の行。
+/// - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+@readonly
+@paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "work")
+@http(method: "GET", uri: "/api/work")
+@httpRequestTests([
+    {
+        id: "ListWorkRequest"
+        documentation: "引数の名は camelCase。label は重ねられる"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/work"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+            "label=project%3Acastlist"
+            "label=tpm.role%3Aauditor"
+            "actorId=019abcde-0000-7000-8000-000000000001"
+            "kind=review"
+            "maxResults=10"
+            "nextToken=abc"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+            label: ["project:castlist", "tpm.role:auditor"]
+            actorId: "019abcde-0000-7000-8000-000000000001"
+            kind: "review"
+            maxResults: 10
+            nextToken: "abc"
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "ListWorkResponse"
+        documentation: "行は PutWork の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T12:00:00Z","work":[{"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"incident","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","incidentType":"safety","tags":["guard"],"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+        bodyMediaType: "application/json"
+        params: {
+            asOf: 1795521600
+            work: [
+                {
+                    id: "w-1"
+                    actorId: "019abcde-0000-7000-8000-000000000001"
+                    issuer: "tpm"
+                    kind: "incident"
+                    occurredAt: 1795514700
+                    key: "t-ytmq"
+                    incidentType: "safety"
+                    tags: ["guard"]
+                    sentAt: 1795514701
+                    receivedAt: 1795514702
+                    clockSkew: false
+                }
+            ]
+            actors: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    labels: { project: "castlist" }
+                }
+            ]
+            nextToken: "abc"
+        }
+    }
+    {
+        id: "ListWorkResponseEmpty"
+        documentation: "行が無ければ、どちらの並びも空で、nextToken が無い"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T12:00:00Z","work":[],"actors":[]}"""
+        bodyMediaType: "application/json"
+        params: { asOf: 1795521600, work: [], actors: [] }
+    }
+])
+operation ListWork {
+    input := {
+        /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
+        @required
+        @httpQuery("from")
+        from: DateTime
+
+        /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
+        @required
+        @httpQuery("to")
+        to: DateTime
+
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        @httpQuery("label")
+        label: LabelFilters
+
+        /// そのアクターの行。
+        @httpQuery("actorId")
+        actorId: ActorId
+
+        /// その種類の行。
+        @httpQuery("kind")
+        kind: WorkKind
+
+        /// 1 頁の数（既定 100）。
+        @httpQuery("maxResults")
+        maxResults: MaxResults
+
+        /// 前の答えの `nextToken`。
+        @httpQuery("nextToken")
+        nextToken: NextToken
+    }
+
+    output := {
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 受けた順。
+        @required
+        work: WorkRows
+
+        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        @required
+        actors: WorkActors
+
+        /// 次の頁の印。終わりなら無い。
+        nextToken: NextToken
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
+@pattern("^(review|done|merged|incident)$")
+string WorkKind
+
+/// レビューの答え（4 種）。
+@pattern("^(approve|concerns|reject|not-assessed)$")
+string WorkVerdict
+
+/// 出来事の先の種類（`page`・`pr`）。
+@pattern("^(page|pr)$")
+string WorkTargetKind
+
+/// 件の種類（3 種）。
+@pattern("^(reliability|safety|efficiency)$")
+string WorkIncidentType
+
+/// 何回目のレビューか（1 以上）。
+@range(min: 1)
+integer WorkRound
+
+/// 件の印の並び（1〜32 個）。
+@length(min: 1, max: 32)
+list WorkTags {
+    member: Text
+}
+
+/// 仕事の出来事の 1 行（欄は WorkFields）。
+structure Work with [WorkFields] {}
+
+/// 仕事の出来事の欄（PutWork の答えと、ListWork の行で同じ形）。付けなかった欄は無い。
+@mixin
+structure WorkFields {
+    /// 送り手の id。
+    @required
+    id: SenderId
+
+    @required
+    actorId: ActorId
+
+    /// 出し手。
+    @required
+    issuer: Name
+
+    @required
+    kind: WorkKind
+
+    /// 出来事の起きた時刻（ミリ秒まで）。
+    @required
+    occurredAt: DateTime
+
+    /// 課題の Key。
+    @required
+    key: Text
+
+    /// レビューの答え（`review` の行だけ）。
+    verdict: WorkVerdict
+
+    /// 何回目のレビューか（`review` の行で、送られた時だけ）。
+    round: WorkRound
+
+    /// 軽いレビューか（`review` の行で、送られた時だけ）。
+    light: Boolean
+
+    /// 出来事の先の URL（`review`・`merged` の行で、送られた時だけ）。
+    target: Text
+
+    /// `target` の種類（送られた時だけ）。
+    targetKind: WorkTargetKind
+
+    /// 件の種類（`incident` の行だけ）。
+    incidentType: WorkIncidentType
+
+    /// 件の印（`incident` の行で、送られた時だけ。送られた並び）。
+    tags: WorkTags
+
+    @required
+    sentAt: DateTime
+
+    @required
+    receivedAt: DateTime
+
+    @required
+    clockSkew: Boolean
+}
+
+list WorkRows {
+    member: Work
+}
+
+/// 仕事の出来事の行に出てきたアクター（id・名・ラベル）。
+structure WorkActor {
+    @required
+    id: ActorId
+
+    /// `<接頭辞>.<番号>`。
+    @required
+    name: String
+
+    /// ラベル（JSON の鍵の順は決まらない）。
+    @required
+    labels: Labels
+}
+
+list WorkActors {
+    member: WorkActor
+}
+
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事）: 空白の無い ASCII の印字できる字で 128 字まで。
 @pattern("^[\\x21-\\x7E]{1,128}$")
 string SenderId
 

@@ -2,6 +2,17 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 3.1.0
+
+アクターの仕事の出来事（レビューを返した・仕事を終えた・merge した・台帳の件を起こした）を残す版（t-ytmq）。足しただけで、前からある操作と欄は変えていない（定義は v3.0.0 から壊す形に変わっていない: `ci/gen.sh --diff`。`common.smithy` は変えていない）。
+
+- **API（足しただけ）**: 操作 `PutWork`（`PUT /api/work/{workId}`）を足した。1 行は、アクター 1 人の、課題（`key`）の上の出来事 1 つで、種類（`kind`）は `review`・`done`・`merged`・`incident`。種類ごとに付ける欄が決まっている（`verdict` は `review` に要る・`round`・`light` は `review` だけ・`target` は `review`・`merged` だけ・`targetKind` は `target` と一緒にだけ・`incidentType` は `incident` に要る・`tags` は `incident` だけ。外れれば 400）。起きた時刻（`occurredAt`）が受けた時刻から 5 分より後なら 400。同じ id で同じ本文は 200、違う本文は 409（`PutUsage` と同じ）。
+- **API（足しただけ）**: 操作 `ListWork`（`GET /api/work`）を足した。`from`・`to`（必ず要る。`from <= occurredAt < to`。31 日まで）・`label`・`actorId`・`kind` で絞り、行と、その頁に出てきたアクター（id・名・ラベル）を返す。集計はしない（まとめるのは呼ぶ側）。
+- **誤りの文**: 種類ごとの欄の決まり（`work-field-required`・`work-field-not-allowed`・`work-target-kind-without-target`）・先すぎる起きた時刻（`work-occurred-in-future`）・窓の長さ（`work-span-too-long`）・同じ id で違う本文（`conflict-work`）・ほかの検索の頁の印（`token-other-work`）の文を、日本語と英語で足した。前からある文の字は替えていない。
+- **DB の移行 0005（`0005_work.sql`）を足した**: 表 `work` と索引 `work(occurred_at)`・`work(actor_id, seq)`、足すだけの trigger。今の表には触らない。種類ごとの欄の決まりは、表の `CHECK` も見る。**この版を当てた volume は、前の版（3.0.0）の image では開けない**（3.0.0 は後の版の移行を当てた DB を断る。戻すなら、上げる前のバックアップから: [動かす](docs/src/run.md) の「版を上げる」）。
+- **読む側**: 替えなくてよい（新しい操作だけ）。roster・callboard・hexascope が仕事の出来事を送る・読むのは、それぞれの側の変更。
+- **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 3.0.0
 
 トークンの使用量の欄の前の名を外し、DB の列の名と段の JSON の鍵も新しい名にする版（t-m4kv。2.5.0 で新しい名を並べ、読む側（roster・hexascope・callboard）が新しい名へ移った後）。**API を壊す版**。
