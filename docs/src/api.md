@@ -564,7 +564,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   |---|---|---|
   | `time` | `datetime`・time | リクエストの時刻（DB に残す字。UTC・ミリ秒まで） |
   | `actor` | `string`・dimension | アクターの名 |
-  | `actorId` | `string`・dimension | アクターの id。`entity` は `actor`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。アクターの名は出し手の違うアクターで重なりうるので、hexascope は id で表を結ぶ。画面の欄の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
+  | `actorId` | `string`・dimension | アクターの id。`entity` は `actor`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。アクターの名は出し手の違うアクターで重なりうるので、hexascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
   | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。アクターに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
@@ -617,7 +617,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | 列 | 型・役 | 中身 |
   |---|---|---|
   | `time` | `datetime`・time | 1 時間の始め（UTC。例 `2026-11-24T10:00:00.000Z`）。`bucket` は `PT1H` |
-  | `actorId` | `string`・dimension | アクターの id。`key`（束ねる鍵）・`entity` は `actor`（`hints.joined` の結びの鍵）・`hidden`（画面の欄の選び・絞り・表には出さない） |
+  | `actorId` | `string`・dimension | アクターの id。`key`（束ねる鍵）・`entity` は `actor`（`hints.joined` の結びの鍵）・`hidden`（画面の項目の選び・絞り・表には出さない） |
   | `actor` | `string`・dimension | アクターの名（`agg` は `latest`） |
   | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。アクターに無い鍵は null（`agg` は `latest`） |
   | `requests` | `integer`・measure | 本会話と subagent の model へのリクエストの数（`query_source` が `main`・`subagent`） |
