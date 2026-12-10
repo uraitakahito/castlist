@@ -20,80 +20,81 @@ pub const LIMIT: i64 = 100;
 pub const MAX_DEPTH: u32 = 20;
 
 /// 一覧の 1 行（セッション）。初めの登場・最後の退場・稼働中か・最新の model と effort は、
-/// セッション 1 つごとの「order by seq limit 1」で引く（events(actor_id, type, seq)・settings(actor_id, seq)）。
+/// セッション 1 つごとの「order by seq limit 1」で引く（events(session_id, type, seq)・settings(session_id, seq)）。
 /// 稼働を替える出来事の最新（presence）と、時刻ずれの行を持つか（skewed）も、セッション 1 つごとに引く（答えの行の `presence`・`skewed`）。
 const SESSION_ITEM: &str = concat!(
     "select a.seq, a.id, a.name, a.kind, a.issuer, a.sent_at, a.received_at, a.clock_skew,
        (select e.received_at from events e
-        where e.actor_id = a.id and e.type in ('entered', 'reentered', 'forked')
+        where e.session_id = a.id and e.type in ('entered', 'reentered', 'forked')
         order by e.seq limit 1) as first_entered_at,
        (select e.received_at from events e
-        where e.actor_id = a.id and e.type in ('cleared', 'exited', 'closed')
+        where e.session_id = a.id and e.type in ('cleared', 'exited', 'closed')
         order by e.seq desc limit 1) as last_exited_at,
        (select e.type from events e
-        where e.actor_id = a.id and e.type in ('cleared', 'exited', 'closed')
+        where e.session_id = a.id and e.type in ('cleared', 'exited', 'closed')
         order by e.seq desc limit 1) as last_exit_type,
        coalesce((select e.type in ('entered', 'reentered', 'forked') from events e
-                 where e.actor_id = a.id
+                 where e.session_id = a.id
                    and e.type in ('entered', 'reentered', 'forked', 'cleared', 'exited', 'closed')
                  order by e.seq desc limit 1), 0) as present,
        (select e.type from events e
-        where e.actor_id = a.id
+        where e.session_id = a.id
           and e.type in ('entered', 'reentered', 'forked', 'cleared', 'exited', 'closed')
         order by e.seq desc limit 1) as presence,
        ",
     inferred_sql!("a.id"),
     " as inferred,
        (a.clock_skew
-        or exists(select 1 from events e where e.actor_id = a.id and e.clock_skew = 1)
-        or exists(select 1 from settings s where s.actor_id = a.id and s.clock_skew = 1)) as skewed,
+        or exists(select 1 from events e where e.session_id = a.id and e.clock_skew = 1)
+        or exists(select 1 from settings s where s.session_id = a.id and s.clock_skew = 1)) as skewed,
        (select m.name from settings s join models m on m.id = s.model_id
-        where s.actor_id = a.id order by s.seq desc limit 1) as model,
+        where s.session_id = a.id order by s.seq desc limit 1) as model,
        (select f.name from settings s join efforts f on f.id = s.effort_id
-        where s.actor_id = a.id order by s.seq desc limit 1) as effort
-     from actors a where 1"
+        where s.session_id = a.id order by s.seq desc limit 1) as effort
+     from sessions a where 1"
 );
 /// 頁のセッションのラベル（JSON の配列の id で）。
-pub(crate) const SESSION_LABELS: &str = "select actor_id, key, value from labels
-     where actor_id in (select value from json_each(?1)) order by key";
+pub(crate) const SESSION_LABELS: &str = "select session_id, key, value from labels
+     where session_id in (select value from json_each(?1)) order by key";
 /// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
-const SESSION_KIND: &str = "select kind from actors where id = ?1";
+const SESSION_KIND: &str = "select kind from sessions where id = ?1";
 /// 上る線（そのセッションを起こした・継がせた線）と、下る線。
 const LINEAGE_UP: &str =
-    "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
-     where to_actor = ?1 and (?2 is null or type = ?2) order by seq";
+    "select seq, id, type, from_session, to_session, sent_at, received_at, clock_skew from links
+     where to_session = ?1 and (?2 is null or type = ?2) order by seq";
 const LINEAGE_DOWN: &str =
-    "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
-     where from_actor = ?1 and (?2 is null or type = ?2) order by seq";
+    "select seq, id, type, from_session, to_session, sent_at, received_at, clock_skew from links
+     where from_session = ?1 and (?2 is null or type = ?2) order by seq";
 
 /// model と effort の行（名に直し、セッションの名と受けた順も）。
 macro_rules! setting_row {
     () => {
-        "select s.seq, s.id, s.actor_id, a.name as actor_name, m.name as model, f.name as effort,
+        "select s.seq, s.id, s.session_id, a.name as session_name, m.name as model, f.name as effort,
                 s.source, s.sent_at, s.received_at, s.clock_skew
-         from settings s join actors a on a.id = s.actor_id
+         from settings s join sessions a on a.id = s.session_id
          join models m on m.id = s.model_id join efforts f on f.id = s.effort_id"
     };
 }
 /// あるセッションの model と effort の全部（受けた順）と、ある時に効いていた物（受けた時刻がそれまでの、seq の最大）。
-const SESSION_SETTINGS: &str = concat!(setting_row!(), " where s.actor_id = ?1 order by s.seq");
+const SESSION_SETTINGS: &str = concat!(setting_row!(), " where s.session_id = ?1 order by s.seq");
 const SESSION_SETTINGS_AT: &str = concat!(
     setting_row!(),
-    " where s.actor_id = ?1 and s.received_at <= ?2 order by s.seq desc limit 1"
+    " where s.session_id = ?1 and s.received_at <= ?2 order by s.seq desc limit 1"
 );
 /// 見た行が、同じセッションのその前の最新の頼んだ行と、model か effort で違う（前に頼んだ行が無ければ入らない）。
 const MISMATCH: &str = " and s.source = 'observed'
      and coalesce((select r.model_id != s.model_id or r.effort_id != s.effort_id from settings r
-                   where r.actor_id = s.actor_id and r.source = 'requested' and r.seq < s.seq
+                   where r.session_id = s.session_id and r.source = 'requested' and r.seq < s.seq
                    order by r.seq desc limit 1), 0)";
 /// 出来事の行（セッションの名と受けた順も）。
-const EVENT_ROW: &str = "select e.seq, e.id, e.actor_id, a.name as actor_name, e.type, e.detail,
+const EVENT_ROW: &str =
+    "select e.seq, e.id, e.session_id, a.name as session_name, e.type, e.detail,
             e.sent_at, e.received_at, e.clock_skew
-     from events e join actors a on a.id = e.actor_id";
+     from events e join sessions a on a.id = e.session_id";
 
 /// 頁に出てきたセッションの id と名（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
 const PAGE_SESSIONS: &str =
-    "select id, name from actors where id in (select value from json_each(?1))";
+    "select id, name from sessions where id in (select value from json_each(?1))";
 
 /// セッションの一覧の並べ方。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -268,7 +269,6 @@ pub struct WorkPage {
 #[derive(Clone, Debug, FromRow)]
 pub struct SettingItem {
     pub seq: i64,
-    #[sqlx(rename = "actor_name")]
     pub session_name: String,
     #[sqlx(flatten)]
     pub setting: Setting,
@@ -278,7 +278,6 @@ pub struct SettingItem {
 #[derive(Clone, Debug, FromRow)]
 pub struct EventItem {
     pub seq: i64,
-    #[sqlx(rename = "actor_name")]
     pub session_name: String,
     #[sqlx(flatten)]
     pub event: Event,
@@ -321,14 +320,14 @@ impl SessionQuery {
         let mut q = QueryBuilder::new(format!("select *, {key} as sort_key from ("));
         q.push(SESSION_ITEM);
         for (k, v) in &self.labels {
-            q.push(" and a.id in (select l.actor_id from labels l where l.key = ")
+            q.push(" and a.id in (select l.session_id from labels l where l.key = ")
                 .push_bind(k.clone())
                 .push(" and l.value = ")
                 .push_bind(v.clone())
                 .push(")");
         }
         if let Some((binding, at)) = &self.binding {
-            q.push(" and a.id = (select b.actor_id from bindings b where b.type = ")
+            q.push(" and a.id = (select b.session_id from bindings b where b.type = ")
                 .push_bind(binding.kind.clone())
                 .push(" and b.value = ")
                 .push_bind(binding.value.clone())
@@ -339,7 +338,7 @@ impl SessionQuery {
         if self.windowed() {
             // 窓に掛かるなら、窓の終わりまでに登場している（events(type, received_at) で引く）。
             q.push(
-                " and a.id in (select e.actor_id from events e
+                " and a.id in (select e.session_id from events e
                   where e.type in ('entered', 'reentered', 'forked') and e.received_at <= ",
             )
             .push_bind(self.active_to.clone().unwrap_or_else(|| "9999".to_owned()))
@@ -349,25 +348,25 @@ impl SessionQuery {
             q.push(" and a.kind = ").push_bind(kind.clone());
         }
         if let Some(model) = &self.model {
-            q.push(" and a.id in (select s.actor_id from settings s where s.model_id = (select id from models where name = ")
+            q.push(" and a.id in (select s.session_id from settings s where s.model_id = (select id from models where name = ")
                 .push_bind(model.clone())
                 .push("))");
         }
         if let Some(effort) = &self.effort {
-            q.push(" and a.id in (select s.actor_id from settings s where s.effort_id = (select id from efforts where name = ")
+            q.push(" and a.id in (select s.session_id from settings s where s.effort_id = (select id from efforts where name = ")
                 .push_bind(effort.clone())
                 .push("))");
         }
         if let Some(by) = &self.launched_by {
-            q.push(" and a.id in (select k.to_actor from links k where k.from_actor = ")
+            q.push(" and a.id in (select k.to_session from links k where k.from_session = ")
                 .push_bind(by.clone())
                 .push(" and k.type = 'launched')");
         }
         if self.skewed {
             q.push(
-                " and a.id in (select id from actors where clock_skew = 1
-                  union all select actor_id from events where clock_skew = 1
-                  union all select actor_id from settings where clock_skew = 1)",
+                " and a.id in (select id from sessions where clock_skew = 1
+                  union all select session_id from events where clock_skew = 1
+                  union all select session_id from settings where clock_skew = 1)",
             );
         }
         if let Some(ids) = &self.ids {
@@ -458,7 +457,7 @@ impl EventQuery {
                 .push("))");
         }
         if let Some(session) = &self.session {
-            q.push(" and e.actor_id = ").push_bind(session.clone());
+            q.push(" and e.session_id = ").push_bind(session.clone());
         }
         if let Some(from) = &self.from {
             q.push(" and e.received_at >= ").push_bind(from.clone());
@@ -484,8 +483,8 @@ impl EventQuery {
 }
 
 impl UsageQuery {
-    /// 窓は区間の終わりの時刻（to_at）で、usage(to_at) の索引で引く（セッションを名指した時は usage(actor_id, seq)）。
-    /// ラベルの条件は、索引を選ばせない形（`+u.actor_id`）で書く: 広いラベル（project など）のセッションの行を初めから全部辿らせず、
+    /// 窓は区間の終わりの時刻（to_at）で、usage(to_at) の索引で引く（セッションを名指した時は usage(session_id, seq)）。
+    /// ラベルの条件は、索引を選ばせない形（`+u.session_id`）で書く: 広いラベル（project など）のセッションの行を初めから全部辿らせず、
     /// 窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで）。
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let mut q = QueryBuilder::new(usage_sql!(" where u.to_at >= "));
@@ -495,10 +494,10 @@ impl UsageQuery {
             .push(" and u.seq > ")
             .push_bind(self.after);
         if let Some(session) = &self.session {
-            q.push(" and u.actor_id = ").push_bind(session.clone());
+            q.push(" and u.session_id = ").push_bind(session.clone());
         }
         for (k, v) in &self.labels {
-            q.push(" and +u.actor_id in (select l.actor_id from labels l where l.key = ")
+            q.push(" and +u.session_id in (select l.session_id from labels l where l.key = ")
                 .push_bind(k.clone())
                 .push(" and l.value = ")
                 .push_bind(v.clone())
@@ -511,8 +510,8 @@ impl UsageQuery {
 }
 
 impl WorkQuery {
-    /// 窓は起きた時刻（occurred_at）で、work(occurred_at) の索引で引く（セッションを名指した時は work(actor_id, seq)）。
-    /// ラベルの条件は、使用量と同じく索引を選ばせない形（`+w.actor_id`）で書く。
+    /// 窓は起きた時刻（occurred_at）で、work(occurred_at) の索引で引く（セッションを名指した時は work(session_id, seq)）。
+    /// ラベルの条件は、使用量と同じく索引を選ばせない形（`+w.session_id`）で書く。
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let mut q = QueryBuilder::new(work_sql!(" where w.occurred_at >= "));
         q.push_bind(self.from.clone())
@@ -521,13 +520,13 @@ impl WorkQuery {
             .push(" and w.seq > ")
             .push_bind(self.after);
         if let Some(session) = &self.session {
-            q.push(" and w.actor_id = ").push_bind(session.clone());
+            q.push(" and w.session_id = ").push_bind(session.clone());
         }
         if let Some(kind) = &self.kind {
             q.push(" and w.kind = ").push_bind(kind.clone());
         }
         for (k, v) in &self.labels {
-            q.push(" and +w.actor_id in (select l.actor_id from labels l where l.key = ")
+            q.push(" and +w.session_id in (select l.session_id from labels l where l.key = ")
                 .push_bind(k.clone())
                 .push(" and l.value = ")
                 .push_bind(v.clone())

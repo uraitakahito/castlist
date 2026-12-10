@@ -185,7 +185,7 @@ async fn received_at_never_goes_backwards() {
     }
     // 先の時刻の行が既にあっても、次の行はそれより前にならない。
     app.execute(&format!(
-        "insert into labels(actor_id, key, value, received_at)
+        "insert into labels(session_id, key, value, received_at)
          values('{pm}', 'future', 'x', '2099-01-01T00:00:00.000Z')"
     ))
     .await;

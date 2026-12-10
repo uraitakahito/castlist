@@ -61,7 +61,7 @@ async fn backup_is_a_whole_sqlite_file_with_the_registered_sessions() {
         .await
         .unwrap();
     assert!(broken.is_empty(), "{broken:?}");
-    let ids: Vec<String> = sqlx::query_scalar("select id from actors order by seq")
+    let ids: Vec<String> = sqlx::query_scalar("select id from sessions order by seq")
         .fetch_all(&pool)
         .await
         .unwrap();

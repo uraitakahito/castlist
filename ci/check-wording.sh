@@ -17,7 +17,7 @@
 # 「アクター」「担当」も、「席」と同じ所（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）で書かない。ただし前の名を述べる
 # 鉤括弧の形（「アクター」「担当」の 2 つの字だけ。例: 前の名は「アクター」）は通す。
 # 英語の名（actor・ActorId など）は、5.0.0 で API から消したので、定義（*.smithy。model/model と引数の file）で見る。ただし 3.3.0 より
-# 前の盤の path（`/actors/{id}`）は、callboard が送り直す前の道を述べる字なので通す。crates は見ない（DB の表と列の名・頁の印の頭
+# 前の盤の path（`/actors/{id}`）は、callboard が送り直す前の道を述べる字なので通す。crates は見ない（頁の印の頭
 # `actors` が残る）。
 # prompt cache の前の呼び方「取り置き」は書かない（cache と書く。4.0.0 で操作の名も「リクエストの間隔と cache」に替えた。t-wbzy）。
 # CHANGELOG.md・出した移行の file（crates/server/migrations）は「費え」「席」と同じ訳で見ない。用語集の断片（docs/src/glossary/）も見る

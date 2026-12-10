@@ -62,7 +62,7 @@ async fn fifty_registrations_with_the_same_key_make_one_session() {
     }
     assert_eq!(created, 1);
     assert_eq!(seen.len(), 1, "{seen:?}");
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
     assert_eq!(app.count("bindings").await, 1);
     assert_eq!(app.count("labels").await, 1);
     assert_foreign_keys(&app).await;
@@ -85,7 +85,7 @@ async fn fifty_registrations_with_different_keys_are_named_1_to_50_without_gaps_
     let want: BTreeSet<String> = (1..=50).map(|n| format!("se.{n}")).collect();
     assert_eq!(names, want);
     assert_eq!(ids.len(), 50);
-    assert_eq!(app.count("actors").await, 50);
+    assert_eq!(app.count("sessions").await, 50);
     assert_foreign_keys(&app).await;
 }
 

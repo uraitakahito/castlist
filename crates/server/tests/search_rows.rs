@@ -119,7 +119,7 @@ async fn the_time_is_compared_and_returned_in_the_stored_form() {
     ))
     .await;
     app.execute(&format!(
-        "insert into settings(id, actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
+        "insert into settings(id, session_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
          values('t-1', '{se1}', (select id from models where name = '{OPUS}'), (select id from efforts where name = 'high'),
                 'observed', '2000-01-01T00:00:00.500Z', '2000-01-01T00:00:00.500Z', 0, 'x')"
     ))

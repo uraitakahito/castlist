@@ -360,7 +360,7 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
     let now = at(0);
     let insert = |id: &str, session: &str, result: &str, after: i64| {
         format!(
-            "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
+            "insert into request_intervals(id, issuer, session_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
              values('{id}', 'tpm', '{session}', '{now}', 'm', null, 0, 0, 0, 0, 0, '{result}', {after}, 0,
@@ -646,7 +646,7 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     let total = 30_000;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
-         insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
+         insert into request_intervals(id, issuer, session_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                 cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                 write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
          select 'g-' || i, 'tpm', '{se1}',

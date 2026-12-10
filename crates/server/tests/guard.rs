@@ -96,7 +96,7 @@ async fn a_write_with_an_origin_gets_the_forbidden_error_shape_and_writes_nothin
     assert_eq!(status, StatusCode::FORBIDDEN, "{body}");
     let message = refused(&headers, &body, "Forbidden");
     assert!(message.contains("browser"), "{message}");
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
     // 読む要求は、Origin が付いていても通す。
     let request = Request::get("/healthz")
         .header(header::HOST, "127.0.0.1:8802")
@@ -137,7 +137,7 @@ async fn head_is_answered_like_get_without_the_body() {
         assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED, "{method}");
     }
     // HEAD で書かれはしない。
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
 }
 
 #[test]
@@ -186,7 +186,7 @@ async fn a_body_over_the_limit_is_refused_with_payload_too_large() {
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{answer}");
     let message = refused(&headers, &answer, "PayloadTooLarge");
     assert!(message.contains("2 MiB"), "{message}");
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
 }
 
 /// 長さを前に言わない本文（chunked で送られた物と同じ）。
@@ -219,7 +219,7 @@ async fn a_body_of_unknown_length_over_the_limit_is_refused_too() {
         .await;
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{answer}");
     refused(&headers, &answer, "PayloadTooLarge");
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
 }
 
 #[tokio::test]
@@ -249,7 +249,7 @@ async fn a_request_over_the_time_limit_is_answered_with_unavailable() {
         .send(common::post("/api/sessions", &ai("se", "s-1")))
         .await;
     assert_eq!(status, StatusCode::CREATED, "{body}");
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
 }
 
 /// 接続を待つ長さは、問い合わせの時間切れより短い。等しいと、混んでいる時に時間切れ（503 の別の訳）が先に答え、

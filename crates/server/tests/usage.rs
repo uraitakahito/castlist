@@ -960,7 +960,7 @@ async fn the_list_uses_the_light_read_connections() {
 /// usage の表の列（seq のほか）。
 const COLUMNS: [&str; 28] = [
     "id",
-    "actor_id",
+    "session_id",
     "model_id",
     "agent",
     "speed",

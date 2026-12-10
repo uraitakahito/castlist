@@ -17,13 +17,13 @@ async fn filled() -> (App, String) {
     let id = se1["session"]["id"].as_str().expect("id").to_owned();
     let now = at(0);
     app.execute(&format!(
-        "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash)
+        "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash)
          values('l-1', 'launched', '{}', '{id}', '{now}', '{now}', 0, 'x')",
         pm["session"]["id"].as_str().unwrap()
     ))
     .await;
     app.execute(&format!(
-        "insert into events(id, actor_id, type, sent_at, received_at, clock_skew, body_hash)
+        "insert into events(id, session_id, type, sent_at, received_at, clock_skew, body_hash)
          values('e-1', '{id}', 'entered', '{now}', '{now}', 0, 'x')"
     ))
     .await;
@@ -40,7 +40,7 @@ async fn filled() -> (App, String) {
 
 /// 表と、1 行を指す列と、書き替えを試す列。
 const TABLES: &[(&str, &str, &str)] = &[
-    ("actors", "seq", "sent_at"),
+    ("sessions", "seq", "sent_at"),
     ("labels", "seq", "value"),
     ("bindings", "seq", "value"),
     ("links", "seq", "sent_at"),
@@ -67,7 +67,6 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
     assert_eq!(
         objects,
         vec![
-            "table actors",
             "table bindings",
             "table efforts",
             "table events",
@@ -75,19 +74,20 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
             "table links",
             "table models",
             "table request_intervals",
+            "table sessions",
             "table settings",
             "table tool_events",
             "table usage",
             "table work",
-            "view actor_current_bindings",
-            "view actor_current_settings",
-            "view actor_state",
+            "view session_current_bindings",
+            "view session_current_settings",
+            "view session_state",
         ]
     );
     // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。送り手の時刻の at の列は無い
     // （request_intervals の at はリクエストの時刻で、送り手の時刻は sent_at）。
     for table in [
-        "actors", "bindings", "links", "events", "settings", "usage", "work",
+        "sessions", "bindings", "links", "events", "settings", "usage", "work",
     ] {
         let columns: Vec<String> = app
             .column(&format!("select name from pragma_table_info('{table}')"))
@@ -199,52 +199,52 @@ async fn every_foreign_key_refuses_a_missing_parent() {
     let now = at(0);
     let cases = [
         (
-            "labels.actor_id",
-            "insert into labels(actor_id, key, value, received_at) values('missing', 'k', 'v', ?2)",
+            "labels.session_id",
+            "insert into labels(session_id, key, value, received_at) values('missing', 'k', 'v', ?2)",
         ),
         (
-            "bindings.actor_id",
-            "insert into bindings(actor_id, issuer, type, value, is_key, sent_at, received_at) values('missing', 'tpm', 't', 'v', 0, ?2, ?2)",
+            "bindings.session_id",
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at) values('missing', 'tpm', 't', 'v', 0, ?2, ?2)",
         ),
         (
-            "links.from_actor",
-            "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash) values('fk-1', 'continued', 'missing', ?1, ?2, ?2, 0, 'x')",
+            "links.from_session",
+            "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash) values('fk-1', 'continued', 'missing', ?1, ?2, ?2, 0, 'x')",
         ),
         (
-            "links.to_actor",
-            "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash) values('fk-2', 'continued', ?1, 'missing', ?2, ?2, 0, 'x')",
+            "links.to_session",
+            "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash) values('fk-2', 'continued', ?1, 'missing', ?2, ?2, 0, 'x')",
         ),
         (
-            "events.actor_id",
-            "insert into events(id, actor_id, type, sent_at, received_at, clock_skew, body_hash) values('fk-3', 'missing', 'entered', ?2, ?2, 0, 'x')",
+            "events.session_id",
+            "insert into events(id, session_id, type, sent_at, received_at, clock_skew, body_hash) values('fk-3', 'missing', 'entered', ?2, ?2, 0, 'x')",
         ),
         (
-            "settings.actor_id",
-            "insert into settings(actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values('missing', (select min(id) from models), (select min(id) from efforts), 'observed', ?2, ?2, 0)",
+            "settings.session_id",
+            "insert into settings(session_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values('missing', (select min(id) from models), (select min(id) from efforts), 'observed', ?2, ?2, 0)",
         ),
         (
             "settings.model_id",
-            "insert into settings(actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values(?1, 999999, (select min(id) from efforts), 'observed', ?2, ?2, 0)",
+            "insert into settings(session_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values(?1, 999999, (select min(id) from efforts), 'observed', ?2, ?2, 0)",
         ),
         (
             "settings.effort_id",
-            "insert into settings(actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values(?1, (select min(id) from models), 999999, 'observed', ?2, ?2, 0)",
+            "insert into settings(session_id, model_id, effort_id, source, sent_at, received_at, clock_skew) values(?1, (select min(id) from models), 999999, 'observed', ?2, ?2, 0)",
         ),
         (
-            "usage.actor_id",
-            "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, api_request_count, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash) values('fk-4', 'missing', (select min(id) from models), 's', 's', ?2, ?2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '[]', ?2, ?2, 0, 'x')",
+            "usage.session_id",
+            "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash) values('fk-4', 'missing', (select min(id) from models), 's', 's', ?2, ?2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '[]', ?2, ?2, 0, 'x')",
         ),
         (
             "usage.model_id",
-            "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, api_request_count, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash) values('fk-5', ?1, 999999, 's', 's', ?2, ?2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '[]', ?2, ?2, 0, 'x')",
+            "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count, input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash) values('fk-5', ?1, 999999, 's', 's', ?2, ?2, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, '[]', ?2, ?2, 0, 'x')",
         ),
         (
-            "work.actor_id",
-            "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash) values('fk-6', 'tpm', 'missing', 'done', ?2, 't-1', ?2, ?2, 0, 'x')",
+            "work.session_id",
+            "insert into work(id, issuer, session_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash) values('fk-6', 'tpm', 'missing', 'done', ?2, 't-1', ?2, ?2, 0, 'x')",
         ),
         (
-            "request_intervals.actor_id",
-            "insert into request_intervals(id, issuer, actor_id, at, model, interval_ms, context_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash) values('fk-7', 'tpm', 'missing', ?2, 'm', 0, 0, 0, 0, 0, 'hit', 0, 0, ?2, ?2, 0, 'x')",
+            "request_intervals.session_id",
+            "insert into request_intervals(id, issuer, session_id, at, model, interval_ms, context_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash) values('fk-7', 'tpm', 'missing', ?2, 'm', 0, 0, 0, 0, 0, 'hit', 0, 0, ?2, ?2, 0, 'x')",
         ),
     ];
     for (column, sql) in cases {
@@ -279,7 +279,7 @@ async fn a_db_with_broken_foreign_keys_is_not_opened() {
         .await
         .unwrap();
     sqlx::query(
-        "insert into labels(actor_id, key, value, received_at) values('missing', 'k', 'v', '2026-01-01T00:00:00.000Z')",
+        "insert into labels(session_id, key, value, received_at) values('missing', 'k', 'v', '2026-01-01T00:00:00.000Z')",
     )
     .execute(&mut conn)
     .await
@@ -300,7 +300,7 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
     let response = tower::ServiceExt::oneshot(app, request).await.unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::CREATED);
     let db = Db::open(&path).await.expect("2 度目の Db::open");
-    let sessions: i64 = sqlx::query_scalar("select count(*) from actors")
+    let sessions: i64 = sqlx::query_scalar("select count(*) from sessions")
         .fetch_one(db.read())
         .await
         .unwrap();
@@ -309,8 +309,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .await
         .unwrap();
     // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
-    // 0006_cache_gaps.sql・0007_tool_events.sql・0008_request_intervals.sql の 8 つ。
-    assert_eq!((sessions, migrations), (1, 8));
+    // 0006_cache_gaps.sql・0007_tool_events.sql・0008_request_intervals.sql・0009_sessions.sql の 9 つ。
+    assert_eq!((sessions, migrations), (1, 9));
     db.close().await;
     remove_db(&path);
 }
@@ -366,7 +366,7 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
                             "efforts",
                             "CONSTANT",
                             "hour_session",
-                            "hour_session_actor",
+                            "hour_session_owner",
                         ]
                         .contains(&target)
                     })

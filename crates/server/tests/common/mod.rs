@@ -169,7 +169,7 @@ impl App {
     /// 出来事を 1 つ、受けた時刻（送り手の時刻も同じ）を決めて直に置く。
     pub async fn event_at(&self, id: &str, session: &str, kind: &str, detail: &str, now: &str) {
         sqlx::query(
-            "insert into events(id, actor_id, type, detail, sent_at, received_at, clock_skew, body_hash)
+            "insert into events(id, session_id, type, detail, sent_at, received_at, clock_skew, body_hash)
              values(?1, ?2, ?3, ?4, ?5, ?5, 0, 'x')",
         )
         .bind(id)
@@ -186,7 +186,7 @@ impl App {
     pub async fn link(&self, id: &str, kind: &str, from: &str, to: &str) {
         let now = castlist::db::now();
         sqlx::query(
-            "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash)
+            "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash)
              values(?1, ?2, ?3, ?4, ?5, ?5, 0, 'x')",
         )
         .bind(id)
@@ -213,7 +213,7 @@ impl App {
             .unwrap_or_else(|e| panic!("{table} {name}: {e}"));
         }
         sqlx::query(
-            "insert into settings(id, actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
+            "insert into settings(id, session_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
              values(?1, ?2, (select id from models where name = ?3), (select id from efforts where name = ?4),
                     'observed', ?5, ?5, 0, 'x')",
         )
@@ -238,7 +238,7 @@ impl App {
         .await
         .unwrap_or_else(|e| panic!("models: {e}"));
         sqlx::query(
-            "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
+            "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
                                input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
                                web_search_requests, web_fetch_requests,
                                cost_micro_usd, peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash)
@@ -257,7 +257,7 @@ impl App {
     /// 仕事の出来事の行（種類は done）を 1 つ、セッションの id で書く接続に直に置く（起きた時刻と受けた時刻を決めて置く試験のため）。
     pub async fn work_at(&self, id: &str, session: &str, occurred_at: &str, received: &str) {
         sqlx::query(
-            "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash)
+            "insert into work(id, issuer, session_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash)
              values(?1, 'tpm', ?2, 'done', ?3, 't-test', ?4, ?4, 0, 'x')",
         )
         .bind(id)
@@ -272,7 +272,7 @@ impl App {
     /// リクエストの間隔と cache の行を 1 行、DB に直に置く（リクエストの時刻 `at`・受けた時刻 `received`。外れ・本会話）。
     pub async fn request_interval_at(&self, id: &str, session: &str, at: &str, received: &str) {
         sqlx::query(
-            "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
+            "insert into request_intervals(id, issuer, session_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
              values(?1, 'tpm', ?2, ?3, 'claude-opus-5-5', null, 3900000, 150000, 0, 0, 150000, 'miss', 0, 1875000,
@@ -290,8 +290,8 @@ impl App {
     /// 道具の呼びを 1 行、DB に直に置く（会話 `session` の通し番号 `seq`・起きた時刻 `at`・受けた時刻 `received`。Bash）。
     pub async fn tool_event_at(&self, session: &str, seq: i64, at: &str, received: &str) {
         sqlx::query(
-            "insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
-                                     result_bytes, model, query_source, effort, speed, received_at)
+            "insert into tool_events(claude_session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
+                                            result_bytes, model, query_source, effort, speed, received_at)
              values(?1, ?2, ?3, 'tool', 'Bash', 0, 1, 12, 40, 300, null, null, null, null, ?4)",
         )
         .bind(session)

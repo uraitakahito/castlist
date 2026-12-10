@@ -876,7 +876,7 @@ async fn the_list_uses_the_light_read_connections() {
 const COLUMNS: [&str; 17] = [
     "id",
     "issuer",
-    "actor_id",
+    "session_id",
     "kind",
     "occurred_at",
     "key",

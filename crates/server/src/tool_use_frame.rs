@@ -116,9 +116,7 @@ fn invalid(message: impl Into<String>) -> GetToolUseFrameError {
 #[derive(FromRow)]
 struct ToolRow {
     hour: String,
-    #[sqlx(rename = "actor_id")]
     session_id: Option<String>,
-    #[sqlx(rename = "actor_name")]
     session_name: Option<String>,
     requests: i64,
     other_requests: i64,

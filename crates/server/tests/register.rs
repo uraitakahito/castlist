@@ -32,7 +32,7 @@ async fn a_new_key_is_201_and_the_same_key_again_is_200_with_the_same_session() 
     assert_eq!(status, StatusCode::OK, "{second}");
     assert_eq!(second["created"], false);
     assert_eq!(second["session"], first["session"]);
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
     assert_eq!(app.count("labels").await, 1);
     assert_eq!(app.count("bindings").await, 1);
     assert_eq!(app.count("settings").await, 0);
@@ -46,7 +46,7 @@ async fn an_id_from_outside_is_ignored() {
     let (status, _, answer) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_ne!(answer["session"]["id"], body["id"]);
-    let ids: Vec<String> = app.column("select id from actors").await;
+    let ids: Vec<String> = app.column("select id from sessions").await;
     assert_eq!(
         ids,
         vec![answer["session"]["id"].as_str().unwrap().to_owned()]
@@ -68,7 +68,7 @@ async fn names_count_from_1_per_issuer_and_prefix() {
     assert_eq!(name(app.register(&other).await), "se.1");
     let rows: Vec<String> = app
         .column(
-            "select issuer || ' ' || prefix || ' ' || n || ' ' || name from actors order by seq",
+            "select issuer || ' ' || prefix || ' ' || n || ' ' || name from sessions order by seq",
         )
         .await;
     assert_eq!(
@@ -93,7 +93,7 @@ async fn the_key_is_looked_up_within_the_issuer() {
     let (status, _, second) = app.post("/api/sessions", &other).await;
     assert_eq!(status, StatusCode::CREATED, "{second}");
     assert_ne!(second["session"]["id"], first["session"]["id"]);
-    assert_eq!(app.count("actors").await, 2);
+    assert_eq!(app.count("sessions").await, 2);
 }
 
 #[tokio::test]
@@ -107,7 +107,7 @@ async fn an_existing_key_ignores_kind_prefix_and_labels() {
     assert_eq!(status, StatusCode::OK, "{second}");
     assert_eq!(second["session"], first["session"]);
     let sessions: Vec<String> = app
-        .column("select kind || ' ' || prefix || ' ' || name from actors")
+        .column("select kind || ' ' || prefix || ' ' || name from sessions")
         .await;
     assert_eq!(sessions, vec!["ai se se.1"]);
     let labels: Vec<String> = app
@@ -123,7 +123,7 @@ async fn labels_are_written_once_at_creation_in_key_order() {
     body["labels"] = json!({ "role": "se", "project": "castlist", "team": "ai" });
     let answer = app.register(&body).await;
     let labels: Vec<String> = app
-        .column("select actor_id || ' ' || key || '=' || value from labels order by seq")
+        .column("select session_id || ' ' || key || '=' || value from labels order by seq")
         .await;
     let id = answer["session"]["id"].as_str().unwrap();
     assert_eq!(
@@ -148,7 +148,7 @@ async fn a_key_binding_belongs_to_one_session_only() {
     app.register(&ai("se", "s-1")).await;
     let se2 = app.register(&ai("se", "s-2")).await;
     let refused = sqlx::query(
-        "insert into bindings(actor_id, issuer, type, value, is_key, sent_at, received_at)
+        "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
          values(?1, 'tpm', 'claude.session', 's-1', 1, ?2, ?2)",
     )
     .bind(se2["session"]["id"].as_str())
@@ -326,7 +326,7 @@ async fn malformed_registrations_are_400_validation_exceptions() {
     body["bindings"] = json!([{ "type": "claude.session", "value": "あ".repeat(256) }]);
     let (status, _, answer) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
 }
 
 #[tokio::test]
@@ -345,7 +345,7 @@ async fn a_malformed_sent_at_is_400_and_nothing_is_written() {
         assert_eq!(status, StatusCode::BAD_REQUEST, "{sent_at}: {answer}");
         assert_eq!(error_type(&headers), "SerializationException", "{sent_at}");
     }
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
 }
 
 #[tokio::test]
@@ -354,7 +354,7 @@ async fn received_at_never_goes_backwards_and_is_24_chars() {
     let first = app.register(&ai("se", "s-1")).await;
     // 先の時刻の行が既にあっても、次の行はそれより前にならない（どの表の行でも）。
     app.execute(&format!(
-        "insert into labels(actor_id, key, value, received_at)
+        "insert into labels(session_id, key, value, received_at)
          values('{}', 'future', 'x', '2099-01-01T00:00:00.000Z')",
         first["session"]["id"].as_str().unwrap()
     ))
@@ -365,7 +365,7 @@ async fn received_at_never_goes_backwards_and_is_24_chars() {
         app.register(&body).await;
     }
     let after: Vec<String> = app
-        .column("select received_at from actors where seq > 1 order by seq")
+        .column("select received_at from sessions where seq > 1 order by seq")
         .await;
     assert_eq!(after.len(), 3);
     assert!(
@@ -374,7 +374,7 @@ async fn received_at_never_goes_backwards_and_is_24_chars() {
             .all(|s| s.as_str() >= "2099-01-01T00:00:00.000Z"),
         "{after:?}"
     );
-    for table in ["actors", "labels", "bindings", "settings"] {
+    for table in ["sessions", "labels", "bindings", "settings"] {
         let stamps: Vec<String> = app
             .column(&format!("select received_at from {table} order by seq"))
             .await;
@@ -405,7 +405,7 @@ async fn clock_skew_is_set_when_sent_at_is_more_than_5_minutes_away() {
         want.push(skewed);
     }
     let sessions: Vec<i64> = app
-        .column("select clock_skew from actors order by seq")
+        .column("select clock_skew from sessions order by seq")
         .await;
     assert_eq!(sessions, want);
     let settings: Vec<i64> = app
@@ -420,7 +420,7 @@ async fn clock_skew_of_exactly_5_minutes_is_not_set() {
     let first = app.register(&ai("se", "s-0")).await;
     // 受けた時刻を 2099-01-01T00:05:00.000Z に止める（先の時刻の行があれば、受けた時刻はそれになる）。
     app.execute(&format!(
-        "insert into labels(actor_id, key, value, received_at)
+        "insert into labels(session_id, key, value, received_at)
          values('{}', 'future', 'x', '2099-01-01T00:05:00.000Z')",
         first["session"]["id"].as_str().unwrap()
     ))
@@ -439,7 +439,7 @@ async fn clock_skew_of_exactly_5_minutes_is_not_set() {
         app.register(&body).await;
     }
     let rows: Vec<String> = app
-        .column("select sent_at || ' ' || received_at || ' ' || clock_skew from actors where seq > 1 order by seq")
+        .column("select sent_at || ' ' || received_at || ' ' || clock_skew from sessions where seq > 1 order by seq")
         .await;
     assert_eq!(
         rows,
@@ -467,7 +467,7 @@ async fn a_registration_waiting_too_long_for_the_write_connection_is_503_unavail
         "{answer}"
     );
     drop(held);
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
 }
 
 /// DB の誤り（混んでいる以外）は、500 の InternalError で、決まった字を返す（中の誤りの字を外に出さない）。
@@ -488,7 +488,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
         !message.contains("labels"),
         "中の誤りの字が出ている: {message}"
     );
-    assert_eq!(app.count("actors").await, 0, "transaction ごと戻る");
+    assert_eq!(app.count("sessions").await, 0, "transaction ごと戻る");
 }
 
 /// 本文の形が崩れた時（JSON でない・要る欄が無い）も 400 で、何も書かない。制御文字は ValidationException。
@@ -514,5 +514,5 @@ async fn broken_bodies_are_400_and_write_nothing() {
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     assert_eq!(error_type(&headers), "ValidationException");
 
-    assert_eq!(app.count("actors").await, 0);
+    assert_eq!(app.count("sessions").await, 0);
 }

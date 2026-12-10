@@ -53,9 +53,7 @@ fn invalid(message: impl Into<String>) -> GetRequestIntervalFrameError {
 #[derive(FromRow)]
 struct GapRow {
     at: String,
-    #[sqlx(rename = "actor_id")]
     session_id: String,
-    #[sqlx(rename = "actor_name")]
     session_name: String,
     model: String,
     agent: Option<String>,

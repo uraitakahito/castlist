@@ -1,0 +1,5369 @@
+{
+  "shapes": {
+    "ai.castlist#ActorBinding": {
+      "members": {
+        "isKey": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "value": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#ActorBindings": {
+      "member": {
+        "target": "ai.castlist#ActorBinding"
+      },
+      "type": "list"
+    },
+    "ai.castlist#ActorRefs": {
+      "member": {
+        "target": "ai.common#ActorRef"
+      },
+      "traits": {
+        "smithy.api#length": {
+          "max": 100,
+          "min": 1
+        }
+      },
+      "type": "list"
+    },
+    "ai.castlist#ActorRow": {
+      "members": {
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {}
+        },
+        "firstEnteredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "inferred": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "lastExitType": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "lastExitedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {}
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "presence": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "present": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#ActorRows": {
+      "member": {
+        "target": "ai.castlist#ActorRow"
+      },
+      "type": "list"
+    },
+    "ai.castlist#ActorSort": {
+      "traits": {
+        "smithy.api#pattern": "^(entered|exited)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#ActorState": {
+      "members": {
+        "enteredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "exitedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "inferred": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "presence": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "present": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Amount": {
+      "traits": {
+        "smithy.api#range": {
+          "min": 0
+        }
+      },
+      "type": "long"
+    },
+    "ai.castlist#ApiRequestCount": {
+      "traits": {
+        "smithy.api#range": {
+          "min": 1
+        }
+      },
+      "type": "long"
+    },
+    "ai.castlist#Binding": {
+      "members": {
+        "type": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "value": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Bindings": {
+      "member": {
+        "target": "ai.castlist#Binding"
+      },
+      "traits": {
+        "smithy.api#length": {
+          "min": 1
+        }
+      },
+      "type": "list"
+    },
+    "ai.castlist#Castlist": {
+      "errors": [
+        {
+          "target": "ai.common#Forbidden"
+        },
+        {
+          "target": "ai.common#PayloadTooLarge"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        }
+      ],
+      "operations": [
+        {
+          "target": "ai.castlist#GetActor"
+        },
+        {
+          "target": "ai.castlist#GetActorSettingAt"
+        },
+        {
+          "target": "ai.castlist#GetGraph"
+        },
+        {
+          "target": "ai.castlist#GetHealth"
+        },
+        {
+          "target": "ai.castlist#GetLineage"
+        },
+        {
+          "target": "ai.castlist#GetRequestIntervalFrame"
+        },
+        {
+          "target": "ai.castlist#GetSession"
+        },
+        {
+          "target": "ai.castlist#GetSessionLineage"
+        },
+        {
+          "target": "ai.castlist#GetSessionSettingAt"
+        },
+        {
+          "target": "ai.castlist#GetTimeline"
+        },
+        {
+          "target": "ai.castlist#GetToolUseFrame"
+        },
+        {
+          "target": "ai.castlist#ListActors"
+        },
+        {
+          "target": "ai.castlist#ListActorSettings"
+        },
+        {
+          "target": "ai.castlist#ListEvents"
+        },
+        {
+          "target": "ai.castlist#ListSessions"
+        },
+        {
+          "target": "ai.castlist#ListSessionSettings"
+        },
+        {
+          "target": "ai.castlist#ListSettings"
+        },
+        {
+          "target": "ai.castlist#ListUsage"
+        },
+        {
+          "target": "ai.castlist#ListWork"
+        },
+        {
+          "target": "ai.castlist#PutEvent"
+        },
+        {
+          "target": "ai.castlist#PutLink"
+        },
+        {
+          "target": "ai.castlist#PutRequestInterval"
+        },
+        {
+          "target": "ai.castlist#PutSetting"
+        },
+        {
+          "target": "ai.castlist#PutUsage"
+        },
+        {
+          "target": "ai.castlist#PutWork"
+        },
+        {
+          "target": "ai.castlist#RegisterActor"
+        },
+        {
+          "target": "ai.castlist#RegisterSession"
+        },
+        {
+          "target": "ai.castlist#ResolveActors"
+        },
+        {
+          "target": "ai.castlist#ResolveSessions"
+        }
+      ],
+      "traits": {
+        "aws.protocols#restJson1": {},
+        "smithy.api#title": "castlist"
+      },
+      "type": "service",
+      "version": "1.0"
+    },
+    "ai.castlist#Event": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#EventFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#EventFields": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "detail": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#EventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#EventRow": {
+      "members": {
+        "actorName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionName を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "sessionName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#EventFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#EventRows": {
+      "member": {
+        "target": "ai.castlist#EventRow"
+      },
+      "type": "list"
+    },
+    "ai.castlist#EventType": {
+      "traits": {
+        "smithy.api#pattern": "^(entered|reentered|forked|compacted|cleared|exited|closed|reported_in|model_unreadable|retracted)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#EventTypes": {
+      "member": {
+        "target": "ai.castlist#EventType"
+      },
+      "type": "list"
+    },
+    "ai.castlist#Events": {
+      "member": {
+        "target": "ai.castlist#Event"
+      },
+      "type": "list"
+    },
+    "ai.castlist#FrameColumn": {
+      "member": {
+        "target": "smithy.api#Document"
+      },
+      "traits": {
+        "smithy.api#sparse": {}
+      },
+      "type": "list"
+    },
+    "ai.castlist#FrameColumns": {
+      "member": {
+        "target": "ai.castlist#FrameColumn"
+      },
+      "type": "list"
+    },
+    "ai.castlist#FrameField": {
+      "members": {
+        "agg": {
+          "target": "smithy.api#Document",
+          "traits": {}
+        },
+        "bucket": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "currency": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "description": {
+          "target": "ai.castlist#FrameText"
+        },
+        "entity": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "floor": {
+          "target": "smithy.api#Double",
+          "traits": {}
+        },
+        "hidden": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "key": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "label": {
+          "target": "ai.castlist#FrameText"
+        },
+        "log": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "role": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "unit": {
+          "target": "smithy.api#String",
+          "traits": {}
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#FrameFields": {
+      "member": {
+        "target": "ai.castlist#FrameField"
+      },
+      "type": "list"
+    },
+    "ai.castlist#FrameSource": {
+      "members": {
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "title": {
+          "target": "ai.castlist#FrameText"
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#FrameText": {
+      "members": {
+        "en": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "ja": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#GetActor": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetActorInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetActorOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "GetSession を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/actors/{actorId}"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetActorInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetActorOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "bindings": {
+          "target": "ai.castlist#ActorBindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "currentBindings": {
+          "target": "ai.castlist#ActorBindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "currentSettings": {
+          "target": "ai.castlist#Setting",
+          "traits": {}
+        },
+        "events": {
+          "target": "ai.castlist#Events",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "linksIn": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "linksOut": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#Settings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "state": {
+          "target": "ai.castlist#ActorState",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetActorSettingAt": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetActorSettingAtInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetActorSettingAtOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "GetSessionSettingAt を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/actors/{actorId}/settings/at"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetActorSettingAtInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "time": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "time",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetActorSettingAtOutput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "setting": {
+          "target": "ai.castlist#Setting",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetGraph": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetGraphInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetGraphOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/graph"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetGraphInput": {
+      "members": {
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from"
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilter",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetGraphOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "edges": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nodes": {
+          "target": "ai.castlist#GraphNodes",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetHealth": {
+      "input": {
+        "target": "ai.castlist#GetHealthInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetHealthOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/healthz"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetHealthInput": {
+      "members": {},
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetHealthOutput": {
+      "members": {
+        "now": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "version": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetLineage": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetLineageInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetLineageOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "GetSessionLineage を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/actors/{actorId}/lineage"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetLineageInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "depth": {
+          "target": "ai.castlist#LineageDepth",
+          "traits": {
+            "smithy.api#httpQuery": "depth"
+          }
+        },
+        "direction": {
+          "target": "ai.castlist#LineageDirection",
+          "traits": {
+            "smithy.api#httpQuery": "direction"
+          }
+        },
+        "type": {
+          "target": "ai.castlist#LinkType",
+          "traits": {
+            "smithy.api#httpQuery": "type"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetLineageOutput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "edges": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nodes": {
+          "target": "ai.castlist#ActorRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetRequestIntervalFrame": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetRequestIntervalFrameInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetRequestIntervalFrameOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/frames/request-intervals"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetRequestIntervalFrameInput": {
+      "members": {
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from",
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetRequestIntervalFrameOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "fields": {
+          "target": "ai.castlist#FrameFields",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "hints": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "protocol": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "source": {
+          "target": "ai.castlist#FrameSource",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "truncated": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "truncatedBy": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "values": {
+          "target": "ai.castlist#FrameColumns",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSession": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetSessionInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetSessionOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/sessions/{sessionId}"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetSessionInput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSessionLineage": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetSessionLineageInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetSessionLineageOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/sessions/{sessionId}/lineage"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetSessionLineageInput": {
+      "members": {
+        "depth": {
+          "target": "ai.castlist#LineageDepth",
+          "traits": {
+            "smithy.api#httpQuery": "depth"
+          }
+        },
+        "direction": {
+          "target": "ai.castlist#LineageDirection",
+          "traits": {
+            "smithy.api#httpQuery": "direction"
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#LinkType",
+          "traits": {
+            "smithy.api#httpQuery": "type"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSessionLineageOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "edges": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nodes": {
+          "target": "ai.castlist#SessionRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSessionOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "bindings": {
+          "target": "ai.castlist#SessionBindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "currentBindings": {
+          "target": "ai.castlist#SessionBindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "currentSettings": {
+          "target": "ai.castlist#Setting",
+          "traits": {}
+        },
+        "events": {
+          "target": "ai.castlist#Events",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#SessionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "linksIn": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "linksOut": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#Settings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "state": {
+          "target": "ai.castlist#SessionState",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSessionSettingAt": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetSessionSettingAtInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetSessionSettingAtOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/sessions/{sessionId}/settings/at"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetSessionSettingAtInput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "time": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "time",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetSessionSettingAtOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "setting": {
+          "target": "ai.castlist#Setting",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetTimeline": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetTimelineInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetTimelineOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/timeline"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetTimelineInput": {
+      "members": {
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from"
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilter",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetTimelineOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "edges": {
+          "target": "ai.castlist#Links",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "events": {
+          "target": "ai.castlist#TimelineEvents",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nodes": {
+          "target": "ai.castlist#GraphNodes",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#Settings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetToolUseFrame": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#GetToolUseFrameInput"
+      },
+      "output": {
+        "target": "ai.castlist#GetToolUseFrameOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/frames/tool-use"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#GetToolUseFrameInput": {
+      "members": {
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from",
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GetToolUseFrameOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "fields": {
+          "target": "ai.castlist#FrameFields",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "hints": {
+          "target": "smithy.api#Document",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "notes": {
+          "target": "ai.castlist#ToolUseNotes",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "protocol": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "source": {
+          "target": "ai.castlist#FrameSource",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "truncated": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "truncatedBy": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "values": {
+          "target": "ai.castlist#FrameColumns",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#GraphNode": {
+      "members": {
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "currentSettings": {
+          "target": "ai.castlist#Setting",
+          "traits": {}
+        },
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "state": {
+          "target": "ai.castlist#ActorState",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#GraphNodes": {
+      "member": {
+        "target": "ai.castlist#GraphNode"
+      },
+      "type": "list"
+    },
+    "ai.castlist#LabelFilter": {
+      "traits": {
+        "smithy.api#pattern": "^[a-z0-9.-]{1,64}:[^\\x00-\\x1F\\x7F-\\x9F]{1,256}$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#LabelFilters": {
+      "member": {
+        "target": "ai.castlist#LabelFilter"
+      },
+      "type": "list"
+    },
+    "ai.castlist#Labels": {
+      "key": {
+        "target": "ai.castlist#Name"
+      },
+      "traits": {},
+      "type": "map",
+      "value": {
+        "target": "ai.castlist#Text"
+      }
+    },
+    "ai.castlist#LineageDepth": {
+      "traits": {
+        "smithy.api#range": {
+          "max": 20,
+          "min": 1
+        }
+      },
+      "type": "integer"
+    },
+    "ai.castlist#LineageDirection": {
+      "traits": {
+        "smithy.api#pattern": "^(up|down|both)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#Link": {
+      "members": {},
+      "mixins": [
+        {
+          "target": "ai.castlist#LinkFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#LinkFields": {
+      "members": {
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "from": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#LinkType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#LinkType": {
+      "traits": {
+        "smithy.api#pattern": "^(launched|continued)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#Links": {
+      "member": {
+        "target": "ai.castlist#Link"
+      },
+      "type": "list"
+    },
+    "ai.castlist#ListActorSettings": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListActorSettingsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListActorSettingsOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "ListSessionSettings を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/actors/{actorId}/settings"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListActorSettingsInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListActorSettingsOutput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#Settings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListActors": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListActorsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListActorsOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "ListSessions を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/actors"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "actors",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListActorsInput": {
+      "members": {
+        "active": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "active"
+          }
+        },
+        "activeFrom": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "activeFrom"
+          }
+        },
+        "activeTo": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "activeTo"
+          }
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "at"
+          }
+        },
+        "binding": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#httpQuery": "binding"
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "effort"
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#httpQuery": "kind"
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilters",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "launchedBy": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#httpQuery": "launchedBy"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "model"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "order": {
+          "target": "ai.castlist#SortOrder",
+          "traits": {
+            "smithy.api#httpQuery": "order"
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "skewed"
+          }
+        },
+        "sort": {
+          "target": "ai.castlist#ActorSort",
+          "traits": {
+            "smithy.api#httpQuery": "sort"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListActorsOutput": {
+      "members": {
+        "actors": {
+          "target": "ai.castlist#ActorRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListEvents": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListEventsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListEventsOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/events"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "events",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListEventsInput": {
+      "members": {
+        "actor": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "session を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#httpQuery": "actor"
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "reason": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#httpQuery": "reason"
+          }
+        },
+        "session": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpQuery": "session"
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "skewed"
+          }
+        },
+        "source": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#httpQuery": "source"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to"
+          }
+        },
+        "type": {
+          "target": "ai.castlist#EventTypes",
+          "traits": {
+            "smithy.api#httpQuery": "type"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListEventsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "events": {
+          "target": "ai.castlist#EventRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSessionSettings": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#NotFound"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListSessionSettingsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListSessionSettingsOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/sessions/{sessionId}/settings"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListSessionSettingsInput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSessionSettingsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#Settings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSessions": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListSessionsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListSessionsOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/sessions"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "sessions",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListSessionsInput": {
+      "members": {
+        "active": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "active"
+          }
+        },
+        "activeFrom": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "activeFrom"
+          }
+        },
+        "activeTo": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "activeTo"
+          }
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "at"
+          }
+        },
+        "binding": {
+          "target": "ai.common#SessionRef",
+          "traits": {
+            "smithy.api#httpQuery": "binding"
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "effort"
+          }
+        },
+        "kind": {
+          "target": "ai.common#SessionKind",
+          "traits": {
+            "smithy.api#httpQuery": "kind"
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilters",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "launchedBy": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpQuery": "launchedBy"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "model"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "order": {
+          "target": "ai.castlist#SortOrder",
+          "traits": {
+            "smithy.api#httpQuery": "order"
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "skewed"
+          }
+        },
+        "sort": {
+          "target": "ai.castlist#SessionSort",
+          "traits": {
+            "smithy.api#httpQuery": "sort"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSessionsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        },
+        "sessions": {
+          "target": "ai.castlist#SessionRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSettings": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListSettingsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListSettingsOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/settings"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "settings",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListSettingsInput": {
+      "members": {
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "effort"
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "mismatch": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "mismatch"
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#httpQuery": "model"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#httpQuery": "skewed"
+          }
+        },
+        "source": {
+          "target": "ai.castlist#SettingSource",
+          "traits": {
+            "smithy.api#httpQuery": "source"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to"
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListSettingsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        },
+        "settings": {
+          "target": "ai.castlist#SettingRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListUsage": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListUsageInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListUsageOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/usage"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "usage",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListUsageInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#httpQuery": "actorId"
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from",
+            "smithy.api#required": {}
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilters",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpQuery": "sessionId"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListUsageOutput": {
+      "members": {
+        "actors": {
+          "target": "ai.castlist#UsageActors",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessions を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        },
+        "sessions": {
+          "target": "ai.castlist#UsageSessions",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "usage": {
+          "target": "ai.castlist#UsageRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListWork": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ListWorkInput"
+      },
+      "output": {
+        "target": "ai.castlist#ListWorkOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "GET",
+          "uri": "/api/work"
+        },
+        "smithy.api#paginated": {
+          "inputToken": "nextToken",
+          "items": "work",
+          "outputToken": "nextToken",
+          "pageSize": "maxResults"
+        },
+        "smithy.api#readonly": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ListWorkInput": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#httpQuery": "actorId"
+          }
+        },
+        "from": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "from",
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.castlist#WorkKind",
+          "traits": {
+            "smithy.api#httpQuery": "kind"
+          }
+        },
+        "label": {
+          "target": "ai.castlist#LabelFilters",
+          "traits": {
+            "smithy.api#httpQuery": "label"
+          }
+        },
+        "maxResults": {
+          "target": "ai.common#MaxResults",
+          "traits": {
+            "smithy.api#httpQuery": "maxResults"
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {
+            "smithy.api#httpQuery": "nextToken"
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#httpQuery": "sessionId"
+          }
+        },
+        "to": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#httpQuery": "to",
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ListWorkOutput": {
+      "members": {
+        "actors": {
+          "target": "ai.castlist#WorkActors",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessions を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "nextToken": {
+          "target": "ai.common#NextToken",
+          "traits": {}
+        },
+        "sessions": {
+          "target": "ai.castlist#WorkSessions",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "work": {
+          "target": "ai.castlist#WorkRows",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#Name": {
+      "traits": {
+        "smithy.api#pattern": "^[a-z0-9.-]{1,64}$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#NamePrefix": {
+      "traits": {
+        "smithy.api#pattern": "^[a-z0-9-]{1,32}$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#PutEvent": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutEventInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutEventOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/events/{eventId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutEventInput": {
+      "members": {
+        "by": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "detail": {
+          "target": "smithy.api#Document",
+          "traits": {}
+        },
+        "eventId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#EventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutEventOutput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#EventFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutLink": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutLinkInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutLinkOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/links/{linkId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutLinkInput": {
+      "members": {
+        "from": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "linkId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "to": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#LinkType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutLinkOutput": {
+      "members": {
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#LinkFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutRequestInterval": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutRequestIntervalInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutRequestIntervalOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/request-intervals/{intervalId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutRequestIntervalInput": {
+      "members": {
+        "afterCompaction": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "agent": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "by": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheReadTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite1hTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite5mTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "contextTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "intervalId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "intervalMs": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "result": {
+          "target": "ai.castlist#RequestIntervalResult",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "writeCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutRequestIntervalOutput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#RequestIntervalFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutSetting": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutSettingInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutSettingOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/settings/{settingId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutSettingInput": {
+      "members": {
+        "by": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settingId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "source": {
+          "target": "ai.castlist#SettingSource",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutSettingOutput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#SettingFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutUsage": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutUsageInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutUsageOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/usage/{usageId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutUsageInput": {
+      "members": {
+        "agent": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "apiRequestCount": {
+          "target": "ai.castlist#ApiRequestCount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "buckets": {
+          "target": "ai.castlist#UsageBuckets",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "by": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheReadCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheReadTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite1hCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheWrite1hTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite5mCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheWrite5mTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "costMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "fromAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "inputCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "inputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "outputCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "outputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "peakTotalInputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "serviceTier": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "speed": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "toAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "usageId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        },
+        "webFetchRequests": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "webSearchRequests": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutUsageOutput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        },
+        "totalInputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#UsageFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutWork": {
+      "errors": [
+        {
+          "target": "ai.common#Conflict"
+        },
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#PutWorkInput"
+      },
+      "output": {
+        "target": "ai.castlist#PutWorkOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "PUT",
+          "uri": "/api/work/{workId}"
+        },
+        "smithy.api#idempotent": {}
+      },
+      "type": "operation"
+    },
+    "ai.castlist#PutWorkInput": {
+      "members": {
+        "by": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "incidentType": {
+          "target": "ai.castlist#WorkIncidentType",
+          "traits": {}
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "key": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.castlist#WorkKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "light": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "occurredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "round": {
+          "target": "ai.castlist#WorkRound",
+          "traits": {}
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "tags": {
+          "target": "ai.castlist#WorkTags",
+          "traits": {}
+        },
+        "target": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "targetKind": {
+          "target": "ai.castlist#WorkTargetKind",
+          "traits": {}
+        },
+        "verdict": {
+          "target": "ai.castlist#WorkVerdict",
+          "traits": {}
+        },
+        "workId": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#httpLabel": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#PutWorkOutput": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#WorkFields"
+        }
+      ],
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RegisterActor": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#RegisterActorInput"
+      },
+      "output": {
+        "target": "ai.castlist#RegisterActorOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "RegisterSession を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/api/actors"
+        }
+      },
+      "type": "operation"
+    },
+    "ai.castlist#RegisterActorInput": {
+      "members": {
+        "bindings": {
+          "target": "ai.castlist#Bindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {}
+        },
+        "namePrefix": {
+          "target": "ai.castlist#NamePrefix",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#RequestedSettings",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RegisterActorOutput": {
+      "members": {
+        "actor": {
+          "target": "ai.common#ActorSummary",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "created": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RegisterSession": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#RegisterSessionInput"
+      },
+      "output": {
+        "target": "ai.castlist#RegisterSessionOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/api/sessions"
+        }
+      },
+      "type": "operation"
+    },
+    "ai.castlist#RegisterSessionInput": {
+      "members": {
+        "bindings": {
+          "target": "ai.castlist#Bindings",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#SessionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {}
+        },
+        "namePrefix": {
+          "target": "ai.castlist#NamePrefix",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "settings": {
+          "target": "ai.castlist#RequestedSettings",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RegisterSessionOutput": {
+      "members": {
+        "created": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "session": {
+          "target": "ai.common#SessionSummary",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "status": {
+          "target": "smithy.api#Integer",
+          "traits": {
+            "smithy.api#httpResponseCode": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RequestIntervalFields": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "afterCompaction": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "agent": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "at": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheReadTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite1hTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite5mTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "contextTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "intervalMs": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "result": {
+          "target": "ai.castlist#RequestIntervalResult",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "writeCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#RequestIntervalResult": {
+      "traits": {
+        "smithy.api#pattern": "^(hit|miss)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#RequestedSettings": {
+      "members": {
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Resolution": {
+      "members": {
+        "actor": {
+          "target": "ai.common#ActorSummary",
+          "traits": {}
+        },
+        "ref": {
+          "target": "ai.common#ActorRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Resolutions": {
+      "member": {
+        "target": "ai.castlist#Resolution"
+      },
+      "type": "list"
+    },
+    "ai.castlist#ResolveActors": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ResolveActorsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ResolveActorsOutput"
+      },
+      "traits": {
+        "smithy.api#deprecated": {
+          "message": "ResolveSessions を使う。5.0.0 で消す",
+          "since": "4.1.0"
+        },
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/api/resolve"
+        }
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ResolveActorsInput": {
+      "members": {
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "refs": {
+          "target": "ai.castlist#ActorRefs",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ResolveActorsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "results": {
+          "target": "ai.castlist#Resolutions",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ResolveSessions": {
+      "errors": [
+        {
+          "target": "ai.common#InternalError"
+        },
+        {
+          "target": "ai.common#Unavailable"
+        },
+        {
+          "target": "smithy.framework#ValidationException"
+        }
+      ],
+      "input": {
+        "target": "ai.castlist#ResolveSessionsInput"
+      },
+      "output": {
+        "target": "ai.castlist#ResolveSessionsOutput"
+      },
+      "traits": {
+        "smithy.api#http": {
+          "method": "POST",
+          "uri": "/api/sessions/resolve"
+        }
+      },
+      "type": "operation"
+    },
+    "ai.castlist#ResolveSessionsInput": {
+      "members": {
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "refs": {
+          "target": "ai.castlist#SessionRefs",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#input": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#ResolveSessionsOutput": {
+      "members": {
+        "asOf": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "results": {
+          "target": "ai.castlist#SessionResolutions",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#output": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#SenderId": {
+      "traits": {
+        "smithy.api#pattern": "^[\\x21-\\x7E]{1,128}$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#SessionBinding": {
+      "members": {
+        "isKey": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "value": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#SessionBindings": {
+      "member": {
+        "target": "ai.castlist#SessionBinding"
+      },
+      "type": "list"
+    },
+    "ai.castlist#SessionRefs": {
+      "member": {
+        "target": "ai.common#SessionRef"
+      },
+      "traits": {
+        "smithy.api#length": {
+          "max": 100,
+          "min": 1
+        }
+      },
+      "type": "list"
+    },
+    "ai.castlist#SessionResolution": {
+      "members": {
+        "ref": {
+          "target": "ai.common#SessionRef",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "session": {
+          "target": "ai.common#SessionSummary",
+          "traits": {}
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#SessionResolutions": {
+      "member": {
+        "target": "ai.castlist#SessionResolution"
+      },
+      "type": "list"
+    },
+    "ai.castlist#SessionRow": {
+      "members": {
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {}
+        },
+        "firstEnteredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "id": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "inferred": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#SessionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "lastExitType": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "lastExitedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {}
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "presence": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "present": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "skewed": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "url": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#SessionRows": {
+      "member": {
+        "target": "ai.castlist#SessionRow"
+      },
+      "type": "list"
+    },
+    "ai.castlist#SessionSort": {
+      "traits": {
+        "smithy.api#pattern": "^(entered|exited)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#SessionState": {
+      "members": {
+        "enteredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "exitedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {}
+        },
+        "inferred": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "presence": {
+          "target": "ai.castlist#EventType",
+          "traits": {}
+        },
+        "present": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Setting": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#SettingFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#SettingFields": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "effort": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {}
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "source": {
+          "target": "ai.castlist#SettingSource",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#SettingRow": {
+      "members": {
+        "actorName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionName を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "sessionName": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#SettingFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#SettingRows": {
+      "member": {
+        "target": "ai.castlist#SettingRow"
+      },
+      "type": "list"
+    },
+    "ai.castlist#SettingSource": {
+      "traits": {
+        "smithy.api#pattern": "^(requested|observed)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#Settings": {
+      "member": {
+        "target": "ai.castlist#Setting"
+      },
+      "type": "list"
+    },
+    "ai.castlist#SortOrder": {
+      "traits": {
+        "smithy.api#pattern": "^(asc|desc)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#Text": {
+      "traits": {
+        "smithy.api#length": {
+          "max": 256,
+          "min": 1
+        },
+        "smithy.api#pattern": "^[^\\x00-\\x1F\\x7F-\\x9F]*$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#TimelineEvent": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "inferred": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "reason": {
+          "target": "smithy.api#String",
+          "traits": {}
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "type": {
+          "target": "ai.castlist#EventType",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#TimelineEvents": {
+      "member": {
+        "target": "ai.castlist#TimelineEvent"
+      },
+      "type": "list"
+    },
+    "ai.castlist#ToolUseNotes": {
+      "members": {
+        "unboundRows": {
+          "target": "smithy.api#Long",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#Usage": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        },
+        "totalInputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#UsageFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#UsageActor": {
+      "members": {
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#UsageActors": {
+      "member": {
+        "target": "ai.castlist#UsageActor"
+      },
+      "type": "list"
+    },
+    "ai.castlist#UsageBucket": {
+      "members": {
+        "apiRequestCount": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "bucket": {
+          "target": "ai.castlist#UsageBucketIndex",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "costMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#UsageBucketIndex": {
+      "traits": {
+        "smithy.api#range": {
+          "max": 40,
+          "min": 0
+        }
+      },
+      "type": "integer"
+    },
+    "ai.castlist#UsageBuckets": {
+      "member": {
+        "target": "ai.castlist#UsageBucket"
+      },
+      "traits": {
+        "smithy.api#length": {
+          "max": 41,
+          "min": 1
+        }
+      },
+      "type": "list"
+    },
+    "ai.castlist#UsageFields": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "agent": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "apiRequestCount": {
+          "target": "ai.castlist#ApiRequestCount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "buckets": {
+          "target": "ai.castlist#UsageBuckets",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheReadCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheReadTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite1hCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheWrite1hTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "cacheWrite5mCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "cacheWrite5mTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "costMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "fromAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "inputCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "inputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "model": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "outputCostMicroUsd": {
+          "target": "ai.castlist#Amount",
+          "traits": {}
+        },
+        "outputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "peakTotalInputTokens": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "serviceTier": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "speed": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "toAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "webFetchRequests": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "webSearchRequests": {
+          "target": "ai.castlist#Amount",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#UsageRows": {
+      "member": {
+        "target": "ai.castlist#Usage"
+      },
+      "type": "list"
+    },
+    "ai.castlist#UsageSession": {
+      "members": {
+        "id": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#UsageSessions": {
+      "member": {
+        "target": "ai.castlist#UsageSession"
+      },
+      "type": "list"
+    },
+    "ai.castlist#Work": {
+      "members": {
+        "sessionId": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#clientOptional": {},
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "mixins": [
+        {
+          "target": "ai.castlist#WorkFields"
+        }
+      ],
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#WorkActor": {
+      "members": {
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#WorkActors": {
+      "member": {
+        "target": "ai.castlist#WorkActor"
+      },
+      "type": "list"
+    },
+    "ai.castlist#WorkFields": {
+      "members": {
+        "actorId": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#deprecated": {
+              "message": "sessionId を使う。5.0.0 で消す",
+              "since": "4.1.0"
+            },
+            "smithy.api#required": {}
+          }
+        },
+        "clockSkew": {
+          "target": "smithy.api#Boolean",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "id": {
+          "target": "ai.castlist#SenderId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "incidentType": {
+          "target": "ai.castlist#WorkIncidentType",
+          "traits": {}
+        },
+        "issuer": {
+          "target": "ai.castlist#Name",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "key": {
+          "target": "ai.castlist#Text",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.castlist#WorkKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "light": {
+          "target": "smithy.api#Boolean",
+          "traits": {}
+        },
+        "occurredAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "receivedAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "round": {
+          "target": "ai.castlist#WorkRound",
+          "traits": {}
+        },
+        "sentAt": {
+          "target": "ai.common#DateTime",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "tags": {
+          "target": "ai.castlist#WorkTags",
+          "traits": {}
+        },
+        "target": {
+          "target": "ai.castlist#Text",
+          "traits": {}
+        },
+        "targetKind": {
+          "target": "ai.castlist#WorkTargetKind",
+          "traits": {}
+        },
+        "verdict": {
+          "target": "ai.castlist#WorkVerdict",
+          "traits": {}
+        }
+      },
+      "traits": {
+        "smithy.api#mixin": {}
+      },
+      "type": "structure"
+    },
+    "ai.castlist#WorkIncidentType": {
+      "traits": {
+        "smithy.api#pattern": "^(reliability|safety|efficiency)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#WorkKind": {
+      "traits": {
+        "smithy.api#pattern": "^(review|done|merged|incident)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#WorkRound": {
+      "traits": {
+        "smithy.api#range": {
+          "min": 1
+        }
+      },
+      "type": "integer"
+    },
+    "ai.castlist#WorkRows": {
+      "member": {
+        "target": "ai.castlist#Work"
+      },
+      "type": "list"
+    },
+    "ai.castlist#WorkSession": {
+      "members": {
+        "id": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "labels": {
+          "target": "ai.castlist#Labels",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.castlist#WorkSessions": {
+      "member": {
+        "target": "ai.castlist#WorkSession"
+      },
+      "type": "list"
+    },
+    "ai.castlist#WorkTags": {
+      "member": {
+        "target": "ai.castlist#Text"
+      },
+      "traits": {
+        "smithy.api#length": {
+          "max": 32,
+          "min": 1
+        }
+      },
+      "type": "list"
+    },
+    "ai.castlist#WorkTargetKind": {
+      "traits": {
+        "smithy.api#pattern": "^(page|pr)$"
+      },
+      "type": "string"
+    },
+    "ai.castlist#WorkVerdict": {
+      "traits": {
+        "smithy.api#pattern": "^(approve|concerns|reject|not-assessed)$"
+      },
+      "type": "string"
+    },
+    "ai.common#ActorId": {
+      "traits": {
+        "smithy.api#pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "type": "string"
+    },
+    "ai.common#ActorKind": {
+      "traits": {
+        "smithy.api#pattern": "^(ai|human)$"
+      },
+      "type": "string"
+    },
+    "ai.common#ActorRef": {
+      "traits": {
+        "smithy.api#pattern": "^[a-z0-9.-]{1,64}:[^\\x00-\\x1F\\x7F-\\x9F]{1,256}$"
+      },
+      "type": "string"
+    },
+    "ai.common#ActorSummary": {
+      "members": {
+        "id": {
+          "target": "ai.common#ActorId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#ActorKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.common#Conflict": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 409
+      },
+      "type": "structure"
+    },
+    "ai.common#DateTime": {
+      "traits": {
+        "smithy.api#timestampFormat": "date-time"
+      },
+      "type": "timestamp"
+    },
+    "ai.common#Forbidden": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 403
+      },
+      "type": "structure"
+    },
+    "ai.common#Gone": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 410
+      },
+      "type": "structure"
+    },
+    "ai.common#InternalError": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "server",
+        "smithy.api#httpError": 500
+      },
+      "type": "structure"
+    },
+    "ai.common#MaxResults": {
+      "traits": {
+        "smithy.api#range": {
+          "max": 1000,
+          "min": 1
+        }
+      },
+      "type": "integer"
+    },
+    "ai.common#NextToken": {
+      "traits": {
+        "smithy.api#length": {
+          "max": 512,
+          "min": 1
+        }
+      },
+      "type": "string"
+    },
+    "ai.common#NotFound": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 404
+      },
+      "type": "structure"
+    },
+    "ai.common#PayloadTooLarge": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "client",
+        "smithy.api#httpError": 413
+      },
+      "type": "structure"
+    },
+    "ai.common#SessionId": {
+      "traits": {
+        "smithy.api#pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+      },
+      "type": "string"
+    },
+    "ai.common#SessionKind": {
+      "traits": {
+        "smithy.api#pattern": "^(ai|human)$"
+      },
+      "type": "string"
+    },
+    "ai.common#SessionRef": {
+      "traits": {
+        "smithy.api#pattern": "^[a-z0-9.-]{1,64}:[^\\x00-\\x1F\\x7F-\\x9F]{1,256}$"
+      },
+      "type": "string"
+    },
+    "ai.common#SessionSummary": {
+      "members": {
+        "id": {
+          "target": "ai.common#SessionId",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "kind": {
+          "target": "ai.common#SessionKind",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        },
+        "name": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {},
+      "type": "structure"
+    },
+    "ai.common#Unavailable": {
+      "members": {
+        "message": {
+          "target": "smithy.api#String",
+          "traits": {
+            "smithy.api#required": {}
+          }
+        }
+      },
+      "traits": {
+        "smithy.api#error": "server",
+        "smithy.api#httpError": 503,
+        "smithy.api#retryable": {}
+      },
+      "type": "structure"
+    }
+  },
+  "smithy": "2.0"
+}
