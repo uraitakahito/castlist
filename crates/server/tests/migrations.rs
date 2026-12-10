@@ -47,7 +47,7 @@ const RELEASED: [(&str, &str); 9] = [
     ),
     (
         "0009_sessions.sql",
-        "3c55c5cac9479823c96ad65190a9a9127c2d2eaed3a42046ea6e743dc7339a4c",
+        "b983c45a819cd48134bef90df7c16514f10328521b4f857c083765074b9c98a3",
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
@@ -800,107 +800,66 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .await
             .unwrap();
     }
-    // 表ごとの行（受けた順）の字。名を替える列は、前の名で引く物と新しい名で引く物を並べる（列の順と値は同じ）。
+    // 表ごとの行（受けた順）の、みなの列の字。列は 0008 の表から引き、名を替える列は新しい名に読み替えて、0009 の後の表の列
+    // （順も）と比べる。
     let tables = [
-        (
-            "actors",
-            "sessions",
-            "id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew",
-            "id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew",
-            2,
-        ),
-        (
-            "labels",
-            "labels",
-            "actor_id, key, value, received_at",
-            "session_id, key, value, received_at",
-            1,
-        ),
-        (
-            "bindings",
-            "bindings",
-            "actor_id, issuer, type, value, is_key, sent_at, received_at",
-            "session_id, issuer, type, value, is_key, sent_at, received_at",
-            3,
-        ),
-        (
-            "links",
-            "links",
-            "id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash",
-            "id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash",
-            1,
-        ),
-        (
-            "events",
-            "events",
-            "id, actor_id, type, detail, sent_at, received_at, clock_skew, body_hash",
-            "id, session_id, type, detail, sent_at, received_at, clock_skew, body_hash",
-            3,
-        ),
-        (
-            "models",
-            "models",
-            "id, name, first_seen_at",
-            "id, name, first_seen_at",
-            1,
-        ),
-        ("efforts", "efforts", "id, name", "id, name", 5),
-        (
-            "settings",
-            "settings",
-            "id, actor_id, model_id, effort_id, source, received_at, body_hash",
-            "id, session_id, model_id, effort_id, source, received_at, body_hash",
-            2,
-        ),
-        (
-            "usage",
-            "usage",
-            "id, actor_id, api_request_count, cost_micro_usd, peak_total_input_tokens, body_hash",
-            "id, session_id, api_request_count, cost_micro_usd, peak_total_input_tokens, body_hash",
-            1,
-        ),
-        (
-            "work",
-            "work",
-            "id, issuer, actor_id, kind, occurred_at, key, body_hash",
-            "id, issuer, session_id, kind, occurred_at, key, body_hash",
-            1,
-        ),
-        (
-            "request_intervals",
-            "request_intervals",
-            "id, actor_id, at, interval_ms, write_cost_micro_usd, body_hash",
-            "id, session_id, at, interval_ms, write_cost_micro_usd, body_hash",
-            1,
-        ),
-        (
-            "tool_events",
-            "tool_events",
-            "session_id, event_seq, at, kind, tool, from_code, success, duration_ms, received_at",
-            "claude_session_id, event_seq, at, kind, tool, from_code, success, duration_ms, received_at",
-            2,
-        ),
+        ("actors", "sessions", 2),
+        ("labels", "labels", 1),
+        ("bindings", "bindings", 3),
+        ("links", "links", 1),
+        ("events", "events", 3),
+        ("models", "models", 1),
+        ("efforts", "efforts", 5),
+        ("settings", "settings", 2),
+        ("usage", "usage", 1),
+        ("work", "work", 1),
+        ("request_intervals", "request_intervals", 1),
+        ("tool_events", "tool_events", 2),
     ];
-    let rows = |table: &str, columns: &str| {
+    let renamed_column = |table: &str, column: String| match (table, column.as_str()) {
+        ("tool_events", "session_id") => "claude_session_id".to_owned(),
+        (_, "actor_id") => "session_id".to_owned(),
+        (_, "from_actor") => "from_session".to_owned(),
+        (_, "to_actor") => "to_session".to_owned(),
+        _ => column,
+    };
+    let rows = |table: &str, columns: &[String]| {
         let order = if matches!(table, "models" | "efforts") {
             "id"
         } else {
             "seq"
         };
+        let columns = columns.join(", ");
         format!(
             "select count(*), coalesce(json_group_array(json_array({columns})), '[]')
              from (select * from {table} order by {order})"
         )
     };
+    let column_names =
+        |table: &str| format!("select name from pragma_table_info('{table}') order by cid");
     let mut before = Vec::new();
-    for (table, _, columns, _, count) in &tables {
-        let (n, json): (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, columns)))
+    for (table, _, count) in &tables {
+        let columns: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+        let (n, json): (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, &columns)))
             .fetch_one(&pool)
             .await
             .unwrap();
         assert_eq!(n, *count, "{table}: 前の行の数");
-        before.push((n, json));
+        let columns: Vec<String> = columns
+            .into_iter()
+            .map(|c| renamed_column(table, c))
+            .collect();
+        before.push((columns, n, json));
     }
+    let actors_seq: i64 =
+        sqlx::query_scalar("select seq from sqlite_sequence where name = 'actors'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(actors_seq, 2);
     pool.close().await;
 
     let db = std::sync::Arc::new(Db::open(&path).await.expect("0009 を当てて開く"));
@@ -910,12 +869,17 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .await
             .unwrap();
     assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
-    for ((_, table, _, columns, _), want) in tables.iter().zip(&before) {
+    for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
+        let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+        assert_eq!(&got, columns, "{table}: 列");
         let got: (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, columns)))
             .fetch_one(db.read())
             .await
             .unwrap();
-        assert_eq!(&got, want, "{table}");
+        assert_eq!(got, (*n, json.clone()), "{table}");
     }
     // view は新しい名で引ける（中身も前の view と同じ決まり）。
     let state: Vec<(String, Option<String>, i64, Option<String>)> = sqlx::query_as(
@@ -1024,6 +988,56 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .contains("UNIQUE constraint failed: tool_events.claude_session_id")),
         "同じ出来事の 2 行目を断らない"
     );
+    // 名を替えた表と列の unique も効く（sessions の id・(issuer, name)・(issuer, prefix, n) と、links_launched）。
+    for (sql, want) in [
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000001', 'tpm', 'ai', 'se', 9, 'se.9', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.id",
+        ),
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000009', 'tpm', 'ai', 'se', 9, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.issuer, sessions.name",
+        ),
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000009', 'tpm', 'ai', 'se', 1, 'se.9', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.issuer, sessions.prefix, sessions.n",
+        ),
+        (
+            "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash)
+             values('l-2', 'launched', '0193a000-0000-7000-8000-000000000001', '0193a000-0000-7000-8000-000000000002', '2026-11-24T10:02:00Z', '2026-11-24T10:02:00.000Z', 0, 'h-l2')",
+            "UNIQUE constraint failed: links.to_session",
+        ),
+    ] {
+        let refused = sqlx::query(sqlx::AssertSqlSafe(sql)).execute(db.write()).await;
+        assert!(
+            refused.as_ref().is_err_and(|e| e.to_string().contains(want)),
+            "{want}: {refused:?}"
+        );
+    }
+    // 番号の続き（sqlite_sequence）も sessions に移り、0009 の後に足した行は前の最大より大きい seq を受ける。
+    let sequences: Vec<String> =
+        sqlx::query_scalar("select name from sqlite_sequence where name in ('actors', 'sessions')")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(sequences, ["sessions"]);
+    sqlx::query(
+        "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('0193a000-0000-7000-8000-000000000003', 'tpm', 'ai', 'se', 3, 'se.3', '2026-11-24T10:10:00Z', '2026-11-24T10:10:00.000Z', 0)",
+    )
+    .execute(db.write())
+    .await
+    .unwrap();
+    let seq: i64 = sqlx::query_scalar(
+        "select seq from sessions where id = '0193a000-0000-7000-8000-000000000003'",
+    )
+    .fetch_one(db.read())
+    .await
+    .unwrap();
+    assert!(seq > actors_seq, "{seq}");
     // 足すだけの trigger は、どの表にも効く（sessions は新しい名で付け直した物）。
     for (table, column) in [
         ("sessions", "name"),

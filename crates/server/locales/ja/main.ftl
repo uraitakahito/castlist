@@ -25,6 +25,7 @@ setting-time-range = time は 0001 年から 9999 年までの時刻
 
 time-range = { $name } は 0000 年から 9999 年までの時刻
 only-true = { $name } は true だけ（絞らないなら付けない）
+query-name-removed = 引数 { $old } は 5.0.0 で消した（前の名）。{ $new } を使う
 sent-at-out-of-range = sentAt が扱える時刻の外
 
 ## セッションの検索（src/list_sessions.rs）

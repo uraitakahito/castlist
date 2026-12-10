@@ -24,6 +24,7 @@ mod list_usage;
 mod list_work;
 mod otlp;
 mod register;
+mod removed_query;
 mod request_interval;
 mod request_interval_frame;
 mod resolve;
@@ -173,6 +174,8 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .expect("どの操作にも handler がある");
     hand::routes(db, config.runlog)
         .fallback_service(Generated::new(generated))
+        // 5.0.0 で消した前の名の引数を、生成した層が読み飛ばす前に断る（src/removed_query.rs）。言語の層より内に置く。
+        .layer(middleware::from_fn(removed_query::refuse))
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(
             config.timeout,

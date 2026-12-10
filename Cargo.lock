@@ -469,6 +469,7 @@ dependencies = [
  "castlist_sdk",
  "fluent-langneg",
  "fluent-templates",
+ "form_urlencoded",
  "http-body",
  "http-body-util",
  "jsonschema",

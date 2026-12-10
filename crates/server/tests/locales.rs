@@ -228,6 +228,11 @@ const JA: &[Copied] = &[
         &[("name", "skewed")],
         "skewed は true だけ（絞らないなら付けない）",
     ),
+    (
+        "query-name-removed",
+        &[("old", "actorId"), ("new", "sessionId")],
+        "引数 actorId は 5.0.0 で消した（前の名）。sessionId を使う",
+    ),
     ("sent-at-out-of-range", &[], "sentAt が扱える時刻の外"),
     (
         "register-needs-binding",

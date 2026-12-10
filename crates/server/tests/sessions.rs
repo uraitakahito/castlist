@@ -1,5 +1,5 @@
 //! セッションの操作（5.0.0 で、前の名「アクター」の操作と欄と query を消した。t-2gjz）の答えの形。
-//! 答えの欄は新しい名だけで、前の名の路は無く、路の替わらない操作は前の名の query で絞らない。
+//! 答えの欄は新しい名だけで、前の名の路は無く、路の替わらない操作は前の名の query を 400 で断る。
 mod common;
 
 use axum::http::StatusCode;
@@ -116,9 +116,10 @@ async fn missing_session_is_404() {
     assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
 }
 
-/// 路の替わらない操作は、新しい名の query（session・sessionId）で絞り、前の名（actor・actorId）では絞らない。
+/// 路の替わらない操作は、新しい名の query（session・sessionId）で絞り、前の名（actor・actorId）は 400 で断る
+/// （読み飛ばすと、前の名で絞ったつもりの呼び手が、絞らない全件を誤りなく受け取るため）。
 #[tokio::test]
-async fn only_new_query_names_filter() {
+async fn new_query_names_filter_and_old_names_are_refused() {
     let s = sample().await;
     let tpm = s.id("tpm.1");
     let window = format!("from={}&to={}", at(-86_400), at(86_400));
@@ -136,7 +137,14 @@ async fn only_new_query_names_filter() {
         let all = without_as_of(&ok(&s.app, base.trim_end_matches(['&', '?'])).await);
         let by_new = without_as_of(&ok(&s.app, &format!("{base}{new}={tpm}")).await);
         assert_ne!(all, by_new, "{base}{new}: 絞っていない");
-        let by_old = without_as_of(&ok(&s.app, &format!("{base}{old}={tpm}")).await);
-        assert_eq!(all, by_old, "{base}{old}: 前の名で絞った");
+        let uri = format!("{base}{old}={tpm}");
+        let (status, headers, answer) = s.app.get(&uri).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
+        assert_eq!(headers["x-amzn-errortype"], "ValidationException", "{uri}");
+        let message = answer["message"].as_str().expect("message");
+        assert!(
+            message.contains(old) && message.contains(new),
+            "{uri}: {message}"
+        );
     }
 }

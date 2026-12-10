@@ -25,6 +25,7 @@ setting-time-range = time must be a time between year 0001 and year 9999
 
 time-range = { $name } must be a time between year 0000 and year 9999
 only-true = { $name } accepts only true (omit it to not filter)
+query-name-removed = the query parameter { $old } was removed in 5.0.0 (old name); use { $new }
 sent-at-out-of-range = sentAt is outside the supported time range
 
 ## Session search (src/list_sessions.rs)

@@ -20,7 +20,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetRequestIntervalFrame`・`GetToolUseFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
 | 決まった字の欄 | `kind` などの決まった字は、enum でなく `@pattern` の字で書く（codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って panic するため。wire の形は同じ） |
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
-| 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
+| 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし（5.0.0 で消した前の名の引数だけは 400。下の「前の名の操作と欄」）、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
 | 時間 | 1 つの問い合わせは 5 秒まで。過ぎれば 503。書く接続を 2 秒・読む接続を 3 秒待っても空かなければ 503「混んでいる」。どちらも、少し待ってから送り直す |
 | 前の名 | 4.1.0 で「アクター」の名を「セッション」（`session`）に替え、5.0.0 で前の名の操作・欄・引数を消した（下の「前の名の操作と欄（5.0.0 で消した）」） |
 
@@ -58,7 +58,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 4.1.0 で、セッションの前の名（「アクター」）を「セッション」（`session`）に替え、前の名の操作・欄・引数を非推奨にした。5.0.0 で、それらを消した。消した物の一覧は CHANGELOG.md の 5.0.0 の節に在る。
 
 - 前の名の操作の道は 404（`UnknownOperationException`）。答えに、前の名の欄は無い。
-- 前の名の引数は、知らない引数として読み飛ばす（400 にならず、その引数では絞らない）。
+- 前の名の引数（`ListEvents` の `actor`、`ListUsage`・`ListWork` の `actorId`）は、ほかの知らない引数と違い、400 `ValidationException` で断る（訳に新しい名 `session`・`sessionId` を書く）。読み飛ばすと、前の名で絞ったつもりの呼び手が、絞らない全件を誤りなく受け取るため。
 - 頁の印（`nextToken`）の中身は替えていない。4.1.x で受けた印も、そのまま使える。
 - `GetRequestIntervalFrame`・`GetToolUseFrame` の列は、4.1.0 から `session`・`sessionId`（`entity` は `session`）。
 - 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。

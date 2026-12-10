@@ -4,7 +4,7 @@
 -- 2. view（actor_state・actor_current_settings・actor_current_bindings）と、名に actor の付く索引と trigger を外す。
 --    ALTER TABLE … RENAME は view と trigger の中の名を書き替えるが、view の列の別名と索引の名は替えないので、外して付け直す。
 -- 3. 表 actors を sessions に、列 actor_id を session_id に（labels・bindings・events・settings・usage・work・request_intervals）、
---    links の列 from_actor・to_actor を from_session・to_session にする（SQLite 3.25 から。外のキー・残す索引・CHECK の字も一緒に替わる）。
+--    links の列 from_actor・to_actor を from_session・to_session にする（列の名替えは SQLite 3.25 から、表の名替えでほかの表の外のキーまで書き替わるのは 3.26 から。外のキー・残す索引・CHECK の字も一緒に替わる）。
 -- 4. 同じ形の索引・trigger・view を、新しい名で付け直す（0001〜0008 の最新と同じ字。名と trigger の誤りの字・view の列の別名だけが替わる）。
 -- 行は書き替えない。本文の写し（body_hash）は列と別の字なので、前に受けた行の送り直しは 200 のまま。
 -- sqlx は移行 1 つを 1 つの transaction で流し、server は移行を流し終えてから口を開く（main.rs）ので、この間に新しい行は来ない。
