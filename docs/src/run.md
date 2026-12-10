@@ -38,10 +38,10 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 ```sh
 container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
 sudo container system dns create box         # 無い機械でだけ
-container image pull ghcr.io/uraitakahito/castlist:v3.2.0
-container image inspect ghcr.io/uraitakahito/castlist:v3.2.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/castlist:v3.3.0
+container image inspect ghcr.io/uraitakahito/castlist:v3.3.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
-container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v3.2.0
+container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v3.3.0
 ```
 
 - domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
@@ -68,7 +68,7 @@ container start castlist.box
 2. `curl -s http://127.0.0.1:8802/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こした版）。
 3. `lsof -nP -iTCP:8802 -sTCP:LISTEN` が `127.0.0.1:8802` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs castlist.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`castlist <version> listen=0.0.0.0:8080 db=/data/castlist.db` で終わる行（0.3.0 から、どの行も頭に時刻と `INFO` などの重さが付く）。
-5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、アクターの一覧は callboard（`http://127.0.0.1:8803/actors/`）で見る。
+5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、アクターは callboard の相関図（`http://127.0.0.1:8803/graph/network`。図の下にアクターの表）で見る。
 
 ## 落ちた後に調べる
 
