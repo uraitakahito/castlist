@@ -2,6 +2,17 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 4.1.1
+
+リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）の手がかりに、使用量・仕事の表とセッションで結ぶ `joined` を足した版（t-8m4z）。4.0.0 で frame を足した時から、列 `sessionId`（`entity` は `session`）を持つのに結びが無く、hexascope で使用量と結べなかった。**API の形・定義（`model/`）は替えていない**（`hints` は `Document`）。
+
+- **API（足した。frame の手がかり）**: `GetRequestIntervalFrame` の `hints.joined` に、結び `request-intervals-usage-work`（label は「セッションごとの使用量と仕事とリクエストの間隔」、英語は `Usage, work and cache gaps by session`）を足した。castlist の `usage`・`work` の表とこの frame（`request-intervals`）を `session` で結び、使用量の表に在るセッションをみな残す（`require` は `{"left": 0}`）。`GetToolUseFrame` の `tool-use-usage-work` と同じ形。読むのは hexascope だけで、0.30.0 がそのまま読む（替えなくてよい）。
+- **DB の移行**: 無い。4.1.0 の image へ同じ volume で戻せる。
+- **試験**: `crates/server/tests/request_intervals.rs` で、frame の `hints.joined` を見る。
+- **読む側**: 替えなくてよい。roster・callboard・pagetray・hexascope の定義の留めも替えない（定義は 4.1.0 と同じ）。
+- **docs**: [API](docs/src/api.md) の「リクエストの間隔と cache」に `hints.joined` を書いた。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 4.1.0
 
 castlist が台帳に持つ物の呼び方を、「アクター」（`actor`）から「セッション」（`session`）に替える版の 1 つ目（t-2gjz。用語集 v12 の `castlist.session`）。新しい名の操作と欄を足し、前の名の操作・欄・引数は非推奨にして 5.0.0 まで残す（2.5.0 → 3.0.0 と同じ置き方）。**API は壊さない**（足しただけ）。行の中身・数・形は替えていない。

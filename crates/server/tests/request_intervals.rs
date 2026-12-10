@@ -458,6 +458,21 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "intervalMinutes", "y": "contextTokens", "color": "result" })
     );
+    // 使用量と仕事の表との結び（道具の呼びの frame と同じ形。鍵は列 sessionId の entity）。
+    assert_eq!(
+        frame["hints"]["joined"],
+        json!([{
+            "id": "request-intervals-usage-work",
+            "label": { "ja": "セッションごとの使用量と仕事とリクエストの間隔", "en": "Usage, work and cache gaps by session" },
+            "tables": [
+                { "source": "castlist", "table": "usage" },
+                { "source": "castlist", "table": "work" },
+                { "source": "request-intervals" },
+            ],
+            "on": "session",
+            "require": { "left": 0 },
+        }])
+    );
     // 列の並び: 時刻・セッション（名と id）・ラベルの鍵ごと（窓に出たセッションの鍵の和。鍵の順）・model・agent・結果・数の列。
     let names: Vec<&str> = frame["fields"]
         .as_array()
