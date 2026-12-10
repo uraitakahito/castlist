@@ -1842,6 +1842,7 @@ operation PutWork {
             to: 1795564800
             label: ["project:castlist", "tpm.role:auditor"]
             kind: "review"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             maxResults: 10
             nextToken: "abc"
         }

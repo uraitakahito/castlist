@@ -5059,9 +5059,11 @@ mod list_work_test {
                                     "tpm.role:auditor".to_owned(),
                                 ]),
                                 kind: ::std::option::Option::Some("review".to_owned()),
+                                session_id: ::std::option::Option::Some(
+                                    "019abcde-0000-7000-8000-000000000001".to_owned(),
+                                ),
                                 max_results: ::std::option::Option::Some(10),
                                 next_token: ::std::option::Option::Some("abc".to_owned()),
-                                session_id: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::ListWorkOutput {
