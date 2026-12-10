@@ -504,12 +504,12 @@ operation GetActor {
 @httpResponseTests([
     {
         id: "ListActorsResponse"
-        documentation: "行は一覧の形（url はプロフィールの頁）。次の頁が無ければ nextToken が無い"
+        documentation: "行は一覧の形（url はアクターの盤）。次の頁が無ければ nextToken が無い"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/actors/019abcde-0000-7000-8000-000000000001"}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/graph/network?actor=019abcde-0000-7000-8000-000000000001"}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -530,7 +530,7 @@ operation GetActor {
                     inferred: true
                     model: "claude-opus-5-5"
                     effort: "high"
-                    url: "/actors/019abcde-0000-7000-8000-000000000001"
+                    url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001"
                 }
             ]
         }
@@ -704,7 +704,7 @@ structure ActorRow {
     /// 最新の effort（受けた順で）。
     effort: Name
 
-    /// プロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（castlist は 2.0.0 から画面を持たない）。
+    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     @required
     url: String
 }
@@ -742,7 +742,7 @@ list ActorRows {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/actors/019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/graph/network?actor=019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -759,7 +759,7 @@ list ActorRows {
                     labels: {}
                     present: false
                     inferred: false
-                    url: "/actors/019abcde-0000-7000-8000-000000000001"
+                    url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001"
                 }
             ]
             edges: [

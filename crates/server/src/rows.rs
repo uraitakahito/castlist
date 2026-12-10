@@ -226,7 +226,7 @@ pub fn actor_row(a: search::ActorItem) -> Result<ActorRow, String> {
         received_at: datetime(&a.received_at)?,
         first_entered_at: a.first_entered_at.as_deref().map(datetime).transpose()?,
         last_exited_at: a.last_exited_at.as_deref().map(datetime).transpose()?,
-        url: format!("/actors/{}", a.id),
+        url: format!("/graph/network?actor={}", a.id),
         id: a.id,
         name: a.name,
         kind: a.kind,

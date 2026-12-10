@@ -42,7 +42,7 @@ async fn who_launched_whom_up_to_the_human_root() {
         .iter()
         .find(|n| n["name"] == "se.3")
         .unwrap();
-    assert_eq!(node["url"], format!("/actors/{}", s.id("se.3")));
+    assert_eq!(node["url"], format!("/graph/network?actor={}", s.id("se.3")));
     assert_eq!(node["labels"]["tpm.key"], KEY);
     assert_eq!(node["present"], false);
     assert_eq!(node["lastExitType"], "exited");

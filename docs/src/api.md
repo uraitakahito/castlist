@@ -52,7 +52,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `GetCacheGapFrame` | `GET /api/frames/cache-gaps` | 取り置きの間を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 | `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。アクターの一覧・プロフィール・タイムライン・相関図は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。アクターの画面（相関図。アクターの表と盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`curl -fsS -o castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup`。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
@@ -334,7 +334,7 @@ Auditor（台帳の件を監査する AI の担当）が、件の記録に残っ
   "lastExitedAt": "2026-11-22T03:00:00Z", "lastExitType": "exited",
   "present": false, "inferred": false, "presence": "exited", "skewed": false,
   "model": "claude-opus-5-5", "effort": "high",
-  "url": "/actors/019a…"
+  "url": "/graph/network?actor=019a…"
 }
 ```
 
@@ -345,7 +345,7 @@ Auditor（台帳の件を監査する AI の担当）が、件の記録に残っ
 - `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetActor` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: アクターのプロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
 ### `ListActors` アクターを探す

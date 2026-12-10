@@ -57,8 +57,8 @@ async fn the_api_still_answers_and_the_row_still_carries_the_profile_path() {
         let (status, _, body) = app.send(get(&path)).await;
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
     }
-    // 行の url は、プロフィールの画面の path のまま（画面は callboard が、同じ path で出す）。
+    // 行の url は、callboard の盤の path（castlist の番地では開かない。画面は callboard が出す）。
     let (_, _, body) = app.send(get("/api/actors?label=project:castlist")).await;
     let rows: serde_json::Value = serde_json::from_str(&body).unwrap();
-    assert_eq!(rows["actors"][0]["url"], format!("/actors/{id}"), "{body}");
+    assert_eq!(rows["actors"][0]["url"], format!("/graph/network?actor={id}"), "{body}");
 }

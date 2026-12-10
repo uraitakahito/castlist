@@ -2968,7 +2968,7 @@ pub struct ActorRow {
     pub model: ::std::option::Option<::std::string::String>,
     /// 最新の effort（受けた順で）。
     pub effort: ::std::option::Option<::std::string::String>,
-    /// プロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（castlist は 2.0.0 から画面を持たない）。
+    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub url: ::std::string::String,
 }
 impl ActorRow {
@@ -3046,7 +3046,7 @@ impl ActorRow {
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
-    /// プロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（castlist は 2.0.0 から画面を持たない）。
+    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub fn url(&self) -> &str {
         use std::ops::Deref;
         self.url.deref()
@@ -6661,7 +6661,7 @@ pub mod actor_row {
             self.effort = input;
             self
         }
-        /// プロフィールの画面の path（`/actors/{id}`）。画面は callboard が、この path で出す（castlist は 2.0.0 から画面を持たない）。
+        /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
         pub fn url(mut self, input: ::std::string::String) -> Self {
             self.url = Some(input);
             self

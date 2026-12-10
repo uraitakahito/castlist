@@ -33,7 +33,7 @@ async fn who_was_in_workspace_w_at_time_t() {
     assert_eq!(names(&answer["actors"]), ["se.1"], "{answer}");
     assert_eq!(
         answer["actors"][0]["url"],
-        format!("/actors/{}", s.id("se.1"))
+        format!("/graph/network?actor={}", s.id("se.1"))
     );
     let answer = ok(&s.app, &uri(&s.marker)).await;
     assert_eq!(names(&answer["actors"]), ["se.3"], "{answer}");
@@ -121,7 +121,7 @@ async fn each_row_has_the_list_shape_in_camel_case() {
             .is_some_and(|t| t.ends_with('Z')),
         "{item}"
     );
-    assert_eq!(item["url"], format!("/actors/{id}"));
+    assert_eq!(item["url"], format!("/graph/network?actor={id}"));
     assert_eq!(
         item["labels"],
         json!({ "project": "castlist", "tpm.key": KEY, "tpm.role": "auditor" })
