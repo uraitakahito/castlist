@@ -4,7 +4,7 @@
 
 ## 4.1.1
 
-リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）の手がかりに、使用量・仕事の表とセッションで結ぶ `joined` を足した版（t-8m4z）。4.0.0 で frame を足した時から、列 `sessionId`（`entity` は `session`）を持つのに結びが無く、hexascope で使用量と結べなかった。**API の形・定義（`model/`）は替えていない**（`hints` は `Document`）。
+リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）の手がかりに、使用量・仕事の表とセッションで結ぶ `joined` を足した版（t-8m4z）。4.0.0 で frame を足した時から、列 `sessionId`（`entity` は `session`）を持つのに結びが無く、hexascope で使用量と結べなかった。**API の形・定義（`model/`）は替えていない**（`hints` は `Document`）。答えに語を足したが patch にしたのは、4.0.0 で frame を足した時の宣言の抜けを埋める直しで、定義と wire の形が同じだから（t-2gjz の 5.0.0 の前に出す順も確かめた）。
 
 - **API（足した。frame の手がかり）**: `GetRequestIntervalFrame` の `hints.joined` に、結び `request-intervals-usage-work`（label は「セッションごとの使用量と仕事とリクエストの間隔」、英語は `Usage, work and cache gaps by session`）を足した。castlist の `usage`・`work` の表とこの frame（`request-intervals`）を `session` で結び、使用量の表に在るセッションをみな残す（`require` は `{"left": 0}`）。`GetToolUseFrame` の `tool-use-usage-work` と同じ形。読むのは hexascope だけで、0.30.0 がそのまま読む（替えなくてよい）。
 - **DB の移行**: 無い。4.1.0 の image へ同じ volume で戻せる。
