@@ -17,7 +17,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
      - `push` が落ちた時は、run を流し直さない（`push` は「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で tag の本を出す（日が経って run を流し直せない時も、これ）。release を書けていなければ、書くのは別の手（Product Manager に知らせる）。
      - GitHub Pages の環境は、`main` と tag `v*` からの公開を許している。`--ref main` で出すと、tag の後に main へ入った文も出る。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（本は release の run の終わりに出るので、先に打った版の run が後で終わると、古い版の本が残る）。
-7. roster で、`.castlist-version` と、それを名指す試験を新しい版にする PR を出す（定義が替わった版なら、同じ PR で定義の留めを替えて client を作り直す）。API を使う callboard（`ci/gen.sh` と `ci/upstream.env`）と pagetray（`ci/gen.sh`）は、呼ぶ側が使う所（呼ぶ操作・読む欄の形と意味）が替わった版の時だけ留め直す（定義が替わっても、呼ぶ側が使わない所だけなら留めたままにする。たとえば 3.3.0 は `url` の値を替えたが、どちらも `url` を読まないので v3.0.0 で留めたまま）。roster は、castlist が止まっていて container も無い時に、この版で `container run` の 1 行を出すので、上げ忘れると古い版を起こす 1 行が出る（roster の docs の「開発」の「castlist を上げる時」）。
+7. roster で、`.castlist-version` と、それを名指す試験を新しい版にする PR を出す（定義が替わった版なら、同じ PR で定義の留めを替えて client を作り直す）。API を使う callboard（`ci/gen.sh` と `ci/upstream.env`）・pagetray（`ci/gen.sh`）・hexascope（`ci/gen.sh` と `ci/upstream.env`）は、呼ぶ側が使う所（呼ぶ操作・読む欄の形と意味）か `common.smithy`（`ai.common`）が替わった版の時だけ留め直す（`common.smithy` は、ほかの定義と合わないと呼ぶ側の `smithy build` が落ちる。定義が替わっても、呼ぶ側が使わない所だけなら留めたままにする。たとえば 3.3.0 は `url` の値を替えたが、どれも `url` を読まないので留めたまま）。roster は、castlist が止まっていて container も無い時に、この版で `container run` の 1 行を出すので、上げ忘れると古い版を起こす 1 行が出る（roster の docs の「開発」の「castlist を上げる時」）。
 8. Product Manager に、[動かす](run.md) の 1 行（初めてなら「初めて起こす」、2 度目からは「版を上げる」）を送る。castlist を起こすのは Product Manager だけ。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次の版を出す。
