@@ -1,4 +1,4 @@
-//! PutUsage・ListUsage（アクターごとのトークンの使用量）の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、
+//! PutUsage・ListUsage（セッションごとのトークンの使用量）の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、
 //! Router を通して要求を送り、DB の行を見る。受けた時刻を決めたい所だけ DB に直に置く。
 mod common;
 
@@ -460,7 +460,7 @@ async fn an_unknown_model_name_is_added_to_the_list_once() {
     assert_eq!(pointed, 2);
 }
 
-/// 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。
+/// 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。
 /// PutSetting の「最新と同じなら足さない」は、ここには無い。
 #[tokio::test]
 async fn two_rows_of_the_same_actor_hour_and_kind_are_both_kept_and_returned() {
@@ -777,7 +777,7 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     }
 }
 
-/// 見本: 3 つのアクター（a と b は software-engineer、c は auditor）が、同じ時に 2・1・1 行。受けた順は a・b・a・c。
+/// 見本: 3 つのセッション（a と b は software-engineer、c は auditor）が、同じ時に 2・1・1 行。受けた順は a・b・a・c。
 async fn seats() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app
@@ -810,7 +810,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_actor() {
     let (app, [a, b, c]) = seats().await;
     let all = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(ids(&all), ["u-a1", "u-b1", "u-a2", "u-c1"], "{all}");
-    // ラベルは ListActors の label と同じ書き方（鍵:値）で、重ねれば、どれも持つアクターの行。
+    // ラベルは ListActors の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
     let answer = ok(
         &app,
         &format!("/api/usage?{DAY}&label=tpm.role:software-engineer"),
@@ -826,7 +826,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_actor() {
     assert_eq!(answer["usage"][0]["actorId"], c.as_str());
     let answer = ok(&app, &format!("/api/usage?{DAY}&label=tpm.role:devops")).await;
     assert!(ids(&answer).is_empty(), "{answer}");
-    // アクターの id。
+    // セッションの id。
     let answer = ok(&app, &format!("/api/usage?{DAY}&actorId={a}")).await;
     assert_eq!(ids(&answer), ["u-a1", "u-a2"], "{answer}");
     // どちらも付ければ AND。
@@ -842,7 +842,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_actor() {
     )
     .await;
     assert!(ids(&answer).is_empty(), "{answer}");
-    // 形は正しいが、どのアクターでもない id は、空の答え。
+    // 形は正しいが、どのセッションでもない id は、空の答え。
     let answer = ok(
         &app,
         &format!("/api/usage?{DAY}&actorId=019abcde-0000-7000-8000-00000000ffff"),
@@ -851,7 +851,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_actor() {
     assert!(ids(&answer).is_empty(), "{answer}");
 }
 
-/// 答えの actors は、その頁に出てきたアクターを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
+/// 答えの actors は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
 async fn the_answer_has_each_actor_of_the_page_once() {
     let (app, [a, b, c]) = seats().await;
@@ -867,7 +867,7 @@ async fn the_answer_has_each_actor_of_the_page_once() {
         ]),
         "{all}"
     );
-    // 頁に出てこないアクターは入らない。
+    // 頁に出てこないセッションは入らない。
     let page = ok(&app, &format!("/api/usage?{DAY}&maxResults=1")).await;
     assert_eq!(ids(&page), ["u-a1"]);
     assert_eq!(
@@ -1081,7 +1081,7 @@ async fn the_usage_sql_uses_an_index_and_does_not_scan_a_big_table() {
         ("usage_hash", Some("sqlite_autoindex_usage_1")),
         ("usage_window", Some("usage_to")),
         ("usage_actor", None),
-        // ラベルで絞る時も、窓の索引で引く（広いラベルのアクターの行を、初めから全部辿らない）。
+        // ラベルで絞る時も、窓の索引で引く（広いラベルのセッションの行を、初めから全部辿らない）。
         ("usage_labels", Some("usage_to")),
         ("usage_all", None),
         ("usage_actors", None),

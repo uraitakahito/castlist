@@ -306,7 +306,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Res
     }
 }
 
-/// アクターを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのアクターを返す（200・`created` は false）。 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<nameprefix>
+/// セッションを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのセッションを返す（200・`created` は false）。 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<nameprefix>
 /// .&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。 既にあった時は、`kind`・`namePrefix`・`labels` を見ず、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
 /// </nameprefix>
 pub struct RegisterActor;
@@ -346,7 +346,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Reg
     }
 }
 
-/// 1 つのアクターの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。 ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
+/// 1 つのセッションの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。 ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
 pub struct GetActor;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetActor {
@@ -384,7 +384,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// アクターを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つアクター。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のアクター 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるアクター（両端を含む）。 登場していないアクターは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのアクターが起こした（launched）。 - `skewed` は時刻ずれの行（アクター・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いアクターは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
+/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つセッション。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。 登場していないセッションは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。 - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
 pub struct ListActors;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListActors {
@@ -460,7 +460,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない）。
+/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
 pub struct ListActorSettings;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListActorSettings {
@@ -536,7 +536,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 鍵の付随する id（`種類:値`）から、出し手の中のアクターを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。 1 つでも形の違う参照があれば、全体を 400 で断る。
+/// 鍵の付随する id（`種類:値`）から、出し手の中のセッションを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。 1 つでも形の違う参照があれば、全体を 400 で断る。
 pub struct ResolveActors;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ResolveActors {
@@ -612,7 +612,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 出来事を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`actor` はそのアクターの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`actor` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListEvents;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListEvents {
@@ -650,7 +650,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 線を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`from` と `to` を引くより先に見る）。 `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じアクターを指せば 400。 起こされる（`launched` の `to` になる）のは、1 つのアクターに 1 度だけ（2 度目は別の id でも 409）。
+/// 線を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`from` と `to` を引くより先に見る）。 `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じセッションを指せば 400。 起こされる（`launched` の `to` になる）のは、1 つのセッションに 1 度だけ（2 度目は別の id でも 409）。
 pub struct PutLink;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutLink {
@@ -688,7 +688,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// model と effort を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`by` を引くより先に見る）。 新しい id でも、そのアクターの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す （その時の id は残らない。なので同じ id を後で送り直すと、その時の最新と比べ直し、間に別の設定が入っていれば新しい行として足す）。 知らない model と effort の名は、初めて来た時に一覧に足す。
+/// model と effort を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`by` を引くより先に見る）。 新しい id でも、そのセッションの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す （その時の id は残らない。なので同じ id を後で送り直すと、その時の最新と比べ直し、間に別の設定が入っていれば新しい行として足す）。 知らない model と effort の名は、初めて来た時に一覧に足す。
 pub struct PutSetting;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutSetting {
@@ -726,7 +726,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// model と effort の行を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じアクターのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// model と effort の行を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListSettings;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListSettings {
@@ -764,7 +764,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 図（タイムライン・相関図）の点と線。`label`（`鍵:値`）と、登録を受けた時刻（`receivedAt`）の窓（`from`・`to`。両端を含む）で アクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も含める（人の根が切れないように）。 どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。 引数はどれも 1 つだけ（restJson1 は、2 度付ければ初めの物を使う）。
+/// 図（タイムライン・相関図）の点と線。`label`（`鍵:値`）と、登録を受けた時刻（`receivedAt`）の窓（`from`・`to`。両端を含む）で セッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も含める（人の根が切れないように）。 どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。 引数はどれも 1 つだけ（restJson1 は、2 度付ければ初めの物を使う）。
 pub struct GetGraph;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetGraph {
@@ -802,7 +802,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のアクターの出来事 （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
+/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のセッションの出来事 （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
 pub struct GetTimeline;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetTimeline {
@@ -840,7 +840,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// アクターのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。 PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。 - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、 `peakTotalInputTokens` は大きい方を取る。 - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む （2.5.0 までに受けた行の送り直しも、同じ写しになる）。 - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。 ミリ秒まで残す（それより下は切る）。 - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。 - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・ `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。 - 知らない model の名は、初めて来た時に一覧に足す。
+/// セッションのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、セッション 1 つの、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。 PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。 - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、 `peakTotalInputTokens` は大きい方を取る。 - 名（3.0.0 から）: 前の名 `turns`・`maxContext`・段の `turns` を外し、`apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` が要る欄になった（2.5.0 は 2 つを並べた）。本文の写し（同じ本文かを見る物）は、前の名の鍵で組む （2.5.0 までに受けた行の送り直しも、同じ写しになる）。 - `fromAt`・`toAt` は区間の初めの API リクエストと終わりの API リクエストの時刻。`fromAt` は `toAt` より後でなく、2 つは同じ UTC の時（年月日と時が同じ）の内（違えば 400）。 ミリ秒まで残す（それより下は切る）。 - `buckets` は、total input tokens の段ごとの数。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の `costMicroUsd` と合う（違えば 400）。並びは問わない（答えは `bucket` の順）。 - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・ `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。 - 知らない model の名は、初めて来た時に一覧に足す。
 pub struct PutUsage;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutUsage {
@@ -878,7 +878,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// トークンの使用量の行を、アクターをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。 - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。 - 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。 - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListUsage;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListUsage {
@@ -916,7 +916,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// 仕事の出来事を 1 行足す（3.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、アクター 1 人の、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・ `merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。 - 種類ごとに付ける欄が決まっている。`verdict` は `review` に要り、ほかには付けない。`round`・`light` は `review` だけ、 `target` は `review`・`merged` だけ、`targetKind` は `target` と一緒にだけ。`incidentType` は `incident` に要り、ほかには付けない。 `tags` は `incident` だけ。外れれば 400。この決まりは、同じ id かを見るより先に見る。 - `occurredAt` は出来事の起きた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて 後なら 400（同じ id かを見た後に見る）。
+/// 仕事の出来事を 1 行足す（3.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。 同じ id かは、`by` を引くより先に見る。 - 1 行は、セッション 1 つの、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・ `merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。 - 種類ごとに付ける欄が決まっている。`verdict` は `review` に要り、ほかには付けない。`round`・`light` は `review` だけ、 `target` は `review`・`merged` だけ、`targetKind` は `target` と一緒にだけ。`incidentType` は `incident` に要り、ほかには付けない。 `tags` は `incident` だけ。外れれば 400。この決まりは、同じ id かを見るより先に見る。 - `occurredAt` は出来事の起きた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて 後なら 400（同じ id かを見た後に見る）。
 pub struct PutWork;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutWork {
@@ -954,7 +954,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。 `kind` は、その種類の行。 - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。 `kind` は、その種類の行。 - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListWork;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListWork {
@@ -992,7 +992,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
-/// リクエストの間隔と cache の行を 1 行足す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`/api/cache-gaps/{gapId}` から替えた）。 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。 - 1 行は、アクター 1 人の、API リクエスト 1 つ。前のリクエストからの間隔（`intervalMs`）と、prompt cache を読めたか（`result`）。 送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る。 - `agent` は subagent の種類の名。本会話のリクエストには付けない。 - `at` はリクエストの時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて後なら 400 （同じ id かを見た後に見る）。 - 本文の写し（同じ本文かを見る物）は、前の名の鍵（`gapMs`）で組む（3.3 までに受けた行の送り直しも、同じ写しになる）。
+/// リクエストの間隔と cache の行を 1 行足す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`/api/cache-gaps/{gapId}` から替えた）。 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。 - 1 行は、セッション 1 つの、API リクエスト 1 つ。前のリクエストからの間隔（`intervalMs`）と、prompt cache を読めたか（`result`）。 送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る。 - `agent` は subagent の種類の名。本会話のリクエストには付けない。 - `at` はリクエストの時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて後なら 400 （同じ id かを見た後に見る）。 - 本文の写し（同じ本文かを見る物）は、前の名の鍵（`gapMs`）で組む（3.3 までに受けた行の送り直しも、同じ写しになる）。
 pub struct PutRequestInterval;
 
 impl ::aws_smithy_http_server::operation::OperationShape for PutRequestInterval {
@@ -1030,7 +1030,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。hexascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。hexascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 pub struct GetRequestIntervalFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetRequestIntervalFrame {
@@ -1070,7 +1070,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity
     }
 }
 
-/// 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。 hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「アクター × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったアクターに当てる。 当たるアクターの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め）・アクターの id（隠した列）・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。 hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。 当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 pub struct GetToolUseFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetToolUseFrame {

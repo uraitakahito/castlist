@@ -691,11 +691,11 @@ fn field<'a>(frame: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("列 {name} が無い: {}", frame["fields"]))
 }
 
-/// 見本: Code Mode のアクター（a。s-1）と無しのアクター（b。s-2）と、名乗っていない会話（s-9）と、窓の外の 1 つ。
+/// 見本: Code Mode のセッション（a。s-1）と無しのセッション（b。s-2）と、名乗っていない会話（s-9）と、窓の外の 1 つ。
 /// s-1 は、別の出し手も同じ会話の結び付きで登録した（初めに持った a に当てる）。
 async fn sample() -> (App, Value, Value) {
     let app = App::start().await;
-    // b より先に、s-2 を鍵でない結び付きに持つアクター（引くのは鍵の結び付きだけ。レビュー #1550 の 6）。
+    // b より先に、s-2 を鍵でない結び付きに持つセッション（引くのは鍵の結び付きだけ。レビュー #1550 の 6）。
     let mut early = ai("early", "s-0");
     early["bindings"] = json!([
         { "type": "claude.session", "value": "s-0" },
@@ -832,7 +832,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         frame["hints"]["joined"],
         json!([{
             "id": "tool-use-usage-work",
-            "label": { "ja": "アクターごとの使用量と仕事と道具の呼び", "en": "Usage, work and tool use by actor" },
+            "label": { "ja": "セッションごとの使用量と仕事と道具の呼び", "en": "Usage, work and tool use by session" },
             "tables": [
                 { "source": "castlist", "table": "usage" },
                 { "source": "castlist", "table": "work" },
@@ -842,7 +842,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
             "require": { "left": 0 },
         }])
     );
-    // 列の並び: 時刻・アクター（id と名）・ラベルの鍵ごと（窓に出たアクターの鍵の和。鍵の順）・数の列・比の列。
+    // 列の並び: 時刻・セッション（id と名）・ラベルの鍵ごと（窓に出たセッションの鍵の和。鍵の順）・数の列・比の列。
     let names: Vec<&str> = frame["fields"]
         .as_array()
         .unwrap()
@@ -907,7 +907,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         field(&frame, "fromCodeShare")["agg"],
         json!({ "ratio": ["callsFromCode", "toolCalls"] })
     );
-    // 行は「アクター × 1 時間」で、時刻の順。
+    // 行は「セッション × 1 時間」で、時刻の順。
     assert_eq!(
         column(&frame, "time"),
         &vec![
@@ -1058,7 +1058,7 @@ async fn the_tool_use_sql_uses_an_index_and_does_not_scan_a_big_table() {
             && !d.contains("USING")),
         "端から読む: {details:?}"
     );
-    // アクターを引く副問い合わせは 1 度だけ（出来事ごと・列ごとに引き直さない）。
+    // セッションを引く副問い合わせは 1 度だけ（出来事ごと・列ごとに引き直さない）。
     assert_eq!(
         details
             .iter()

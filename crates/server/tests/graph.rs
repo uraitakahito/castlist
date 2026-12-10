@@ -119,7 +119,7 @@ async fn the_window_is_on_the_time_the_registration_was_received_with_both_ends_
     assert_eq!(graph["edges"], json!([]), "{graph}");
     let graph = ok(&s.app, &format!("/api/graph?from={}", s.marker)).await;
     assert_eq!(graph["nodes"], json!([]), "{graph}");
-    // 両端を含む: 登録を受けた時刻ちょうどの窓で、そのアクターが入る。
+    // 両端を含む: 登録を受けた時刻ちょうどの窓で、そのセッションが入る。
     let (_, _, se3) = s.app.get(&format!("/api/actors/{}", s.id("se.3"))).await;
     let registered = se3["receivedAt"].as_str().unwrap();
     let graph = ok(

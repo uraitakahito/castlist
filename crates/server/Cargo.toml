@@ -43,7 +43,7 @@ tower-http = { version = "0.7", default-features = false, features = ["trace"] }
 tracing = { version = "0.1", default-features = false, features = ["std"] }
 # 時刻つきの記録。書き先は stdout と、大きさで回す file（src/runlog.rs）。
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "registry"] }
-# アクターの id（UUID v7）。
+# セッションの id（UUID v7）。
 uuid = { version = "1", default-features = false, features = ["std", "v7"] }
 
 [dev-dependencies]

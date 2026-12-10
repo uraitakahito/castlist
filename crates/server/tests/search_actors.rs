@@ -45,7 +45,7 @@ async fn who_was_in_workspace_w_at_time_t() {
     assert_eq!(answer["nextToken"], Value::Null);
 }
 
-/// 付随する id は、出し手と鍵かを問わず、その値の最新の行のアクター 1 つ。
+/// 付随する id は、出し手と鍵かを問わず、その値の最新の行のセッション 1 つ。
 #[tokio::test]
 async fn a_binding_is_the_latest_row_across_issuers_and_keys() {
     let s = sample().await;
@@ -65,7 +65,7 @@ async fn a_binding_is_the_latest_row_across_issuers_and_keys() {
         [other["actor"]["id"].as_str().unwrap()]
     );
     assert_eq!(answer["actors"][0]["issuer"], "pagetray", "{answer}");
-    // 前の時刻なら、前の行のアクター。
+    // 前の時刻なら、前の行のセッション。
     let answer = ok(
         &s.app,
         &format!(
@@ -170,7 +170,7 @@ async fn the_actors_active_in_a_window() {
         ["tpm.1", "auditor.1", "se.3"],
         "{answer}"
     );
-    // /model の時: 初めの 5 アクターが居た（se.3 はまだ）。
+    // /model の時: 初めの 5 セッションが居た（se.3 はまだ）。
     let answer = ok(&s.app, &window(&s.model_changed, &s.model_changed)).await;
     assert_eq!(
         names(&answer["actors"]),
@@ -462,7 +462,7 @@ async fn query_times_are_compared_in_the_stored_form() {
 
 // --- 頁を分ける ---
 
-/// maxResults=1 で nextToken を辿る。頁の間に新しいアクターを足しても、元の組に穴も重なりも無く、終わりで nextToken が無い。
+/// maxResults=1 で nextToken を辿る。頁の間に新しいセッションを足しても、元の組に穴も重なりも無く、終わりで nextToken が無い。
 async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
     let mut seen = Vec::new();
     let mut token: Option<String> = None;
@@ -597,7 +597,7 @@ async fn at_without_binding_is_400() {
     );
 }
 
-/// 索引で引ける条件が 1 つも無ければ、アクターの表を端から読むことになるので断る（kind と active=false は数えない）。
+/// 索引で引ける条件が 1 つも無ければ、セッションの表を端から読むことになるので断る（kind と active=false は数えない）。
 #[tokio::test]
 async fn a_search_without_an_indexed_condition_is_400() {
     let s = sample().await;

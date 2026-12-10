@@ -182,15 +182,15 @@ fn in_language(mut request: Request<Body>, language: &'static str) -> Request<Bo
 const NO_ACTOR: &str = "019abcde-0000-7000-8000-000000000001";
 
 #[tokio::test]
-async fn 無いアクターの文も_頼みの言語で返す() {
+async fn 無いセッションの文も_頼みの言語で返す() {
     let app = App::start().await;
     let path = format!("/api/actors/{NO_ACTOR}");
     let (status, kind, message) = refused(&app, get(&path)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(kind, "NotFound");
-    assert_eq!(message, format!("Actor {NO_ACTOR} does not exist"));
+    assert_eq!(message, format!("Session {NO_ACTOR} does not exist"));
     let (_, _, message) = refused(&app, in_language(get(&path), "ja")).await;
-    assert_eq!(message, format!("アクター {NO_ACTOR} は無い"));
+    assert_eq!(message, format!("セッション {NO_ACTOR} は無い"));
 }
 
 #[tokio::test]
@@ -226,17 +226,17 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
         message,
         "nextToken が読めない（前の答えの nextToken を、そのまま渡す）"
     );
-    // ほかの検索の印（出来事の検索の「events\n7」を、アクターの検索に渡す）。
+    // ほかの検索の印（出来事の検索の「events\n7」を、セッションの検索に渡す）。
     let other = "/api/actors?label=project:castlist&nextToken=6576656e74730a37";
     let (_, _, message) = refused(&app, get(other)).await;
     assert_eq!(
         message,
-        "Cannot read nextToken (it is not a nextToken of the actor search)"
+        "Cannot read nextToken (it is not a nextToken of the session search)"
     );
     let (_, _, message) = refused(&app, in_language(get(other), "ja")).await;
     assert_eq!(
         message,
-        "nextToken が読めない（アクターの検索の nextToken ではない）"
+        "nextToken が読めない（セッションの検索の nextToken ではない）"
     );
 }
 
@@ -250,12 +250,12 @@ async fn 書く操作を断る文も_頼みの言語で返す() {
     assert_eq!(kind, "ValidationException");
     assert_eq!(
         message,
-        format!("The actor in by ({SE1}) is not among the key bindings of issuer tpm")
+        format!("The session in by ({SE1}) is not among the key bindings of issuer tpm")
     );
     let (_, _, message) = refused(&app, in_language(put("/api/events/e-1", &body), "ja")).await;
     assert_eq!(
         message,
-        format!("by のアクター（{SE1}）が、出し手 tpm の鍵の付随する id に無い")
+        format!("by のセッション（{SE1}）が、出し手 tpm の鍵の付随する id に無い")
     );
 }
 

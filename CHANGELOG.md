@@ -2,6 +2,22 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 4.1.0
+
+castlist が台帳に持つ物の呼び方を、「アクター」（`actor`）から「セッション」（`session`）に替える版の 1 つ目（t-2gjz。用語集 v12 の `castlist.session`）。新しい名の操作と欄を足し、前の名の操作・欄・引数は非推奨にして 5.0.0 まで残す（2.5.0 → 3.0.0 と同じ置き方）。**API は壊さない**（足しただけ）。行の中身・数・形は替えていない。
+
+- **API（足した）**: セッションの名の操作 7 本 `RegisterSession`（`POST /api/sessions`）・`GetSession`（`GET /api/sessions/{sessionId}`）・`ListSessions`（`GET /api/sessions`）・`GetSessionLineage`・`ListSessionSettings`・`GetSessionSettingAt`（`/api/sessions/{sessionId}/…`）・`ResolveSessions`（`POST /api/sessions/resolve`）を足した。中身は前の名の操作と同じで、答えの欄の名だけが新しい（`session`・`sessions`・`sessionId`）。前の名の操作の `nextToken` を新しい名の操作に渡してよい。定義は新しい file `model/model/sessions.smithy` に置いた。`common.smithy` に `SessionId`・`SessionKind`・`SessionSummary`・`SessionRef` を足した（前の型は残す。説明の字も替えた）。
+- **API（足した。並べた）**: ほかの操作の答えに、新しい名の欄を前の名の欄と同じ値で並べた: 出来事・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache の行と `GetTimeline` の出来事の `sessionId`、`ListEvents`・`ListSettings` の行の `sessionName`、`ListUsage`・`ListWork` の `sessions`。引数は、`ListEvents` の `session`、`ListUsage`・`ListWork` の `sessionId` を足した（前の名と両方を付けて値が違えば 400 `ValidationException`。誤りの文の鍵 `query-names-differ` を日本語と英語で足した）。
+- **API（非推奨）**: 前の名の操作 7 本（`RegisterActor`・`GetActor`・`ListActors`・`GetLineage`・`ListActorSettings`・`GetActorSettingAt`・`ResolveActors`）と、前の名の欄（`actorId`・`actorName`・`actors`）・引数（`actor`・`actorId`）を、定義で `@deprecated(since: "4.1.0")` にした。5.0.0 で消す。対応は [API](docs/src/api.md) の「前の名の操作と欄（4.1.0 から非推奨・5.0.0 で消す）」。
+- **API（替えた。frame の列）**: `GetRequestIntervalFrame`・`GetToolUseFrame` の列 `actor`・`actorId` を `session`・`sessionId`（`entity` は `session`）に、label を「セッション」（英語は `Session`）に替えた（frame の列は並べない。hexascope の受け渡しの形では、列の名が表の項目になるため）。`GetToolUseFrame` の `hints.joined` の結びの鍵も `session` で、その label を「セッションごとの使用量と仕事と道具の呼び」（英語は `Usage, work and tool use by session`）に替えた。これを読むのは hexascope だけで、0.30.0 が新しい列の名で読む（t-2gjz の hexascope の PR）。
+- **誤りの文**: 日本語の字の「アクター」を「セッション」に、英語の字の `Actor`・`actor` を `Session`・`session` に替えた（`session-not-found`・`token-other-sessions`・`ref-not-found`・`link-same-session` など）。鍵も `actor-not-found` を `session-not-found` に、`actors-need-filter`・`actors-at-needs-binding`・`actors-token-other-order`・`token-other-actors`・`link-same-actor` を `sessions-…`・`token-other-sessions`・`link-same-session` に替えた（鍵は API に出ない。答えの `message` の字だけが替わる）。
+- **DB の移行**: 無い。表と列の名（`actors`・`actor_id` など）は前の名のまま（5.0.0 の移行で替える）。4.0.0 の image へ同じ volume で戻せる。
+- **試験**: 4.0.0 の定義の写し（`crates/server/tests/v4.0.0-model.json`）で作った要求 22 本を 4.1.0 の server に送り、4.0.0 の形の答えとして読めることを見る試験（`crates/server/tests/v4_clients.rs`）と、新しい名の操作の試験（`crates/server/tests/sessions.rs`）を足した。
+- **読む側**: 替えなくても動く（前の名の操作・欄・引数は 5.0.0 まで残す。frame の列を読む hexascope だけは 0.30.0 に上げる）。新しい名の操作を使う呼ぶ側（callboard・roster・pagetray・artifact-shelf・hexascope）は、定義の留めに `sessions.smithy` を足し（castlist の定義の file が 3 つになる）、`common.smithy` の digest も替える（型を足したので、pagetray と artifact-shelf の定義が使う `ai.common` も 4.1.0 の物に揃える）。
+- **上げる順**: castlist 4.1.0 を先に、hexascope 0.30.0 をその直後に（その間、hexascope の 2 つの frame の表が、セッションの列を引けない）。ほかの呼ぶ側は、4.1.0 の後なら、いつ新しい名に移ってもよい。5.0.0 は、呼ぶ側がみな移った後に出す。
+- **docs**: README.md・はじめに・API・DB・動かす・開発のしかた・出し方と定義・server・locale の注の「アクター」を「セッション」に、roster の「担当」を「メンバー」に替えた。用語集を glossary v12 で引き直した（`castlist.actor` の断片を `castlist.session` に替えた）。公開する字の見張り（`ci/check-wording.sh`）が、鉤括弧の外の「アクター」「担当」も見る（crates の `*.rs`・`*.ftl` も。移行の SQL は見ない）。[DB](docs/src/db.md) に、表と列の名が前の名のままであることを書いた。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 4.0.0
 
 prompt の cache の「取り置きの間」の操作・道・欄・データソースの名を、「リクエストの間隔と cache」の名に替える版（t-wbzy。Product Manager の決め: 名も替える。英語の画面の字は「Cache gaps」のまま）。**API を壊す版**。行の中身・数・形は替えていない。

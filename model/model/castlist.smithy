@@ -1,6 +1,6 @@
 $version: "2"
 
-// castlist（アクターの台帳）の API。docs/src/api.md の決まりを、定義として書く。
+// castlist（セッションの台帳）の API。docs/src/api.md の決まりを、定義として書く。
 namespace ai.castlist
 
 use ai.common#ActorId
@@ -109,7 +109,7 @@ operation GetHealth {
     }
 }
 
-/// アクターを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのアクターを返す（200・`created` は false）。
+/// セッションを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのセッションを返す（200・`created` は false）。
 /// 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<namePrefix>.<番号>`（番号は出し手と接頭辞ごとに 1 から）。
 /// 既にあった時は、`kind`・`namePrefix`・`labels` を見ず、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
 @deprecated(message: "RegisterSession を使う。5.0.0 で消す", since: "4.1.0")
@@ -175,7 +175,7 @@ operation GetHealth {
     }
     {
         id: "RegisterActorExisting"
-        documentation: "鍵が既にあれば、そのアクターを 200 で返す"
+        documentation: "鍵が既にあれば、そのセッションを 200 で返す"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -205,7 +205,7 @@ operation RegisterActor {
         /// ラベル（project など）。新しく作った時だけ書く。
         labels: Labels
 
-        /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+        /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
         @required
         bindings: Bindings
 
@@ -281,7 +281,7 @@ structure RequestedSettings {
     effort: Name
 }
 
-/// 1 つのアクターの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。
+/// 1 つのセッションの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。
 /// ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
 @readonly
 @deprecated(message: "GetSession を使う。5.0.0 で消す", since: "4.1.0")
@@ -289,7 +289,7 @@ structure RequestedSettings {
 @httpRequestTests([
     {
         id: "GetActorRequest"
-        documentation: "アクターの id を道に入れる"
+        documentation: "セッションの id を道に入れる"
         protocol: restJson1
         method: "GET"
         uri: "/api/actors/019abcde-0000-7000-8000-000000000001"
@@ -429,11 +429,11 @@ operation GetActor {
         /// model と effort の最新（受けた順で）。1 つも無ければ無い。
         currentSettings: Setting
 
-        /// このアクターへの線（受けた順）。
+        /// このセッションへの線（受けた順）。
         @required
         linksIn: Links
 
-        /// このアクターからの線（受けた順）。
+        /// このセッションからの線（受けた順）。
         @required
         linksOut: Links
 
@@ -453,17 +453,17 @@ operation GetActor {
     ]
 }
 
-/// アクターを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。
+/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。
 /// 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が
 /// 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。
-/// - `label` は `鍵:値`。重ねれば、どれも持つアクター。
-/// - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のアクター 1 つ。
+/// - `label` は `鍵:値`。重ねれば、どれも持つセッション。
+/// - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。
 ///   `at` は `binding` と一緒にだけ付ける（無ければ 400）。
-/// - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるアクター（両端を含む）。
-///   登場していないアクターは入らない。
-/// - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのアクターが起こした（launched）。
-/// - `skewed` は時刻ずれの行（アクター・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。
-/// - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いアクターは昇順で先・降順で後。
+/// - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。
+///   登場していないセッションは入らない。
+/// - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。
+/// - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。
+/// - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。
 ///   同じ値は受けた順（同じ向き）。
 /// - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。
 ///   `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
@@ -518,7 +518,7 @@ operation GetActor {
 @httpResponseTests([
     {
         id: "ListActorsResponse"
-        documentation: "行は一覧の形（url はアクターの盤）。次の頁が無ければ nextToken が無い"
+        documentation: "行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -563,7 +563,7 @@ operation GetActor {
 ])
 operation ListActors {
     input := {
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
         @httpQuery("label")
         label: LabelFilters
 
@@ -598,7 +598,7 @@ operation ListActors {
         @httpQuery("active")
         active: Boolean
 
-        /// このアクターが起こした（launched）。
+        /// このセッションが起こした（launched）。
         @httpQuery("launchedBy")
         launchedBy: ActorId
 
@@ -650,7 +650,7 @@ list LabelFilters {
     member: LabelFilter
 }
 
-/// アクターの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
+/// セッションの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
 @pattern("^(entered|exited)$")
 string ActorSort
 
@@ -658,7 +658,7 @@ string ActorSort
 @pattern("^(asc|desc)$")
 string SortOrder
 
-/// 一覧の 1 行（アクター）。
+/// 一覧の 1 行（セッション）。
 structure ActorRow {
     @required
     id: ActorId
@@ -718,7 +718,7 @@ structure ActorRow {
     /// 最新の effort（受けた順で）。
     effort: Name
 
-    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     @required
     url: String
 }
@@ -815,11 +815,11 @@ operation GetLineage {
         @required
         asOf: DateTime
 
-        /// 起点のアクター。
+        /// 起点のセッション。
         @required
         actorId: ActorId
 
-        /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+        /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
         @required
         nodes: ActorRows
 
@@ -844,7 +844,7 @@ string LineageDirection
 @range(min: 1, max: 20)
 integer LineageDepth
 
-/// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない）。
+/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
 @readonly
 @deprecated(message: "ListSessionSettings を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors/{actorId}/settings")
@@ -1019,9 +1019,9 @@ operation GetActorSettingAt {
     ]
 }
 
-/// model と effort の行を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。
+/// model と effort の行を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。
 /// - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。
-/// - `mismatch` は、見た（`observed`）行のうち、同じアクターのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。
+/// - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。
 ///   前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。
 /// - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。
 /// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
@@ -1062,7 +1062,7 @@ operation GetActorSettingAt {
 @httpResponseTests([
     {
         id: "ListSettingsResponse"
-        documentation: "行は model と effort の形にアクターの名を足した物"
+        documentation: "行は model と effort の形にセッションの名を足した物"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -1147,8 +1147,8 @@ operation ListSettings {
     ]
 }
 
-/// 出来事を、アクターをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。
-/// - `type` は重ねれば、どれかの種類（OR）。`actor` はそのアクターの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。
+/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。
+/// - `type` は重ねれば、どれかの種類（OR）。`actor` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。
 /// - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。
 /// - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。
 /// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
@@ -1190,7 +1190,7 @@ operation ListSettings {
 @httpResponseTests([
     {
         id: "ListEventsResponse"
-        documentation: "行は出来事の形にアクターの名を足した物"
+        documentation: "行は出来事の形にセッションの名を足した物"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -1222,7 +1222,7 @@ operation ListEvents {
         @httpQuery("type")
         type: EventTypes
 
-        /// このアクターの出来事。
+        /// このセッションの出来事。
         @httpQuery("actor")
         @deprecated(message: "session を使う。5.0.0 で消す", since: "4.1.0")
         actor: ActorId
@@ -1285,8 +1285,8 @@ list EventTypes {
 }
 
 /// 図（タイムライン・相関図）の点と線。`label`（`鍵:値`）と、登録を受けた時刻（`receivedAt`）の窓（`from`・`to`。両端を含む）で
-/// アクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も含める（人の根が切れないように）。
-/// どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。
+/// セッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も含める（人の根が切れないように）。
+/// どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）だけを使い、引き当てなどの軽い読みを待たせない。
 /// 引数はどれも 1 つだけ（restJson1 は、2 度付ければ初めの物を使う）。
 @readonly
 @http(method: "GET", uri: "/api/graph")
@@ -1302,7 +1302,7 @@ list EventTypes {
     }
     {
         id: "GetGraphRequestWithoutParams"
-        documentation: "引数はどれも無くてよい（全部のアクター）"
+        documentation: "引数はどれも無くてよい（全部のセッション）"
         protocol: restJson1
         method: "GET"
         uri: "/api/graph"
@@ -1369,7 +1369,7 @@ list EventTypes {
 ])
 operation GetGraph {
     input := {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         @httpQuery("label")
         label: LabelFilter
 
@@ -1387,7 +1387,7 @@ operation GetGraph {
         @required
         asOf: DateTime
 
-        /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+        /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
         @required
         nodes: GraphNodes
 
@@ -1403,7 +1403,7 @@ operation GetGraph {
     ]
 }
 
-/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のアクターの出来事
+/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のセッションの出来事
 /// （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、
 /// 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。
 /// 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
@@ -1421,7 +1421,7 @@ operation GetGraph {
     }
     {
         id: "GetTimelineRequestWithoutParams"
-        documentation: "引数はどれも無くてよい（全部のアクター）"
+        documentation: "引数はどれも無くてよい（全部のセッション）"
         protocol: restJson1
         method: "GET"
         uri: "/api/timeline"
@@ -1491,7 +1491,7 @@ operation GetGraph {
 ])
 operation GetTimeline {
     input := {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         @httpQuery("label")
         label: LabelFilter
 
@@ -1509,7 +1509,7 @@ operation GetTimeline {
         @required
         asOf: DateTime
 
-        /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+        /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
         @required
         nodes: GraphNodes
 
@@ -1517,11 +1517,11 @@ operation GetTimeline {
         @required
         edges: Links
 
-        /// 点のアクターの出来事の全部（受けた順）。
+        /// 点のセッションの出来事の全部（受けた順）。
         @required
         events: TimelineEvents
 
-        /// 点のアクターの model と effort の行の全部（受けた順）。
+        /// 点のセッションの model と effort の行の全部（受けた順）。
         @required
         settings: Settings
     }
@@ -1603,7 +1603,7 @@ list GraphNodes {
     member: GraphNode
 }
 
-/// 鍵の付随する id（`種類:値`）から、出し手の中のアクターを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。
+/// 鍵の付随する id（`種類:値`）から、出し手の中のセッションを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。
 /// 1 つでも形の違う参照があれば、全体を 400 で断る。
 @deprecated(message: "ResolveSessions を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "POST", uri: "/api/resolve")
@@ -1752,7 +1752,7 @@ operation PutEvent {
         @required
         issuer: Name
 
-        /// 出来事のアクター（鍵の付随する id）。
+        /// 出来事のセッション（鍵の付随する id）。
         @required
         by: ActorRef
 
@@ -1791,8 +1791,8 @@ operation PutEvent {
 }
 
 /// 線を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`from` と `to` を引くより先に見る）。
-/// `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じアクターを指せば 400。
-/// 起こされる（`launched` の `to` になる）のは、1 つのアクターに 1 度だけ（2 度目は別の id でも 409）。
+/// `from` と `to` は出し手の中の鍵の付随する id で引き、引けなければ 400。同じセッションを指せば 400。
+/// 起こされる（`launched` の `to` になる）のは、1 つのセッションに 1 度だけ（2 度目は別の id でも 409）。
 @idempotent
 @http(method: "PUT", uri: "/api/links/{linkId}")
 @httpRequestTests([
@@ -1819,7 +1819,7 @@ operation PutEvent {
 @httpResponseTests([
     {
         id: "PutLinkCreated"
-        documentation: "新しく足せば 201 で、足した行を返す（from と to はアクターの id）"
+        documentation: "新しく足せば 201 で、足した行を返す（from と to はセッションの id）"
         protocol: restJson1
         code: 201
         headers: { "Content-Type": "application/json" }
@@ -1852,11 +1852,11 @@ operation PutLink {
         @required
         type: LinkType
 
-        /// 起こした・前のアクター（鍵の付随する id）。
+        /// 起こした・前のセッション（鍵の付随する id）。
         @required
         from: ActorRef
 
-        /// 起こされた・後を継いだアクター（鍵の付随する id）。
+        /// 起こされた・後を継いだセッション（鍵の付随する id）。
         @required
         to: ActorRef
 
@@ -1881,7 +1881,7 @@ operation PutLink {
 }
 
 /// model と effort を足す。id は送り手が決める。同じ id の扱いは PutEvent と同じ（同じ本文は 200・違えば 409・`by` を引くより先に見る）。
-/// 新しい id でも、そのアクターの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す
+/// 新しい id でも、そのセッションの最新（受けた順で。`source` は比べない）と model と effort が同じなら、足さずに最新の行を 200 で返す
 /// （その時の id は残らない。なので同じ id を後で送り直すと、その時の最新と比べ直し、間に別の設定が入っていれば新しい行として足す）。
 /// 知らない model と effort の名は、初めて来た時に一覧に足す。
 @idempotent
@@ -1964,7 +1964,7 @@ operation PutSetting {
         @required
         issuer: Name
 
-        /// model と effort のアクター（鍵の付随する id）。
+        /// model と effort のセッション（鍵の付随する id）。
         @required
         by: ActorRef
 
@@ -2002,10 +2002,10 @@ operation PutSetting {
     ]
 }
 
-/// アクターのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
+/// セッションのトークンの使用量を 1 行足す（2.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
 /// 同じ id かは、`by` を引くより先に見る。
-/// - 1 行は、アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。
-///   同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。
+/// - 1 行は、セッション 1 つの、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ。
+///   同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい id の行で送る）。
 ///   PutSetting の「最新と同じなら足さない」は無い（同じかは、id と本文だけで決める）。
 /// - 読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・`buckets` の段ごとの数）を足し、
 ///   `peakTotalInputTokens` は大きい方を取る。
@@ -2162,7 +2162,7 @@ operation PutUsage {
         @required
         issuer: Name
 
-        /// トークンを使ったアクター（鍵の付随する id）。
+        /// トークンを使ったセッション（鍵の付随する id）。
         @required
         by: ActorRef
 
@@ -2277,12 +2277,12 @@ operation PutUsage {
     ]
 }
 
-/// トークンの使用量の行を、アクターをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
+/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
 /// - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from <= toAt < to`。始めは含み、終わりは含まない）。どちらも要る。
 ///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
-/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。
-/// - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
-/// - 同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・
+/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。
+/// - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+/// - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・
 ///   `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。
 /// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
@@ -2317,7 +2317,7 @@ operation PutUsage {
 @httpResponseTests([
     {
         id: "ListUsageResponse"
-        documentation: "行は PutUsage の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ"
+        documentation: "行は PutUsage の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -2397,11 +2397,11 @@ operation ListUsage {
         @httpQuery("to")
         to: DateTime
 
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         @httpQuery("label")
         label: LabelFilters
 
-        /// そのアクターの行。
+        /// そのセッションの行。
         @httpQuery("actorId")
         @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
         actorId: ActorId
@@ -2428,7 +2428,7 @@ operation ListUsage {
         @required
         usage: UsageRows
 
-        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         @required
         @deprecated(message: "sessions を使う。5.0.0 で消す", since: "4.1.0")
         actors: UsageActors
@@ -2595,7 +2595,7 @@ list UsageRows {
     member: Usage
 }
 
-/// トークンの使用量の行に出てきたアクター（id・名・ラベル）。
+/// トークンの使用量の行に出てきたセッション（id・名・ラベル）。
 structure UsageActor {
     @required
     id: ActorId
@@ -2615,7 +2615,7 @@ list UsageActors {
 
 /// 仕事の出来事を 1 行足す（3.1.0 から）。同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。
 /// 同じ id かは、`by` を引くより先に見る。
-/// - 1 行は、アクター 1 人の、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・
+/// - 1 行は、セッション 1 つの、課題（`key`）の上の仕事の出来事 1 つ。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・
 ///   `merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。
 /// - 種類ごとに付ける欄が決まっている。`verdict` は `review` に要り、ほかには付けない。`round`・`light` は `review` だけ、
 ///   `target` は `review`・`merged` だけ、`targetKind` は `target` と一緒にだけ。`incidentType` は `incident` に要り、ほかには付けない。
@@ -2737,7 +2737,7 @@ operation PutWork {
         @required
         issuer: Name
 
-        /// 仕事をしたアクター（鍵の付随する id）。
+        /// 仕事をしたセッション（鍵の付随する id）。
         @required
         by: ActorRef
 
@@ -2799,12 +2799,12 @@ operation PutWork {
     ]
 }
 
-/// 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
+/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。
 /// - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from <= occurredAt < to`。始めは含み、終わりは含まない）。どちらも要る。
 ///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
-/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つアクターの行。`actorId` は、そのアクターの行。
+/// - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。
 ///   `kind` は、その種類の行。
-/// - `actors` は、この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+/// - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
 /// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "work")
@@ -2840,7 +2840,7 @@ operation PutWork {
 @httpResponseTests([
     {
         id: "ListWorkResponse"
-        documentation: "行は PutWork の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ"
+        documentation: "行は PutWork の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -2906,11 +2906,11 @@ operation ListWork {
         @httpQuery("to")
         to: DateTime
 
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         @httpQuery("label")
         label: LabelFilters
 
-        /// そのアクターの行。
+        /// そのセッションの行。
         @httpQuery("actorId")
         @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
         actorId: ActorId
@@ -2941,7 +2941,7 @@ operation ListWork {
         @required
         work: WorkRows
 
-        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         @required
         @deprecated(message: "sessions を使う。5.0.0 で消す", since: "4.1.0")
         actors: WorkActors
@@ -3057,7 +3057,7 @@ list WorkRows {
     member: Work
 }
 
-/// 仕事の出来事の行に出てきたアクター（id・名・ラベル）。
+/// 仕事の出来事の行に出てきたセッション（id・名・ラベル）。
 structure WorkActor {
     @required
     id: ActorId
@@ -3077,7 +3077,7 @@ list WorkActors {
 
 /// リクエストの間隔と cache の行を 1 行足す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`/api/cache-gaps/{gapId}` から替えた）。
 /// 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。
-/// - 1 行は、アクター 1 人の、API リクエスト 1 つ。前のリクエストからの間隔（`intervalMs`）と、prompt cache を読めたか（`result`）。
+/// - 1 行は、セッション 1 つの、API リクエスト 1 つ。前のリクエストからの間隔（`intervalMs`）と、prompt cache を読めたか（`result`）。
 ///   送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る。
 /// - `agent` は subagent の種類の名。本会話のリクエストには付けない。
 /// - `at` はリクエストの時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて後なら 400
@@ -3158,7 +3158,7 @@ operation PutRequestInterval {
         @required
         issuer: Name
 
-        /// リクエストを送ったアクター（鍵の付随する id）。
+        /// リクエストを送ったセッション（鍵の付随する id）。
         @required
         by: ActorRef
 
@@ -3296,7 +3296,7 @@ structure RequestIntervalFields {
 /// リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・
 /// `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。hexascope が外のデータソースとして読む。
 /// - `from`・`to` は、リクエストの時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
-/// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・model・agent
+/// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent
 ///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・
 ///   リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。
 /// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
@@ -3414,12 +3414,12 @@ operation GetRequestIntervalFrame {
     ]
 }
 
-/// 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。
+/// 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。
 /// hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。
 /// - `from`・`to` は、出来事の時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
-/// - 1 行は「アクター × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったアクターに当てる。
-///   当たるアクターの無い出来事は捨て、数を `notes.unboundRows` に出す。
-/// - 列は、時刻（1 時間の始め）・アクターの id（隠した列）・アクターの名・窓に出たアクターのラベルの鍵ごとの列（鍵の順）・
+/// - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。
+///   当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。
+/// - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・
 ///   本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の
 ///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
 /// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
@@ -3543,7 +3543,7 @@ operation GetToolUseFrame {
 
 /// 道具の呼びの frame の、行にしなかった物の数。
 structure ToolUseNotes {
-    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    /// 窓の出来事のうち、当たるセッションの無い（名乗っていない会話の）出来事の数。
     @required
     unboundRows: Long
 }
@@ -3706,9 +3706,9 @@ list Events {
     member: Event
 }
 
-/// 探した出来事の 1 行（出来事の欄に、アクターの名を足した物）。
+/// 探した出来事の 1 行（出来事の欄に、セッションの名を足した物）。
 structure EventRow with [EventFields] {
-    /// アクターの名（`<接頭辞>.<番号>`）。
+    /// セッションの名（`<接頭辞>.<番号>`）。
     @required
     @deprecated(message: "sessionName を使う。5.0.0 で消す", since: "4.1.0")
     actorName: String
@@ -3769,9 +3769,9 @@ list Settings {
     member: Setting
 }
 
-/// 探した model と effort の 1 行（model と effort の欄に、アクターの名を足した物）。
+/// 探した model と effort の 1 行（model と effort の欄に、セッションの名を足した物）。
 structure SettingRow with [SettingFields] {
-    /// アクターの名（`<接頭辞>.<番号>`）。
+    /// セッションの名（`<接頭辞>.<番号>`）。
     @required
     @deprecated(message: "sessionName を使う。5.0.0 で消す", since: "4.1.0")
     actorName: String
@@ -3795,7 +3795,7 @@ list SettingRows {
 structure Link with [LinkFields] {}
 
 /// 線の欄（`from` が `to` を起こした・`to` が `from` の後を継いだ）。GetActor の線と、PutLink の答えで同じ形。
-/// 答えの `from`・`to` はアクターの id（PutLink の要求の `from`・`to` は付随する id の参照 `種類:値` で、castlist が引き当てた物）。
+/// 答えの `from`・`to` はセッションの id（PutLink の要求の `from`・`to` は付随する id の参照 `種類:値` で、castlist が引き当てた物）。
 @mixin
 structure LinkFields {
     @required
@@ -3856,7 +3856,7 @@ structure Resolution {
     @required
     ref: ActorRef
 
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     actor: ActorSummary
 }
 

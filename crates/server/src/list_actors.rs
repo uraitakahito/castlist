@@ -1,4 +1,4 @@
-//! ListActors: アクターを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせと頁の印を見る。
+//! ListActors: セッションを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせと頁の印を見る。
 use std::sync::Arc;
 
 use castlist_sdk::error::{ListActorsError, ValidationException};

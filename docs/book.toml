@@ -1,7 +1,7 @@
 # castlist の本（mdBook）。作るのは `mdbook build docs`（CI の docs.yml も同じ）。
 [book]
 title = "castlist"
-description = "AI と人のアクターの台帳のサーバー"
+description = "AI と人のセッションの台帳のサーバー"
 language = "ja"
 src = "src"
 

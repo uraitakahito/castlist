@@ -15,9 +15,9 @@ guard-unreadable-body = Cannot read the body
 internal = castlist failed internally (see the log)
 busy = Busy. Wait a moment and send again
 
-## Actors (src/actor.rs, lineage.rs, actor_settings.rs, register.rs)
+## Sessions (src/actor.rs, lineage.rs, actor_settings.rs, register.rs)
 
-session-not-found = Actor { $id } does not exist
+session-not-found = Session { $id } does not exist
 register-needs-binding = bindings needs at least one entry (the first one is the key)
 setting-time-range = time must be a time between year 0001 and year 9999
 
@@ -28,7 +28,7 @@ only-true = { $name } accepts only true (omit it to not filter)
 query-names-differ = { $old } and { $new } name the same thing (if both are given, they must be equal)
 sent-at-out-of-range = sentAt is outside the supported time range
 
-## Actor search (src/list_actors.rs)
+## Session search (src/list_actors.rs)
 
 sessions-need-filter = Give at least one filter (one of label, binding, activeFrom, activeTo, active=true, model, effort, launchedBy, skewed)
 sessions-at-needs-binding = at must be given together with binding (to search by active period, use activeFrom and activeTo)
@@ -37,7 +37,7 @@ sessions-token-other-order = Pass a nextToken from an answer with the same sort 
 ## Page tokens (src/token.rs). One message per search, because word order differs between languages
 
 token-broken = Cannot read nextToken (pass the nextToken from the previous answer unchanged)
-token-other-sessions = Cannot read nextToken (it is not a nextToken of the actor search)
+token-other-sessions = Cannot read nextToken (it is not a nextToken of the session search)
 token-other-events = Cannot read nextToken (it is not a nextToken of the event search)
 token-other-settings = Cannot read nextToken (it is not a nextToken of the model and effort search)
 token-other-usage = Cannot read nextToken (it is not a nextToken of the usage search)
@@ -46,13 +46,13 @@ token-other-work = Cannot read nextToken (it is not a nextToken of the work even
 ## Putting events, links, model and effort, usage, work events (src/event.rs, db.rs, usage.rs, list_usage.rs, work.rs, list_work.rs)
 
 event-detail-object = detail must be a JSON object ({"{"}…{"}"})
-ref-not-found = The actor in { $field } ({ $ref }) is not among the key bindings of issuer { $issuer }
+ref-not-found = The session in { $field } ({ $ref }) is not among the key bindings of issuer { $issuer }
 conflict-event = An event with the same id ({ $id }) already exists with different content
 conflict-link = A link with the same id ({ $id }) already exists with different content
 conflict-setting = A model and effort record with the same id ({ $id }) already exists with different content
 conflict-usage = A token usage record with the same id ({ $id }) already exists with different content
 conflict-work = A work event with the same id ({ $id }) already exists with different content
-link-same-session = from and to are the same actor ({ $session })
+link-same-session = from and to are the same session ({ $session })
 link-already-launched = { $session } has already been launched by another link
 usage-span-too-long = from and to must be at most 31 days apart
 usage-from-after-to = fromAt ({ $fromAt }) must not be after toAt ({ $toAt })

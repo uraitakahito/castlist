@@ -1,8 +1,8 @@
 //! 図（タイムライン・相関図）の点と線の DB の所。重い読みの接続（[`crate::db::HEAVY_READS`] 本）の 1 つの transaction の中で読み、
 //! 引き当てなどの軽い読みの接続を取らない。SQL は 0.4.x の server（v0.4.0 の tag の src/db.rs）と同じ決まり:
 //!
-//! - ラベル（無ければ全部）と、登録を受けた時刻の窓（両端を含む）でアクターの組を絞る。
-//! - 組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）を足す。
+//! - ラベル（無ければ全部）と、登録を受けた時刻の窓（両端を含む）でセッションの組を絞る。
+//! - 組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）を足す。
 //! - 点も線も受けた順（seq）。点には今の状態と、最新の model と effort を付ける。
 use std::collections::{HashMap, HashSet};
 
@@ -11,13 +11,13 @@ use sqlx::{FromRow, Sqlite, Transaction};
 
 use crate::db::{Actor, Db, Link, Setting, State, inferred_sql};
 
-/// ラベルと時刻の窓で絞ったアクター（受けた順）。
+/// ラベルと時刻の窓で絞ったセッション（受けた順）。
 const GRAPH_LABEL: &str = "select a.id from labels l join actors a on a.id = l.actor_id
      where l.key = ?1 and l.value = ?2 and a.received_at >= ?3 and a.received_at <= ?4 order by a.seq";
-/// 時刻の窓だけで絞ったアクター（受けた順。窓が無ければ全部なので、LOOKUPS には入れない）。
+/// 時刻の窓だけで絞ったセッション（受けた順。窓が無ければ全部なので、LOOKUPS には入れない）。
 const GRAPH_WINDOW: &str =
     "select id from actors where received_at >= ?1 and received_at <= ?2 order by seq";
-/// アクターの組（JSON の配列）に触れる線（受けた順）。
+/// セッションの組（JSON の配列）に触れる線（受けた順）。
 const GRAPH_LINKS: &str =
     "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
      where from_actor in (select value from json_each(?1))
@@ -25,7 +25,7 @@ const GRAPH_LINKS: &str =
      select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
      where to_actor in (select value from json_each(?1))
      order by seq";
-/// 点のアクター（受けた順）と、今の状態と、model と effort の最新（seq で）。
+/// 点のセッション（受けた順）と、今の状態と、model と effort の最新（seq で）。
 const GRAPH_ACTORS: &str =
     "select id, name, kind, issuer, sent_at, received_at, clock_skew from actors
      where id in (select value from json_each(?1)) order by seq";
@@ -104,7 +104,7 @@ pub struct Timeline {
     pub settings: Vec<Setting>,
 }
 
-/// 点の今の状態と、そのアクターの id。
+/// 点の今の状態と、そのセッションの id。
 #[derive(FromRow)]
 struct NodeState {
     actor_id: String,

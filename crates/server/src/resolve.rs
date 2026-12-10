@@ -1,4 +1,4 @@
-//! ResolveActors: 鍵の付随する id から、出し手の中のアクターを引く。参照の形は定義（ActorRef）が見てある。
+//! ResolveActors: 鍵の付随する id から、出し手の中のセッションを引く。参照の形は定義（ActorRef）が見てある。
 use std::sync::Arc;
 
 use castlist_sdk::error::ResolveActorsError;

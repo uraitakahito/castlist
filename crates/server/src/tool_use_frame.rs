@@ -1,7 +1,7 @@
-//! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「アクター × 1 時間」に束ね、hexascope の受け渡しの形
+//! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「セッション × 1 時間」に束ね、hexascope の受け渡しの形
 //! （`hexascope/1` の frame）で読む（3.2.0 から。AI-60）。束ねるのは SQL（[`TOOL_USE_WINDOW`]）で、ここでは窓の長さを見て、
 //! 行を列ごとの並びに直す。頁に分けず、答えが [`FRAME_MAX`] を越える所で古い方の行を切る（[`crate::request_interval_frame`] と同じ）。
-//! 名乗っていない会話（当たるアクターの無い会話）の出来事は行にせず、数を `notes.unboundRows` に出す。
+//! 名乗っていない会話（当たるセッションの無い会話）の出来事は行にせず、数を `notes.unboundRows` に出す。
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
@@ -33,7 +33,7 @@ const HEAD_SLACK: usize = 1024;
 /// frame の出どころの名（hexascope の `HEXASCOPE_SOURCES` の名と同じ）。
 const SOURCE: &str = "tool-use";
 
-/// 色の割り当てに使うラベルの鍵（roster が Code Mode の担当のアクターに付ける）。
+/// 色の割り当てに使うラベルの鍵（roster が Code Mode のメンバーのセッションに付ける）。
 const CODE_MODE_LABEL: &str = "tpm.code-mode";
 
 /// 数の列（[`ToolRow::counts`] と同じ並び）の名・見出し・単位・説明。
@@ -112,7 +112,7 @@ fn invalid(message: impl Into<String>) -> GetToolUseFrameError {
     .into()
 }
 
-/// 窓の 1 行（アクター × 1 時間。新しい順に読む）。アクターの無い行は、名乗っていない会話の出来事の和。
+/// 窓の 1 行（セッション × 1 時間。新しい順に読む）。セッションの無い行は、名乗っていない会話の出来事の和。
 #[derive(FromRow)]
 struct ToolRow {
     hour: String,
@@ -128,7 +128,7 @@ struct ToolRow {
     events: i64,
 }
 
-/// アクターの在る行。
+/// セッションの在る行。
 struct Row {
     hour: String,
     actor_id: String,
@@ -152,7 +152,7 @@ impl ToolRow {
 }
 
 impl Row {
-    /// ラベルの列より前の値（時刻・アクターの id と名）と、後の値（数の列と比の列）。比は行ごとには出さない（null）。
+    /// ラベルの列より前の値（時刻・セッションの id と名）と、後の値（数の列と比の列）。比は行ごとには出さない（null）。
     fn cells(&self) -> ([Value; 3], impl Iterator<Item = Value>) {
         (
             [
@@ -202,7 +202,7 @@ pub async fn get_tool_use_frame(
             unbound_rows: unbound,
         },
     };
-    // 大きさは、窓のどのアクターのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
+    // 大きさは、窓のどのセッションのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
     let all_keys = label_keys(&rows, &labels);
     let head = head_bytes(&frame, &all_keys);
     let kept = fit(&rows, &labels, &all_keys, head);
@@ -219,7 +219,7 @@ pub async fn get_tool_use_frame(
     Ok(frame)
 }
 
-/// 窓の行（新しい順）と、名乗っていない会話の出来事の数と、出てきたアクターのラベル（アクター → 鍵 → 値）。
+/// 窓の行（新しい順）と、名乗っていない会話の出来事の数と、出てきたセッションのラベル（セッション → 鍵 → 値）。
 async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), sqlx::Error> {
     let mut tx = db.heavy().begin().await?;
     let found: Vec<ToolRow> = sqlx::query_as(TOOL_USE_WINDOW)
@@ -254,7 +254,7 @@ async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), 
     Ok((rows, unbound, labels))
 }
 
-/// 行のアクターのラベルの鍵の和（鍵の順）。
+/// 行のセッションのラベルの鍵の和（鍵の順）。
 fn label_keys<'a>(rows: impl IntoIterator<Item = &'a Row>, labels: &Labels) -> Vec<String> {
     let mut keys = BTreeSet::new();
     for row in rows {
@@ -265,7 +265,7 @@ fn label_keys<'a>(rows: impl IntoIterator<Item = &'a Row>, labels: &Labels) -> V
     keys.into_iter().collect()
 }
 
-/// 1 行のラベルの列の値（鍵の順。アクターに無い鍵は null）。
+/// 1 行のラベルの列の値（鍵の順。セッションに無い鍵は null）。
 fn label_cells<'a>(
     row: &'a Row,
     labels: &'a Labels,
@@ -343,7 +343,7 @@ fn hints(keys: &[String]) -> Value {
         "defaults": { "scatter": scatter },
         "joined": [{
             "id": "tool-use-usage-work",
-            "label": { "ja": "アクターごとの使用量と仕事と道具の呼び", "en": "Usage, work and tool use by actor" },
+            "label": { "ja": "セッションごとの使用量と仕事と道具の呼び", "en": "Usage, work and tool use by session" },
             "tables": [
                 { "source": "castlist", "table": "usage" },
                 { "source": "castlist", "table": "work" },
@@ -409,7 +409,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         fields.push(FrameField {
             agg: latest(),
             description: Some(both(
-                &format!("アクターのラベル {key} の値"),
+                &format!("セッションのラベル {key} の値"),
                 &format!("Value of the actor label {key}"),
             )),
             ..field(name, "string", "dimension", both(key, key))

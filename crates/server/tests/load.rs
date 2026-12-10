@@ -117,7 +117,7 @@ async fn 五十の客が_10_秒叩いても_誤りが無く_p99_が_1_秒未満(
     let server = Server::start();
     let port = server.port;
 
-    // 下ごしらえ: 200 のアクターを 20 の組に分けて登録し、登場させ、起こした線を張る。
+    // 下ごしらえ: 200 のセッションを 20 の組に分けて登録し、登場させ、起こした線を張る。
     let mut setup = Client::connect(port).await;
     let mut ids = Vec::new();
     for i in 0..ACTORS {

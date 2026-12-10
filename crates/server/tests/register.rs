@@ -155,9 +155,9 @@ async fn a_key_binding_belongs_to_one_actor_only() {
     .bind(at(0))
     .execute(app.db.write())
     .await
-    .expect_err("鍵が 2 つのアクターに付いた");
+    .expect_err("鍵が 2 つのセッションに付いた");
     assert!(refused.to_string().contains("UNIQUE"), "{refused}");
-    // 鍵でない付随する id は、同じ値を 2 つのアクターが持ってよい（workspace は使い回される）。
+    // 鍵でない付随する id は、同じ値を 2 つのセッションが持ってよい（workspace は使い回される）。
     app.register(&with_binding(
         ai("se", "s-1"),
         "cmux.workspace.ref",

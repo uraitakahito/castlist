@@ -510,7 +510,7 @@ mod test_session_id {
 pub struct Setting {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -533,7 +533,7 @@ impl Setting {
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -1369,7 +1369,7 @@ impl crate::constrained::Constrained for SessionRefs {
     type Unconstrained = crate::unconstrained::session_refs_unconstrained::SessionRefsUnconstrained;
 }
 
-/// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+/// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ActorKind::try_from`] to construct values of this type.
@@ -1465,20 +1465,20 @@ mod test_actor_kind {
     }
 }
 
-/// アクターを指す時の短い形。
+/// セッションを指す時の短い形。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
 }
 impl ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -1488,7 +1488,7 @@ impl ActorSummary {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -1501,7 +1501,7 @@ impl ActorSummary {
     }
 }
 
-/// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+/// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ActorId::try_from`] to construct values of this type.
@@ -1738,7 +1738,7 @@ mod test_actor_ref {
     }
 }
 
-/// アクターの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
+/// セッションの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`ActorSort::try_from`] to construct values of this type.
@@ -3213,11 +3213,11 @@ impl FrameSource {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ToolUseNotes {
-    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    /// 窓の出来事のうち、当たるセッションの無い（名乗っていない会話の）出来事の数。
     pub unbound_rows: i64,
 }
 impl ToolUseNotes {
-    /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+    /// 窓の出来事のうち、当たるセッションの無い（名乗っていない会話の）出来事の数。
     pub fn unbound_rows(&self) -> i64 {
         self.unbound_rows
     }
@@ -3349,7 +3349,7 @@ impl SessionBinding {
 pub struct Event {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
@@ -3371,7 +3371,7 @@ impl Event {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -3420,9 +3420,9 @@ pub struct Link {
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub from: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub to: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub sent_at: ::aws_smithy_types::DateTime,
@@ -3442,12 +3442,12 @@ impl Link {
         use std::ops::Deref;
         self.r#type.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn from(&self) -> &str {
         use std::ops::Deref;
         self.from.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn to(&self) -> &str {
         use std::ops::Deref;
         self.to.deref()
@@ -3682,14 +3682,14 @@ impl ActorBinding {
     }
 }
 
-/// 一覧の 1 行（アクター）。
+/// 一覧の 1 行（セッション）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct ActorRow {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     #[allow(missing_docs)] // documentation missing in model
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub issuer: ::std::string::String,
@@ -3719,11 +3719,11 @@ pub struct ActorRow {
     pub model: ::std::option::Option<::std::string::String>,
     /// 最新の effort（受けた順で）。
     pub effort: ::std::option::Option<::std::string::String>,
-    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub url: ::std::string::String,
 }
 impl ActorRow {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -3733,7 +3733,7 @@ impl ActorRow {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -3797,7 +3797,7 @@ impl ActorRow {
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
-    /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub fn url(&self) -> &str {
         use std::ops::Deref;
         self.url.deref()
@@ -3817,7 +3817,7 @@ impl ActorRow {
 pub struct Resolution {
     /// 問いの参照のまま。
     pub r#ref: ::std::string::String,
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub actor: ::std::option::Option<crate::model::ActorSummary>,
 }
 impl Resolution {
@@ -3826,7 +3826,7 @@ impl Resolution {
         use std::ops::Deref;
         self.r#ref.deref()
     }
-    /// 引けたアクター。引けなければ無い。
+    /// 引けたセッション。引けなければ無い。
     pub fn actor(&self) -> ::std::option::Option<&crate::model::ActorSummary> {
         self.actor.as_ref()
     }
@@ -3838,12 +3838,12 @@ impl Resolution {
     }
 }
 
-/// 探した出来事の 1 行（出来事の欄に、アクターの名を足した物）。
+/// 探した出来事の 1 行（出来事の欄に、セッションの名を足した物）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct EventRow {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
@@ -3856,7 +3856,7 @@ pub struct EventRow {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_name: ::std::string::String,
     /// 行のセッションの id。actorId と同じ物
@@ -3870,7 +3870,7 @@ impl EventRow {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -3897,7 +3897,7 @@ impl EventRow {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_name(&self) -> &str {
         use std::ops::Deref;
@@ -3921,14 +3921,14 @@ impl EventRow {
     }
 }
 
-/// 探した model と effort の 1 行（model と effort の欄に、アクターの名を足した物）。
+/// 探した model と effort の 1 行（model と effort の欄に、セッションの名を足した物）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct SettingRow {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -3943,7 +3943,7 @@ pub struct SettingRow {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_name: ::std::string::String,
     /// 行のセッションの id。actorId と同じ物
@@ -3956,7 +3956,7 @@ impl SettingRow {
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -3989,7 +3989,7 @@ impl SettingRow {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
     #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_name(&self) -> &str {
         use std::ops::Deref;
@@ -4018,11 +4018,11 @@ impl SettingRow {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GraphNode {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -4038,7 +4038,7 @@ pub struct GraphNode {
     pub current_settings: ::std::option::Option<crate::model::Setting>,
 }
 impl GraphNode {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -4048,7 +4048,7 @@ impl GraphNode {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -4091,7 +4091,7 @@ impl GraphNode {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct TimelineEvent {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
@@ -4106,7 +4106,7 @@ pub struct TimelineEvent {
     pub session_id: ::std::string::String,
 }
 impl TimelineEvent {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -4185,7 +4185,7 @@ impl UsageBucket {
 pub struct Usage {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -4249,7 +4249,7 @@ impl Usage {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -4376,10 +4376,10 @@ impl Usage {
     }
 }
 
-/// トークンの使用量の行に出てきたアクター（id・名・ラベル）。
+/// トークンの使用量の行に出てきたセッション（id・名・ラベル）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct UsageActor {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
     pub name: ::std::string::String,
@@ -4387,7 +4387,7 @@ pub struct UsageActor {
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
 impl UsageActor {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -4453,7 +4453,7 @@ impl UsageSession {
 pub struct Work {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
@@ -4493,7 +4493,7 @@ impl Work {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -4571,10 +4571,10 @@ impl Work {
     }
 }
 
-/// 仕事の出来事の行に出てきたアクター（id・名・ラベル）。
+/// 仕事の出来事の行に出てきたセッション（id・名・ラベル）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct WorkActor {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
     pub name: ::std::string::String,
@@ -4582,7 +4582,7 @@ pub struct WorkActor {
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
 }
 impl WorkActor {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -5439,7 +5439,7 @@ pub mod setting {
             self.id = input;
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -6066,7 +6066,7 @@ pub mod actor_summary {
         pub(crate) kind: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -6076,7 +6076,7 @@ pub mod actor_summary {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -7069,7 +7069,7 @@ pub mod tool_use_notes {
         pub(crate) unbound_rows: ::std::option::Option<i64>,
     }
     impl Builder {
-        /// 窓の出来事のうち、当たるアクターの無い（名乗っていない会話の）出来事の数。
+        /// 窓の出来事のうち、当たるセッションの無い（名乗っていない会話の）出来事の数。
         pub fn unbound_rows(mut self, input: i64) -> Self {
             self.unbound_rows = Some(input);
             self
@@ -7546,7 +7546,7 @@ pub mod event {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -7697,12 +7697,12 @@ pub mod link {
             self.r#type = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn from(mut self, input: ::std::string::String) -> Self {
             self.from = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn to(mut self, input: ::std::string::String) -> Self {
             self.to = Some(input);
             self
@@ -8282,7 +8282,7 @@ pub mod actor_row {
         pub(crate) url: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -8292,7 +8292,7 @@ pub mod actor_row {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -8379,7 +8379,7 @@ pub mod actor_row {
             self.effort = input;
             self
         }
-        /// アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+        /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
         pub fn url(mut self, input: ::std::string::String) -> Self {
             self.url = Some(input);
             self
@@ -8461,7 +8461,7 @@ pub mod resolution {
             self.r#ref = Some(input);
             self
         }
-        /// 引けたアクター。引けなければ無い。
+        /// 引けたセッション。引けなければ無い。
         pub fn actor(mut self, input: ::std::option::Option<crate::model::ActorSummary>) -> Self {
             self.actor = input;
             self
@@ -8585,7 +8585,7 @@ pub mod event_row {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -8616,7 +8616,7 @@ pub mod event_row {
             self.clock_skew = Some(input);
             self
         }
-        /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
         #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_name(mut self, input: ::std::string::String) -> Self {
             self.actor_name = Some(input);
@@ -8770,7 +8770,7 @@ pub mod setting_row {
             self.id = input;
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -8806,7 +8806,7 @@ pub mod setting_row {
             self.clock_skew = Some(input);
             self
         }
-        /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
         #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_name(mut self, input: ::std::string::String) -> Self {
             self.actor_name = Some(input);
@@ -8942,7 +8942,7 @@ pub mod graph_node {
         pub(crate) current_settings: ::std::option::Option<crate::model::Setting>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -8952,7 +8952,7 @@ pub mod graph_node {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -9066,7 +9066,7 @@ pub mod timeline_event {
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -9484,7 +9484,7 @@ pub mod usage {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -9747,7 +9747,7 @@ pub mod usage_actor {
         >,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -9978,7 +9978,7 @@ pub mod work {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -10155,7 +10155,7 @@ pub mod work_actor {
         >,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self

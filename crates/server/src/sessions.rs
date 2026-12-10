@@ -1,5 +1,5 @@
 //! セッションの名の操作（4.1.0。RegisterSession・GetSession・ListSessions・GetSessionLineage・ListSessionSettings・
-//! GetSessionSettingAt・ResolveSessions）。中身はアクターの名の古い操作と同じなので、問いを古い形にして古い handler を呼び、
+//! GetSessionSettingAt・ResolveSessions）。中身は前の名（`actor`）の古い操作と同じなので、問いを古い形にして古い handler を呼び、
 //! 答えを新しい形に写す。5.0.0 で古い操作を消す時に、古い handler の中身をここへ移す。
 use std::sync::Arc;
 

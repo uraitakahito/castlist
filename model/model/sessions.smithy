@@ -1,6 +1,6 @@
 $version: "2"
 
-// castlist 4.1.0 で足した、セッションの名の操作と型（t-2gjz）。古いアクターの名の操作（castlist.smithy）は @deprecated で残し、5.0.0 で消す。
+// castlist 4.1.0 で足した、セッションの名の操作と型（t-2gjz）。前の名（「アクター」。`actor`）の操作（castlist.smithy）は @deprecated で残し、5.0.0 で消す。
 // 古い操作の写しなので、決まりは castlist.smithy の古い操作と同じ。5.0.0 で古い操作を消す時に、castlist.smithy へ戻してよい。
 namespace ai.castlist
 

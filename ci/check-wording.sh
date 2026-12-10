@@ -10,16 +10,21 @@
 # 広がるため。出した移行の file（crates/server/migrations）は替えると試験（migrations.rs）が落ちるので見ない。
 # 用語集（glossary.md と断片の glossary/）では、API にリクエストを送る側を「Claude Code」と書く。roster の中の言葉の「席」は
 # 外の読み手に通じないので書かない（Product Manager の答え。t-mhus）。断片は OpenMetadata から引く物なので、当たれば正本を直す。
-# 「席」は、用語集の外でも書かない。roster は「席」を、人・物は「担当」、Claude Code の session 1 つは「アクター」に言い替えた
-# （roster の t-mmen。この repo は t-m63k）。CHANGELOG.md は出した版の記録に残りうるので見ず、「札」と同じく model/model と crates の注釈も見る。
+# 「席」は、用語集の外でも書かない。roster は「席」を「担当」と「アクター」に言い替え（roster の t-mmen。この repo は t-m63k）、
+# さらに「担当」を「メンバー」、「アクター」を「セッション」に言い替えた（t-2gjz。castlist 4.1.0。Claude Code の session 1 つは
+# 「セッション」。Claude Code が付ける id は「Claude Code の session id」と書く）。CHANGELOG.md は出した版の記録に残りうるので見ず、
+# 「札」と同じく model/model と crates の注釈も見る。
+# 「アクター」「担当」も、「席」と同じ所（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）で書かない。ただし前の名を述べる
+# 鉤括弧の形（「アクター」「担当」の 2 つの字だけ。例: 前の名は「アクター」）は通す。英語の名（actor・ActorId など）は見ない
+# （API の名は 5.0.0 まで残る）。
 # prompt cache の前の呼び方「取り置き」は書かない（cache と書く。4.0.0 で操作の名も「リクエストの間隔と cache」に替えた。t-wbzy）。
 # CHANGELOG.md・出した移行の file（crates/server/migrations）は「費え」「席」と同じ訳で見ない。用語集の断片（docs/src/glossary/）も見る
 # （正本の OpenMetadata を直し、glossary v11 で引き直した。t-wbzy）。model/model と crates の注釈も見る。
 # 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
 # 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）・
-#   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）
+#   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）・鉤括弧の外のアクター・担当（席と同じ所）
 # 1 つでも当たれば、file と行を出して exit 1。
-# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」は model/model と crates（*.rs・*.ftl）も）
+# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」「アクター」「担当」は model/model と crates（*.rs・*.ftl）も）
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
@@ -59,13 +64,34 @@ if [ -n "${model-}" ]; then
 fi
 # shellcheck disable=SC2086
 if [ -n "$rest" ] && grep -Hn '席' $rest >&2; then
-  echo "NG: 公開する字に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く（roster の t-mmen と同じ呼び名）" >&2
+  echo "NG: 公開する字に、前の呼び方「席」がある（上の行）。人・物は「メンバー」、Claude Code の session 1 つは「セッション」と書く（roster と同じ呼び名。t-2gjz）" >&2
   exit 1
 fi
 if [ -n "${code-}" ]; then
   if find "$code" -type f \( -name '*.rs' -o -name '*.ftl' \) -not -path "$code/server/migrations/*" -print0 \
     | LC_ALL=C sort -z | xargs -0 grep -Hn '席' >&2; then
-    echo "NG: コードの注釈か server の字（*.ftl）に、前の呼び方「席」がある（上の行）。人・物は「担当」、Claude Code の session 1 つは「アクター」と書く" >&2
+    echo "NG: コードの注釈か server の字（*.ftl）に、前の呼び方「席」がある（上の行）。人・物は「メンバー」、Claude Code の session 1 つは「セッション」と書く" >&2
+    exit 1
+  fi
+fi
+# 「アクター」「担当」: 前の名を述べる鉤括弧の形（「アクター」「担当」）を除いてから見る。
+old_names() {
+  LC_ALL=C perl -ne 'my $t = $_; $t =~ s/「(?:アクター|担当)」//g; print "$ARGV:$.:$_" if $t =~ /アクター|担当/; close ARGV if eof' "$@"
+}
+# shellcheck disable=SC2086
+if [ -n "$rest" ] && [ -n "$(old_names $rest)" ]; then
+  # shellcheck disable=SC2086
+  old_names $rest >&2
+  echo "NG: 公開する字に、前の呼び方「アクター」か「担当」がある（上の行）。Claude Code の session 1 つは「セッション」、人・物は「メンバー」と書く（前の名を述べる時は「アクター」「担当」と鉤括弧で囲む。t-2gjz）" >&2
+  exit 1
+fi
+if [ -n "${code-}" ]; then
+  code_files=$(find "$code" -type f \( -name '*.rs' -o -name '*.ftl' \) -not -path "$code/server/migrations/*" | LC_ALL=C sort)
+  # shellcheck disable=SC2086
+  if [ -n "$code_files" ] && [ -n "$(old_names $code_files)" ]; then
+    # shellcheck disable=SC2086
+    old_names $code_files >&2
+    echo "NG: コードの注釈か server の字（*.ftl）に、前の呼び方「アクター」か「担当」がある（上の行）。Claude Code の session 1 つは「セッション」、人・物は「メンバー」と書く（定義から作る骨は ci/gen.sh で作り直す）" >&2
     exit 1
   fi
 fi
@@ -86,4 +112,4 @@ if [ -n "${code-}" ]; then
     exit 1
   fi
 fi
-echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」「取り置き」は無い"
+echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」「取り置き」と、鉤括弧の外の「アクター」「担当」は無い"

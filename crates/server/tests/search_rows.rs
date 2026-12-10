@@ -24,7 +24,7 @@ fn token(text: &str) -> String {
     text.bytes().map(|b| format!("{b:02x}")).collect()
 }
 
-/// 形は正しいが、どのアクターでもない id。
+/// 形は正しいが、どのセッションでもない id。
 const NO_SUCH: &str = "019abcde-0000-7000-8000-00000000ffff";
 
 // --- ListActorSettings と GetActorSettingAt ---
@@ -75,7 +75,7 @@ async fn all_the_model_and_effort_rows_of_an_actor_in_order() {
         ["requested", "observed"]
     );
     assert_eq!(field(&answer["settings"], "id"), ["null", "t-model"]);
-    // 行の形は GetActor の model と effort と同じ（アクターの名は付けない）。
+    // 行の形は GetActor の model と effort と同じ（セッションの名は付けない）。
     assert!(answer["settings"][0].get("actorName").is_none(), "{answer}");
     let tpm = s.id("tpm.1");
     let answer = ok(&s.app, &format!("/api/actors/{tpm}/settings")).await;
@@ -403,7 +403,7 @@ async fn walking_the_pages_of_events_and_settings_has_no_holes_or_overlaps() {
             let rows = answer[key].as_array().unwrap();
             assert!(rows.len() <= 2, "{answer}");
             seen.extend(rows.iter().map(Value::to_string));
-            // 頁の間に、登場するアクター（頼んだ行と、登場の出来事）を足す。
+            // 頁の間に、登場するセッション（頼んだ行と、登場の出来事）を足す。
             if page < 3 {
                 let session = format!("s-new-{n}-{page}");
                 s.app
