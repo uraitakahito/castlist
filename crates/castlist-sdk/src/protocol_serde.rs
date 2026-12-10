@@ -3,13 +3,13 @@ pub(crate) mod shape_get_actor;
 
 pub(crate) mod shape_get_actor_setting_at;
 
-pub(crate) mod shape_get_cache_gap_frame;
-
 pub(crate) mod shape_get_graph;
 
 pub(crate) mod shape_get_health;
 
 pub(crate) mod shape_get_lineage;
+
+pub(crate) mod shape_get_request_interval_frame;
 
 pub(crate) mod shape_get_timeline;
 
@@ -27,11 +27,11 @@ pub(crate) mod shape_list_usage;
 
 pub(crate) mod shape_list_work;
 
-pub(crate) mod shape_put_cache_gap;
-
 pub(crate) mod shape_put_event;
 
 pub(crate) mod shape_put_link;
+
+pub(crate) mod shape_put_request_interval;
 
 pub(crate) mod shape_put_setting;
 
@@ -55,10 +55,6 @@ pub(crate) mod shape_get_actor_setting_at_input;
 
 pub(crate) mod shape_get_actor_setting_at_output;
 
-pub(crate) mod shape_get_cache_gap_frame_input;
-
-pub(crate) mod shape_get_cache_gap_frame_output;
-
 pub(crate) mod shape_get_graph_input;
 
 pub(crate) mod shape_get_graph_output;
@@ -68,6 +64,10 @@ pub(crate) mod shape_get_health_output;
 pub(crate) mod shape_get_lineage_input;
 
 pub(crate) mod shape_get_lineage_output;
+
+pub(crate) mod shape_get_request_interval_frame_input;
+
+pub(crate) mod shape_get_request_interval_frame_output;
 
 pub(crate) mod shape_get_timeline_input;
 
@@ -115,10 +115,6 @@ pub(crate) fn or_empty_doc(data: &[u8]) -> &[u8] {
     }
 }
 
-pub(crate) mod shape_put_cache_gap_input;
-
-pub(crate) mod shape_put_cache_gap_output;
-
 pub(crate) mod shape_put_event_input;
 
 pub(crate) mod shape_put_event_output;
@@ -126,6 +122,10 @@ pub(crate) mod shape_put_event_output;
 pub(crate) mod shape_put_link_input;
 
 pub(crate) mod shape_put_link_output;
+
+pub(crate) mod shape_put_request_interval_input;
+
+pub(crate) mod shape_put_request_interval_output;
 
 pub(crate) mod shape_put_setting_input;
 

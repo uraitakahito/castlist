@@ -1,37 +1,40 @@
-//! PutCacheGap: 取り置きの間を 1 行足す。値の形（数は 0 以上・結果は hit か miss・model の名）は定義（model/）が見てあるので、
-//! ここでは DB に渡し、答えの形に直す。要求の時刻が先すぎないかは、受けた時刻を決める DB の所が見る。
+//! PutRequestInterval: リクエストの間隔と cache の行を 1 行足す。値の形（数は 0 以上・結果は hit か miss・model の名）は定義（model/）が見てあるので、
+//! ここでは DB に渡し、答えの形に直す。リクエストの時刻が先すぎないかは、受けた時刻を決める DB の所が見る。
 use std::sync::Arc;
 
-use castlist_sdk::error::PutCacheGapError;
-use castlist_sdk::input::PutCacheGapInput;
-use castlist_sdk::output::PutCacheGapOutput;
+use castlist_sdk::error::PutRequestIntervalError;
+use castlist_sdk::input::PutRequestIntervalInput;
+use castlist_sdk::output::PutRequestIntervalOutput;
 
-use crate::db::{Db, NewCacheGap, Put, Ref};
+use crate::db::{Db, NewRequestInterval, Put, Ref};
 use crate::errors::{Failure, PutFailure};
 use crate::{datetime, stored_time};
 
-const OPERATION: &str = "PutCacheGap";
+const OPERATION: &str = "PutRequestInterval";
 
-pub async fn put_cache_gap(
+pub async fn put_request_interval(
     db: Arc<Db>,
-    input: PutCacheGapInput,
-) -> Result<PutCacheGapOutput, PutCacheGapError> {
+    input: PutRequestIntervalInput,
+) -> Result<PutRequestIntervalOutput, PutRequestIntervalError> {
     Ok(put(&db, input).await?)
 }
 
-async fn put(db: &Db, input: PutCacheGapInput) -> Result<PutCacheGapOutput, PutFailure> {
+async fn put(
+    db: &Db,
+    input: PutRequestIntervalInput,
+) -> Result<PutRequestIntervalOutput, PutFailure> {
     let sent_at = crate::sent_time(&input.sent_at).map_err(PutFailure::Invalid)?;
     let at = stored_time("at", &input.at).map_err(PutFailure::Invalid)?;
     let put = db
-        .put_cache_gap(
-            &input.gap_id,
-            &NewCacheGap {
+        .put_request_interval(
+            &input.interval_id,
+            &NewRequestInterval {
                 issuer: &input.issuer,
                 by: &Ref::parse(&input.by),
                 at: &at,
                 model: &input.model,
                 agent: input.agent.as_deref(),
-                gap_ms: input.gap_ms,
+                interval_ms: input.interval_ms,
                 context_tokens: input.context_tokens,
                 cache_read_tokens: input.cache_read_tokens,
                 cache_write_5m_tokens: input.cache_write5m_tokens,
@@ -49,7 +52,7 @@ async fn put(db: &Db, input: PutCacheGapInput) -> Result<PutCacheGapOutput, PutF
         Put::Same(row) => (row, 200),
     };
     let data = |e: String| Failure::data(OPERATION, &e);
-    Ok(PutCacheGapOutput {
+    Ok(PutRequestIntervalOutput {
         at: datetime(&g.at).map_err(data)?,
         sent_at: datetime(&g.sent_at).map_err(data)?,
         received_at: datetime(&g.received_at).map_err(data)?,
@@ -58,7 +61,7 @@ async fn put(db: &Db, input: PutCacheGapInput) -> Result<PutCacheGapOutput, PutF
         issuer: g.issuer,
         model: g.model,
         agent: g.agent,
-        gap_ms: g.gap_ms,
+        interval_ms: g.interval_ms,
         context_tokens: g.context_tokens,
         cache_read_tokens: g.cache_read_tokens,
         cache_write5m_tokens: g.cache_write_5m_tokens,

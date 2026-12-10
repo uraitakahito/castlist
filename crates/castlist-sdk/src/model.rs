@@ -1360,7 +1360,7 @@ impl crate::constrained::Constrained for ActorRefs {
     type Unconstrained = crate::unconstrained::actor_refs_unconstrained::ActorRefsUnconstrained;
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`SenderId::try_from`] to construct values of this type.
@@ -2552,19 +2552,19 @@ impl crate::constrained::Constrained for WorkTags {
     type Unconstrained = crate::unconstrained::work_tags_unconstrained::WorkTagsUnconstrained;
 }
 
-/// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+/// リクエストの間隔と cache の結果（2 種）: `hit`（cache を読めた）・`miss`（cache に書き直した）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`CacheGapResult::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`RequestIntervalResult::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct CacheGapResult(pub(crate) ::std::string::String);
+pub(crate) struct RequestIntervalResult(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl CacheGapResult {
+impl RequestIntervalResult {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -2580,19 +2580,23 @@ impl CacheGapResult {
         self.0
     }
 }
-impl CacheGapResult {
+impl RequestIntervalResult {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::cache_gap_result_internal::ConstraintViolation,
+        crate::model::request_interval_result_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::cache_gap_result_internal::ConstraintViolation::Pattern(string))
+            Err(
+                crate::model::request_interval_result_internal::ConstraintViolation::Pattern(
+                    string,
+                ),
+            )
         }
     }
 
@@ -2606,45 +2610,45 @@ impl CacheGapResult {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for CacheGapResult {
-    type Error = crate::model::cache_gap_result_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for RequestIntervalResult {
+    type Error = crate::model::request_interval_result_internal::ConstraintViolation;
 
-    /// Constructs a `CacheGapResult` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `RequestIntervalResult` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for CacheGapResult {
+impl crate::constrained::Constrained for RequestIntervalResult {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::CacheGapResult>
+    for crate::constrained::MaybeConstrained<crate::model::RequestIntervalResult>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for CacheGapResult {
+impl ::std::fmt::Display for RequestIntervalResult {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<CacheGapResult> for ::std::string::String {
-    fn from(value: CacheGapResult) -> Self {
+impl ::std::convert::From<RequestIntervalResult> for ::std::string::String {
+    fn from(value: RequestIntervalResult) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_cache_gap_result {
+mod test_request_interval_result {
     #[test]
     fn regex_compiles() {
-        crate::model::CacheGapResult::compile_regex();
+        crate::model::RequestIntervalResult::compile_regex();
     }
 }
 
@@ -2815,7 +2819,7 @@ impl ActorBinding {
 /// 出来事 1 つ（欄は EventFields）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -2831,7 +2835,7 @@ pub struct Event {
     pub clock_skew: bool,
 }
 impl Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -2875,7 +2879,7 @@ impl Event {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -2891,7 +2895,7 @@ pub struct Link {
     pub clock_skew: bool,
 }
 impl Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -3090,7 +3094,7 @@ impl Resolution {
 /// 探した出来事の 1 行（出来事の欄に、アクターの名を足した物）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -3108,7 +3112,7 @@ pub struct EventRow {
     pub actor_name: ::std::string::String,
 }
 impl EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -5656,7 +5660,7 @@ pub(crate) mod work_tags_internal {
         }
     }
 }
-pub(crate) mod cache_gap_result_internal {
+pub(crate) mod request_interval_result_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -5670,7 +5674,7 @@ pub(crate) mod cache_gap_result_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.castlist#CacheGapResult` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.castlist#RequestIntervalResult` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^(hit|miss)$"#
                     )
                 }
@@ -6253,7 +6257,7 @@ pub mod event {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -6390,7 +6394,7 @@ pub mod link {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -6848,7 +6852,7 @@ pub mod event_row {
         pub(crate) actor_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self

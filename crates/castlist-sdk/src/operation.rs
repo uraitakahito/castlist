@@ -5192,15 +5192,15 @@ mod list_work_test {
 
 ::pin_project_lite::pin_project! {
     /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`PutCacheGapInput`](crate::input::PutCacheGapInput) using modelled bindings.
-    pub struct PutCacheGapInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::PutCacheGapInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
+    /// [`PutRequestIntervalInput`](crate::input::PutRequestIntervalInput) using modelled bindings.
+    pub struct PutRequestIntervalInputFuture {
+        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::PutRequestIntervalInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
     }
 }
 
-impl std::future::Future for PutCacheGapInputFuture {
+impl std::future::Future for PutRequestIntervalInputFuture {
     type Output = Result<
-        crate::input::PutCacheGapInput,
+        crate::input::PutRequestIntervalInput,
         ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
     >;
 
@@ -5217,7 +5217,7 @@ impl<B>
     ::aws_smithy_http_server::request::FromRequest<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
         B,
-    > for crate::input::PutCacheGapInput
+    > for crate::input::PutRequestIntervalInput
 where
     B: ::aws_smithy_http_server::body::HttpBody + Send,
     B: 'static,
@@ -5227,7 +5227,7 @@ where
         From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
 {
     type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = PutCacheGapInputFuture;
+    type Future = PutRequestIntervalInputFuture;
 
     fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
         let fut = async move {
@@ -5237,7 +5237,10 @@ where
             ) {
                 return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
             }
-            crate::protocol_serde::shape_put_cache_gap::de_put_cache_gap_http_request(request).await
+            crate::protocol_serde::shape_put_request_interval::de_put_request_interval_http_request(
+                request,
+            )
+            .await
         };
         use ::futures_util::future::TryFutureExt;
         let fut = fut.map_err(
@@ -5248,7 +5251,7 @@ where
                 )
             },
         );
-        PutCacheGapInputFuture {
+        PutRequestIntervalInputFuture {
             inner: Box::pin(fut),
         }
     }
@@ -5256,25 +5259,27 @@ where
 impl
     ::aws_smithy_http_server::response::IntoResponse<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::PutCacheGapOutput
+    > for crate::output::PutRequestIntervalOutput
 {
     fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_put_cache_gap::ser_put_cache_gap_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
+        match crate::protocol_serde::shape_put_request_interval::ser_put_request_interval_http_response(self) {
+                        Ok(response) => response,
+                        Err(e) => {
+                            ::tracing::error!(error = %e, "failed to serialize response");
+                            ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
+                        }
+                    }
     }
 }
 impl
     ::aws_smithy_http_server::response::IntoResponse<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::PutCacheGapError
+    > for crate::error::PutRequestIntervalError
 {
     fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_put_cache_gap::ser_put_cache_gap_http_error(&self) {
+        match crate::protocol_serde::shape_put_request_interval::ser_put_request_interval_http_error(
+            &self,
+        ) {
             Ok(mut response) => {
                 response.extensions_mut().insert(
                     ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
@@ -5291,21 +5296,21 @@ impl
 
 #[allow(unreachable_code, unused_variables)]
 #[cfg(test)]
-mod put_cache_gap_test {
+mod put_request_interval_test {
 
     /// id は道に、本文は camelCase。by は鍵の付随する id
-    /// Test ID: PutCacheGapRequest
+    /// Test ID: PutRequestIntervalRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn put_cache_gap_request_request() {
+    async fn put_request_interval_request_request() {
         #[allow(unused_mut)]
                     let mut http_request = ::http_1x::Request::builder()
-                        .uri("/api/cache-gaps/g-1")
+                        .uri("/api/request-intervals/g-1")
                         .method("PUT")
         .header("Content-Type", "application/json")
         .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
                             ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"by\":\"claude.session:s-1\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"gapMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":false,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
+                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"by\":\"claude.session:s-1\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"intervalMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":false,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
                             )
                         ))).unwrap();
         #[allow(unused_mut)]
@@ -5317,16 +5322,16 @@ mod put_cache_gap_test {
             _,
             _,
         >(config)
-        .put_cache_gap(
+        .put_request_interval(
             // Rust 1.94+ flags the moved `sender` as "value captured is never read"
             // since `send()` only borrows it.
             #[allow(unused_assignments)]
-            move |input: crate::input::PutCacheGapInput| {
+            move |input: crate::input::PutRequestIntervalInput| {
                 let sender = sender.clone();
                 async move {
                     let result = {
-                        let expected = crate::input::PutCacheGapInput {
-                            gap_id: "g-1".to_owned(),
+                        let expected = crate::input::PutRequestIntervalInput {
+                            interval_id: "g-1".to_owned(),
                             issuer: "tpm".to_owned(),
                             by: "claude.session:s-1".to_owned(),
                             at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -5334,7 +5339,7 @@ mod put_cache_gap_test {
                             ),
                             model: "claude-opus-5-5".to_owned(),
                             agent: ::std::option::Option::Some("Explore".to_owned()),
-                            gap_ms: 3900000,
+                            interval_ms: 3900000,
                             context_tokens: 150000,
                             cache_read_tokens: 0,
                             cache_write5m_tokens: 0,
@@ -5347,13 +5352,13 @@ mod put_cache_gap_test {
                             ),
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
-                        let output = crate::output::PutCacheGapOutput {
+                        let output = crate::output::PutRequestIntervalOutput {
                             id: "".to_owned(),
                             actor_id: "".to_owned(),
                             issuer: "".to_owned(),
                             at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             model: "".to_owned(),
-                            gap_ms: 0,
+                            interval_ms: 0,
                             context_tokens: 0,
                             cache_read_tokens: 0,
                             cache_write5m_tokens: 0,
@@ -5387,17 +5392,17 @@ mod put_cache_gap_test {
     }
 
     /// 新しく足せば 201 で、足した行を返す（本会話の行は agent が無い）
-    /// Test ID: PutCacheGapCreated
+    /// Test ID: PutRequestIntervalCreated
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn put_cache_gap_created_response() {
-        let output = crate::output::PutCacheGapOutput {
+    async fn put_request_interval_created_response() {
+        let output = crate::output::PutRequestIntervalOutput {
             id: "g-1".to_owned(),
             actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             issuer: "tpm".to_owned(),
             at: ::aws_smithy_types::DateTime::from_fractional_secs(1795514700, 0_f64),
             model: "claude-opus-5-5".to_owned(),
-            gap_ms: 3900000,
+            interval_ms: 3900000,
             context_tokens: 150000,
             cache_read_tokens: 0,
             cache_write5m_tokens: 0,
@@ -5430,22 +5435,22 @@ mod put_cache_gap_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"g-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"gapMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":true,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"g-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"intervalMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":true,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
 
 ::pin_project_lite::pin_project! {
     /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`GetCacheGapFrameInput`](crate::input::GetCacheGapFrameInput) using modelled bindings.
-    pub struct GetCacheGapFrameInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetCacheGapFrameInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
+    /// [`GetRequestIntervalFrameInput`](crate::input::GetRequestIntervalFrameInput) using modelled bindings.
+    pub struct GetRequestIntervalFrameInputFuture {
+        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetRequestIntervalFrameInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
     }
 }
 
-impl std::future::Future for GetCacheGapFrameInputFuture {
+impl std::future::Future for GetRequestIntervalFrameInputFuture {
     type Output = Result<
-        crate::input::GetCacheGapFrameInput,
+        crate::input::GetRequestIntervalFrameInput,
         ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
     >;
 
@@ -5462,7 +5467,7 @@ impl<B>
     ::aws_smithy_http_server::request::FromRequest<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
         B,
-    > for crate::input::GetCacheGapFrameInput
+    > for crate::input::GetRequestIntervalFrameInput
 where
     B: ::aws_smithy_http_server::body::HttpBody + Send,
     B: 'static,
@@ -5472,7 +5477,7 @@ where
         From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
 {
     type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = GetCacheGapFrameInputFuture;
+    type Future = GetRequestIntervalFrameInputFuture;
 
     fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
         let fut = async move {
@@ -5482,10 +5487,8 @@ where
             ) {
                 return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
             }
-            crate::protocol_serde::shape_get_cache_gap_frame::de_get_cache_gap_frame_http_request(
-                request,
-            )
-            .await
+            crate::protocol_serde::shape_get_request_interval_frame::de_get_request_interval_frame_http_request(request)
+                            .await
         };
         use ::futures_util::future::TryFutureExt;
         let fut = fut.map_err(
@@ -5496,7 +5499,7 @@ where
                 )
             },
         );
-        GetCacheGapFrameInputFuture {
+        GetRequestIntervalFrameInputFuture {
             inner: Box::pin(fut),
         }
     }
@@ -5504,10 +5507,10 @@ where
 impl
     ::aws_smithy_http_server::response::IntoResponse<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::GetCacheGapFrameOutput
+    > for crate::output::GetRequestIntervalFrameOutput
 {
     fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_cache_gap_frame::ser_get_cache_gap_frame_http_response(self) {
+        match crate::protocol_serde::shape_get_request_interval_frame::ser_get_request_interval_frame_http_response(self) {
                         Ok(response) => response,
                         Err(e) => {
                             ::tracing::error!(error = %e, "failed to serialize response");
@@ -5519,18 +5522,14 @@ impl
 impl
     ::aws_smithy_http_server::response::IntoResponse<
         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::GetCacheGapFrameError
+    > for crate::error::GetRequestIntervalFrameError
 {
     fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_cache_gap_frame::ser_get_cache_gap_frame_http_error(
-            &self,
-        ) {
+        match crate::protocol_serde::shape_get_request_interval_frame::ser_get_request_interval_frame_http_error(&self) {
             Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
+                response.extensions_mut().insert(::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()));
                 response
-            }
+            },
             Err(e) => {
                 ::tracing::error!(error = %e, "failed to serialize response");
                 ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
@@ -5541,25 +5540,22 @@ impl
 
 #[allow(unreachable_code, unused_variables)]
 #[cfg(test)]
-mod get_cache_gap_frame_test {
+mod get_request_interval_frame_test {
 
     /// 窓は from と to
-    /// Test ID: GetCacheGapFrameRequest
+    /// Test ID: GetRequestIntervalFrameRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_cache_gap_frame_request_request() {
+    async fn get_request_interval_frame_request_request() {
         #[allow(unused_mut)]
         let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/frames/cache-gaps")
+            .uri("/api/frames/request-intervals")
             .method("GET")
             .body(::aws_smithy_http_server::body::boxed(
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() =
-            "/api/frames/cache-gaps?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z"
-                .parse()
-                .unwrap();
+        *http_request.uri_mut() = "/api/frames/request-intervals?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::CastlistConfig::builder().build();
@@ -5569,15 +5565,15 @@ mod get_cache_gap_frame_test {
             _,
             _,
         >(config)
-        .get_cache_gap_frame(
+        .get_request_interval_frame(
             // Rust 1.94+ flags the moved `sender` as "value captured is never read"
             // since `send()` only borrows it.
             #[allow(unused_assignments)]
-            move |input: crate::input::GetCacheGapFrameInput| {
+            move |input: crate::input::GetRequestIntervalFrameInput| {
                 let sender = sender.clone();
                 async move {
                     let result = {
-                        let expected = crate::input::GetCacheGapFrameInput {
+                        let expected = crate::input::GetRequestIntervalFrameInput {
                             from: ::aws_smithy_types::DateTime::from_fractional_secs(
                                 1795478400, 0_f64,
                             ),
@@ -5586,7 +5582,7 @@ mod get_cache_gap_frame_test {
                             ),
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
-                        let output = crate::output::GetCacheGapFrameOutput {
+                        let output = crate::output::GetRequestIntervalFrameOutput {
                             protocol: "".to_owned(),
                             source: crate::model::FrameSource {
                                 name: "".to_owned(),
@@ -5626,16 +5622,16 @@ mod get_cache_gap_frame_test {
     }
 
     /// values は列ごとの並び。切っていなければ truncatedBy は無い
-    /// Test ID: GetCacheGapFrameResponse
+    /// Test ID: GetRequestIntervalFrameResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
-    async fn get_cache_gap_frame_response_response() {
-        let output = crate::output::GetCacheGapFrameOutput {
+    async fn get_request_interval_frame_response_response() {
+        let output = crate::output::GetRequestIntervalFrameOutput {
             protocol: "hexascope/1".to_owned(),
             source: crate::model::FrameSource {
-                name: "castlist-cache".to_owned(),
+                name: "request-intervals".to_owned(),
                 title: ::std::option::Option::Some(crate::model::FrameText {
-                    ja: "取り置きの間".to_owned(),
+                    ja: "リクエストの間隔と cache".to_owned(),
                     en: "Cache gaps".to_owned(),
                 }),
             },
@@ -5647,7 +5643,7 @@ mod get_cache_gap_frame_test {
                 r#type: "integer".to_owned(),
                 role: "measure".to_owned(),
                 label: ::std::option::Option::Some(crate::model::FrameText {
-                    ja: "要求".to_owned(),
+                    ja: "リクエスト".to_owned(),
                     en: "Requests".to_owned(),
                 }),
                 unit: ::std::option::Option::Some("{request}".to_owned()),
@@ -5679,7 +5675,7 @@ mod get_cache_gap_frame_test {
                 let json_bytes = br#"{
                         "defaults": {
                             "scatter": {
-                                "x": "gapMinutes"
+                                "x": "intervalMinutes"
                             }
                         }
                     }"#;
@@ -5709,7 +5705,7 @@ mod get_cache_gap_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"castlist-cache\",\"title\":{\"ja\":\"取り置きの間\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"要求\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\"}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"gapMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"request-intervals\",\"title\":{\"ja\":\"リクエストの間隔と cache\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"リクエスト\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\"}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"intervalMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }

@@ -269,10 +269,10 @@ impl App {
         .unwrap_or_else(|e| panic!("仕事の出来事 {id}: {e}"));
     }
 
-    /// 取り置きの間を 1 行、DB に直に置く（要求の時刻 `at`・受けた時刻 `received`。外れ・本会話）。
-    pub async fn cache_gap_at(&self, id: &str, actor: &str, at: &str, received: &str) {
+    /// リクエストの間隔と cache の行を 1 行、DB に直に置く（リクエストの時刻 `at`・受けた時刻 `received`。外れ・本会話）。
+    pub async fn request_interval_at(&self, id: &str, actor: &str, at: &str, received: &str) {
         sqlx::query(
-            "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+            "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
              values(?1, 'tpm', ?2, ?3, 'claude-opus-5-5', null, 3900000, 150000, 0, 0, 150000, 'miss', 0, 1875000,
@@ -284,7 +284,7 @@ impl App {
         .bind(received)
         .execute(self.db.write())
         .await
-        .unwrap_or_else(|e| panic!("取り置きの間 {id}: {e}"));
+        .unwrap_or_else(|e| panic!("リクエストの間隔と cache {id}: {e}"));
     }
 
     /// 道具の呼びを 1 行、DB に直に置く（会話 `session` の通し番号 `seq`・起きた時刻 `at`・受けた時刻 `received`。Bash）。

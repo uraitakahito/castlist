@@ -5,7 +5,7 @@
 //! 許した属性だけを残す。本文の形は、claude 2.1.340 が送った物（試しで見た形。`success` や大きさが字で来る・
 //! `event.sequence` が数で来る）に合わせる。
 //!
-//! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`。tests/cache_gaps.rs の頭）で見る。
+//! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`。tests/request_intervals.rs の頭）で見る。
 mod common;
 
 use axum::body::Body;

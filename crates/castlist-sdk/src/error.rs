@@ -1906,10 +1906,10 @@ impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListW
     }
 }
 
-/// Error type for the `PutCacheGap` operation.
-/// Each variant represents an error that can occur for the `PutCacheGap` operation.
+/// Error type for the `PutRequestInterval` operation.
+/// Each variant represents an error that can occur for the `PutRequestInterval` operation.
 #[derive(::std::fmt::Debug)]
-pub enum PutCacheGapError {
+pub enum PutRequestIntervalError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
     /// 同じ id の物がもうあり、中身が違う。
@@ -1923,102 +1923,104 @@ pub enum PutCacheGapError {
     /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
     PayloadTooLarge(crate::error::PayloadTooLarge),
 }
-impl ::std::fmt::Display for PutCacheGapError {
+impl ::std::fmt::Display for PutRequestIntervalError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
-            PutCacheGapError::ValidationException(_inner) => _inner.fmt(f),
-            PutCacheGapError::Conflict(_inner) => _inner.fmt(f),
-            PutCacheGapError::Unavailable(_inner) => _inner.fmt(f),
-            PutCacheGapError::InternalError(_inner) => _inner.fmt(f),
-            PutCacheGapError::Forbidden(_inner) => _inner.fmt(f),
-            PutCacheGapError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::ValidationException(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::Conflict(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::Unavailable(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::InternalError(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::Forbidden(_inner) => _inner.fmt(f),
+            PutRequestIntervalError::PayloadTooLarge(_inner) => _inner.fmt(f),
         }
     }
 }
-impl PutCacheGapError {
-    /// Returns `true` if the error kind is `PutCacheGapError::ValidationException`.
+impl PutRequestIntervalError {
+    /// Returns `true` if the error kind is `PutRequestIntervalError::ValidationException`.
     pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, PutCacheGapError::ValidationException(_))
+        matches!(&self, PutRequestIntervalError::ValidationException(_))
     }
-    /// Returns `true` if the error kind is `PutCacheGapError::Conflict`.
+    /// Returns `true` if the error kind is `PutRequestIntervalError::Conflict`.
     pub fn is_conflict(&self) -> bool {
-        matches!(&self, PutCacheGapError::Conflict(_))
+        matches!(&self, PutRequestIntervalError::Conflict(_))
     }
-    /// Returns `true` if the error kind is `PutCacheGapError::Unavailable`.
+    /// Returns `true` if the error kind is `PutRequestIntervalError::Unavailable`.
     pub fn is_unavailable(&self) -> bool {
-        matches!(&self, PutCacheGapError::Unavailable(_))
+        matches!(&self, PutRequestIntervalError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `PutCacheGapError::InternalError`.
+    /// Returns `true` if the error kind is `PutRequestIntervalError::InternalError`.
     pub fn is_internal_error(&self) -> bool {
-        matches!(&self, PutCacheGapError::InternalError(_))
+        matches!(&self, PutRequestIntervalError::InternalError(_))
     }
-    /// Returns `true` if the error kind is `PutCacheGapError::Forbidden`.
+    /// Returns `true` if the error kind is `PutRequestIntervalError::Forbidden`.
     pub fn is_forbidden(&self) -> bool {
-        matches!(&self, PutCacheGapError::Forbidden(_))
+        matches!(&self, PutRequestIntervalError::Forbidden(_))
     }
-    /// Returns `true` if the error kind is `PutCacheGapError::PayloadTooLarge`.
+    /// Returns `true` if the error kind is `PutRequestIntervalError::PayloadTooLarge`.
     pub fn is_payload_too_large(&self) -> bool {
-        matches!(&self, PutCacheGapError::PayloadTooLarge(_))
+        matches!(&self, PutRequestIntervalError::PayloadTooLarge(_))
     }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
-            PutCacheGapError::ValidationException(_inner) => _inner.name(),
-            PutCacheGapError::Conflict(_inner) => _inner.name(),
-            PutCacheGapError::Unavailable(_inner) => _inner.name(),
-            PutCacheGapError::InternalError(_inner) => _inner.name(),
-            PutCacheGapError::Forbidden(_inner) => _inner.name(),
-            PutCacheGapError::PayloadTooLarge(_inner) => _inner.name(),
+            PutRequestIntervalError::ValidationException(_inner) => _inner.name(),
+            PutRequestIntervalError::Conflict(_inner) => _inner.name(),
+            PutRequestIntervalError::Unavailable(_inner) => _inner.name(),
+            PutRequestIntervalError::InternalError(_inner) => _inner.name(),
+            PutRequestIntervalError::Forbidden(_inner) => _inner.name(),
+            PutRequestIntervalError::PayloadTooLarge(_inner) => _inner.name(),
         }
     }
 }
-impl ::std::error::Error for PutCacheGapError {
+impl ::std::error::Error for PutRequestIntervalError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
-            PutCacheGapError::ValidationException(_inner) => Some(_inner),
-            PutCacheGapError::Conflict(_inner) => Some(_inner),
-            PutCacheGapError::Unavailable(_inner) => Some(_inner),
-            PutCacheGapError::InternalError(_inner) => Some(_inner),
-            PutCacheGapError::Forbidden(_inner) => Some(_inner),
-            PutCacheGapError::PayloadTooLarge(_inner) => Some(_inner),
+            PutRequestIntervalError::ValidationException(_inner) => Some(_inner),
+            PutRequestIntervalError::Conflict(_inner) => Some(_inner),
+            PutRequestIntervalError::Unavailable(_inner) => Some(_inner),
+            PutRequestIntervalError::InternalError(_inner) => Some(_inner),
+            PutRequestIntervalError::Forbidden(_inner) => Some(_inner),
+            PutRequestIntervalError::PayloadTooLarge(_inner) => Some(_inner),
         }
     }
 }
-impl ::std::convert::From<crate::error::ValidationException> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::ValidationException) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::PutRequestIntervalError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::PutRequestIntervalError {
         Self::ValidationException(variant)
     }
 }
-impl ::std::convert::From<crate::error::Conflict> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::Conflict) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::Conflict> for crate::error::PutRequestIntervalError {
+    fn from(variant: crate::error::Conflict) -> crate::error::PutRequestIntervalError {
         Self::Conflict(variant)
     }
 }
-impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::Unavailable) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::PutRequestIntervalError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::PutRequestIntervalError {
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::InternalError> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::InternalError) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::InternalError> for crate::error::PutRequestIntervalError {
+    fn from(variant: crate::error::InternalError) -> crate::error::PutRequestIntervalError {
         Self::InternalError(variant)
     }
 }
-impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::Forbidden) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::PutRequestIntervalError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::PutRequestIntervalError {
         Self::Forbidden(variant)
     }
 }
-impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutCacheGapError {
-    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutCacheGapError {
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::PutRequestIntervalError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::PutRequestIntervalError {
         Self::PayloadTooLarge(variant)
     }
 }
 
-/// Error type for the `GetCacheGapFrame` operation.
-/// Each variant represents an error that can occur for the `GetCacheGapFrame` operation.
+/// Error type for the `GetRequestIntervalFrame` operation.
+/// Each variant represents an error that can occur for the `GetRequestIntervalFrame` operation.
 #[derive(::std::fmt::Debug)]
-pub enum GetCacheGapFrameError {
+pub enum GetRequestIntervalFrameError {
     /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
     ValidationException(crate::error::ValidationException),
     /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
@@ -2030,84 +2032,92 @@ pub enum GetCacheGapFrameError {
     /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
     PayloadTooLarge(crate::error::PayloadTooLarge),
 }
-impl ::std::fmt::Display for GetCacheGapFrameError {
+impl ::std::fmt::Display for GetRequestIntervalFrameError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match &self {
-            GetCacheGapFrameError::ValidationException(_inner) => _inner.fmt(f),
-            GetCacheGapFrameError::Unavailable(_inner) => _inner.fmt(f),
-            GetCacheGapFrameError::InternalError(_inner) => _inner.fmt(f),
-            GetCacheGapFrameError::Forbidden(_inner) => _inner.fmt(f),
-            GetCacheGapFrameError::PayloadTooLarge(_inner) => _inner.fmt(f),
+            GetRequestIntervalFrameError::ValidationException(_inner) => _inner.fmt(f),
+            GetRequestIntervalFrameError::Unavailable(_inner) => _inner.fmt(f),
+            GetRequestIntervalFrameError::InternalError(_inner) => _inner.fmt(f),
+            GetRequestIntervalFrameError::Forbidden(_inner) => _inner.fmt(f),
+            GetRequestIntervalFrameError::PayloadTooLarge(_inner) => _inner.fmt(f),
         }
     }
 }
-impl GetCacheGapFrameError {
-    /// Returns `true` if the error kind is `GetCacheGapFrameError::ValidationException`.
+impl GetRequestIntervalFrameError {
+    /// Returns `true` if the error kind is `GetRequestIntervalFrameError::ValidationException`.
     pub fn is_validation_exception(&self) -> bool {
-        matches!(&self, GetCacheGapFrameError::ValidationException(_))
+        matches!(&self, GetRequestIntervalFrameError::ValidationException(_))
     }
-    /// Returns `true` if the error kind is `GetCacheGapFrameError::Unavailable`.
+    /// Returns `true` if the error kind is `GetRequestIntervalFrameError::Unavailable`.
     pub fn is_unavailable(&self) -> bool {
-        matches!(&self, GetCacheGapFrameError::Unavailable(_))
+        matches!(&self, GetRequestIntervalFrameError::Unavailable(_))
     }
-    /// Returns `true` if the error kind is `GetCacheGapFrameError::InternalError`.
+    /// Returns `true` if the error kind is `GetRequestIntervalFrameError::InternalError`.
     pub fn is_internal_error(&self) -> bool {
-        matches!(&self, GetCacheGapFrameError::InternalError(_))
+        matches!(&self, GetRequestIntervalFrameError::InternalError(_))
     }
-    /// Returns `true` if the error kind is `GetCacheGapFrameError::Forbidden`.
+    /// Returns `true` if the error kind is `GetRequestIntervalFrameError::Forbidden`.
     pub fn is_forbidden(&self) -> bool {
-        matches!(&self, GetCacheGapFrameError::Forbidden(_))
+        matches!(&self, GetRequestIntervalFrameError::Forbidden(_))
     }
-    /// Returns `true` if the error kind is `GetCacheGapFrameError::PayloadTooLarge`.
+    /// Returns `true` if the error kind is `GetRequestIntervalFrameError::PayloadTooLarge`.
     pub fn is_payload_too_large(&self) -> bool {
-        matches!(&self, GetCacheGapFrameError::PayloadTooLarge(_))
+        matches!(&self, GetRequestIntervalFrameError::PayloadTooLarge(_))
     }
     /// Returns the error name string by matching the correct variant.
     pub fn name(&self) -> &'static str {
         match &self {
-            GetCacheGapFrameError::ValidationException(_inner) => _inner.name(),
-            GetCacheGapFrameError::Unavailable(_inner) => _inner.name(),
-            GetCacheGapFrameError::InternalError(_inner) => _inner.name(),
-            GetCacheGapFrameError::Forbidden(_inner) => _inner.name(),
-            GetCacheGapFrameError::PayloadTooLarge(_inner) => _inner.name(),
+            GetRequestIntervalFrameError::ValidationException(_inner) => _inner.name(),
+            GetRequestIntervalFrameError::Unavailable(_inner) => _inner.name(),
+            GetRequestIntervalFrameError::InternalError(_inner) => _inner.name(),
+            GetRequestIntervalFrameError::Forbidden(_inner) => _inner.name(),
+            GetRequestIntervalFrameError::PayloadTooLarge(_inner) => _inner.name(),
         }
     }
 }
-impl ::std::error::Error for GetCacheGapFrameError {
+impl ::std::error::Error for GetRequestIntervalFrameError {
     fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
         match &self {
-            GetCacheGapFrameError::ValidationException(_inner) => Some(_inner),
-            GetCacheGapFrameError::Unavailable(_inner) => Some(_inner),
-            GetCacheGapFrameError::InternalError(_inner) => Some(_inner),
-            GetCacheGapFrameError::Forbidden(_inner) => Some(_inner),
-            GetCacheGapFrameError::PayloadTooLarge(_inner) => Some(_inner),
+            GetRequestIntervalFrameError::ValidationException(_inner) => Some(_inner),
+            GetRequestIntervalFrameError::Unavailable(_inner) => Some(_inner),
+            GetRequestIntervalFrameError::InternalError(_inner) => Some(_inner),
+            GetRequestIntervalFrameError::Forbidden(_inner) => Some(_inner),
+            GetRequestIntervalFrameError::PayloadTooLarge(_inner) => Some(_inner),
         }
     }
 }
 impl ::std::convert::From<crate::error::ValidationException>
-    for crate::error::GetCacheGapFrameError
+    for crate::error::GetRequestIntervalFrameError
 {
-    fn from(variant: crate::error::ValidationException) -> crate::error::GetCacheGapFrameError {
+    fn from(
+        variant: crate::error::ValidationException,
+    ) -> crate::error::GetRequestIntervalFrameError {
         Self::ValidationException(variant)
     }
 }
-impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetCacheGapFrameError {
-    fn from(variant: crate::error::Unavailable) -> crate::error::GetCacheGapFrameError {
+impl ::std::convert::From<crate::error::Unavailable>
+    for crate::error::GetRequestIntervalFrameError
+{
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetRequestIntervalFrameError {
         Self::Unavailable(variant)
     }
 }
-impl ::std::convert::From<crate::error::InternalError> for crate::error::GetCacheGapFrameError {
-    fn from(variant: crate::error::InternalError) -> crate::error::GetCacheGapFrameError {
+impl ::std::convert::From<crate::error::InternalError>
+    for crate::error::GetRequestIntervalFrameError
+{
+    fn from(variant: crate::error::InternalError) -> crate::error::GetRequestIntervalFrameError {
         Self::InternalError(variant)
     }
 }
-impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetCacheGapFrameError {
-    fn from(variant: crate::error::Forbidden) -> crate::error::GetCacheGapFrameError {
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetRequestIntervalFrameError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetRequestIntervalFrameError {
         Self::Forbidden(variant)
     }
 }
-impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetCacheGapFrameError {
-    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetCacheGapFrameError {
+impl ::std::convert::From<crate::error::PayloadTooLarge>
+    for crate::error::GetRequestIntervalFrameError
+{
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetRequestIntervalFrameError {
         Self::PayloadTooLarge(variant)
     }
 }

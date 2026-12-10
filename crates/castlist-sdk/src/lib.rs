@@ -178,10 +178,10 @@
 //!    let app = Castlist::builder(config)
 //!        .get_actor(get_actor)
 //!        .get_actor_setting_at(get_actor_setting_at)
-//!        .get_cache_gap_frame(get_cache_gap_frame)
 //!        .get_graph(get_graph)
 //!        .get_health(get_health)
 //!        .get_lineage(get_lineage)
+//!        .get_request_interval_frame(get_request_interval_frame)
 //!        .get_timeline(get_timeline)
 //!        .get_tool_use_frame(get_tool_use_frame)
 //!        .list_actors(list_actors)
@@ -190,9 +190,9 @@
 //!        .list_settings(list_settings)
 //!        .list_usage(list_usage)
 //!        .list_work(list_work)
-//!        .put_cache_gap(put_cache_gap)
 //!        .put_event(put_event)
 //!        .put_link(put_link)
+//!        .put_request_interval(put_request_interval)
 //!        .put_setting(put_setting)
 //!        .put_usage(put_usage)
 //!        .put_work(put_work)
@@ -223,10 +223,6 @@
 //!     todo!()
 //! }
 //!
-//! async fn get_cache_gap_frame(input: input::GetCacheGapFrameInput) -> Result<output::GetCacheGapFrameOutput, error::GetCacheGapFrameError> {
-//!     todo!()
-//! }
-//!
 //! async fn get_graph(input: input::GetGraphInput) -> Result<output::GetGraphOutput, error::GetGraphError> {
 //!     todo!()
 //! }
@@ -236,6 +232,10 @@
 //! }
 //!
 //! async fn get_lineage(input: input::GetLineageInput) -> Result<output::GetLineageOutput, error::GetLineageError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_request_interval_frame(input: input::GetRequestIntervalFrameInput) -> Result<output::GetRequestIntervalFrameOutput, error::GetRequestIntervalFrameError> {
 //!     todo!()
 //! }
 //!
@@ -271,15 +271,15 @@
 //!     todo!()
 //! }
 //!
-//! async fn put_cache_gap(input: input::PutCacheGapInput) -> Result<output::PutCacheGapOutput, error::PutCacheGapError> {
-//!     todo!()
-//! }
-//!
 //! async fn put_event(input: input::PutEventInput) -> Result<output::PutEventOutput, error::PutEventError> {
 //!     todo!()
 //! }
 //!
 //! async fn put_link(input: input::PutLinkInput) -> Result<output::PutLinkOutput, error::PutLinkError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_request_interval(input: input::PutRequestIntervalInput) -> Result<output::PutRequestIntervalOutput, error::PutRequestIntervalError> {
 //!     todo!()
 //! }
 //!

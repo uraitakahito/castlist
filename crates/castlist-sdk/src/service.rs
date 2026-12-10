@@ -5,10 +5,10 @@
 pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     get_actor: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_actor_setting_at: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    get_cache_gap_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_graph: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_lineage: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_request_interval_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_timeline: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_tool_use_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_actors: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -17,9 +17,9 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     list_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    put_cache_gap: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_event: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_link: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    put_request_interval: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_setting: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -376,180 +376,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_actor_setting_at = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`GetCacheGapFrame`](crate::operation_shape::GetCacheGapFrame) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetCacheGapFrameInput) -> Result<output::GetCacheGapFrameOutput, error::GetCacheGapFrameError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .get_cache_gap_frame(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_cache_gap_frame<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetCacheGapFrame, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetCacheGapFrame, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetCacheGapFrame,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetCacheGapFrame::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetCacheGapFrame",
-                        "ai.castlist",
-                        "GetCacheGapFrame",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetCacheGapFrame",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_cache_gap_frame_custom(svc)
-    }
-
-    /// Sets the [`GetCacheGapFrame`](crate::operation_shape::GetCacheGapFrame) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetCacheGapFrameInput) -> Result<output::GetCacheGapFrameOutput, error::GetCacheGapFrameError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .get_cache_gap_frame_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_cache_gap_frame_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetCacheGapFrame, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetCacheGapFrame, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetCacheGapFrame,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetCacheGapFrame,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetCacheGapFrame::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetCacheGapFrame",
-                        "ai.castlist",
-                        "GetCacheGapFrame",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetCacheGapFrame",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_cache_gap_frame_custom(svc)
-    }
-
-    /// Sets the [`GetCacheGapFrame`](crate::operation_shape::GetCacheGapFrame) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn get_cache_gap_frame_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.get_cache_gap_frame = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -1072,6 +898,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_lineage = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`GetRequestIntervalFrame`](crate::operation_shape::GetRequestIntervalFrame) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetRequestIntervalFrameInput) -> Result<output::GetRequestIntervalFrameOutput, error::GetRequestIntervalFrameError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .get_request_interval_frame(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_request_interval_frame<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetRequestIntervalFrame, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetRequestIntervalFrame, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetRequestIntervalFrame,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetRequestIntervalFrame::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetRequestIntervalFrame",
+                        "ai.castlist",
+                        "GetRequestIntervalFrame",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetRequestIntervalFrame",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_request_interval_frame_custom(svc)
+    }
+
+    /// Sets the [`GetRequestIntervalFrame`](crate::operation_shape::GetRequestIntervalFrame) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetRequestIntervalFrameInput) -> Result<output::GetRequestIntervalFrameOutput, error::GetRequestIntervalFrameError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .get_request_interval_frame_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_request_interval_frame_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetRequestIntervalFrame, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetRequestIntervalFrame, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetRequestIntervalFrame,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetRequestIntervalFrame,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetRequestIntervalFrame::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetRequestIntervalFrame",
+                        "ai.castlist",
+                        "GetRequestIntervalFrame",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetRequestIntervalFrame",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_request_interval_frame_custom(svc)
+    }
+
+    /// Sets the [`GetRequestIntervalFrame`](crate::operation_shape::GetRequestIntervalFrame) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_request_interval_frame_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_request_interval_frame = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -2467,180 +2467,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
-    /// Sets the [`PutCacheGap`](crate::operation_shape::PutCacheGap) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::PutCacheGapInput) -> Result<output::PutCacheGapOutput, error::PutCacheGapError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .put_cache_gap(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn put_cache_gap<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::PutCacheGap, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::PutCacheGap, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::PutCacheGap,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::PutCacheGap::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#PutCacheGap",
-                        "ai.castlist",
-                        "PutCacheGap",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#PutCacheGap",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.put_cache_gap_custom(svc)
-    }
-
-    /// Sets the [`PutCacheGap`](crate::operation_shape::PutCacheGap) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::PutCacheGapInput) -> Result<output::PutCacheGapOutput, error::PutCacheGapError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .put_cache_gap_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn put_cache_gap_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::PutCacheGap, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::PutCacheGap, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::PutCacheGap,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::PutCacheGap,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::PutCacheGap::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#PutCacheGap",
-                        "ai.castlist",
-                        "PutCacheGap",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#PutCacheGap",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.put_cache_gap_custom(svc)
-    }
-
-    /// Sets the [`PutCacheGap`](crate::operation_shape::PutCacheGap) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn put_cache_gap_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.put_cache_gap = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
     /// Sets the [`PutEvent`](crate::operation_shape::PutEvent) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -2986,6 +2812,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.put_link = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`PutRequestInterval`](crate::operation_shape::PutRequestInterval) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutRequestIntervalInput) -> Result<output::PutRequestIntervalOutput, error::PutRequestIntervalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .put_request_interval(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_request_interval<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::PutRequestInterval, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::PutRequestInterval, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::PutRequestInterval,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutRequestInterval::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#PutRequestInterval",
+                        "ai.castlist",
+                        "PutRequestInterval",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#PutRequestInterval",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_request_interval_custom(svc)
+    }
+
+    /// Sets the [`PutRequestInterval`](crate::operation_shape::PutRequestInterval) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutRequestIntervalInput) -> Result<output::PutRequestIntervalOutput, error::PutRequestIntervalError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .put_request_interval_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_request_interval_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::PutRequestInterval, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::PutRequestInterval, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutRequestInterval,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::PutRequestInterval,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutRequestInterval::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#PutRequestInterval",
+                        "ai.castlist",
+                        "PutRequestInterval",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#PutRequestInterval",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_request_interval_custom(svc)
+    }
+
+    /// Sets the [`PutRequestInterval`](crate::operation_shape::PutRequestInterval) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn put_request_interval_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.put_request_interval = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -3894,12 +3894,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     ".get_actor_setting_at()",
                 );
             }
-            if self.get_cache_gap_frame.is_none() {
-                missing_operation_names.insert(
-                    crate::operation_shape::GetCacheGapFrame::ID,
-                    ".get_cache_gap_frame()",
-                );
-            }
             if self.get_graph.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetGraph::ID, ".get_graph()");
@@ -3911,6 +3905,12 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             if self.get_lineage.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetLineage::ID, ".get_lineage()");
+            }
+            if self.get_request_interval_frame.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::GetRequestIntervalFrame::ID,
+                    ".get_request_interval_frame()",
+                );
             }
             if self.get_timeline.is_none() {
                 missing_operation_names
@@ -3948,16 +3948,18 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 missing_operation_names
                     .insert(crate::operation_shape::ListWork::ID, ".list_work()");
             }
-            if self.put_cache_gap.is_none() {
-                missing_operation_names
-                    .insert(crate::operation_shape::PutCacheGap::ID, ".put_cache_gap()");
-            }
             if self.put_event.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::PutEvent::ID, ".put_event()");
             }
             if self.put_link.is_none() {
                 missing_operation_names.insert(crate::operation_shape::PutLink::ID, ".put_link()");
+            }
+            if self.put_request_interval.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::PutRequestInterval::ID,
+                    ".put_request_interval()",
+                );
             }
             if self.put_setting.is_none() {
                 missing_operation_names
@@ -4007,7 +4009,7 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::WorkVerdict::compile_regex();
             crate::model::WorkTargetKind::compile_regex();
             crate::model::WorkIncidentType::compile_regex();
-            crate::model::CacheGapResult::compile_regex();
+            crate::model::RequestIntervalResult::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (
@@ -4017,10 +4019,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_actor_setting_at(),
                     self.get_actor_setting_at.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::get_cache_gap_frame(),
-                    self.get_cache_gap_frame.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::get_graph(),
@@ -4033,6 +4031,10 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_lineage(),
                     self.get_lineage.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_request_interval_frame(),
+                    self.get_request_interval_frame.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::get_timeline(),
@@ -4067,16 +4069,16 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     self.list_work.expect(unexpected_error_msg),
                 ),
                 (
-                    request_specs::put_cache_gap(),
-                    self.put_cache_gap.expect(unexpected_error_msg),
-                ),
-                (
                     request_specs::put_event(),
                     self.put_event.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::put_link(),
                     self.put_link.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::put_request_interval(),
+                    self.put_request_interval.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::put_setting(),
@@ -4142,15 +4144,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
-                request_specs::get_cache_gap_frame(),
-                self.get_cache_gap_frame.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
                 request_specs::get_graph(),
                 self.get_graph.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -4171,6 +4164,15 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_lineage(),
                 self.get_lineage.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_request_interval_frame(),
+                self.get_request_interval_frame.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4250,15 +4252,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
-                request_specs::put_cache_gap(),
-                self.put_cache_gap.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
                 request_specs::put_event(),
                 self.put_event.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -4270,6 +4263,15 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::put_link(),
                 self.put_link.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::put_request_interval(),
+                self.put_request_interval.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4399,23 +4401,6 @@ mod request_specs {
                     ),
                 )
     }
-    pub(super) fn get_cache_gap_frame(
-    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("frames")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("cache-gaps")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
     pub(super) fn get_graph() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -4455,6 +4440,23 @@ mod request_specs {
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("lineage")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn get_request_interval_frame(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("frames")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("request-intervals")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -4587,22 +4589,6 @@ mod request_specs {
                     ),
                 )
     }
-    pub(super) fn put_cache_gap() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::PUT,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("cache-gaps")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
     pub(super) fn put_event() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::PUT,
@@ -4627,6 +4613,23 @@ mod request_specs {
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("links")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn put_request_interval(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::PUT,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("request-intervals")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
@@ -4746,10 +4749,10 @@ impl Castlist<()> {
         CastlistBuilder {
             get_actor: None,
             get_actor_setting_at: None,
-            get_cache_gap_frame: None,
             get_graph: None,
             get_health: None,
             get_lineage: None,
+            get_request_interval_frame: None,
             get_timeline: None,
             get_tool_use_frame: None,
             list_actors: None,
@@ -4758,9 +4761,9 @@ impl Castlist<()> {
             list_settings: None,
             list_usage: None,
             list_work: None,
-            put_cache_gap: None,
             put_event: None,
             put_link: None,
+            put_request_interval: None,
             put_setting: None,
             put_usage: None,
             put_work: None,
@@ -4795,10 +4798,10 @@ impl Castlist<()> {
         CastlistBuilder {
             get_actor: None,
             get_actor_setting_at: None,
-            get_cache_gap_frame: None,
             get_graph: None,
             get_health: None,
             get_lineage: None,
+            get_request_interval_frame: None,
             get_timeline: None,
             get_tool_use_frame: None,
             list_actors: None,
@@ -4807,9 +4810,9 @@ impl Castlist<()> {
             list_settings: None,
             list_usage: None,
             list_work: None,
-            put_cache_gap: None,
             put_event: None,
             put_link: None,
+            put_request_interval: None,
             put_setting: None,
             put_usage: None,
             put_work: None,
@@ -4939,10 +4942,10 @@ where
 pub enum Operation {
     GetActor,
     GetActorSettingAt,
-    GetCacheGapFrame,
     GetGraph,
     GetHealth,
     GetLineage,
+    GetRequestIntervalFrame,
     GetTimeline,
     GetToolUseFrame,
     ListActors,
@@ -4951,9 +4954,9 @@ pub enum Operation {
     ListSettings,
     ListUsage,
     ListWork,
-    PutCacheGap,
     PutEvent,
     PutLink,
+    PutRequestInterval,
     PutSetting,
     PutUsage,
     PutWork,
@@ -4975,11 +4978,6 @@ impl Operation {
                 "ai.castlist",
                 "GetActorSettingAt",
             ),
-            Operation::GetCacheGapFrame => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#GetCacheGapFrame",
-                "ai.castlist",
-                "GetCacheGapFrame",
-            ),
             Operation::GetGraph => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#GetGraph",
                 "ai.castlist",
@@ -4994,6 +4992,11 @@ impl Operation {
                 "ai.castlist#GetLineage",
                 "ai.castlist",
                 "GetLineage",
+            ),
+            Operation::GetRequestIntervalFrame => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#GetRequestIntervalFrame",
+                "ai.castlist",
+                "GetRequestIntervalFrame",
             ),
             Operation::GetTimeline => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#GetTimeline",
@@ -5035,11 +5038,6 @@ impl Operation {
                 "ai.castlist",
                 "ListWork",
             ),
-            Operation::PutCacheGap => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#PutCacheGap",
-                "ai.castlist",
-                "PutCacheGap",
-            ),
             Operation::PutEvent => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#PutEvent",
                 "ai.castlist",
@@ -5049,6 +5047,11 @@ impl Operation {
                 "ai.castlist#PutLink",
                 "ai.castlist",
                 "PutLink",
+            ),
+            Operation::PutRequestInterval => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#PutRequestInterval",
+                "ai.castlist",
+                "PutRequestInterval",
             ),
             Operation::PutSetting => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#PutSetting",
@@ -5089,12 +5092,6 @@ impl<L>
 {
     const VALUE: Operation = Operation::GetActorSettingAt;
 }
-impl<L>
-    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetCacheGapFrame>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::GetCacheGapFrame;
-}
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetGraph>
     for Castlist<L>
 {
@@ -5109,6 +5106,13 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for Castlist<L>
 {
     const VALUE: Operation = Operation::GetLineage;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<
+        crate::operation_shape::GetRequestIntervalFrame,
+    > for Castlist<L>
+{
+    const VALUE: Operation = Operation::GetRequestIntervalFrame;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetTimeline>
     for Castlist<L>
@@ -5152,11 +5156,6 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
 {
     const VALUE: Operation = Operation::ListWork;
 }
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutCacheGap>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::PutCacheGap;
-}
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutEvent>
     for Castlist<L>
 {
@@ -5166,6 +5165,12 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for Castlist<L>
 {
     const VALUE: Operation = Operation::PutLink;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutRequestInterval>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::PutRequestInterval;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutSetting>
     for Castlist<L>
@@ -5398,15 +5403,6 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (GetActorSettingAt $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
-                        // GetCacheGapFrame match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (GetCacheGapFrame $($ member: ident)*) ($($ temp: ident)*) (GetCacheGapFrame $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // GetCacheGapFrame match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (GetCacheGapFrame $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (GetCacheGapFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
                         // GetGraph match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (GetGraph $($ member: ident)*) ($($ temp: ident)*) (GetGraph $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5432,6 +5428,15 @@ macro_rules! scope {
                         // GetLineage match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (GetLineage $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (GetLineage $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // GetRequestIntervalFrame match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetRequestIntervalFrame $($ member: ident)*) ($($ temp: ident)*) (GetRequestIntervalFrame $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetRequestIntervalFrame match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetRequestIntervalFrame $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetRequestIntervalFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // GetTimeline match found, pop from both `member` and `not_member`
@@ -5506,15 +5511,6 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (ListWork $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
-                        // PutCacheGap match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (PutCacheGap $($ member: ident)*) ($($ temp: ident)*) (PutCacheGap $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // PutCacheGap match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (PutCacheGap $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (PutCacheGap $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
                         // PutEvent match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (PutEvent $($ member: ident)*) ($($ temp: ident)*) (PutEvent $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5531,6 +5527,15 @@ macro_rules! scope {
                         // PutLink match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (PutLink $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (PutLink $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // PutRequestInterval match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (PutRequestInterval $($ member: ident)*) ($($ temp: ident)*) (PutRequestInterval $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // PutRequestInterval match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (PutRequestInterval $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (PutRequestInterval $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // PutSetting match found, pop from both `member` and `not_member`
@@ -5592,7 +5597,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetActor GetActorSettingAt GetCacheGapFrame GetGraph GetHealth GetLineage GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutCacheGap PutEvent PutLink PutSetting PutUsage PutWork RegisterActor ResolveActors) }
+                        scope! { @ $ name, False ($($ include)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor ResolveActors) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -5609,6 +5614,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetActor GetActorSettingAt GetCacheGapFrame GetGraph GetHealth GetLineage GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutCacheGap PutEvent PutLink PutSetting PutUsage PutWork RegisterActor ResolveActors) }
+                        scope! { @ $ name, True ($($ exclude)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor ResolveActors) }
                     };
                 }

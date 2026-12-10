@@ -1,4 +1,4 @@
-//! PutCacheGap・GetCacheGapFrame（取り置きの間）の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、Router を通して
+//! PutRequestInterval・GetRequestIntervalFrame（リクエストの間隔と cache）の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、Router を通して
 //! 要求を送り、DB の行を見る。たくさんの行は DB に直に置く。
 //!
 //! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`）で見る。写したのは hexascope の
@@ -11,21 +11,21 @@ use castlist::db::LOOKUPS;
 use common::{App, SE1, SE2, ai, at, error_type, scalar};
 use serde_json::{Value, json};
 
-/// 要求の時刻（UTC の 2026-11-24 の 10 時台）。
+/// リクエストの時刻（UTC の 2026-11-24 の 10 時台）。
 const T1: &str = "2026-11-24T10:05:00Z";
 /// 上の時刻を含む 1 日の窓。
 const DAY: &str = "from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z";
 /// frame の答えの大きさの上限（3.5 MiB）。
 const FRAME_MAX: usize = 3_670_016;
 
-/// 取り置きの間の本文（出し手は tpm・本会話・外れ・送り手の時刻は今）。
+/// リクエストの間隔と cache の本文（出し手は tpm・本会話・外れ・送り手の時刻は今）。
 fn gap(by: &str, at_: &str) -> Value {
     json!({
         "issuer": "tpm",
         "by": by,
         "at": at_,
         "model": "claude-opus-5-5",
-        "gapMs": 3_900_000,
+        "intervalMs": 3_900_000,
         "contextTokens": 150_000,
         "cacheReadTokens": 0,
         "cacheWrite5mTokens": 0,
@@ -51,7 +51,7 @@ fn with(body: &Value, changes: &[(&str, Value)]) -> Value {
 }
 
 async fn put(app: &App, id: &str, body: &Value) -> (StatusCode, Value) {
-    let (status, _, answer) = app.put(&format!("/api/cache-gaps/{id}"), body).await;
+    let (status, _, answer) = app.put(&format!("/api/request-intervals/{id}"), body).await;
     (status, answer)
 }
 
@@ -63,14 +63,14 @@ async fn created(app: &App, id: &str, body: &Value) -> Value {
 
 /// 送って 400 の ValidationException であることを見て、message を返す。
 async fn invalid(app: &App, id: &str, body: &Value) -> String {
-    let (status, headers, answer) = app.put(&format!("/api/cache-gaps/{id}"), body).await;
+    let (status, headers, answer) = app.put(&format!("/api/request-intervals/{id}"), body).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body} {answer}");
     assert_eq!(error_type(&headers), "ValidationException", "{body}");
     answer["message"].as_str().unwrap_or_default().to_owned()
 }
 
 async fn conflict(app: &App, id: &str, body: &Value) {
-    let (status, headers, answer) = app.put(&format!("/api/cache-gaps/{id}"), body).await;
+    let (status, headers, answer) = app.put(&format!("/api/request-intervals/{id}"), body).await;
     assert_eq!(status, StatusCode::CONFLICT, "{body} {answer}");
     assert_eq!(error_type(&headers), "Conflict", "{body}");
     assert!(answer["message"].is_string(), "{answer}");
@@ -82,7 +82,7 @@ fn id(answer: &Value) -> String {
 
 /// frame を読み、200 であることを見て、本文の byte と JSON を返す。
 async fn read_frame(app: &App, query: &str) -> (usize, Value) {
-    let uri = format!("/api/frames/cache-gaps?{query}");
+    let uri = format!("/api/frames/request-intervals?{query}");
     let (status, headers, bytes) = app.send_bytes(common::get(&uri)).await;
     let text = String::from_utf8_lossy(&bytes);
     assert_eq!(status, StatusCode::OK, "{uri}: {text}");
@@ -148,7 +148,7 @@ fn field<'a>(frame: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("列 {name} が無い: {}", frame["fields"]))
 }
 
-// --- PutCacheGap ---
+// --- PutRequestInterval ---
 
 #[tokio::test]
 async fn a_new_gap_is_201_and_the_answer_has_the_stored_row() {
@@ -165,7 +165,7 @@ async fn a_new_gap_is_201_and_the_answer_has_the_stored_row() {
         answer.get("agent").is_none(),
         "本会話は agent が無い: {answer}"
     );
-    assert_eq!(answer["gapMs"], 3_900_000);
+    assert_eq!(answer["intervalMs"], 3_900_000);
     assert_eq!(answer["contextTokens"], 150_000);
     assert_eq!(answer["cacheReadTokens"], 0);
     assert_eq!(answer["cacheWrite5mTokens"], 0);
@@ -182,11 +182,12 @@ async fn a_new_gap_is_201_and_the_answer_has_the_stored_row() {
         answer["receivedAt"].as_str().unwrap().ends_with('Z'),
         "{answer}"
     );
-    assert_eq!(app.count("cache_gaps").await, 1);
+    assert_eq!(app.count("request_intervals").await, 1);
     // DB には、UTC・ミリ秒まで・24 字で残す。本会話は NULL。
-    let stored: String = scalar(&app, "select at from cache_gaps where id = 'g-1'").await;
+    let stored: String = scalar(&app, "select at from request_intervals where id = 'g-1'").await;
     assert_eq!(stored, "2026-11-24T10:05:00.000Z");
-    let agent: Option<String> = scalar(&app, "select agent from cache_gaps where id = 'g-1'").await;
+    let agent: Option<String> =
+        scalar(&app, "select agent from request_intervals where id = 'g-1'").await;
     assert_eq!(agent, None);
     // subagent の行は agent を返す。
     let sub = with(
@@ -229,7 +230,7 @@ async fn the_same_id_and_the_same_body_again_is_200_and_the_row_stays_one() {
     let (status, answer) = put(&app, "g-1", &same).await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer, first);
-    assert_eq!(app.count("cache_gaps").await, 1);
+    assert_eq!(app.count("request_intervals").await, 1);
 }
 
 #[tokio::test]
@@ -252,7 +253,7 @@ async fn the_same_id_with_a_different_body_is_409_and_the_old_row_stays() {
         ("model", json!("claude-sonnet-5")),
         ("agent", json!("Plan")),
         ("agent", Value::Null),
-        ("gapMs", json!(3_900_001)),
+        ("intervalMs", json!(3_900_001)),
         ("contextTokens", json!(150_001)),
         ("cacheReadTokens", json!(1)),
         ("cacheWrite5mTokens", json!(1)),
@@ -264,9 +265,13 @@ async fn the_same_id_with_a_different_body_is_409_and_the_old_row_stays() {
     ] {
         conflict(&app, "g-1", &with(&body, &[(field, value)])).await;
     }
-    let gap_ms: i64 = scalar(&app, "select gap_ms from cache_gaps where id = 'g-1'").await;
-    assert_eq!(gap_ms, 3_900_000, "前の行はそのまま");
-    assert_eq!(app.count("cache_gaps").await, 1);
+    let interval_ms: i64 = scalar(
+        &app,
+        "select interval_ms from request_intervals where id = 'g-1'",
+    )
+    .await;
+    assert_eq!(interval_ms, 3_900_000, "前の行はそのまま");
+    assert_eq!(app.count("request_intervals").await, 1);
     let (status, again) = put(&app, "g-1", &body).await;
     assert_eq!(status, StatusCode::OK);
     assert_eq!(again, first);
@@ -285,12 +290,12 @@ async fn an_unknown_actor_is_400_and_the_same_id_is_checked_first() {
         &with(&gap(SE1, T1), &[("issuer", json!("other"))]),
     )
     .await;
-    assert_eq!(app.count("cache_gaps").await, 0);
+    assert_eq!(app.count("request_intervals").await, 0);
     created(&app, "g-3", &gap(SE1, T1)).await;
     conflict(&app, "g-3", &gap("claude.session:none", T1)).await;
 }
 
-/// 要求の時刻が、受けた時刻より 5 分を越えて後なら 400。5 分までは受ける。前の時刻は、どれだけ前でも受ける。
+/// リクエストの時刻が、受けた時刻より 5 分を越えて後なら 400。5 分までは受ける。前の時刻は、どれだけ前でも受ける。
 #[tokio::test]
 async fn an_at_more_than_5_minutes_after_the_received_time_is_400() {
     let app = App::start().await;
@@ -299,7 +304,7 @@ async fn an_at_more_than_5_minutes_after_the_received_time_is_400() {
     assert!(message.contains("at"), "{message}");
     assert!(message.contains('5'), "{message}");
     invalid(&app, "g-far", &gap(SE1, "2199-01-01T00:00:00Z")).await;
-    assert_eq!(app.count("cache_gaps").await, 0);
+    assert_eq!(app.count("request_intervals").await, 0);
     created(&app, "g-soon", &gap(SE1, &at(240))).await;
     created(&app, "g-old", &gap(SE1, "2000-01-01T00:00:00Z")).await;
 }
@@ -329,7 +334,7 @@ async fn values_of_the_wrong_shape_are_400() {
     for (field, value) in [
         ("result", json!("maybe")),
         ("result", Value::Null),
-        ("gapMs", json!(-1)),
+        ("intervalMs", json!(-1)),
         ("contextTokens", json!(-1)),
         ("writeCostMicroUsd", json!(-1)),
         ("afterCompaction", Value::Null),
@@ -340,10 +345,10 @@ async fn values_of_the_wrong_shape_are_400() {
     }
     // 読めない時刻は、本文を読む所（smithy-rs）が SerializationException の 400 にする。
     let bad_time = with(&body, &[("at", json!("noon"))]);
-    let (status, headers, answer) = app.put("/api/cache-gaps/g-1", &bad_time).await;
+    let (status, headers, answer) = app.put("/api/request-intervals/g-1", &bad_time).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     assert_eq!(error_type(&headers), "SerializationException");
-    assert_eq!(app.count("cache_gaps").await, 0);
+    assert_eq!(app.count("request_intervals").await, 0);
 }
 
 /// 表も、決まりの外の値を断る（足すだけ・外のキー・結果の字・真偽）。
@@ -355,7 +360,7 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
     let now = at(0);
     let insert = |id: &str, actor: &str, result: &str, after: i64| {
         format!(
-            "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+            "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
              values('{id}', 'tpm', '{actor}', '{now}', 'm', null, 0, 0, 0, 0, 0, '{result}', {after}, 0,
@@ -363,8 +368,11 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
         )
     };
     for (what, sql) in [
-        ("update", "update cache_gaps set gap_ms = 1".to_owned()),
-        ("delete", "delete from cache_gaps".to_owned()),
+        (
+            "update",
+            "update request_intervals set interval_ms = 1".to_owned(),
+        ),
+        ("delete", "delete from request_intervals".to_owned()),
         ("actor", insert("g-2", "missing", "miss", 0)),
         ("result", insert("g-3", &se1, "maybe", 0)),
         ("after", insert("g-4", &se1, "hit", 2)),
@@ -375,10 +383,10 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
             .await;
         assert!(refused.is_err(), "断らない: {what}: {sql}");
     }
-    assert_eq!(app.count("cache_gaps").await, 1);
+    assert_eq!(app.count("request_intervals").await, 1);
 }
 
-// --- GetCacheGapFrame ---
+// --- GetRequestIntervalFrame ---
 
 /// 見本: ラベルの違う 2 人の行（本会話の外れ・subagent の当たり・圧縮の後）と、窓の外の 1 行。
 /// 窓の 3 行と窓の外の 1 行。アクター a・b の名と id を返す。
@@ -400,7 +408,7 @@ async fn sample() -> (App, [String; 2], [String; 2]) {
             &[
                 ("agent", json!("Explore")),
                 ("result", json!("hit")),
-                ("gapMs", json!(90_000)),
+                ("intervalMs", json!(90_000)),
                 ("cacheReadTokens", json!(40_000)),
                 ("cacheWrite1hTokens", json!(2_000)),
                 ("cacheWrite5mTokens", json!(500)),
@@ -429,8 +437,8 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     let (_, frame) = read_frame(&app, DAY).await;
     assert_eq!(conforms(&frame), 3, "{frame}");
     assert_eq!(frame["protocol"], "hexascope/1");
-    assert_eq!(frame["source"]["name"], "castlist-cache");
-    assert_eq!(frame["source"]["title"]["ja"], "取り置きの間");
+    assert_eq!(frame["source"]["name"], "request-intervals");
+    assert_eq!(frame["source"]["title"]["ja"], "リクエストの間隔と cache");
     assert_eq!(frame["source"]["title"]["en"], "Cache gaps");
     // from・to は問いと同じ時刻（字はそろえてよい）。
     for (name, want) in [
@@ -448,7 +456,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(frame["truncated"], false);
     assert_eq!(
         frame["hints"]["defaults"]["scatter"],
-        json!({ "x": "gapMinutes", "y": "contextTokens", "color": "result" })
+        json!({ "x": "intervalMinutes", "y": "contextTokens", "color": "result" })
     );
     // 列の並び: 時刻・アクター（名と id）・ラベルの鍵ごと（窓に出たアクターの鍵の和。鍵の順）・model・agent・結果・数の列。
     let names: Vec<&str> = frame["fields"]
@@ -470,7 +478,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
             "model",
             "agent",
             "result",
-            "gapMinutes",
+            "intervalMinutes",
             "contextTokens",
             "writeTokens",
             "missCost",
@@ -483,10 +491,10 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "time")["type"], "datetime");
     assert_eq!(field(&frame, "label_tpm_role")["label"]["ja"], "tpm.role");
     assert_eq!(field(&frame, "label_tpm_role")["role"], "dimension");
-    assert_eq!(field(&frame, "gapMinutes")["log"], true);
-    assert_eq!(field(&frame, "gapMinutes")["unit"], "min");
+    assert_eq!(field(&frame, "intervalMinutes")["log"], true);
+    assert_eq!(field(&frame, "intervalMinutes")["unit"], "min");
     // log の軸の下の端は 0.01 分（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
-    assert_eq!(field(&frame, "gapMinutes")["floor"], 0.01);
+    assert_eq!(field(&frame, "intervalMinutes")["floor"], 0.01);
     // アクターの id の列は、hexascope の組み込みの castlist の表と同じ名と印（隠した、actor の鍵の列）。束ねの鍵にはしない。
     let actor_id = field(&frame, "actorId");
     assert_eq!(actor_id["type"], "string");
@@ -502,7 +510,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
                 "{f}"
             );
         }
-        if f["name"] != "gapMinutes" {
+        if f["name"] != "intervalMinutes" {
             assert!(f.get("floor").is_none(), "{f}");
         }
     }
@@ -514,10 +522,10 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         ratio["description"]["ja"]
             .as_str()
             .unwrap()
-            .contains("1 分以上空いた要求か外れの要求だけを数えた割合"),
+            .contains("1 分以上空いたリクエストか外れのリクエストだけを数えた割合"),
         "{ratio}"
     );
-    // 行は要求の時刻の順。窓は from を含み to を含まない。
+    // 行はリクエストの時刻の順。窓は from を含み to を含まない。
     assert_eq!(
         column(&frame, "time"),
         &vec![
@@ -552,7 +560,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         &vec![json!("miss"), json!("hit"), json!("after-compaction")]
     );
     assert_eq!(
-        column(&frame, "gapMinutes"),
+        column(&frame, "intervalMinutes"),
         &vec![json!(65.0), json!(1.5), json!(65.0)]
     );
     assert_eq!(
@@ -588,17 +596,17 @@ async fn an_empty_window_is_an_empty_frame_that_conforms() {
 async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     let app = App::start().await;
     for uri in [
-        "/api/frames/cache-gaps",
-        "/api/frames/cache-gaps?from=2026-11-24T00:00:00Z",
-        "/api/frames/cache-gaps?to=2026-11-25T00:00:00Z",
-        "/api/frames/cache-gaps?from=noon&to=2026-11-25T00:00:00Z",
+        "/api/frames/request-intervals",
+        "/api/frames/request-intervals?from=2026-11-24T00:00:00Z",
+        "/api/frames/request-intervals?to=2026-11-25T00:00:00Z",
+        "/api/frames/request-intervals?from=noon&to=2026-11-25T00:00:00Z",
     ] {
         let (status, _, answer) = app.get(uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
     }
     read_frame(&app, "from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00Z").await;
     let (status, headers, answer) = app
-        .get("/api/frames/cache-gaps?from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00.001Z")
+        .get("/api/frames/request-intervals?from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00.001Z")
         .await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     assert_eq!(error_type(&headers), "ValidationException");
@@ -620,7 +628,7 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     let total = 30_000;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
-         insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+         insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                 cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                 write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
          select 'g-' || i, 'tpm', '{se1}',
@@ -631,7 +639,7 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
         last = total - 1
     ))
     .await;
-    assert_eq!(app.count("cache_gaps").await, total);
+    assert_eq!(app.count("request_intervals").await, total);
     let (size, frame) = read_frame(&app, DAY).await;
     assert!(size <= FRAME_MAX, "答えが {size} byte");
     let rows = conforms(&frame);
@@ -657,12 +665,15 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
 
 /// 書く口と frame の SQL は、索引で引く（大きな表を端から読まない）。
 #[tokio::test]
-async fn the_cache_gap_sql_uses_an_index_and_does_not_scan_a_big_table() {
+async fn the_request_interval_sql_uses_an_index_and_does_not_scan_a_big_table() {
     let app = App::start().await;
     let want = [
-        ("cache_gap", "sqlite_autoindex_cache_gaps_1"),
-        ("cache_gap_hash", "sqlite_autoindex_cache_gaps_1"),
-        ("cache_gap_window", "cache_gaps_at"),
+        ("request_interval", "sqlite_autoindex_request_intervals_1"),
+        (
+            "request_interval_hash",
+            "sqlite_autoindex_request_intervals_1",
+        ),
+        ("request_interval_window", "request_intervals_at"),
     ];
     for (name, index) in want {
         let sql = LOOKUPS
@@ -677,9 +688,11 @@ async fn the_cache_gap_sql_uses_an_index_and_does_not_scan_a_big_table() {
                 .unwrap_or_else(|e| panic!("{name}: {e}"));
         let details: Vec<&str> = plan.iter().map(|row| row.3.as_str()).collect();
         assert!(
-            !details.iter().any(|d| d.starts_with("SCAN cache_gaps")
-                || d.starts_with("SCAN g ")
-                || *d == "SCAN g"),
+            !details
+                .iter()
+                .any(|d| d.starts_with("SCAN request_intervals")
+                    || d.starts_with("SCAN g ")
+                    || *d == "SCAN g"),
             "{name} が端から読む: {details:?}"
         );
         assert!(

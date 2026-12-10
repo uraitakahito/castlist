@@ -47,7 +47,7 @@ tracing-subscriber = { version = "0.3", default-features = false, features = ["s
 uuid = { version = "1", default-features = false, features = ["std", "v7"] }
 
 [dev-dependencies]
-# frame（GetCacheGapFrame）が hexascope の受け渡しの JSON Schema（tests/hexascope-1.schema.json）に合うかを試験で見る。
+# frame（GetRequestIntervalFrame）が hexascope の受け渡しの JSON Schema（tests/hexascope-1.schema.json）に合うかを試験で見る。
 # 既定の機能（外の Schema を HTTP・file で引く・TLS）は使わないので外す。
 jsonschema = { version = "0.65.0", default-features = false }
 

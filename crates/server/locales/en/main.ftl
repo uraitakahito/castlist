@@ -66,10 +66,10 @@ work-field-not-allowed = { $field } is only for rows of kind { $allowed } (this 
 work-target-kind-without-target = targetKind is only sent together with target
 work-occurred-in-future = occurredAt ({ $occurredAt }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time it happened by the sender's clock, not a future time
 
-## Cache gaps (PutCacheGap, GetCacheGapFrame)
-conflict-cache-gap = A cache gap with the same id ({ $id }) already exists with different content
-cache-gap-at-in-future = at ({ $at }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time of the request by the sender's clock, not a future time
-cache-gap-span-too-long = from and to must be at most 31 days apart
+## Cache gaps (PutRequestInterval, GetRequestIntervalFrame)
+conflict-request-interval = A cache gap with the same id ({ $id }) already exists with different content
+request-interval-at-in-future = at ({ $at }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time of the request by the sender's clock, not a future time
+request-interval-span-too-long = from and to must be at most 31 days apart
 
 ## Tool use (POST /v1/logs, GetToolUseFrame)
 logs-unsupported-type = Only OTLP/HTTP JSON (Content-Type: application/json) is accepted, not protobuf

@@ -7,8 +7,6 @@
 mod actor;
 mod actor_settings;
 mod body;
-mod cache_gap;
-mod cache_gap_frame;
 pub mod db;
 mod errors;
 mod event;
@@ -28,6 +26,8 @@ mod list_usage;
 mod list_work;
 mod otlp;
 mod register;
+mod request_interval;
+mod request_interval_frame;
 mod resolve;
 mod rows;
 pub mod runlog;
@@ -157,13 +157,13 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
             let db = db.clone();
             move |input| list_work::list_work(db.clone(), input)
         })
-        .put_cache_gap({
+        .put_request_interval({
             let db = db.clone();
-            move |input| cache_gap::put_cache_gap(db.clone(), input)
+            move |input| request_interval::put_request_interval(db.clone(), input)
         })
-        .get_cache_gap_frame({
+        .get_request_interval_frame({
             let db = db.clone();
-            move |input| cache_gap_frame::get_cache_gap_frame(db.clone(), input)
+            move |input| request_interval_frame::get_request_interval_frame(db.clone(), input)
         })
         .get_tool_use_frame({
             let db = db.clone();
