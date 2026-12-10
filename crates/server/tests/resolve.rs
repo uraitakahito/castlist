@@ -1,4 +1,4 @@
-//! ResolveActors の振る舞い（処理より先に書く）。鍵の付随する id から、出し手の中のセッションを引く。
+//! ResolveSessions の振る舞い（処理より先に書く）。鍵の付随する id から、出し手の中のセッションを引く。
 mod common;
 
 use axum::http::StatusCode;
@@ -8,7 +8,10 @@ use serde_json::{Value, json};
 /// 引いて 200 であることを見て、答えの results を返す。
 async fn resolve(app: &App, issuer: &str, refs: &[&str]) -> Vec<Value> {
     let (status, _, answer) = app
-        .post("/api/resolve", &json!({ "issuer": issuer, "refs": refs }))
+        .post(
+            "/api/sessions/resolve",
+            &json!({ "issuer": issuer, "refs": refs }),
+        )
         .await;
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert!(
@@ -20,7 +23,7 @@ async fn resolve(app: &App, issuer: &str, refs: &[&str]) -> Vec<Value> {
 
 /// 形の違う問いが 400 の ValidationException であることを見る。
 async fn rejected(app: &App, body: &Value) {
-    let (status, headers, answer) = app.post("/api/resolve", body).await;
+    let (status, headers, answer) = app.post("/api/sessions/resolve", body).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{body} {answer}");
     assert_eq!(error_type(&headers), "ValidationException", "{body}");
 }
@@ -33,8 +36,8 @@ async fn keys_resolve_within_the_issuer_in_the_order_asked() {
         .as_array_mut()
         .unwrap()
         .push(json!({ "type": "cmux.workspace.ref", "value": "workspace:1" }));
-    let se1 = app.register(&body).await["actor"].clone();
-    let pm = app.register(&human("pm")).await["actor"].clone();
+    let se1 = app.register(&body).await["session"].clone();
+    let pm = app.register(&human("pm")).await["session"].clone();
     let results = resolve(
         &app,
         "tpm",
@@ -48,12 +51,12 @@ async fn keys_resolve_within_the_issuer_in_the_order_asked() {
     )
     .await;
     assert_eq!(results.len(), 5);
-    assert_eq!(results[0], json!({ "ref": "tpm.person:pm", "actor": pm }));
-    // 知らない物と、鍵でない付随する id では引かない（actor が無い）。
+    assert_eq!(results[0], json!({ "ref": "tpm.person:pm", "session": pm }));
+    // 知らない物と、鍵でない付随する id では引かない（session が無い）。
     assert_eq!(results[1], json!({ "ref": "claude.session:none" }));
     assert_eq!(
         results[2],
-        json!({ "ref": "claude.session:s-1", "actor": se1 })
+        json!({ "ref": "claude.session:s-1", "session": se1 })
     );
     assert_eq!(
         results[3],
@@ -77,11 +80,11 @@ async fn a_ref_splits_at_the_first_colon_so_a_value_may_have_colons() {
     let app = App::start().await;
     let mut body = ai("se", "x");
     body["bindings"] = json!([{ "type": "cmux.workspace.ref", "value": "workspace:1:pane:2" }]);
-    let se1 = app.register(&body).await["actor"].clone();
+    let se1 = app.register(&body).await["session"].clone();
     let results = resolve(&app, "tpm", &["cmux.workspace.ref:workspace:1:pane:2"]).await;
-    assert_eq!(results[0]["actor"], se1);
+    assert_eq!(results[0]["session"], se1);
     let results = resolve(&app, "tpm", &["cmux.workspace.ref:workspace:1"]).await;
-    assert!(results[0].get("actor").is_none(), "{:?}", results);
+    assert!(results[0].get("session").is_none(), "{:?}", results);
 }
 
 #[tokio::test]
@@ -149,7 +152,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
         .await;
     let (status, headers, answer) = app
         .post(
-            "/api/resolve",
+            "/api/sessions/resolve",
             &json!({ "issuer": "tpm", "refs": ["claude.session:s-1"] }),
         )
         .await;

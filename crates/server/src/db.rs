@@ -45,7 +45,7 @@ pub const SKEW: time::Duration = time::Duration::minutes(5);
 const RESOLVE: &str =
     "select a.id, a.name, a.kind from bindings b join actors a on a.id = b.actor_id
      where b.issuer = ?1 and b.type = ?2 and b.value = ?3 and b.is_key = 1";
-const ACTOR: &str =
+const SESSION: &str =
     "select id, name, kind, issuer, sent_at, received_at, clock_skew from actors where id = ?1";
 const LABELS: &str = "select key, value from labels where actor_id = ?1 order by key";
 const BINDINGS: &str = "select issuer, type, value, is_key, sent_at, received_at from bindings
@@ -70,16 +70,16 @@ const LINKS_OUT: &str =
      where from_actor = ?1 order by seq";
 /// 今の停止を決めた出来事（最後の居る出来事より後の、初めの退場。停止中の後の退場は数えない）が、
 /// 推しの幕引き（`closed` で `detail.inferred` が JSON の true）か。居るままなら 0。
-/// `$actor` はセッションの id の列の式（一覧（search.rs）と図でも同じ決まりを使う）。
+/// `$session` はセッションの id の列の式（一覧（search.rs）と図でも同じ決まりを使う）。
 macro_rules! inferred_sql {
-    ($actor:literal) => {
+    ($session:literal) => {
         concat!(
             "coalesce((select e.type = 'closed' and coalesce(json_type(e.detail, '$.inferred') = 'true', 0) from events e
              where e.actor_id = ",
-            $actor,
+            $session,
             " and e.type in ('cleared', 'exited', 'closed')
                and e.seq > coalesce((select i.seq from events i where i.actor_id = ",
-            $actor,
+            $session,
             " and i.type in ('entered', 'reentered', 'forked') order by i.seq desc limit 1), 0)
              order by e.seq limit 1), 0)"
         )
@@ -155,7 +155,7 @@ pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.at, g.actor_id, a.nam
 /// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「セッション × 1 時間」に束ねて、新しい順に（frame）。
 /// セッションは、会話の id を結び付き `claude.session` の鍵で初めに持ったセッション（出し手は問わない）。当たらない出来事は
 /// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからセッションを引く
-/// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_actor は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
+/// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_actor（SQL の名）は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
 pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
        select substr(t.at, 1, 13) || ':00:00.000Z' as hour, t.session_id,
               count(*) filter (where t.kind = 'request' and t.query_source in ('main', 'subagent')) as requests,
@@ -185,7 +185,7 @@ pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
 /// 引き当てと見る SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[
     ("resolve", RESOLVE),
-    ("actor", ACTOR),
+    ("session", SESSION),
     ("labels", LABELS),
     ("bindings", BINDINGS),
     ("current_bindings", CURRENT_BINDINGS),
@@ -263,7 +263,7 @@ impl fmt::Display for Ref {
 }
 
 /// 登録の中身（形は定義が見てある）。
-pub struct NewActor<'a> {
+pub struct NewSession<'a> {
     pub issuer: &'a str,
     pub kind: &'a str,
     pub prefix: &'a str,
@@ -396,7 +396,8 @@ pub struct NewRequestInterval<'a> {
 /// `kind` が `tool` なら tool・from_code・success が在り、`request` なら model・query_source が在る（表の check も見る）。
 #[derive(Debug, Clone, PartialEq)]
 pub struct NewToolEvent {
-    pub session_id: String,
+    /// Claude Code の session id（セッションの id ではない）。
+    pub claude_session_id: String,
     pub event_seq: i64,
     /// 出来事の時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
     pub at: String,
@@ -425,7 +426,7 @@ pub enum Put<T> {
 
 /// セッションを指す時の短い形。
 #[derive(Clone, Debug, FromRow, PartialEq, Eq)]
-pub struct ActorRef {
+pub struct SessionRef {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -433,7 +434,7 @@ pub struct ActorRef {
 
 /// セッションの行。
 #[derive(Clone, Debug, FromRow)]
-pub struct Actor {
+pub struct Session {
     pub id: String,
     pub name: String,
     pub kind: String,
@@ -459,7 +460,8 @@ pub struct Binding {
 #[derive(Clone, Debug, FromRow)]
 pub struct Event {
     pub id: String,
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     #[sqlx(rename = "type")]
     pub kind: String,
     pub detail: String,
@@ -472,7 +474,8 @@ pub struct Event {
 #[derive(Clone, Debug, FromRow)]
 pub struct Setting {
     pub id: Option<String>,
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     pub model: String,
     pub effort: String,
     pub source: String,
@@ -486,7 +489,8 @@ pub struct Setting {
 pub struct Usage {
     pub seq: i64,
     pub id: String,
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     pub model: String,
     pub agent: Option<String>,
     pub speed: String,
@@ -520,7 +524,8 @@ pub struct Usage {
 pub struct Work {
     pub seq: i64,
     pub id: String,
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     pub issuer: String,
     pub kind: String,
     pub occurred_at: String,
@@ -542,7 +547,8 @@ pub struct Work {
 pub struct RequestInterval {
     pub seq: i64,
     pub id: String,
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     pub issuer: String,
     pub at: String,
     pub model: String,
@@ -566,8 +572,10 @@ pub struct Link {
     pub id: String,
     #[sqlx(rename = "type")]
     pub kind: String,
-    pub from_actor: String,
-    pub to_actor: String,
+    #[sqlx(rename = "from_actor")]
+    pub from_session: String,
+    #[sqlx(rename = "to_actor")]
+    pub to_session: String,
     pub sent_at: String,
     pub received_at: String,
     pub clock_skew: bool,
@@ -585,8 +593,8 @@ pub struct State {
 
 /// 1 つのセッションの全部。
 #[derive(Clone, Debug)]
-pub struct ActorDetail {
-    pub actor: Actor,
+pub struct SessionDetail {
+    pub session: Session,
     /// 鍵の順。
     pub labels: Vec<(String, String)>,
     pub bindings: Vec<Binding>,
@@ -910,7 +918,7 @@ async fn master(
 
 async fn insert_binding(
     tx: &mut Transaction<'_, Sqlite>,
-    actor_id: &str,
+    session_id: &str,
     issuer: &str,
     binding: &Ref,
     is_key: bool,
@@ -921,7 +929,7 @@ async fn insert_binding(
         "insert into bindings(actor_id, issuer, type, value, is_key, sent_at, received_at)
          values(?1, ?2, ?3, ?4, ?5, ?6, ?7)",
     )
-    .bind(actor_id)
+    .bind(session_id)
     .bind(issuer)
     .bind(&binding.kind)
     .bind(&binding.value)
@@ -936,7 +944,7 @@ async fn insert_binding(
 impl Db {
     /// セッションを登録する。鍵の付随する id が出し手の中に既にあれば、そのセッションを返す（created = false）。
     /// その時は、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
-    pub async fn register(&self, new: &NewActor<'_>) -> Result<(ActorRef, bool), WriteError> {
+    pub async fn register(&self, new: &NewSession<'_>) -> Result<(SessionRef, bool), WriteError> {
         let (key, rest) = new
             .bindings
             .split_first()
@@ -945,14 +953,14 @@ impl Db {
         let received = received_at(&mut tx).await?;
         let skew = i64::from(skewed(new.sent_at, &received));
         let sent_at = sent_text(new.sent_at)?;
-        let found: Option<ActorRef> = sqlx::query_as(RESOLVE)
+        let found: Option<SessionRef> = sqlx::query_as(RESOLVE)
             .bind(new.issuer)
             .bind(&key.kind)
             .bind(&key.value)
             .fetch_optional(&mut *tx)
             .await?;
-        let (actor, created) = match found {
-            Some(actor) => (actor, false),
+        let (session, created) = match found {
+            Some(session) => (session, false),
             None => {
                 // n は、同じ出し手と接頭辞のセッションの数 ＋ 1（数を持つ行は作らない）。
                 let n: i64 = sqlx::query_scalar(
@@ -962,7 +970,7 @@ impl Db {
                 .bind(new.prefix)
                 .fetch_one(&mut *tx)
                 .await?;
-                let actor = ActorRef {
+                let session = SessionRef {
                     id: uuid::Uuid::now_v7().to_string(),
                     name: format!("{}.{n}", new.prefix),
                     kind: new.kind.to_owned(),
@@ -971,12 +979,12 @@ impl Db {
                     "insert into actors(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
                      values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
                 )
-                .bind(&actor.id)
+                .bind(&session.id)
                 .bind(new.issuer)
                 .bind(new.kind)
                 .bind(new.prefix)
                 .bind(n)
-                .bind(&actor.name)
+                .bind(&session.name)
                 .bind(&sent_at)
                 .bind(&received)
                 .bind(skew)
@@ -987,7 +995,7 @@ impl Db {
                     sqlx::query(
                         "insert into labels(actor_id, key, value, received_at) values(?1, ?2, ?3, ?4)",
                     )
-                    .bind(&actor.id)
+                    .bind(&session.id)
                     .bind(key)
                     .bind(value)
                     .bind(&received)
@@ -995,10 +1003,16 @@ impl Db {
                     .await?;
                 }
                 insert_binding(
-                    &mut tx, &actor.id, new.issuer, key, true, &sent_at, &received,
+                    &mut tx,
+                    &session.id,
+                    new.issuer,
+                    key,
+                    true,
+                    &sent_at,
+                    &received,
                 )
                 .await?;
-                (actor, true)
+                (session, true)
             }
         };
         // 鍵でない付随する id は、そのセッションの同じ種類の最新と違う時だけ足す（新しく作った時も）。
@@ -1006,13 +1020,19 @@ impl Db {
             let latest: Option<String> = sqlx::query_scalar(
                 "select value from bindings where actor_id = ?1 and type = ?2 order by seq desc limit 1",
             )
-            .bind(&actor.id)
+            .bind(&session.id)
             .bind(&binding.kind)
             .fetch_optional(&mut *tx)
             .await?;
             if latest.as_deref() != Some(binding.value.as_str()) {
                 insert_binding(
-                    &mut tx, &actor.id, new.issuer, binding, false, &sent_at, &received,
+                    &mut tx,
+                    &session.id,
+                    new.issuer,
+                    binding,
+                    false,
+                    &sent_at,
+                    &received,
                 )
                 .await?;
             }
@@ -1022,7 +1042,7 @@ impl Db {
             let model_id = master(&mut tx, Master::Models, model, &received).await?;
             let effort_id = master(&mut tx, Master::Efforts, effort, &received).await?;
             let latest: Option<(i64, i64)> = sqlx::query_as(LATEST_SETTING)
-                .bind(&actor.id)
+                .bind(&session.id)
                 .fetch_optional(&mut *tx)
                 .await?;
             if latest != Some((model_id, effort_id)) {
@@ -1030,7 +1050,7 @@ impl Db {
                     "insert into settings(actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew)
                      values(?1, ?2, ?3, 'requested', ?4, ?5, ?6)",
                 )
-                .bind(&actor.id)
+                .bind(&session.id)
                 .bind(model_id)
                 .bind(effort_id)
                 .bind(&sent_at)
@@ -1041,7 +1061,7 @@ impl Db {
             }
         }
         tx.commit().await?;
-        Ok((actor, created))
+        Ok((session, created))
     }
 }
 
@@ -1111,7 +1131,7 @@ async fn must_resolve(
     issuer: &str,
     r: &Ref,
     field: &str,
-) -> Result<ActorRef, WriteError> {
+) -> Result<SessionRef, WriteError> {
     sqlx::query_as(RESOLVE)
         .bind(issuer)
         .bind(&r.kind)
@@ -1142,14 +1162,14 @@ impl Db {
         if let Some(stored) = stored_hash(&mut tx, EVENT_HASH, id).await? {
             return same_or_conflict(tx, stored, &hash, EVENT, id, Stored::Event).await;
         }
-        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         sqlx::query(
             "insert into events(id, actor_id, type, detail, sent_at, received_at, clock_skew, body_hash)
              values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)",
         )
         .bind(id)
-        .bind(&actor.id)
+        .bind(&session.id)
         .bind(new.kind)
         .bind(&detail)
         .bind(&sent_at)
@@ -1236,17 +1256,17 @@ impl Db {
         if let Some(stored) = stored_hash(&mut tx, SETTING_HASH, id).await? {
             return same_or_conflict(tx, stored, &hash, SETTING, id, Stored::Setting).await;
         }
-        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         let model_id = master(&mut tx, Master::Models, new.model, &received).await?;
         let effort_id = master(&mut tx, Master::Efforts, new.effort, &received).await?;
         let latest: Option<(i64, i64)> = sqlx::query_as(LATEST_SETTING)
-            .bind(&actor.id)
+            .bind(&session.id)
             .fetch_optional(&mut *tx)
             .await?;
         if latest == Some((model_id, effort_id)) {
             let latest = sqlx::query_as(CURRENT_SETTINGS)
-                .bind(&actor.id)
+                .bind(&session.id)
                 .fetch_one(&mut *tx)
                 .await?;
             tx.commit().await?;
@@ -1257,7 +1277,7 @@ impl Db {
              values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
         )
         .bind(id)
-        .bind(&actor.id)
+        .bind(&session.id)
         .bind(model_id)
         .bind(effort_id)
         .bind(new.source)
@@ -1328,7 +1348,7 @@ impl Db {
         if let Some(stored) = stored_hash(&mut tx, USAGE_HASH, id).await? {
             return same_or_conflict(tx, stored, &hash, USAGE, id, Stored::Usage).await;
         }
-        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         let model_id = master(&mut tx, Master::Models, new.model, &received).await?;
         sqlx::query(
@@ -1342,7 +1362,7 @@ impl Db {
                     ?23, ?24, ?25, ?26, ?27, ?28)",
         )
         .bind(id)
-        .bind(&actor.id)
+        .bind(&session.id)
         .bind(model_id)
         .bind(new.agent)
         .bind(new.speed)
@@ -1408,7 +1428,7 @@ impl Db {
         if let Some(stored) = stored_hash(&mut tx, WORK_HASH, id).await? {
             return same_or_conflict(tx, stored, &hash, WORK, id, Stored::Work).await;
         }
-        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         if ahead(new.occurred_at, &received) {
             return Err(WriteError::Invalid(text_with(
@@ -1423,7 +1443,7 @@ impl Db {
         )
         .bind(id)
         .bind(new.issuer)
-        .bind(&actor.id)
+        .bind(&session.id)
         .bind(new.kind)
         .bind(new.occurred_at)
         .bind(new.key)
@@ -1486,7 +1506,7 @@ impl Db {
             )
             .await;
         }
-        let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         if ahead(new.at, &received) {
             return Err(WriteError::Invalid(text_with(
@@ -1502,7 +1522,7 @@ impl Db {
         )
         .bind(id)
         .bind(new.issuer)
-        .bind(&actor.id)
+        .bind(&session.id)
         .bind(new.at)
         .bind(new.model)
         .bind(new.agent)
@@ -1550,7 +1570,7 @@ impl Db {
                  values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)
                  on conflict(session_id, at, event_seq, kind) do nothing",
             )
-            .bind(&event.session_id)
+            .bind(&event.claude_session_id)
             .bind(event.event_seq)
             .bind(&event.at)
             .bind(event.kind)
@@ -1581,7 +1601,7 @@ impl Db {
         &self,
         issuer: &str,
         refs: &[Ref],
-    ) -> Result<Vec<Option<ActorRef>>, sqlx::Error> {
+    ) -> Result<Vec<Option<SessionRef>>, sqlx::Error> {
         let mut tx = self.read.begin().await?;
         let mut found = Vec::with_capacity(refs.len());
         for r in refs {
@@ -1599,16 +1619,16 @@ impl Db {
     }
 
     /// 1 つのセッションの全部（無ければ None）。1 つの読む transaction の中で、揃った写しを読む。
-    pub async fn actor(&self, id: &str) -> Result<Option<ActorDetail>, sqlx::Error> {
+    pub async fn session(&self, id: &str) -> Result<Option<SessionDetail>, sqlx::Error> {
         let mut tx = self.read.begin().await?;
-        let Some(actor) = sqlx::query_as::<_, Actor>(ACTOR)
+        let Some(session) = sqlx::query_as::<_, Session>(SESSION)
             .bind(id)
             .fetch_optional(&mut *tx)
             .await?
         else {
             return Ok(None);
         };
-        let detail = ActorDetail {
+        let detail = SessionDetail {
             labels: sqlx::query_as(LABELS).bind(id).fetch_all(&mut *tx).await?,
             bindings: sqlx::query_as(BINDINGS)
                 .bind(id)
@@ -1636,7 +1656,7 @@ impl Db {
                 .fetch_all(&mut *tx)
                 .await?,
             state: sqlx::query_as(STATE).bind(id).fetch_one(&mut *tx).await?,
-            actor,
+            session,
         };
         tx.commit().await?;
         Ok(Some(detail))

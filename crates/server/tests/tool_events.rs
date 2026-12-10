@@ -796,7 +796,7 @@ async fn sample() -> (App, Value, Value) {
         ]),
     )
     .await;
-    (app, a["actor"].clone(), b["actor"].clone())
+    (app, a["session"].clone(), b["session"].clone())
 }
 
 #[tokio::test]
@@ -872,7 +872,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     );
     assert_eq!(field(&frame, "time")["role"], "time");
     assert_eq!(field(&frame, "time")["bucket"], "PT1H");
-    // 4.1.0 で actorId・actor（entity "actor"）から替えた（frame だけは新旧を並べない）。
+    // 4.1.0 で actorId・actor（entity "actor"）から替えた（frame だけは新旧を並べなかった）。
     let id = field(&frame, "sessionId");
     assert_eq!(id["type"], "string");
     assert_eq!(id["role"], "dimension");
@@ -996,18 +996,18 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 #[tokio::test]
 async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     let app = App::start().await;
-    let actors = 50;
-    for n in 1..=actors {
+    let sessions = 50;
+    for n in 1..=sessions {
         app.register(&ai("se", &format!("s-{n}"))).await;
     }
     // 31 日の毎時に、50 の会話が 1 つずつ（50 × 744 = 37,200 行。1 行 110 byte ほどなので、合わせて 3.9 MiB ほどで 3.5 MiB を越える）。
-    let total = actors * 744;
+    let total = sessions * 744;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
          insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
                                  result_bytes, model, query_source, effort, speed, received_at)
-         select 's-' || (i % {actors} + 1), i,
-                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:00:00Z', '+' || (i / {actors}) || ' hours'),
+         select 's-' || (i % {sessions} + 1), i,
+                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:00:00Z', '+' || (i / {sessions}) || ' hours'),
                 'tool', 'Bash', 0, 1, 5, 10, 20, null, null, null, null, '2026-11-01T00:00:00.000Z'
          from n",
         last = total - 1
@@ -1030,7 +1030,7 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     // 窓を狭めれば切らずに読める。
     let (_, frame) = read_frame(&app, "from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00Z").await;
     assert_eq!(frame["truncated"], false);
-    assert_eq!(conforms(&frame), 24 * actors as usize);
+    assert_eq!(conforms(&frame), 24 * sessions as usize);
 }
 
 // --- 索引 ---

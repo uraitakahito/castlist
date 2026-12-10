@@ -306,274 +306,6 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Res
     }
 }
 
-/// セッションを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのセッションを返す（200・`created` は false）。 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<nameprefix>
-/// .&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。 既にあった時は、`kind`・`namePrefix`・`labels` を見ず、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
-/// </nameprefix>
-pub struct RegisterActor;
-
-impl ::aws_smithy_http_server::operation::OperationShape for RegisterActor {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#RegisterActor",
-            "ai.castlist",
-            "RegisterActor",
-        );
-
-    type Input = crate::input::RegisterActorInput;
-    type Output = crate::output::RegisterActorOutput;
-    type Error = crate::error::RegisterActorError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for RegisterActor {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// 1 つのセッションの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。 ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
-pub struct GetActor;
-
-impl ::aws_smithy_http_server::operation::OperationShape for GetActor {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#GetActor",
-            "ai.castlist",
-            "GetActor",
-        );
-
-    type Input = crate::input::GetActorInput;
-    type Output = crate::output::GetActorOutput;
-    type Error = crate::error::GetActorError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetActor {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つセッション。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。 登場していないセッションは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。 - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
-pub struct ListActors;
-
-impl ::aws_smithy_http_server::operation::OperationShape for ListActors {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#ListActors",
-            "ai.castlist",
-            "ListActors",
-        );
-
-    type Input = crate::input::ListActorsInput;
-    type Output = crate::output::ListActorsOutput;
-    type Error = crate::error::ListActorsError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ListActors {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// 起こした・継いだ線を上り下りする。上りは人で止める（人は含む。起点が人なら上らない）。 既定の深さは上 20 段・下 1 段で、`depth` を付ければ両方にそれを使う。`type` は上りと下りの両方の線を絞る。 `nodes` は一覧の形を初めの登場の順（同じなら受けた順）に、`edges` は線を受けた順に、重ならずに返す。
-pub struct GetLineage;
-
-impl ::aws_smithy_http_server::operation::OperationShape for GetLineage {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#GetLineage",
-            "ai.castlist",
-            "GetLineage",
-        );
-
-    type Input = crate::input::GetLineageInput;
-    type Output = crate::output::GetLineageOutput;
-    type Error = crate::error::GetLineageError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetLineage {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
-pub struct ListActorSettings;
-
-impl ::aws_smithy_http_server::operation::OperationShape for ListActorSettings {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#ListActorSettings",
-            "ai.castlist",
-            "ListActorSettings",
-        );
-
-    type Input = crate::input::ListActorSettingsInput;
-    type Output = crate::output::ListActorSettingsOutput;
-    type Error = crate::error::ListActorSettingsError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ListActorSettings {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// ある時刻に効いていた model と effort: 受けた時刻（`receivedAt`）がその時刻まで（含む）の行のうち、最新（受けた順で）の 1 つ。 無ければ `setting` が無い。`time` は DB に残す字（UTC・ミリ秒まで。ミリ秒より下は切る）に直して比べ、直した物を `at` で返す。
-pub struct GetActorSettingAt;
-
-impl ::aws_smithy_http_server::operation::OperationShape for GetActorSettingAt {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#GetActorSettingAt",
-            "ai.castlist",
-            "GetActorSettingAt",
-        );
-
-    type Input = crate::input::GetActorSettingAtInput;
-    type Output = crate::output::GetActorSettingAtOutput;
-    type Error = crate::error::GetActorSettingAtError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for GetActorSettingAt {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
-/// 鍵の付随する id（`種類:値`）から、出し手の中のセッションを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。 1 つでも形の違う参照があれば、全体を 400 で断る。
-pub struct ResolveActors;
-
-impl ::aws_smithy_http_server::operation::OperationShape for ResolveActors {
-    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
-        ::aws_smithy_http_server::shape_id::ShapeId::new(
-            "ai.castlist#ResolveActors",
-            "ai.castlist",
-            "ResolveActors",
-        );
-
-    type Input = crate::input::ResolveActorsInput;
-    type Output = crate::output::ResolveActorsOutput;
-    type Error = crate::error::ResolveActorsError;
-}
-
-impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for ResolveActors {
-    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-            ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        >,
-    >;
-    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-        ::aws_smithy_http_server::instrumentation::MakeIdentity,
-    >;
-
-    fn request_fmt() -> Self::RequestFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
-    }
-
-    fn response_fmt() -> Self::ResponseFmt {
-        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
-    }
-}
-
 /// 出来事を足す。id は送り手が決める。同じ id で同じ本文（写しは docs/src/api.md の「データ」）なら、足さずに前の行を 200 で返し、 本文が違えば 409（前の行はそのまま）。同じ id かは `by` を引くより先に見る。新しく足せば 201。 `by` は出し手の中の鍵の付随する id で引き、引けなければ 400。`detail` は JSON の物（無ければ `{}`）で、ほかの形は 400。
 pub struct PutEvent;
 
@@ -612,7 +344,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`actor` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`session` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListEvents;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListEvents {
@@ -878,7 +610,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。 - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListUsage;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListUsage {
@@ -954,7 +686,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListActors の `label` と同じ）。重ねれば、どれも持つセッションの行。`actorId` は、そのセッションの行。 `kind` は、その種類の行。 - `actors` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 `kind` は、その種類の行。 - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListWork;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListWork {

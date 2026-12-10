@@ -19,7 +19,7 @@ fn node<'a>(graph: &'a Value, id: &str) -> &'a Value {
 }
 
 #[tokio::test]
-async fn without_parameters_every_actor_and_every_link_in_the_order_received() {
+async fn without_parameters_every_session_and_every_link_in_the_order_received() {
     let s = sample().await;
     let graph = ok(&s.app, "/api/graph").await;
     // 点は登録を受けた順（seq）。
@@ -120,7 +120,7 @@ async fn the_window_is_on_the_time_the_registration_was_received_with_both_ends_
     let graph = ok(&s.app, &format!("/api/graph?from={}", s.marker)).await;
     assert_eq!(graph["nodes"], json!([]), "{graph}");
     // 両端を含む: 登録を受けた時刻ちょうどの窓で、そのセッションが入る。
-    let (_, _, se3) = s.app.get(&format!("/api/actors/{}", s.id("se.3"))).await;
+    let (_, _, se3) = s.app.get(&format!("/api/sessions/{}", s.id("se.3"))).await;
     let registered = se3["receivedAt"].as_str().unwrap();
     let graph = ok(
         &s.app,
@@ -137,9 +137,9 @@ async fn a_node_has_the_registration_the_state_and_the_latest_model_and_effort()
     let graph = ok(&s.app, "/api/graph").await;
     for n in graph["nodes"].as_array().unwrap() {
         let id = n["id"].as_str().unwrap();
-        let (status, _, actor) = s.app.get(&format!("/api/actors/{id}")).await;
-        assert_eq!(status, StatusCode::OK, "{actor}");
-        // 点の欄は、GetActor の同じ名の欄と同じ（state と currentSettings も同じ形）。
+        let (status, _, session) = s.app.get(&format!("/api/sessions/{id}")).await;
+        assert_eq!(status, StatusCode::OK, "{session}");
+        // 点の欄は、GetSession の同じ名の欄と同じ（state と currentSettings も同じ形）。
         for key in [
             "id",
             "name",
@@ -150,11 +150,11 @@ async fn a_node_has_the_registration_the_state_and_the_latest_model_and_effort()
             "clockSkew",
             "state",
         ] {
-            assert_eq!(n[key], actor[key], "{key}: {n}");
+            assert_eq!(n[key], session[key], "{key}: {n}");
         }
         assert_eq!(
             n.get("currentSettings"),
-            actor.get("currentSettings"),
+            session.get("currentSettings"),
             "{n}"
         );
         // ほかの欄は無い（ラベル・付随する id・出来事は、図の答えに入れない）。
@@ -200,7 +200,7 @@ async fn a_node_has_the_registration_the_state_and_the_latest_model_and_effort()
 }
 
 #[tokio::test]
-async fn an_actor_closed_by_inference_is_marked_inferred_in_its_state() {
+async fn an_session_closed_by_inference_is_marked_inferred_in_its_state() {
     let s = sample().await;
     let graph = ok(&s.app, "/api/graph").await;
     // devops.1 は、roster が落ちたと推して閉じた（推しの幕引き）。ほかの停止は推しでない。
@@ -281,7 +281,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
 #[tokio::test]
 async fn a_stored_row_that_cannot_be_converted_is_a_500_internal_error() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -291,11 +291,11 @@ async fn a_stored_row_that_cannot_be_converted_is_a_500_internal_error() {
 }
 
 /// 図は重い読みの接続だけを使う: 軽い読みの接続をみな握っていても答え、重い読みの接続をみな握れば 503 の Unavailable。
-/// 重い読みの接続が空かない間も、軽い読み（GetActor）は待たずに答える。
+/// 重い読みの接続が空かない間も、軽い読み（GetSession）は待たずに答える。
 #[tokio::test]
 async fn the_graph_reads_only_through_the_heavy_read_connections() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -312,8 +312,8 @@ async fn the_graph_reads_only_through_the_heavy_read_connections() {
         heavy.push(app.db.heavy().acquire().await.expect("重い読みの接続"));
     }
     let started = std::time::Instant::now();
-    let (status, _, actor) = app.get(&format!("/api/actors/{se1}")).await;
-    assert_eq!(status, StatusCode::OK, "{actor}");
+    let (status, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
+    assert_eq!(status, StatusCode::OK, "{session}");
     assert!(
         started.elapsed() < std::time::Duration::from_secs(1),
         "{:?}",
@@ -335,7 +335,7 @@ async fn the_graph_sql_does_not_scan_a_big_table() {
     for want in [
         "graph_label",
         "graph_links",
-        "graph_actors",
+        "graph_sessions",
         "graph_state",
         "graph_settings",
         "timeline_events",

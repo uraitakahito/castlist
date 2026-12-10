@@ -1,23 +1,23 @@
-//! ListActors: セッションを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせと頁の印を見る。
+//! ListSessions: セッションを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせと頁の印を見る。
 use std::sync::Arc;
 
-use castlist_sdk::error::{ListActorsError, ValidationException};
-use castlist_sdk::input::ListActorsInput;
-use castlist_sdk::output::ListActorsOutput;
+use castlist_sdk::error::{ListSessionsError, ValidationException};
+use castlist_sdk::input::ListSessionsInput;
+use castlist_sdk::output::ListSessionsOutput;
 
 use crate::db::{self, Db, Ref};
 use crate::errors::Failure;
 use crate::i18n::text;
-use crate::search::{ActorItem, ActorQuery, LIMIT, Page, Sort};
+use crate::search::{LIMIT, Page, SessionItem, SessionQuery, Sort};
 use crate::token::Search;
 use crate::{datetime, only_true, rows, stored_time, token};
 
-const OPERATION: &str = "ListActors";
+const OPERATION: &str = "ListSessions";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// 頁の印の頭（ほかの検索の印と分ける）。前の名「アクター」の頃の字のまま（呼ぶ側が印の頭を照らしているので替えない）。
 const TOKEN_KIND: &str = "actors";
 
-fn invalid(message: impl Into<String>) -> ListActorsError {
+fn invalid(message: impl Into<String>) -> ListSessionsError {
     ValidationException {
         message: message.into(),
         field_list: None,
@@ -25,33 +25,33 @@ fn invalid(message: impl Into<String>) -> ListActorsError {
     .into()
 }
 
-pub async fn list_actors(
+pub async fn list_sessions(
     db: Arc<Db>,
-    input: ListActorsInput,
-) -> Result<ListActorsOutput, ListActorsError> {
+    input: ListSessionsInput,
+) -> Result<ListSessionsOutput, ListSessionsError> {
     let as_of = db::now();
     let query = query(input, &as_of)?;
     if !query.narrowed() {
         return Err(invalid(text("sessions-need-filter")));
     }
     let page = db
-        .search_actors(&query)
+        .search_sessions(&query)
         .await
         .map_err(|e| Failure::db(OPERATION, e))?;
     let next_token = next_token(&query, &page);
-    Ok(ListActorsOutput {
+    Ok(ListSessionsOutput {
         as_of: datetime(&as_of).map_err(|e| Failure::data(OPERATION, &e))?,
-        actors: page
+        sessions: page
             .rows
             .into_iter()
-            .map(|a| rows::actor_row(a).map_err(|e| Failure::data(OPERATION, &e)))
+            .map(|a| rows::session_row(a).map_err(|e| Failure::data(OPERATION, &e)))
             .collect::<Result<_, _>>()?,
         next_token,
     })
 }
 
 /// 引数を探す条件にする。`as_of` は `at` の無い `binding` の時刻。
-fn query(input: ListActorsInput, as_of: &str) -> Result<ActorQuery, ListActorsError> {
+fn query(input: ListSessionsInput, as_of: &str) -> Result<SessionQuery, ListSessionsError> {
     let time = |name: &str, t: Option<&aws_smithy_types::DateTime>| {
         t.map(|t| stored_time(name, t)).transpose().map_err(invalid)
     };
@@ -74,7 +74,7 @@ fn query(input: ListActorsInput, as_of: &str) -> Result<ActorQuery, ListActorsEr
         .as_deref()
         .map(|t| after(t, sort, desc))
         .transpose()?;
-    Ok(ActorQuery {
+    Ok(SessionQuery {
         labels: input
             .label
             .unwrap_or_default()
@@ -113,7 +113,7 @@ fn order_name(desc: bool) -> &'static str {
 }
 
 /// 次の頁の印（終わりなら無い）: 種類・sort・order・最後の行の並べる値と seq。ほかの条件は結ばない（0.4.x の server と同じ）。
-fn next_token(query: &ActorQuery, page: &Page<ActorItem>) -> Option<String> {
+fn next_token(query: &SessionQuery, page: &Page<SessionItem>) -> Option<String> {
     page.more.then(|| page.rows.last()).flatten().map(|last| {
         token::encode(&[
             TOKEN_KIND,
@@ -126,8 +126,8 @@ fn next_token(query: &ActorQuery, page: &Page<ActorItem>) -> Option<String> {
 }
 
 /// 頁の印を読む（前の頁の最後の並べる値と seq）。崩れた物・ほかの検索の物・sort か order の違う物は 400。
-fn after(token: &str, sort: Sort, desc: bool) -> Result<(String, i64), ListActorsError> {
-    let parts = token::read(token, TOKEN_KIND, 5, Search::Actors).map_err(invalid)?;
+fn after(token: &str, sort: Sort, desc: bool) -> Result<(String, i64), ListSessionsError> {
+    let parts = token::read(token, TOKEN_KIND, 5, Search::Sessions).map_err(invalid)?;
     let [_, token_sort, token_order, value, seq] = &parts[..] else {
         return Err(invalid(token::broken()));
     };
@@ -145,7 +145,7 @@ mod tests {
     #[test]
     fn a_token_reads_back_and_a_broken_or_other_one_is_refused() {
         let page = Page {
-            rows: vec![ActorItem {
+            rows: vec![SessionItem {
                 seq: 7,
                 id: "a".into(),
                 name: "se.1".into(),
@@ -168,10 +168,10 @@ mod tests {
             }],
             more: true,
         };
-        let query = ActorQuery {
+        let query = SessionQuery {
             sort: Sort::Exited,
             desc: true,
-            ..ActorQuery::default()
+            ..SessionQuery::default()
         };
         let token = next_token(&query, &page).unwrap();
         assert_eq!(

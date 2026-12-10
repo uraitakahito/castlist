@@ -17,52 +17,40 @@ pub fn ser_list_usage_output_output(
     input: &crate::output::ListUsageOutput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
     {
-        let mut array_1 = object.key("actors").start_array();
-        for item_2 in &input.actors {
-            {
-                #[allow(unused_mut)]
-                let mut object_3 = array_1.value().start_object();
-                crate::protocol_serde::shape_usage_actor::ser_usage_actor(&mut object_3, item_2)?;
-                object_3.finish();
-            }
-        }
-        array_1.finish();
-    }
-    {
         object.key("asOf").date_time(
             &input.as_of,
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_4) = &input.next_token {
-        object.key("nextToken").string(var_4.as_str());
+    if let Some(var_1) = &input.next_token {
+        object.key("nextToken").string(var_1.as_str());
     }
     {
-        let mut array_5 = object.key("sessions").start_array();
-        for item_6 in &input.sessions {
+        let mut array_2 = object.key("sessions").start_array();
+        for item_3 in &input.sessions {
+            {
+                #[allow(unused_mut)]
+                let mut object_4 = array_2.value().start_object();
+                crate::protocol_serde::shape_usage_session::ser_usage_session(
+                    &mut object_4,
+                    item_3,
+                )?;
+                object_4.finish();
+            }
+        }
+        array_2.finish();
+    }
+    {
+        let mut array_5 = object.key("usage").start_array();
+        for item_6 in &input.usage {
             {
                 #[allow(unused_mut)]
                 let mut object_7 = array_5.value().start_object();
-                crate::protocol_serde::shape_usage_session::ser_usage_session(
-                    &mut object_7,
-                    item_6,
-                )?;
+                crate::protocol_serde::shape_usage::ser_usage(&mut object_7, item_6)?;
                 object_7.finish();
             }
         }
         array_5.finish();
-    }
-    {
-        let mut array_8 = object.key("usage").start_array();
-        for item_9 in &input.usage {
-            {
-                #[allow(unused_mut)]
-                let mut object_10 = array_8.value().start_object();
-                crate::protocol_serde::shape_usage::ser_usage(&mut object_10, item_9)?;
-                object_10.finish();
-            }
-        }
-        array_8.finish();
     }
     Ok(())
 }

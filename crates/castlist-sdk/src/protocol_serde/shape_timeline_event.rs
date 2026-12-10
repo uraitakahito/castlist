@@ -4,9 +4,6 @@ pub fn ser_timeline_event(
     input: &crate::model::TimelineEvent,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("type").string(input.r#type.as_str());
     }
     {

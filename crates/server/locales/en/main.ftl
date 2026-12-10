@@ -15,7 +15,7 @@ guard-unreadable-body = Cannot read the body
 internal = castlist failed internally (see the log)
 busy = Busy. Wait a moment and send again
 
-## Sessions (src/actor.rs, lineage.rs, actor_settings.rs, register.rs)
+## Sessions (src/session.rs, lineage.rs, session_settings.rs, register.rs)
 
 session-not-found = Session { $id } does not exist
 register-needs-binding = bindings needs at least one entry (the first one is the key)
@@ -25,10 +25,9 @@ setting-time-range = time must be a time between year 0001 and year 9999
 
 time-range = { $name } must be a time between year 0000 and year 9999
 only-true = { $name } accepts only true (omit it to not filter)
-query-names-differ = { $old } and { $new } name the same thing (if both are given, they must be equal)
 sent-at-out-of-range = sentAt is outside the supported time range
 
-## Session search (src/list_actors.rs)
+## Session search (src/list_sessions.rs)
 
 sessions-need-filter = Give at least one filter (one of label, binding, activeFrom, activeTo, active=true, model, effort, launchedBy, skewed)
 sessions-at-needs-binding = at must be given together with binding (to search by active period, use activeFrom and activeTo)

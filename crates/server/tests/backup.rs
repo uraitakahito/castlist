@@ -20,7 +20,7 @@ fn leftovers(db: &Path) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn backup_is_a_whole_sqlite_file_with_the_registered_actors() {
+async fn backup_is_a_whole_sqlite_file_with_the_registered_sessions() {
     let app = App::start().await;
     let a = app.register(&ai("se", "s-1")).await;
     let b = app.register(&human("pm")).await;
@@ -68,8 +68,8 @@ async fn backup_is_a_whole_sqlite_file_with_the_registered_actors() {
     assert_eq!(
         ids,
         [
-            a["actor"]["id"].as_str().unwrap(),
-            b["actor"]["id"].as_str().unwrap()
+            a["session"]["id"].as_str().unwrap(),
+            b["session"]["id"].as_str().unwrap()
         ]
     );
     pool.close().await;

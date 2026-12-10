@@ -65,7 +65,7 @@ async fn a_write_with_an_origin_is_refused() {
 async fn a_foreign_host_gets_the_forbidden_error_shape_on_every_kind_of_path() {
     let app = App::start().await;
     // 生成した道・backup・知らない道（前の画面の道も）のどれも、同じ形で断る。
-    for path in ["/healthz", "/api/actors", "/", "/api/backup", "/no/such"] {
+    for path in ["/healthz", "/api/sessions", "/", "/api/backup", "/no/such"] {
         let (status, headers, body) = app.send(with_host("GET", path, "evil.example")).await;
         assert_eq!(status, StatusCode::FORBIDDEN, "{path}: {body}");
         let message = refused(&headers, &body, "Forbidden");
@@ -86,7 +86,7 @@ async fn a_foreign_host_gets_the_forbidden_error_shape_on_every_kind_of_path() {
 #[tokio::test]
 async fn a_write_with_an_origin_gets_the_forbidden_error_shape_and_writes_nothing() {
     let app = App::start().await;
-    let request = Request::post("/api/actors")
+    let request = Request::post("/api/sessions")
         .header(header::HOST, "127.0.0.1:8802")
         .header(header::ORIGIN, "http://127.0.0.1:8802")
         .header(header::CONTENT_TYPE, "application/json")
@@ -110,14 +110,14 @@ async fn a_write_with_an_origin_gets_the_forbidden_error_shape_and_writes_nothin
 async fn head_is_answered_like_get_without_the_body() {
     let app = App::start().await;
     let answer = app.register(&ai("se", "s-1")).await;
-    let id = answer["actor"]["id"].as_str().unwrap().to_owned();
+    let id = answer["session"]["id"].as_str().unwrap().to_owned();
     // 生成した道（GET の操作）は、GET と同じ状態と header で、本文なし（画面の道は、2.0.0 で外した）。
-    // 本文に今の時刻（/healthz の now・GetActor の asOf）が入り、時刻の字は秒の下の終わりの 0 を落とすので、問うたびに長さが替わりうる。
+    // 本文に今の時刻（/healthz の now・GetSession の asOf）が入り、時刻の字は秒の下の終わりの 0 を落とすので、問うたびに長さが替わりうる。
     // ここでは Content-Length が有ることだけを見る。長さが GET と同じことは、時刻の無い答え（無い道の 404）で、
     // 本物の接続の試験（tests/server.rs）が見る。
     for (path, content_type) in [
         ("/healthz".to_owned(), "application/json"),
-        (format!("/api/actors/{id}"), "application/json"),
+        (format!("/api/sessions/{id}"), "application/json"),
     ] {
         let (status, headers, body) = app.send(with_host("HEAD", &path, "127.0.0.1:8802")).await;
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
@@ -170,7 +170,9 @@ fn post_bytes(path: &str, body: Body) -> Request<Body> {
 async fn a_body_up_to_the_limit_is_read() {
     let app = App::start().await;
     let body = padded(castlist::BODY_LIMIT);
-    let (status, _, answer) = app.send(post_bytes("/api/actors", Body::from(body))).await;
+    let (status, _, answer) = app
+        .send(post_bytes("/api/sessions", Body::from(body)))
+        .await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
 }
 
@@ -178,7 +180,9 @@ async fn a_body_up_to_the_limit_is_read() {
 async fn a_body_over_the_limit_is_refused_with_payload_too_large() {
     let app = App::start().await;
     let body = padded(castlist::BODY_LIMIT + 1);
-    let (status, headers, answer) = app.send(post_bytes("/api/actors", Body::from(body))).await;
+    let (status, headers, answer) = app
+        .send(post_bytes("/api/sessions", Body::from(body)))
+        .await;
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{answer}");
     let message = refused(&headers, &answer, "PayloadTooLarge");
     assert!(message.contains("2 MiB"), "{message}");
@@ -210,7 +214,9 @@ async fn a_body_of_unknown_length_over_the_limit_is_refused_too() {
             .map(|at| body.slice(at..(at + 64 * 1024).min(body.len())))
             .collect(),
     );
-    let (status, headers, answer) = app.send(post_bytes("/api/actors", Body::new(chunks))).await;
+    let (status, headers, answer) = app
+        .send(post_bytes("/api/sessions", Body::new(chunks)))
+        .await;
     assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE, "{answer}");
     refused(&headers, &answer, "PayloadTooLarge");
     assert_eq!(app.count("actors").await, 0);
@@ -227,7 +233,7 @@ async fn a_request_over_the_time_limit_is_answered_with_unavailable() {
     let held = app.db.write().acquire().await.unwrap();
     let started = Instant::now();
     let (status, headers, body) = app
-        .send(common::post("/api/actors", &ai("se", "s-1")))
+        .send(common::post("/api/sessions", &ai("se", "s-1")))
         .await;
     let took = started.elapsed();
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
@@ -240,7 +246,7 @@ async fn a_request_over_the_time_limit_is_answered_with_unavailable() {
     drop(held);
     // 鍵を放せば、同じ要求は通る（待っていた物は捨てた）。
     let (status, _, body) = app
-        .send(common::post("/api/actors", &ai("se", "s-1")))
+        .send(common::post("/api/sessions", &ai("se", "s-1")))
         .await;
     assert_eq!(status, StatusCode::CREATED, "{body}");
     assert_eq!(app.count("actors").await, 1);

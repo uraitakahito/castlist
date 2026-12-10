@@ -1,4 +1,4 @@
-//! ListUsage: トークンの使用量の行を、セッションをまたいで読む。値の形（時刻・`鍵:値`・ActorId）と、from と to が在ることは
+//! ListUsage: トークンの使用量の行を、セッションをまたいで読む。値の形（時刻・`鍵:値`・SessionId）と、from と to が在ることは
 //! 定義（model/）が見てあるので、ここでは窓の長さと頁の印を見る。集計はしない（まとめるのは呼ぶ側）。
 use std::sync::Arc;
 
@@ -55,12 +55,10 @@ pub async fn list_usage(
             .map(|u| rows::usage(u).map_err(data))
             .collect::<Result<_, _>>()?,
         sessions: found
-            .actors
-            .iter()
-            .cloned()
+            .sessions
+            .into_iter()
             .map(rows::usage_session)
             .collect(),
-        actors: found.actors.into_iter().map(rows::usage_actor).collect(),
         next_token,
     })
 }
@@ -82,8 +80,7 @@ fn query(input: ListUsageInput) -> Result<UsageQuery, ListUsageError> {
                 (r.kind, r.value)
             })
             .collect(),
-        actor: crate::same_query("actorId", input.actor_id, "sessionId", input.session_id)
-            .map_err(invalid)?,
+        session: input.session_id,
         after: input
             .next_token
             .as_deref()

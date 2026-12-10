@@ -1,4 +1,4 @@
-//! RegisterActor の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、Router を通して要求を送り、DB の行を見る。
+//! RegisterSession の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、Router を通して要求を送り、DB の行を見る。
 mod common;
 
 use axum::body::Body;
@@ -16,22 +16,22 @@ fn with_binding(mut body: Value, kind: &str, value: &str) -> Value {
 }
 
 #[tokio::test]
-async fn a_new_key_is_201_and_the_same_key_again_is_200_with_the_same_actor() {
+async fn a_new_key_is_201_and_the_same_key_again_is_200_with_the_same_session() {
     let app = App::start().await;
-    let (status, _, first) = app.post("/api/actors", &ai("se", "s-1")).await;
+    let (status, _, first) = app.post("/api/sessions", &ai("se", "s-1")).await;
     assert_eq!(status, StatusCode::CREATED, "{first}");
     assert_eq!(first["created"], true);
-    assert_eq!(first["actor"]["name"], "se.1");
-    assert_eq!(first["actor"]["kind"], "ai");
-    let id = first["actor"]["id"].as_str().expect("id");
+    assert_eq!(first["session"]["name"], "se.1");
+    assert_eq!(first["session"]["kind"], "ai");
+    let id = first["session"]["id"].as_str().expect("id");
     // UUID v7（版の字は 15 字目）。
     assert_eq!(id.len(), 36, "{id}");
     assert_eq!(&id[14..15], "7", "{id}");
 
-    let (status, _, second) = app.post("/api/actors", &ai("se", "s-1")).await;
+    let (status, _, second) = app.post("/api/sessions", &ai("se", "s-1")).await;
     assert_eq!(status, StatusCode::OK, "{second}");
     assert_eq!(second["created"], false);
-    assert_eq!(second["actor"], first["actor"]);
+    assert_eq!(second["session"], first["session"]);
     assert_eq!(app.count("actors").await, 1);
     assert_eq!(app.count("labels").await, 1);
     assert_eq!(app.count("bindings").await, 1);
@@ -43,20 +43,20 @@ async fn an_id_from_outside_is_ignored() {
     let app = App::start().await;
     let mut body = ai("se", "s-1");
     body["id"] = json!("01900000-0000-7000-8000-000000000000");
-    let (status, _, answer) = app.post("/api/actors", &body).await;
+    let (status, _, answer) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
-    assert_ne!(answer["actor"]["id"], body["id"]);
+    assert_ne!(answer["session"]["id"], body["id"]);
     let ids: Vec<String> = app.column("select id from actors").await;
     assert_eq!(
         ids,
-        vec![answer["actor"]["id"].as_str().unwrap().to_owned()]
+        vec![answer["session"]["id"].as_str().unwrap().to_owned()]
     );
 }
 
 #[tokio::test]
 async fn names_count_from_1_per_issuer_and_prefix() {
     let app = App::start().await;
-    let name = |answer: Value| answer["actor"]["name"].clone();
+    let name = |answer: Value| answer["session"]["name"].clone();
     assert_eq!(name(app.register(&ai("se", "s-1")).await), "se.1");
     assert_eq!(name(app.register(&ai("se", "s-2")).await), "se.2");
     assert_eq!(name(app.register(&ai("tpm", "s-3")).await), "tpm.1");
@@ -90,9 +90,9 @@ async fn the_key_is_looked_up_within_the_issuer() {
     let first = app.register(&ai("se", "s-1")).await;
     let mut other = ai("se", "s-1");
     other["issuer"] = json!("other");
-    let (status, _, second) = app.post("/api/actors", &other).await;
+    let (status, _, second) = app.post("/api/sessions", &other).await;
     assert_eq!(status, StatusCode::CREATED, "{second}");
-    assert_ne!(second["actor"]["id"], first["actor"]["id"]);
+    assert_ne!(second["session"]["id"], first["session"]["id"]);
     assert_eq!(app.count("actors").await, 2);
 }
 
@@ -103,13 +103,13 @@ async fn an_existing_key_ignores_kind_prefix_and_labels() {
     let mut again = ai("other", "s-1");
     again["kind"] = json!("human");
     again["labels"] = json!({ "project": "pagetray", "role": "pm" });
-    let (status, _, second) = app.post("/api/actors", &again).await;
+    let (status, _, second) = app.post("/api/sessions", &again).await;
     assert_eq!(status, StatusCode::OK, "{second}");
-    assert_eq!(second["actor"], first["actor"]);
-    let actors: Vec<String> = app
+    assert_eq!(second["session"], first["session"]);
+    let sessions: Vec<String> = app
         .column("select kind || ' ' || prefix || ' ' || name from actors")
         .await;
-    assert_eq!(actors, vec!["ai se se.1"]);
+    assert_eq!(sessions, vec!["ai se se.1"]);
     let labels: Vec<String> = app
         .column("select key || '=' || value from labels order by seq")
         .await;
@@ -125,7 +125,7 @@ async fn labels_are_written_once_at_creation_in_key_order() {
     let labels: Vec<String> = app
         .column("select actor_id || ' ' || key || '=' || value from labels order by seq")
         .await;
-    let id = answer["actor"]["id"].as_str().unwrap();
+    let id = answer["session"]["id"].as_str().unwrap();
     assert_eq!(
         labels,
         vec![
@@ -137,13 +137,13 @@ async fn labels_are_written_once_at_creation_in_key_order() {
     // labels の無い登録も受ける。
     let mut bare = ai("se", "s-2");
     bare.as_object_mut().unwrap().remove("labels");
-    let (status, _, answer) = app.post("/api/actors", &bare).await;
+    let (status, _, answer) = app.post("/api/sessions", &bare).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(app.count("labels").await, 3);
 }
 
 #[tokio::test]
-async fn a_key_binding_belongs_to_one_actor_only() {
+async fn a_key_binding_belongs_to_one_session_only() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
     let se2 = app.register(&ai("se", "s-2")).await;
@@ -151,7 +151,7 @@ async fn a_key_binding_belongs_to_one_actor_only() {
         "insert into bindings(actor_id, issuer, type, value, is_key, sent_at, received_at)
          values(?1, 'tpm', 'claude.session', 's-1', 1, ?2, ?2)",
     )
-    .bind(se2["actor"]["id"].as_str())
+    .bind(se2["session"]["id"].as_str())
     .bind(at(0))
     .execute(app.db.write())
     .await
@@ -312,7 +312,7 @@ async fn malformed_registrations_are_400_validation_exceptions() {
     for (field, value) in cases {
         let mut body = ai("se", "s-1");
         body[field] = value.clone();
-        let (status, headers, answer) = app.post("/api/actors", &body).await;
+        let (status, headers, answer) = app.post("/api/sessions", &body).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{field}={value}: {answer}");
         assert_eq!(
             error_type(&headers),
@@ -324,7 +324,7 @@ async fn malformed_registrations_are_400_validation_exceptions() {
     // 256 字ちょうどは受ける（字は Unicode の字で数える）。
     let mut body = ai("se", "s-1");
     body["bindings"] = json!([{ "type": "claude.session", "value": "あ".repeat(256) }]);
-    let (status, _, answer) = app.post("/api/actors", &body).await;
+    let (status, _, answer) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(app.count("actors").await, 1);
 }
@@ -341,7 +341,7 @@ async fn a_malformed_sent_at_is_400_and_nothing_is_written() {
     ] {
         let mut body = ai("se", "s-1");
         body["sentAt"] = sent_at.clone();
-        let (status, headers, answer) = app.post("/api/actors", &body).await;
+        let (status, headers, answer) = app.post("/api/sessions", &body).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{sent_at}: {answer}");
         assert_eq!(error_type(&headers), "SerializationException", "{sent_at}");
     }
@@ -356,7 +356,7 @@ async fn received_at_never_goes_backwards_and_is_24_chars() {
     app.execute(&format!(
         "insert into labels(actor_id, key, value, received_at)
          values('{}', 'future', 'x', '2099-01-01T00:00:00.000Z')",
-        first["actor"]["id"].as_str().unwrap()
+        first["session"]["id"].as_str().unwrap()
     ))
     .await;
     for i in 2..=4 {
@@ -404,10 +404,10 @@ async fn clock_skew_is_set_when_sent_at_is_more_than_5_minutes_away() {
         app.register(&body).await;
         want.push(skewed);
     }
-    let actors: Vec<i64> = app
+    let sessions: Vec<i64> = app
         .column("select clock_skew from actors order by seq")
         .await;
-    assert_eq!(actors, want);
+    assert_eq!(sessions, want);
     let settings: Vec<i64> = app
         .column("select clock_skew from settings order by seq")
         .await;
@@ -422,7 +422,7 @@ async fn clock_skew_of_exactly_5_minutes_is_not_set() {
     app.execute(&format!(
         "insert into labels(actor_id, key, value, received_at)
          values('{}', 'future', 'x', '2099-01-01T00:05:00.000Z')",
-        first["actor"]["id"].as_str().unwrap()
+        first["session"]["id"].as_str().unwrap()
     ))
     .await;
     for (i, sent_at) in [
@@ -457,7 +457,7 @@ async fn a_registration_waiting_too_long_for_the_write_connection_is_503_unavail
     let app = App::start().await;
     // 書く接続（1 本だけ）を握ったままにする。
     let held = app.db.write().acquire().await.expect("書く接続");
-    let (status, headers, answer) = app.post("/api/actors", &ai("se", "s-1")).await;
+    let (status, headers, answer) = app.post("/api/sessions", &ai("se", "s-1")).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
     assert_eq!(error_type(&headers), "Unavailable");
     assert!(
@@ -480,7 +480,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
         .await;
     let mut body = ai("se", "s-1");
     body["labels"] = json!({ "project": "castlist" });
-    let (status, headers, answer) = app.post("/api/actors", &body).await;
+    let (status, headers, answer) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{answer}");
     assert_eq!(error_type(&headers), "InternalError");
     let message = answer["message"].as_str().unwrap_or_default();
@@ -495,7 +495,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
 #[tokio::test]
 async fn broken_bodies_are_400_and_write_nothing() {
     let app = App::start().await;
-    let not_json = Request::post("/api/actors")
+    let not_json = Request::post("/api/sessions")
         .header("host", "127.0.0.1:8802")
         .header("content-type", "application/json")
         .body(Body::from("JSON の物でない"))
@@ -505,12 +505,12 @@ async fn broken_bodies_are_400_and_write_nothing() {
 
     let mut no_bindings = ai("se", "s-1");
     no_bindings.as_object_mut().unwrap().remove("bindings");
-    let (status, _, answer) = app.post("/api/actors", &no_bindings).await;
+    let (status, _, answer) = app.post("/api/sessions", &no_bindings).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
 
     let mut c1 = ai("se", "s-1");
     c1["bindings"] = json!([{ "type": "claude.session", "value": "a\u{85}b" }]);
-    let (status, headers, answer) = app.post("/api/actors", &c1).await;
+    let (status, headers, answer) = app.post("/api/sessions", &c1).await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     assert_eq!(error_type(&headers), "ValidationException");
 

@@ -1,4 +1,4 @@
-//! 監査の検索（ListActors・GetLineage・ListActorSettings・GetActorSettingAt・ListSettings・ListEvents）と、
+//! 監査の検索（ListSessions・GetSessionLineage・ListSessionSettings・GetSessionSettingAt・ListSettings・ListEvents）と、
 //! トークンの使用量と仕事の出来事を読む口（ListUsage・ListWork）の DB の所。
 //! 読む接続の 1 つの transaction の中で、揃った写しを読む。
 //!
@@ -22,7 +22,7 @@ pub const MAX_DEPTH: u32 = 20;
 /// 一覧の 1 行（セッション）。初めの登場・最後の退場・稼働中か・最新の model と effort は、
 /// セッション 1 つごとの「order by seq limit 1」で引く（events(actor_id, type, seq)・settings(actor_id, seq)）。
 /// 稼働を替える出来事の最新（presence）と、時刻ずれの行を持つか（skewed）も、セッション 1 つごとに引く（答えの行の `presence`・`skewed`）。
-const ACTOR_ITEM: &str = concat!(
+const SESSION_ITEM: &str = concat!(
     "select a.seq, a.id, a.name, a.kind, a.issuer, a.sent_at, a.received_at, a.clock_skew,
        (select e.received_at from events e
         where e.actor_id = a.id and e.type in ('entered', 'reentered', 'forked')
@@ -54,10 +54,10 @@ const ACTOR_ITEM: &str = concat!(
      from actors a where 1"
 );
 /// 頁のセッションのラベル（JSON の配列の id で）。
-pub(crate) const ACTOR_LABELS: &str = "select actor_id, key, value from labels
+pub(crate) const SESSION_LABELS: &str = "select actor_id, key, value from labels
      where actor_id in (select value from json_each(?1)) order by key";
 /// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
-const ACTOR_KIND: &str = "select kind from actors where id = ?1";
+const SESSION_KIND: &str = "select kind from actors where id = ?1";
 /// 上る線（そのセッションを起こした・継がせた線）と、下る線。
 const LINEAGE_UP: &str =
     "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
@@ -76,8 +76,8 @@ macro_rules! setting_row {
     };
 }
 /// あるセッションの model と effort の全部（受けた順）と、ある時に効いていた物（受けた時刻がそれまでの、seq の最大）。
-const ACTOR_SETTINGS: &str = concat!(setting_row!(), " where s.actor_id = ?1 order by s.seq");
-const ACTOR_SETTINGS_AT: &str = concat!(
+const SESSION_SETTINGS: &str = concat!(setting_row!(), " where s.actor_id = ?1 order by s.seq");
+const SESSION_SETTINGS_AT: &str = concat!(
     setting_row!(),
     " where s.actor_id = ?1 and s.received_at <= ?2 order by s.seq desc limit 1"
 );
@@ -91,8 +91,8 @@ const EVENT_ROW: &str = "select e.seq, e.id, e.actor_id, a.name as actor_name, e
             e.sent_at, e.received_at, e.clock_skew
      from events e join actors a on a.id = e.actor_id";
 
-/// 頁に出てきたセッションの id と名（JSON の配列の id で）。ラベルは [`ACTOR_LABELS`] で引く。
-const PAGE_ACTORS: &str =
+/// 頁に出てきたセッションの id と名（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
+const PAGE_SESSIONS: &str =
     "select id, name from actors where id in (select value from json_each(?1))";
 
 /// セッションの一覧の並べ方。
@@ -117,7 +117,7 @@ impl Sort {
 
 /// セッションを探す条件（どれも AND）。時刻は DB に残す字（UTC・ミリ秒まで・24 字）。
 #[derive(Clone, Debug, Default)]
-pub struct ActorQuery {
+pub struct SessionQuery {
     /// ラベル（鍵・値）。どれも持つ。
     pub labels: Vec<(String, String)>,
     /// 付随する id と時刻: その時までに、その値を最後に受けたセッション（出し手と鍵かを問わない）。
@@ -129,7 +129,7 @@ pub struct ActorQuery {
     /// settings のどれかの行が、この名を持つ。
     pub model: Option<String>,
     pub effort: Option<String>,
-    /// 今稼働中か（GetActor の state.present と同じ決め方）。
+    /// 今稼働中か（GetSession の state.present と同じ決め方）。
     pub active: Option<bool>,
     /// このセッションが起こした（launched）。
     pub launched_by: Option<String>,
@@ -147,7 +147,7 @@ pub struct ActorQuery {
 
 /// 一覧の 1 行。時刻は DB の字。ラベルは別の SQL で引いて入れる。
 #[derive(Clone, Debug, FromRow)]
-pub struct ActorItem {
+pub struct SessionItem {
     pub seq: i64,
     pub id: String,
     pub name: String,
@@ -202,7 +202,7 @@ pub struct SettingQuery {
 pub struct EventQuery {
     /// 種類（どれか）。空なら絞らない。
     pub types: Vec<String>,
-    pub actor: Option<String>,
+    pub session: Option<String>,
     /// 受けた時刻の窓（両端を含む）。
     pub from: Option<String>,
     pub to: Option<String>,
@@ -223,7 +223,7 @@ pub struct UsageQuery {
     pub to: String,
     /// ラベル（鍵・値）。どれも持つセッションの行。
     pub labels: Vec<(String, String)>,
-    pub actor: Option<String>,
+    pub session: Option<String>,
     /// 前の頁の最後の seq（無ければ 0）。
     pub after: i64,
     pub limit: i64,
@@ -240,7 +240,7 @@ pub struct PageSession {
 /// トークンの使用量の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct UsagePage {
     pub page: Page<Usage>,
-    pub actors: Vec<PageSession>,
+    pub sessions: Vec<PageSession>,
 }
 
 /// 仕事の出来事の行を探す条件（どれも AND）。時刻は DB に残す字。
@@ -251,7 +251,7 @@ pub struct WorkQuery {
     pub to: String,
     /// ラベル（鍵・値）。どれも持つセッションの行。
     pub labels: Vec<(String, String)>,
-    pub actor: Option<String>,
+    pub session: Option<String>,
     pub kind: Option<String>,
     /// 前の頁の最後の seq（無ければ 0）。
     pub after: i64,
@@ -261,14 +261,15 @@ pub struct WorkQuery {
 /// 仕事の出来事の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct WorkPage {
     pub page: Page<Work>,
-    pub actors: Vec<PageSession>,
+    pub sessions: Vec<PageSession>,
 }
 
 /// 探した model と effort の 1 行（セッションの名と、受けた順も）。
 #[derive(Clone, Debug, FromRow)]
 pub struct SettingItem {
     pub seq: i64,
-    pub actor_name: String,
+    #[sqlx(rename = "actor_name")]
+    pub session_name: String,
     #[sqlx(flatten)]
     pub setting: Setting,
 }
@@ -277,14 +278,15 @@ pub struct SettingItem {
 #[derive(Clone, Debug, FromRow)]
 pub struct EventItem {
     pub seq: i64,
-    pub actor_name: String,
+    #[sqlx(rename = "actor_name")]
+    pub session_name: String,
     #[sqlx(flatten)]
     pub event: Event,
 }
 
 /// 線の上下（点と線）。
 pub struct Lineage {
-    pub nodes: Vec<ActorItem>,
+    pub nodes: Vec<SessionItem>,
     pub edges: Vec<Link>,
 }
 
@@ -296,7 +298,7 @@ struct SeqLink {
     link: Link,
 }
 
-impl ActorQuery {
+impl SessionQuery {
     /// 索引で引ける条件（ラベル・付随する id・窓・model・effort・起こした者・時刻ずれ・今稼働中・id の組）があるか。
     /// これが無いと、セッションの表を端から読むことになる（kind と active=false は数えない）。
     pub fn narrowed(&self) -> bool {
@@ -317,7 +319,7 @@ impl ActorQuery {
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let key = self.sort.key();
         let mut q = QueryBuilder::new(format!("select *, {key} as sort_key from ("));
-        q.push(ACTOR_ITEM);
+        q.push(SESSION_ITEM);
         for (k, v) in &self.labels {
             q.push(" and a.id in (select l.actor_id from labels l where l.key = ")
                 .push_bind(k.clone())
@@ -455,8 +457,8 @@ impl EventQuery {
                 .push_bind(Value::from(self.types.clone()).to_string())
                 .push("))");
         }
-        if let Some(actor) = &self.actor {
-            q.push(" and e.actor_id = ").push_bind(actor.clone());
+        if let Some(session) = &self.session {
+            q.push(" and e.actor_id = ").push_bind(session.clone());
         }
         if let Some(from) = &self.from {
             q.push(" and e.received_at >= ").push_bind(from.clone());
@@ -492,8 +494,8 @@ impl UsageQuery {
             .push_bind(self.to.clone())
             .push(" and u.seq > ")
             .push_bind(self.after);
-        if let Some(actor) = &self.actor {
-            q.push(" and u.actor_id = ").push_bind(actor.clone());
+        if let Some(session) = &self.session {
+            q.push(" and u.actor_id = ").push_bind(session.clone());
         }
         for (k, v) in &self.labels {
             q.push(" and +u.actor_id in (select l.actor_id from labels l where l.key = ")
@@ -518,8 +520,8 @@ impl WorkQuery {
             .push_bind(self.to.clone())
             .push(" and w.seq > ")
             .push_bind(self.after);
-        if let Some(actor) = &self.actor {
-            q.push(" and w.actor_id = ").push_bind(actor.clone());
+        if let Some(session) = &self.session {
+            q.push(" and w.actor_id = ").push_bind(session.clone());
         }
         if let Some(kind) = &self.kind {
             q.push(" and w.kind = ").push_bind(kind.clone());
@@ -543,7 +545,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
     fn x() -> Option<String> {
         Some("x".to_owned())
     }
-    fn label(q: &mut ActorQuery) {
+    fn label(q: &mut SessionQuery) {
         q.labels = vec![("k".into(), "v".into())];
     }
     fn binding() -> Option<(Ref, String)> {
@@ -581,56 +583,56 @@ pub fn plans() -> Vec<(&'static str, String)> {
         f(&mut q);
         q.builder().into_string()
     };
-    let actors = |f: fn(&mut ActorQuery)| {
-        let mut q = ActorQuery {
+    let sessions = |f: fn(&mut SessionQuery)| {
+        let mut q = SessionQuery {
             limit: Some(LIMIT),
-            ..ActorQuery::default()
+            ..SessionQuery::default()
         };
         f(&mut q);
         q.builder().into_string()
     };
     vec![
-        ("actors_label", actors(label)),
+        ("sessions_label", sessions(label)),
         (
-            "actors_labels",
-            actors(|q| q.labels = vec![("k".into(), "v".into()); 2]),
+            "sessions_labels",
+            sessions(|q| q.labels = vec![("k".into(), "v".into()); 2]),
         ),
-        ("actors_binding", actors(|q| q.binding = binding())),
+        ("sessions_binding", sessions(|q| q.binding = binding())),
         (
-            "actors_window",
-            actors(|q| (q.active_from, q.active_to) = (x(), x())),
+            "sessions_window",
+            sessions(|q| (q.active_from, q.active_to) = (x(), x())),
         ),
-        ("actors_window_from", actors(|q| q.active_from = x())),
-        ("actors_model", actors(|q| q.model = x())),
-        ("actors_effort", actors(|q| q.effort = x())),
-        ("actors_skewed", actors(|q| q.skewed = true)),
-        ("actors_launched_by", actors(|q| q.launched_by = x())),
-        ("actors_active", actors(|q| q.active = Some(true))),
+        ("sessions_window_from", sessions(|q| q.active_from = x())),
+        ("sessions_model", sessions(|q| q.model = x())),
+        ("sessions_effort", sessions(|q| q.effort = x())),
+        ("sessions_skewed", sessions(|q| q.skewed = true)),
+        ("sessions_launched_by", sessions(|q| q.launched_by = x())),
+        ("sessions_active", sessions(|q| q.active = Some(true))),
         (
-            "actors_kind",
-            actors(|q| {
+            "sessions_kind",
+            sessions(|q| {
                 label(q);
                 (q.kind, q.active) = (x(), Some(false));
             }),
         ),
         (
-            "actors_after",
-            actors(|q| {
+            "sessions_after",
+            sessions(|q| {
                 label(q);
                 q.after = Some(("x".into(), 1));
             }),
         ),
         (
-            "actors_exited_desc",
-            actors(|q| {
+            "sessions_exited_desc",
+            sessions(|q| {
                 label(q);
                 (q.sort, q.desc, q.after) = (Sort::Exited, true, Some(("x".into(), 1)));
             }),
         ),
         (
-            "actors_all",
-            actors(|q| {
-                *q = ActorQuery {
+            "sessions_all",
+            sessions(|q| {
+                *q = SessionQuery {
                     labels: vec![("k".into(), "v".into()); 2],
                     binding: binding(),
                     active_from: x(),
@@ -649,13 +651,16 @@ pub fn plans() -> Vec<(&'static str, String)> {
                 }
             }),
         ),
-        ("actor_items", actors(|q| (q.ids, q.limit) = (x(), None))),
-        ("actor_labels", ACTOR_LABELS.to_owned()),
-        ("lineage_kind", ACTOR_KIND.to_owned()),
+        (
+            "session_items",
+            sessions(|q| (q.ids, q.limit) = (x(), None)),
+        ),
+        ("session_labels", SESSION_LABELS.to_owned()),
+        ("lineage_kind", SESSION_KIND.to_owned()),
         ("lineage_up", LINEAGE_UP.to_owned()),
         ("lineage_down", LINEAGE_DOWN.to_owned()),
-        ("actor_settings", ACTOR_SETTINGS.to_owned()),
-        ("actor_settings_at", ACTOR_SETTINGS_AT.to_owned()),
+        ("session_settings", SESSION_SETTINGS.to_owned()),
+        ("session_settings_at", SESSION_SETTINGS_AT.to_owned()),
         ("settings", settings(|_| ())),
         ("settings_model", settings(|q| q.model = x())),
         ("settings_effort", settings(|q| q.effort = x())),
@@ -681,7 +686,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
         ),
         ("events", events(|_| ())),
         ("events_types", events(|q| q.types = vec!["x".into(); 2])),
-        ("events_actor", events(|q| q.actor = x())),
+        ("events_session", events(|q| q.session = x())),
         ("events_window", events(|q| (q.from, q.to) = (x(), x()))),
         (
             "events_detail",
@@ -693,7 +698,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
             events(|q| {
                 *q = EventQuery {
                     types: vec!["x".into(); 2],
-                    actor: x(),
+                    session: x(),
                     from: x(),
                     to: x(),
                     reason: x(),
@@ -705,7 +710,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
             }),
         ),
         ("usage_window", usage(|_| ())),
-        ("usage_actor", usage(|q| q.actor = x())),
+        ("usage_session", usage(|q| q.session = x())),
         (
             "usage_labels",
             usage(|q| q.labels = vec![("k".into(), "v".into()); 2]),
@@ -717,15 +722,15 @@ pub fn plans() -> Vec<(&'static str, String)> {
                     from: "x".into(),
                     to: "x".into(),
                     labels: vec![("k".into(), "v".into()); 2],
-                    actor: x(),
+                    session: x(),
                     after: 1,
                     limit: LIMIT,
                 }
             }),
         ),
-        ("usage_actors", PAGE_ACTORS.to_owned()),
+        ("usage_sessions", PAGE_SESSIONS.to_owned()),
         ("work_window", work(|_| ())),
-        ("work_actor", work(|q| q.actor = x())),
+        ("work_session", work(|q| q.session = x())),
         ("work_kind", work(|q| q.kind = x())),
         (
             "work_labels",
@@ -738,7 +743,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
                     from: "x".into(),
                     to: "x".into(),
                     labels: vec![("k".into(), "v".into()); 2],
-                    actor: x(),
+                    session: x(),
                     kind: x(),
                     after: 1,
                     limit: LIMIT,
@@ -759,33 +764,36 @@ fn page<T>(mut rows: Vec<T>, limit: Option<i64>) -> Page<T> {
 }
 
 /// 条件に合うセッションの 1 頁を、同じ transaction の中で読み、ラベルを付ける。
-async fn actor_page(
+async fn session_page(
     tx: &mut Transaction<'_, Sqlite>,
-    q: &ActorQuery,
-) -> Result<Page<ActorItem>, sqlx::Error> {
+    q: &SessionQuery,
+) -> Result<Page<SessionItem>, sqlx::Error> {
     let mut builder = q.builder();
-    let rows: Vec<ActorItem> = builder.build_query_as().fetch_all(&mut **tx).await?;
+    let rows: Vec<SessionItem> = builder.build_query_as().fetch_all(&mut **tx).await?;
     let Page { mut rows, more } = page(rows, q.limit);
     let ids = Value::from(rows.iter().map(|a| a.id.clone()).collect::<Vec<_>>()).to_string();
-    let labels: Vec<(String, String, String)> = sqlx::query_as(ACTOR_LABELS)
+    let labels: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
         .bind(ids)
         .fetch_all(&mut **tx)
         .await?;
-    let mut by_actor: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for (actor, key, value) in labels {
-        by_actor.entry(actor).or_default().insert(key, value);
+    let mut by_session: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for (session, key, value) in labels {
+        by_session.entry(session).or_default().insert(key, value);
     }
     for item in &mut rows {
-        item.labels = by_actor.remove(&item.id).unwrap_or_default();
+        item.labels = by_session.remove(&item.id).unwrap_or_default();
     }
     Ok(Page { rows, more })
 }
 
 impl Db {
     /// セッションを探す（1 つの読む transaction の中で、揃った写しを読む）。
-    pub async fn search_actors(&self, q: &ActorQuery) -> Result<Page<ActorItem>, sqlx::Error> {
+    pub async fn search_sessions(
+        &self,
+        q: &SessionQuery,
+    ) -> Result<Page<SessionItem>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
-        let page = actor_page(&mut tx, q).await?;
+        let page = session_page(&mut tx, q).await?;
         tx.commit().await?;
         Ok(page)
     }
@@ -800,7 +808,7 @@ impl Db {
         kind: Option<&str>,
     ) -> Result<Option<Lineage>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
-        if !actor_exists(&mut tx, id).await? {
+        if !session_exists(&mut tx, id).await? {
             return Ok(None);
         }
         let mut seen: HashSet<String> = HashSet::from([id.to_owned()]);
@@ -812,7 +820,7 @@ impl Db {
                 let mut next = Vec::new();
                 for node in &frontier {
                     if upward {
-                        let node_kind: Option<String> = sqlx::query_scalar(ACTOR_KIND)
+                        let node_kind: Option<String> = sqlx::query_scalar(SESSION_KIND)
                             .bind(node)
                             .fetch_optional(&mut *tx)
                             .await?;
@@ -827,9 +835,9 @@ impl Db {
                         .await?;
                     for SeqLink { seq, link } in links {
                         let end = if upward {
-                            &link.from_actor
+                            &link.from_session
                         } else {
-                            &link.to_actor
+                            &link.to_session
                         };
                         if seen.insert(end.clone()) {
                             order.push(end.clone());
@@ -844,11 +852,11 @@ impl Db {
                 frontier = next;
             }
         }
-        let nodes = actor_page(
+        let nodes = session_page(
             &mut tx,
-            &ActorQuery {
+            &SessionQuery {
                 ids: Some(Value::from(order).to_string()),
-                ..ActorQuery::default()
+                ..SessionQuery::default()
             },
         )
         .await?
@@ -861,12 +869,15 @@ impl Db {
     }
 
     /// あるセッションの model と effort の全部（受けた順）。セッションが無ければ None。1 つの読む transaction の中で読む。
-    pub async fn actor_settings(&self, id: &str) -> Result<Option<Vec<SettingItem>>, sqlx::Error> {
+    pub async fn session_settings(
+        &self,
+        id: &str,
+    ) -> Result<Option<Vec<SettingItem>>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
-        if !actor_exists(&mut tx, id).await? {
+        if !session_exists(&mut tx, id).await? {
             return Ok(None);
         }
-        let rows = sqlx::query_as(ACTOR_SETTINGS)
+        let rows = sqlx::query_as(SESSION_SETTINGS)
             .bind(id)
             .fetch_all(&mut *tx)
             .await?;
@@ -875,16 +886,16 @@ impl Db {
     }
 
     /// ある時刻（DB の字）に効いていた model と effort（受けた時刻がそれまでの、seq の最大）。セッションが無ければ None。
-    pub async fn actor_setting_at(
+    pub async fn session_setting_at(
         &self,
         id: &str,
         at: &str,
     ) -> Result<Option<Option<SettingItem>>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
-        if !actor_exists(&mut tx, id).await? {
+        if !session_exists(&mut tx, id).await? {
             return Ok(None);
         }
-        let row = sqlx::query_as(ACTOR_SETTINGS_AT)
+        let row = sqlx::query_as(SESSION_SETTINGS_AT)
             .bind(id)
             .bind(at)
             .fetch_optional(&mut *tx)
@@ -910,9 +921,10 @@ impl Db {
         let mut tx = self.read().begin().await?;
         let rows: Vec<Usage> = q.builder().build_query_as().fetch_all(&mut *tx).await?;
         let page = page(rows, Some(q.limit));
-        let actors = page_actors(&mut tx, page.rows.iter().map(|u| u.actor_id.as_str())).await?;
+        let sessions =
+            page_sessions(&mut tx, page.rows.iter().map(|u| u.session_id.as_str())).await?;
         tx.commit().await?;
-        Ok(UsagePage { page, actors })
+        Ok(UsagePage { page, sessions })
     }
 
     /// 仕事の出来事の行を、セッションをまたいで読む（受けた順）。その頁に出てきたセッションも、同じ読む transaction の中で引く。
@@ -920,9 +932,10 @@ impl Db {
         let mut tx = self.read().begin().await?;
         let rows: Vec<Work> = q.builder().build_query_as().fetch_all(&mut *tx).await?;
         let page = page(rows, Some(q.limit));
-        let actors = page_actors(&mut tx, page.rows.iter().map(|w| w.actor_id.as_str())).await?;
+        let sessions =
+            page_sessions(&mut tx, page.rows.iter().map(|w| w.session_id.as_str())).await?;
         tx.commit().await?;
-        Ok(WorkPage { page, actors })
+        Ok(WorkPage { page, sessions })
     }
 
     /// 出来事を、セッションをまたいで探す（受けた順）。
@@ -935,26 +948,26 @@ impl Db {
 }
 
 /// 頁の行の指すセッション（id・名・ラベル）を、行に初めて出た順に 1 度ずつ引く。
-async fn page_actors<'a>(
+async fn page_sessions<'a>(
     tx: &mut Transaction<'_, Sqlite>,
-    actor_ids: impl Iterator<Item = &'a str>,
+    session_ids: impl Iterator<Item = &'a str>,
 ) -> Result<Vec<PageSession>, sqlx::Error> {
     let mut seen = HashSet::new();
-    let order: Vec<&str> = actor_ids.filter(|id| seen.insert(*id)).collect();
+    let order: Vec<&str> = session_ids.filter(|id| seen.insert(*id)).collect();
     let ids = Value::from(order.clone()).to_string();
-    let mut names: BTreeMap<String, String> = sqlx::query_as(PAGE_ACTORS)
+    let mut names: BTreeMap<String, String> = sqlx::query_as(PAGE_SESSIONS)
         .bind(&ids)
         .fetch_all(&mut **tx)
         .await?
         .into_iter()
         .collect();
-    let labels: Vec<(String, String, String)> = sqlx::query_as(ACTOR_LABELS)
+    let labels: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
         .bind(&ids)
         .fetch_all(&mut **tx)
         .await?;
-    let mut by_actor: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for (actor, key, value) in labels {
-        by_actor.entry(actor).or_default().insert(key, value);
+    let mut by_session: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
+    for (session, key, value) in labels {
+        by_session.entry(session).or_default().insert(key, value);
     }
     // 行はセッションを指す外のキーを持つので、名は必ず引ける。
     Ok(order
@@ -962,7 +975,7 @@ async fn page_actors<'a>(
         .filter_map(|id| {
             Some(PageSession {
                 name: names.remove(id)?,
-                labels: by_actor.remove(id).unwrap_or_default(),
+                labels: by_session.remove(id).unwrap_or_default(),
                 id: id.to_owned(),
             })
         })
@@ -970,8 +983,8 @@ async fn page_actors<'a>(
 }
 
 /// セッションがあるか。
-async fn actor_exists(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<bool, sqlx::Error> {
-    let kind: Option<String> = sqlx::query_scalar(ACTOR_KIND)
+async fn session_exists(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<bool, sqlx::Error> {
+    let kind: Option<String> = sqlx::query_scalar(SESSION_KIND)
         .bind(id)
         .fetch_optional(&mut **tx)
         .await?;

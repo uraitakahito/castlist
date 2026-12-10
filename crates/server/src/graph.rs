@@ -9,7 +9,7 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 use sqlx::{FromRow, Sqlite, Transaction};
 
-use crate::db::{Actor, Db, Link, Setting, State, inferred_sql};
+use crate::db::{Db, Link, Session, Setting, State, inferred_sql};
 
 /// ラベルと時刻の窓で絞ったセッション（受けた順）。
 const GRAPH_LABEL: &str = "select a.id from labels l join actors a on a.id = l.actor_id
@@ -26,7 +26,7 @@ const GRAPH_LINKS: &str =
      where to_actor in (select value from json_each(?1))
      order by seq";
 /// 点のセッション（受けた順）と、今の状態と、model と effort の最新（seq で）。
-const GRAPH_ACTORS: &str =
+const GRAPH_SESSIONS: &str =
     "select id, name, kind, issuer, sent_at, received_at, clock_skew from actors
      where id in (select value from json_each(?1)) order by seq";
 const GRAPH_STATE: &str = concat!(
@@ -52,7 +52,7 @@ const TIMELINE_SETTINGS: &str = "select s.id, s.actor_id, m.name as model, f.nam
 pub const LOOKUPS: &[(&str, &str)] = &[
     ("graph_label", GRAPH_LABEL),
     ("graph_links", GRAPH_LINKS),
-    ("graph_actors", GRAPH_ACTORS),
+    ("graph_sessions", GRAPH_SESSIONS),
     ("graph_state", GRAPH_STATE),
     ("graph_settings", GRAPH_SETTINGS),
     ("timeline_events", TIMELINE_EVENTS),
@@ -71,7 +71,7 @@ pub struct GraphQuery {
 /// 図の点: 登録の欄と、今の状態と、最新の model と effort。
 #[derive(Clone, Debug)]
 pub struct Node {
-    pub actor: Actor,
+    pub session: Session,
     pub state: State,
     pub current_settings: Option<Setting>,
 }
@@ -86,7 +86,8 @@ pub struct Graph {
 /// タイムラインの出来事（帯と印に要る物だけ）。
 #[derive(Clone, Debug, FromRow)]
 pub struct Moment {
-    pub actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    pub session_id: String,
     #[sqlx(rename = "type")]
     pub kind: String,
     pub received_at: String,
@@ -107,7 +108,8 @@ pub struct Timeline {
 /// 点の今の状態と、そのセッションの id。
 #[derive(FromRow)]
 struct NodeState {
-    actor_id: String,
+    #[sqlx(rename = "actor_id")]
+    session_id: String,
     #[sqlx(flatten)]
     state: State,
 }
@@ -143,14 +145,14 @@ async fn graph_in(
     let mut all = ids.clone();
     let mut seen: HashSet<String> = ids.into_iter().collect();
     for edge in &edges {
-        for end in [&edge.from_actor, &edge.to_actor] {
+        for end in [&edge.from_session, &edge.to_session] {
             if seen.insert(end.clone()) {
                 all.push(end.clone());
             }
         }
     }
     let all = Value::from(all).to_string();
-    let actors: Vec<Actor> = sqlx::query_as(GRAPH_ACTORS)
+    let sessions: Vec<Session> = sqlx::query_as(GRAPH_SESSIONS)
         .bind(&all)
         .fetch_all(&mut **tx)
         .await?;
@@ -159,22 +161,22 @@ async fn graph_in(
         .fetch_all(&mut **tx)
         .await?
         .into_iter()
-        .map(|s| (s.actor_id, s.state))
+        .map(|s| (s.session_id, s.state))
         .collect();
     let mut settings: HashMap<String, Setting> = sqlx::query_as::<_, Setting>(GRAPH_SETTINGS)
         .bind(&all)
         .fetch_all(&mut **tx)
         .await?
         .into_iter()
-        .map(|s| (s.actor_id.clone(), s))
+        .map(|s| (s.session_id.clone(), s))
         .collect();
-    let nodes = actors
+    let nodes = sessions
         .into_iter()
-        .map(|actor| Node {
-            // actor_state は actors のどの行にもある。
-            state: states.remove(&actor.id).unwrap_or_default(),
-            current_settings: settings.remove(&actor.id),
-            actor,
+        .map(|session| Node {
+            // actor_state（view）は actors（表）のどの行にもある。
+            state: states.remove(&session.id).unwrap_or_default(),
+            current_settings: settings.remove(&session.id),
+            session,
         })
         .collect();
     Ok((Graph { nodes, edges }, all))

@@ -7,9 +7,6 @@ pub fn ser_event(
         object.key("id").string(input.id.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("type").string(input.r#type.as_str());
     }
     {

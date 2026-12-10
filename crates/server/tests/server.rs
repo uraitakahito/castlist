@@ -59,7 +59,7 @@ fn host_が_127_0_0_1_と_localhost_でなければ_forbidden_で断る() {
 fn origin_の付いた書く要求を_forbidden_で断る() {
     let server = Server::start();
     let answer = server.send_text(
-        "POST /api/actors HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://evil.example\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
+        "POST /api/sessions HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: https://evil.example\r\nContent-Type: application/json\r\nContent-Length: 2\r\nConnection: close\r\n\r\n{}",
     );
     assert_eq!(answer.status, 403, "{answer:?}");
     assert_eq!(
@@ -73,7 +73,7 @@ fn 上限を_1_byte_超える本文は_payload_too_large_で断る() {
     let server = Server::start();
     let body = vec![b' '; castlist::BODY_LIMIT + 1];
     let mut raw = format!(
-        "POST /api/actors HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+        "POST /api/sessions HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     )
     .into_bytes();
@@ -132,7 +132,7 @@ fn head_の_content_length_は_get_と同じ() {
 #[test]
 fn backup_は_sqlite_の_file_を返す() {
     let server = Server::start();
-    let answer = server.json("POST", "/api/actors", &ai("se", "s-1"));
+    let answer = server.json("POST", "/api/sessions", &ai("se", "s-1"));
     assert_eq!(answer.status, 201, "{answer:?}");
     let answer = server.get("/api/backup");
     assert_eq!(answer.status, 200, "{}", answer.head);

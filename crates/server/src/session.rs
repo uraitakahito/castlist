@@ -1,44 +1,47 @@
-//! GetActor: 1 つのセッションの全部。DB の行を、答えの形に直す。
+//! GetSession: 1 つのセッションの全部。DB の行を、答えの形に直す。
 use std::sync::Arc;
 
-use castlist_sdk::error::{GetActorError, NotFound};
-use castlist_sdk::input::GetActorInput;
-use castlist_sdk::model::{ActorBinding, Event, Link, Setting};
-use castlist_sdk::output::GetActorOutput;
+use castlist_sdk::error::{GetSessionError, NotFound};
+use castlist_sdk::input::GetSessionInput;
+use castlist_sdk::model::{Event, Link, SessionBinding, Setting};
+use castlist_sdk::output::GetSessionOutput;
 
 use crate::db::{self, Db};
 use crate::errors::Failure;
 use crate::i18n::text_with;
 use crate::rows;
 
-const OPERATION: &str = "GetActor";
+const OPERATION: &str = "GetSession";
 
 /// DB の字の時刻を、答えの時刻にする（読めなければ中の失敗）。
 fn datetime(s: &str) -> Result<aws_smithy_types::DateTime, Failure> {
     crate::datetime(s).map_err(|e| Failure::data(OPERATION, &e))
 }
 
-pub async fn get_actor(db: Arc<Db>, input: GetActorInput) -> Result<GetActorOutput, GetActorError> {
+pub async fn get_session(
+    db: Arc<Db>,
+    input: GetSessionInput,
+) -> Result<GetSessionOutput, GetSessionError> {
     let as_of = datetime(&db::now())?;
     let Some(detail) = db
-        .actor(&input.actor_id)
+        .session(&input.session_id)
         .await
         .map_err(|e| Failure::db(OPERATION, e))?
     else {
         return Err(NotFound {
-            message: text_with("session-not-found", &[("id", &input.actor_id)]),
+            message: text_with("session-not-found", &[("id", &input.session_id)]),
         }
         .into());
     };
-    let actor = detail.actor;
-    Ok(GetActorOutput {
-        sent_at: datetime(&actor.sent_at)?,
-        received_at: datetime(&actor.received_at)?,
-        id: actor.id,
-        name: actor.name,
-        kind: actor.kind,
-        issuer: actor.issuer,
-        clock_skew: actor.clock_skew,
+    let session = detail.session;
+    Ok(GetSessionOutput {
+        sent_at: datetime(&session.sent_at)?,
+        received_at: datetime(&session.received_at)?,
+        id: session.id,
+        name: session.name,
+        kind: session.kind,
+        issuer: session.issuer,
+        clock_skew: session.clock_skew,
         labels: detail.labels.into_iter().collect(),
         bindings: bindings(detail.bindings)?,
         current_bindings: bindings(detail.current_bindings)?,
@@ -60,10 +63,10 @@ pub async fn get_actor(db: Arc<Db>, input: GetActorInput) -> Result<GetActorOutp
     })
 }
 
-fn bindings(rows: Vec<db::Binding>) -> Result<Vec<ActorBinding>, Failure> {
+fn bindings(rows: Vec<db::Binding>) -> Result<Vec<SessionBinding>, Failure> {
     rows.into_iter()
         .map(|b| {
-            Ok(ActorBinding {
+            Ok(SessionBinding {
                 sent_at: datetime(&b.sent_at)?,
                 received_at: datetime(&b.received_at)?,
                 issuer: b.issuer,

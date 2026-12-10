@@ -42,10 +42,10 @@ up | tee "$tmp/healthz.json"
 grep -q '"status":"ok"' "$tmp/healthz.json"
 code() { curl -s -o /dev/null -w '%{http_code}' "$@"; }
 test "$(code -H 'Host: evil.example' "$url/healthz")" = 403
-test "$(code -X POST -H 'Origin: https://evil.example' --data '{}' "$url/api/actors")" = 403
+test "$(code -X POST -H 'Origin: https://evil.example' --data '{}' "$url/api/sessions")" = 403
 # 断る答えは、生成した層の誤りと同じ restJson1 の形（header に型の名・本文は JSON の message）。
 for header in 'Host: evil.example' 'Origin: https://evil.example'; do
-  curl -s -D "$tmp/forbidden-head.txt" -o "$tmp/forbidden.json" -X POST -H "$header" --data '{}' "$url/api/actors"
+  curl -s -D "$tmp/forbidden-head.txt" -o "$tmp/forbidden.json" -X POST -H "$header" --data '{}' "$url/api/sessions"
   tr -d '\r' <"$tmp/forbidden-head.txt" | grep -qix 'x-amzn-errortype: forbidden'
   jq -e '.message | length > 0' "$tmp/forbidden.json" >/dev/null
 done
@@ -58,32 +58,32 @@ for path in / /actors/019a0000-0000-7000-8000-000000000001 /graph/timeline /grap
   fi
 done
 # 書いて読み返す。
-# 登録（201）・出来事（201、同じ本文の送り直しは 200）・GetActor に出来事が付く。
+# 登録（201）・出来事（201、同じ本文の送り直しは 200）・GetSession に出来事が付く。
 json='Content-Type: application/json'
 sent=2026-01-01T00:00:00Z
 register="{\"issuer\":\"smoke\",\"kind\":\"ai\",\"namePrefix\":\"se\",\"bindings\":[{\"type\":\"claude.session\",\"value\":\"smoke-1\"}],\"sentAt\":\"$sent\"}"
-test "$(curl -s -o "$tmp/actor.json" -w '%{http_code}' -X POST -H "$json" --data "$register" "$url/api/actors")" = 201
-jq -e '.actor.name == "se.1" and .created == true' "$tmp/actor.json" >/dev/null
-actor=$(jq -r '.actor.id' "$tmp/actor.json")
+test "$(curl -s -o "$tmp/session.json" -w '%{http_code}' -X POST -H "$json" --data "$register" "$url/api/sessions")" = 201
+jq -e '.session.name == "se.1" and .created == true' "$tmp/session.json" >/dev/null
+session=$(jq -r '.session.id' "$tmp/session.json")
 event="{\"issuer\":\"smoke\",\"by\":\"claude.session:smoke-1\",\"type\":\"entered\",\"detail\":{\"source\":\"smoke\"},\"sentAt\":\"$sent\"}"
 test "$(code -X PUT -H "$json" --data "$event" "$url/api/events/smoke-e-1")" = 201
 test "$(code -X PUT -H "$json" --data "$event" "$url/api/events/smoke-e-1")" = 200
 read_back() {
-  curl -fsS -o "$tmp/read.json" "$url/api/actors/$actor"
+  curl -fsS -o "$tmp/read.json" "$url/api/sessions/$session"
   jq -e '.name == "se.1" and .state.present == true and [.events[].id] == ["smoke-e-1"] and .events[0].detail.source == "smoke"' \
     "$tmp/read.json" >/dev/null
 }
 read_back
 # タイムラインを描く元の値（GetTimeline。1.1.0 から）: 点と、書いた出来事と、model と effort の並びが返る。
 curl -fsS -o "$tmp/timeline.json" "$url/api/timeline"
-jq -e --arg id "$actor" '[.nodes[].id] == [$id] and .edges == [] and [.events[] | .actorId + ":" + .type] == [$id + ":entered"] and .events[0].inferred == false and (.settings | type) == "array"' \
+jq -e --arg id "$session" '[.nodes[].id] == [$id] and .edges == [] and [.events[] | .sessionId + ":" + .type] == [$id + ":entered"] and .events[0].inferred == false and (.settings | type) == "array"' \
   "$tmp/timeline.json" >/dev/null
 # トークンの使用量（PutUsage・ListUsage。2.1.0 から）: 1 行足して（201、同じ本文の送り直しは 200）、窓で読み返す。
 usage="{\"issuer\":\"smoke\",\"by\":\"claude.session:smoke-1\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-01-01T00:05:00Z\",\"toAt\":\"2026-01-01T00:40:00Z\",\"apiRequestCount\":2,\"inputTokens\":10,\"outputTokens\":20,\"cacheReadTokens\":30,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":40,\"webSearchRequests\":0,\"webFetchRequests\":0,\"costMicroUsd\":7,\"peakTotalInputTokens\":80,\"buckets\":[{\"bucket\":0,\"apiRequestCount\":2,\"costMicroUsd\":7}],\"sentAt\":\"$sent\"}"
 test "$(code -X PUT -H "$json" --data "$usage" "$url/api/usage/smoke-u-1")" = 201
 test "$(code -X PUT -H "$json" --data "$usage" "$url/api/usage/smoke-u-1")" = 200
 curl -fsS -o "$tmp/usage.json" "$url/api/usage?from=2026-01-01T00:00:00Z&to=2026-01-01T01:00:00Z"
-jq -e --arg id "$actor" '[.usage[] | .id + ":" + .actorId + ":" + (.apiRequestCount | tostring)] == ["smoke-u-1:" + $id + ":2"] and [.actors[].id] == [$id]' \
+jq -e --arg id "$session" '[.usage[] | .id + ":" + .sessionId + ":" + (.apiRequestCount | tostring)] == ["smoke-u-1:" + $id + ":2"] and [.sessions[].id] == [$id]' \
   "$tmp/usage.json" >/dev/null
 # 止める合図（SIGTERM）で、自分から終わるか（PID 1 は受け口が無いと合図を無視する）。
 docker stop "$name"
@@ -114,8 +114,9 @@ docker stop "$name" >/dev/null
 released=ghcr.io/uraitakahito/castlist@sha256:ae9ebbe8371f4f3abd5d4d8121c15aa43ce57d06e0466e61f9e8006c2a20b05d
 docker run -d --name "$name-prev" -p "127.0.0.1:$port:8080" -v "$name-prev-data:/data" "$released"
 up
-test "$(curl -s -o "$tmp/actor.json" -w '%{http_code}' -X POST -H "$json" --data "$register" "$url/api/actors")" = 201
-actor=$(jq -r '.actor.id' "$tmp/actor.json")
+# v1.0.0 には /api/sessions が無いので、その版の路（/api/actors）と欄（actor）で登録する（5.0.0 で消した前の名「アクター」の操作）。
+test "$(curl -s -o "$tmp/session.json" -w '%{http_code}' -X POST -H "$json" --data "$register" "$url/api/actors")" = 201
+session=$(jq -r '.actor.id' "$tmp/session.json")
 test "$(code -X PUT -H "$json" --data "$event" "$url/api/events/smoke-e-1")" = 201
 docker stop "$name-prev" >/dev/null
 docker rm "$name-prev" >/dev/null

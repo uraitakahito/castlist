@@ -15,16 +15,19 @@
 # 「セッション」。Claude Code が付ける id は「Claude Code の session id」と書く）。CHANGELOG.md は出した版の記録に残りうるので見ず、
 # 「札」と同じく model/model と crates の注釈も見る。
 # 「アクター」「担当」も、「席」と同じ所（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）で書かない。ただし前の名を述べる
-# 鉤括弧の形（「アクター」「担当」の 2 つの字だけ。例: 前の名は「アクター」）は通す。英語の名（actor・ActorId など）は見ない
-# （API の名は 5.0.0 まで残る）。
+# 鉤括弧の形（「アクター」「担当」の 2 つの字だけ。例: 前の名は「アクター」）は通す。
+# 英語の名（actor・ActorId など）は、5.0.0 で API から消したので、定義（*.smithy。model/model と引数の file）で見る。ただし 3.3.0 より
+# 前の盤の path（`/actors/{id}`）は、callboard が送り直す前の道を述べる字なので通す。crates は見ない（DB の表と列の名・頁の印の頭
+# `actors` が残る）。
 # prompt cache の前の呼び方「取り置き」は書かない（cache と書く。4.0.0 で操作の名も「リクエストの間隔と cache」に替えた。t-wbzy）。
 # CHANGELOG.md・出した移行の file（crates/server/migrations）は「費え」「席」と同じ訳で見ない。用語集の断片（docs/src/glossary/）も見る
 # （正本の OpenMetadata を直し、glossary v11 で引き直した。t-wbzy）。model/model と crates の注釈も見る。
 # 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
 # 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）・
-#   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）・鉤括弧の外のアクター・担当（席と同じ所）
+#   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）・鉤括弧の外のアクター・担当（席と同じ所）・
+#   定義（*.smithy）の英語の名 actor
 # 1 つでも当たれば、file と行を出して exit 1。
-# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」「アクター」「担当」は model/model と crates（*.rs・*.ftl）も）
+# 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」「アクター」「担当」は model/model と crates（*.rs・*.ftl）も、英語の名 actor は *.smithy だけ）
 set -euo pipefail
 
 if [ "$#" -eq 0 ]; then
@@ -95,6 +98,18 @@ if [ -n "${code-}" ]; then
     exit 1
   fi
 fi
+# 英語の名 actor: 定義（*.smithy）だけで、前の盤の path（`/actors/{id}`）を除いてから見る（extractor などの語の中は当てない）。
+smithy=$(printf '%s\n' "$rest" | grep -E '\.smithy$' || true)
+english_names() {
+  LC_ALL=C perl -ne 'my $t = $_; $t =~ s{`/actors/\{id\}`}{}g; print "$ARGV:$.:$_" if $t =~ /(?<![A-Za-z])[Aa]ctor/; close ARGV if eof' "$@"
+}
+# shellcheck disable=SC2086
+if [ -n "$smithy" ] && [ -n "$(english_names $smithy)" ]; then
+  # shellcheck disable=SC2086
+  english_names $smithy >&2
+  echo "NG: 定義（*.smithy）に、前の名の英語 actor がある（上の行）。5.0.0 で消した名なので、session・sessionId・Session… と書く（定義を替えたら ci/gen.sh で骨も作り直す）" >&2
+  exit 1
+fi
 # shellcheck disable=SC2086
 if [ -n "$rest" ] && grep -Hn '費え' $rest >&2; then
   echo "NG: 公開する字に、前の呼び方「費え」がある（上の行）。「トークンの使用量」と書く" >&2
@@ -112,4 +127,4 @@ if [ -n "${code-}" ]; then
     exit 1
   fi
 fi
-echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」「取り置き」と、鉤括弧の外の「アクター」「担当」は無い"
+echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」「取り置き」と、鉤括弧の外の「アクター」「担当」と、定義の英語の名 actor は無い"

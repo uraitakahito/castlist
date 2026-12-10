@@ -14,12 +14,12 @@ async fn filled() -> (App, String) {
     body["settings"] = json!({ "model": "claude-opus-5-5", "effort": "high" });
     let se1 = app.register(&body).await;
     let pm = app.register(&common::human("pm")).await;
-    let id = se1["actor"]["id"].as_str().expect("id").to_owned();
+    let id = se1["session"]["id"].as_str().expect("id").to_owned();
     let now = at(0);
     app.execute(&format!(
         "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash)
          values('l-1', 'launched', '{}', '{id}', '{now}', '{now}', 0, 'x')",
-        pm["actor"]["id"].as_str().unwrap()
+        pm["session"]["id"].as_str().unwrap()
     ))
     .await;
     app.execute(&format!(
@@ -296,11 +296,11 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
     let path = temp_db("reopen");
     let db = Db::open(&path).await.expect("Db::open");
     let app = castlist::app(std::sync::Arc::new(db));
-    let request = common::post("/api/actors", &ai("se", "s-1"));
+    let request = common::post("/api/sessions", &ai("se", "s-1"));
     let response = tower::ServiceExt::oneshot(app, request).await.unwrap();
     assert_eq!(response.status(), axum::http::StatusCode::CREATED);
     let db = Db::open(&path).await.expect("2 度目の Db::open");
-    let actors: i64 = sqlx::query_scalar("select count(*) from actors")
+    let sessions: i64 = sqlx::query_scalar("select count(*) from actors")
         .fetch_one(db.read())
         .await
         .unwrap();
@@ -310,7 +310,7 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .unwrap();
     // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
     // 0006_cache_gaps.sql・0007_tool_events.sql・0008_request_intervals.sql の 8 つ。
-    assert_eq!((actors, migrations), (1, 8));
+    assert_eq!((sessions, migrations), (1, 8));
     db.close().await;
     remove_db(&path);
 }
@@ -321,7 +321,7 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
     let names: Vec<&str> = LOOKUPS.iter().map(|(name, _)| *name).collect();
     for want in [
         "resolve",
-        "actor",
+        "session",
         "labels",
         "bindings",
         "current_bindings",

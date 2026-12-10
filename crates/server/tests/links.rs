@@ -29,7 +29,7 @@ async fn conflict(app: &App, id: &str, body: &Value) {
 
 /// pm・se.1・se.2 を登録し、セッションの id を返す。
 async fn three(app: &App) -> (String, String, String) {
-    let id = |answer: Value| answer["actor"]["id"].as_str().expect("id").to_owned();
+    let id = |answer: Value| answer["session"]["id"].as_str().expect("id").to_owned();
     (
         id(app.register(&human("pm")).await),
         id(app.register(&ai("se", "s-1")).await),
@@ -38,7 +38,7 @@ async fn three(app: &App) -> (String, String, String) {
 }
 
 #[tokio::test]
-async fn a_new_link_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_actor() {
+async fn a_new_link_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_session() {
     let app = App::start().await;
     let (pm, se1, _) = three(&app).await;
     let (status, answer) = put(&app, "l-1", &link("launched", PM, SE1)).await;
@@ -56,10 +56,10 @@ async fn a_new_link_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_a
         answer["receivedAt"].as_str().unwrap().ends_with('Z'),
         "{answer}"
     );
-    let (_, _, actor) = app.get(&format!("/api/actors/{se1}")).await;
-    assert_eq!(actor["linksIn"], json!([answer]), "{actor}");
-    let (_, _, actor) = app.get(&format!("/api/actors/{pm}")).await;
-    assert_eq!(actor["linksOut"], json!([answer]), "{actor}");
+    let (_, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
+    assert_eq!(session["linksIn"], json!([answer]), "{session}");
+    let (_, _, session) = app.get(&format!("/api/sessions/{pm}")).await;
+    assert_eq!(session["linksOut"], json!([answer]), "{session}");
 }
 
 #[tokio::test]
@@ -145,7 +145,7 @@ async fn from_and_to_are_resolved_by_the_issuers_key_only_and_unknown_is_400() {
 }
 
 #[tokio::test]
-async fn from_and_to_the_same_actor_is_400() {
+async fn from_and_to_the_same_session_is_400() {
     let app = App::start().await;
     three(&app).await;
     invalid(&app, "l-1", &link("continued", SE1, SE1)).await;
@@ -153,7 +153,7 @@ async fn from_and_to_the_same_actor_is_400() {
 }
 
 #[tokio::test]
-async fn an_actor_is_launched_only_once() {
+async fn an_session_is_launched_only_once() {
     let app = App::start().await;
     three(&app).await;
     let (status, _) = put(&app, "l-1", &link("launched", PM, SE1)).await;

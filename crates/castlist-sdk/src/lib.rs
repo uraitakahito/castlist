@@ -176,19 +176,14 @@
 //! pub async fn main() {
 //!    let config = CastlistConfig::builder().build();
 //!    let app = Castlist::builder(config)
-//!        .get_actor(get_actor)
-//!        .get_actor_setting_at(get_actor_setting_at)
 //!        .get_graph(get_graph)
 //!        .get_health(get_health)
-//!        .get_lineage(get_lineage)
 //!        .get_request_interval_frame(get_request_interval_frame)
 //!        .get_session(get_session)
 //!        .get_session_lineage(get_session_lineage)
 //!        .get_session_setting_at(get_session_setting_at)
 //!        .get_timeline(get_timeline)
 //!        .get_tool_use_frame(get_tool_use_frame)
-//!        .list_actors(list_actors)
-//!        .list_actor_settings(list_actor_settings)
 //!        .list_events(list_events)
 //!        .list_sessions(list_sessions)
 //!        .list_session_settings(list_session_settings)
@@ -201,9 +196,7 @@
 //!        .put_setting(put_setting)
 //!        .put_usage(put_usage)
 //!        .put_work(put_work)
-//!        .register_actor(register_actor)
 //!        .register_session(register_session)
-//!        .resolve_actors(resolve_actors)
 //!        .resolve_sessions(resolve_sessions)
 //!        .build()
 //!        .expect("failed to build an instance of Castlist");
@@ -222,23 +215,11 @@
 //!
 //! use castlist_sdk::{input, output, error};
 //!
-//! async fn get_actor(input: input::GetActorInput) -> Result<output::GetActorOutput, error::GetActorError> {
-//!     todo!()
-//! }
-//!
-//! async fn get_actor_setting_at(input: input::GetActorSettingAtInput) -> Result<output::GetActorSettingAtOutput, error::GetActorSettingAtError> {
-//!     todo!()
-//! }
-//!
 //! async fn get_graph(input: input::GetGraphInput) -> Result<output::GetGraphOutput, error::GetGraphError> {
 //!     todo!()
 //! }
 //!
 //! async fn get_health(input: input::GetHealthInput) -> Result<output::GetHealthOutput, error::GetHealthError> {
-//!     todo!()
-//! }
-//!
-//! async fn get_lineage(input: input::GetLineageInput) -> Result<output::GetLineageOutput, error::GetLineageError> {
 //!     todo!()
 //! }
 //!
@@ -263,14 +244,6 @@
 //! }
 //!
 //! async fn get_tool_use_frame(input: input::GetToolUseFrameInput) -> Result<output::GetToolUseFrameOutput, error::GetToolUseFrameError> {
-//!     todo!()
-//! }
-//!
-//! async fn list_actors(input: input::ListActorsInput) -> Result<output::ListActorsOutput, error::ListActorsError> {
-//!     todo!()
-//! }
-//!
-//! async fn list_actor_settings(input: input::ListActorSettingsInput) -> Result<output::ListActorSettingsOutput, error::ListActorSettingsError> {
 //!     todo!()
 //! }
 //!
@@ -322,15 +295,7 @@
 //!     todo!()
 //! }
 //!
-//! async fn register_actor(input: input::RegisterActorInput) -> Result<output::RegisterActorOutput, error::RegisterActorError> {
-//!     todo!()
-//! }
-//!
 //! async fn register_session(input: input::RegisterSessionInput) -> Result<output::RegisterSessionOutput, error::RegisterSessionError> {
-//!     todo!()
-//! }
-//!
-//! async fn resolve_actors(input: input::ResolveActorsInput) -> Result<output::ResolveActorsOutput, error::ResolveActorsError> {
 //!     todo!()
 //! }
 //!

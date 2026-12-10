@@ -1,18 +1,18 @@
-//! RegisterActor: セッションを登録する。形は定義（model/）が見てあるので、ここでは DB に渡して、答えの形に直す。
+//! RegisterSession: セッションを登録する。形は定義（model/）が見てあるので、ここでは DB に渡して、答えの形に直す。
 use std::sync::Arc;
 
-use castlist_sdk::error::{RegisterActorError, ValidationException};
-use castlist_sdk::input::RegisterActorInput;
-use castlist_sdk::model::ActorSummary;
-use castlist_sdk::output::RegisterActorOutput;
+use castlist_sdk::error::{RegisterSessionError, ValidationException};
+use castlist_sdk::input::RegisterSessionInput;
+use castlist_sdk::model::SessionSummary;
+use castlist_sdk::output::RegisterSessionOutput;
 
-use crate::db::{Db, NewActor, Ref, WriteError};
+use crate::db::{Db, NewSession, Ref, WriteError};
 use crate::errors::{busy, internal};
 
-pub async fn register(
+pub async fn register_session(
     db: Arc<Db>,
-    input: RegisterActorInput,
-) -> Result<RegisterActorOutput, RegisterActorError> {
+    input: RegisterSessionInput,
+) -> Result<RegisterSessionOutput, RegisterSessionError> {
     let sent_at = crate::sent_time(&input.sent_at).map_err(invalid)?;
     // ラベルは鍵の順に書く（同じ本文なら、行の並びも同じになる）。
     let mut labels: Vec<(String, String)> = input.labels.unwrap_or_default().into_iter().collect();
@@ -25,8 +25,8 @@ pub async fn register(
             value: b.value,
         })
         .collect();
-    let (actor, created) = db
-        .register(&NewActor {
+    let (session, created) = db
+        .register(&NewSession {
             issuer: &input.issuer,
             kind: &input.kind,
             prefix: &input.name_prefix,
@@ -43,14 +43,14 @@ pub async fn register(
             WriteError::Busy => busy().into(),
             WriteError::Invalid(message) => invalid(message),
             // 登録は同じ鍵なら前のセッションを返すので、409 にはならない（なれば中の失敗）。
-            WriteError::Conflict(message) => internal("RegisterActor", &message).into(),
-            WriteError::Db(e) => internal("RegisterActor", &e).into(),
+            WriteError::Conflict(message) => internal("RegisterSession", &message).into(),
+            WriteError::Db(e) => internal("RegisterSession", &e).into(),
         })?;
-    Ok(RegisterActorOutput {
-        actor: ActorSummary {
-            id: actor.id,
-            name: actor.name,
-            kind: actor.kind,
+    Ok(RegisterSessionOutput {
+        session: SessionSummary {
+            id: session.id,
+            name: session.name,
+            kind: session.kind,
         },
         created,
         status: if created { 201 } else { 200 },
@@ -58,7 +58,7 @@ pub async fn register(
 }
 
 /// 定義の形では言えない、中身の誤り（400 ValidationException）。
-fn invalid(message: impl Into<String>) -> RegisterActorError {
+fn invalid(message: impl Into<String>) -> RegisterSessionError {
     ValidationException {
         message: message.into(),
         field_list: None,

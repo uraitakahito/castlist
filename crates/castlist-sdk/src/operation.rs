@@ -750,7 +750,6 @@ mod get_session_test {
             }],
             events: vec![crate::model::Event {
                 id: "e-1".to_owned(),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 r#type: "closed".to_owned(),
                 detail: {
@@ -768,7 +767,6 @@ mod get_session_test {
                 clock_skew: false,
             }],
             settings: vec![crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 model: "claude-opus-5-5".to_owned(),
                 effort: "high".to_owned(),
@@ -779,7 +777,6 @@ mod get_session_test {
                 id: ::std::option::Option::None,
             }],
             current_settings: ::std::option::Option::Some(crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 model: "claude-opus-5-5".to_owned(),
                 effort: "high".to_owned(),
@@ -829,7 +826,7 @@ mod get_session_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"currentBindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"currentSettings\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},\"linksIn\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"linksOut\":[],\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"exitedAt\":\"2026-11-24T00:00:01Z\"},\"asOf\":\"2026-11-24T00:00:02Z\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"currentBindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"events\":[{\"id\":\"e-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"settings\":[{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"currentSettings\":{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},\"linksIn\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"linksOut\":[],\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"exitedAt\":\"2026-11-24T00:00:01Z\"},\"asOf\":\"2026-11-24T00:00:02Z\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -1056,7 +1053,7 @@ mod list_sessions_test {
                 inferred: true,
                 model: ::std::option::Option::Some("claude-opus-5-5".to_owned()),
                 effort: ::std::option::Option::Some("high".to_owned()),
-                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 presence: ::std::option::Option::None,
                 skewed: ::std::option::Option::None,
             }],
@@ -1081,7 +1078,7 @@ mod list_sessions_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -1307,7 +1304,7 @@ mod get_session_lineage_test {
                 labels: ::std::collections::HashMap::new(),
                 present: false,
                 inferred: false,
-                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 first_entered_at: ::std::option::Option::None,
                 last_exited_at: ::std::option::Option::None,
                 last_exit_type: ::std::option::Option::None,
@@ -1345,7 +1342,7 @@ mod get_session_lineage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -1516,7 +1513,6 @@ mod list_session_settings_test {
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             settings: vec![
                 crate::model::Setting {
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     model: "claude-opus-5-5".to_owned(),
                     effort: "high".to_owned(),
@@ -1530,7 +1526,6 @@ mod list_session_settings_test {
                 },
                 crate::model::Setting {
                     id: ::std::option::Option::Some("t-1".to_owned()),
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     model: "claude-sonnet-5".to_owned(),
                     effort: "high".to_owned(),
@@ -1562,7 +1557,7 @@ mod list_session_settings_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"settings\":[{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},{\"id\":\"t-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -1738,7 +1733,6 @@ mod get_session_setting_at_test {
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
             setting: ::std::option::Option::Some(crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 model: "claude-opus-5-5".to_owned(),
                 effort: "high".to_owned(),
@@ -1768,7 +1762,7 @@ mod get_session_setting_at_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2026-11-24T00:00:01Z\",\"setting\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2026-11-24T00:00:01Z\",\"setting\":{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -2023,1838 +2017,6 @@ mod resolve_sessions_test {
 
 ::pin_project_lite::pin_project! {
     /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`RegisterActorInput`](crate::input::RegisterActorInput) using modelled bindings.
-    pub struct RegisterActorInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::RegisterActorInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for RegisterActorInputFuture {
-    type Output = Result<
-        crate::input::RegisterActorInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::RegisterActorInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = RegisterActorInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_register_actor::de_register_actor_http_request(request)
-                .await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        RegisterActorInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::RegisterActorOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_register_actor::ser_register_actor_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::RegisterActorError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_register_actor::ser_register_actor_http_error(&self) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod register_actor_test {
-
-    /// 欄の名は camelCase。初めの付随する id が鍵
-    /// Test ID: RegisterActorRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn register_actor_request_request() {
-        #[allow(unused_mut)]
-                    let mut http_request = ::http_1x::Request::builder()
-                        .uri("/api/actors")
-                        .method("POST")
-        .header("Content-Type", "application/json")
-        .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
-                            ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"kind\":\"ai\",\"namePrefix\":\"se\",\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"type\":\"claude.session\",\"value\":\"s-1\"},{\"type\":\"cmux.workspace.ref\",\"value\":\"workspace:1\"}],\"sentAt\":\"2026-11-24T00:00:00Z\",\"settings\":{\"model\":\"claude-opus-5-5\",\"effort\":\"high\"}}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
-                            )
-                        ))).unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .register_actor(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::RegisterActorInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::RegisterActorInput {
-                                issuer: "tpm".to_owned(),
-                                kind: "ai".to_owned(),
-                                name_prefix: "se".to_owned(),
-                                labels: ::std::option::Option::Some({
-                                    let mut ret = ::std::collections::HashMap::new();
-                                    ret.insert("project".to_owned(), "castlist".to_owned());
-                                    ret
-                                }),
-                                bindings: vec![
-                                    crate::model::Binding {
-                                        r#type: "claude.session".to_owned(),
-                                        value: "s-1".to_owned(),
-                                    },
-                                    crate::model::Binding {
-                                        r#type: "cmux.workspace.ref".to_owned(),
-                                        value: "workspace:1".to_owned(),
-                                    },
-                                ]
-                                .try_into()
-                                .expect("this is only used in tests"),
-                                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                    1795478400, 0_f64,
-                                ),
-                                settings: ::std::option::Option::Some(
-                                    crate::model::RequestedSettings {
-                                        model: "claude-opus-5-5".to_owned(),
-                                        effort: "high".to_owned(),
-                                    },
-                                ),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::RegisterActorOutput {
-                                actor: crate::model::ActorSummary {
-                                    id: "".to_owned(),
-                                    name: "".to_owned(),
-                                    kind: "".to_owned(),
-                                },
-                                created: false,
-                                status: 0,
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// labels と settings は無くてよい
-    /// Test ID: RegisterActorRequestWithoutLabelsAndSettings
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn register_actor_request_without_labels_and_settings_request() {
-        #[allow(unused_mut)]
-                    let mut http_request = ::http_1x::Request::builder()
-                        .uri("/api/actors")
-                        .method("POST")
-        .header("Content-Type", "application/json")
-        .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
-                            ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"kind\":\"human\",\"namePrefix\":\"pm\",\"bindings\":[{\"type\":\"tpm.person\",\"value\":\"pm\"}],\"sentAt\":\"2026-11-24T00:00:00Z\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
-                            )
-                        ))).unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .register_actor(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::RegisterActorInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::RegisterActorInput {
-                                issuer: "tpm".to_owned(),
-                                kind: "human".to_owned(),
-                                name_prefix: "pm".to_owned(),
-                                bindings: vec![crate::model::Binding {
-                                    r#type: "tpm.person".to_owned(),
-                                    value: "pm".to_owned(),
-                                }]
-                                .try_into()
-                                .expect("this is only used in tests"),
-                                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                    1795478400, 0_f64,
-                                ),
-                                labels: ::std::option::Option::None,
-                                settings: ::std::option::Option::None,
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::RegisterActorOutput {
-                                actor: crate::model::ActorSummary {
-                                    id: "".to_owned(),
-                                    name: "".to_owned(),
-                                    kind: "".to_owned(),
-                                },
-                                created: false,
-                                status: 0,
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 新しく作れば 201
-    /// Test ID: RegisterActorCreated
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn register_actor_created_response() {
-        let output = crate::output::RegisterActorOutput {
-            actor: crate::model::ActorSummary {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                kind: "ai".to_owned(),
-            },
-            created: true,
-            status: 201,
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(201).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"actor\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"},\"created\":true}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-
-    /// 鍵が既にあれば、そのセッションを 200 で返す
-    /// Test ID: RegisterActorExisting
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn register_actor_existing_response() {
-        let output = crate::output::RegisterActorOutput {
-            actor: crate::model::ActorSummary {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                kind: "ai".to_owned(),
-            },
-            created: false,
-            status: 200,
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"actor\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"},\"created\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`GetActorInput`](crate::input::GetActorInput) using modelled bindings.
-    pub struct GetActorInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetActorInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for GetActorInputFuture {
-    type Output = Result<
-        crate::input::GetActorInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::GetActorInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = GetActorInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_get_actor::de_get_actor_http_request(request).await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        GetActorInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::GetActorOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_actor::ser_get_actor_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::GetActorError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_actor::ser_get_actor_http_error(&self) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod get_actor_test {
-
-    /// セッションの id を道に入れる
-    /// Test ID: GetActorRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_actor_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/actors/019abcde-0000-7000-8000-000000000001")
-            .method("GET")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Empty::new(),
-            ))
-            .unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service = crate::service::Castlist::builder::<
-            ::aws_smithy_http_server::body::BoxBody,
-            _,
-            _,
-            _,
-        >(config)
-        .get_actor(
-            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-            // since `send()` only borrows it.
-            #[allow(unused_assignments)]
-            move |input: crate::input::GetActorInput| {
-                let sender = sender.clone();
-                async move {
-                    let result = {
-                        let expected = crate::input::GetActorInput {
-                            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                        };
-                        ::pretty_assertions::assert_eq!(input, expected);
-                        let output = crate::output::GetActorOutput {
-                            id: "".to_owned(),
-                            name: "".to_owned(),
-                            kind: "".to_owned(),
-                            issuer: "".to_owned(),
-                            sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                            received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                0, 0_f64,
-                            ),
-                            clock_skew: false,
-                            labels: ::std::collections::HashMap::new(),
-                            bindings: vec![],
-                            current_bindings: vec![],
-                            events: vec![],
-                            settings: vec![],
-                            links_in: vec![],
-                            links_out: vec![],
-                            state: crate::model::ActorState {
-                                present: false,
-                                inferred: false,
-                                presence: ::std::option::Option::None,
-                                entered_at: ::std::option::Option::None,
-                                exited_at: ::std::option::Option::None,
-                            },
-                            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                            current_settings: ::std::option::Option::None,
-                        };
-                        Ok(output)
-                    };
-                    sender.send(()).await.expect("receiver dropped early");
-                    result
-                }
-            },
-        )
-        .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 欄の名は camelCase。出来事の detail は送られた JSON の物と同じ中身（鍵の順は決まらない）
-    /// Test ID: GetActorResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_actor_response_response() {
-        let output = crate::output::GetActorOutput {
-            id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-            name: "se.1".to_owned(),
-            kind: "ai".to_owned(),
-            issuer: "tpm".to_owned(),
-            sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-            received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-            clock_skew: false,
-            labels: {
-                let mut ret = ::std::collections::HashMap::new();
-                ret.insert("project".to_owned(), "castlist".to_owned());
-                ret
-            },
-            bindings: vec![crate::model::ActorBinding {
-                issuer: "tpm".to_owned(),
-                r#type: "claude.session".to_owned(),
-                value: "s-1".to_owned(),
-                is_key: true,
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-            }],
-            current_bindings: vec![crate::model::ActorBinding {
-                issuer: "tpm".to_owned(),
-                r#type: "claude.session".to_owned(),
-                value: "s-1".to_owned(),
-                is_key: true,
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-            }],
-            events: vec![crate::model::Event {
-                id: "e-1".to_owned(),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                r#type: "closed".to_owned(),
-                detail: {
-                    let json_bytes = br#"{
-                                    "inferred": true,
-                                    "reason": "workspace_gone"
-                                }"#;
-                    let mut tokens =
-                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                        .expect("well formed json")
-                },
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-            }],
-            settings: vec![crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                model: "claude-opus-5-5".to_owned(),
-                effort: "high".to_owned(),
-                source: "requested".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-                id: ::std::option::Option::None,
-            }],
-            current_settings: ::std::option::Option::Some(crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                model: "claude-opus-5-5".to_owned(),
-                effort: "high".to_owned(),
-                source: "requested".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-                id: ::std::option::Option::None,
-            }),
-            links_in: vec![crate::model::Link {
-                id: "l-1".to_owned(),
-                r#type: "launched".to_owned(),
-                from: "019abcde-0000-7000-8000-000000000002".to_owned(),
-                to: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-            }],
-            links_out: vec![],
-            state: crate::model::ActorState {
-                presence: ::std::option::Option::Some("closed".to_owned()),
-                present: false,
-                inferred: true,
-                exited_at: ::std::option::Option::Some(
-                    ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                ),
-                entered_at: ::std::option::Option::None,
-            },
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"bindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"currentBindings\":[{\"issuer\":\"tpm\",\"type\":\"claude.session\",\"value\":\"s-1\",\"isKey\":true,\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\"}],\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"currentSettings\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},\"linksIn\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}],\"linksOut\":[],\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"exitedAt\":\"2026-11-24T00:00:01Z\"},\"asOf\":\"2026-11-24T00:00:02Z\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`ListActorsInput`](crate::input::ListActorsInput) using modelled bindings.
-    pub struct ListActorsInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::ListActorsInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for ListActorsInputFuture {
-    type Output = Result<
-        crate::input::ListActorsInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::ListActorsInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = ListActorsInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_list_actors::de_list_actors_http_request(request).await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        ListActorsInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::ListActorsOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_list_actors::ser_list_actors_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::ListActorsError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_list_actors::ser_list_actors_http_error(&self) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod list_actors_test {
-
-    /// 引数の名は camelCase。label は重ねられる
-    /// Test ID: ListActorsRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn list_actors_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/actors")
-            .method("GET")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Empty::new(),
-            ))
-            .unwrap();
-        *http_request.uri_mut() = "/api/actors?label=project%3Acastlist&label=tpm.role%3Aauditor&binding=cmux.workspace.ref%3Aworkspace%3A3&at=2026-11-24T00%3A00%3A00Z&activeFrom=2026-11-24T00%3A00%3A00Z&activeTo=2026-11-25T00%3A00%3A00Z&kind=ai&model=claude-opus-5-5&effort=high&active=true&launchedBy=019abcde-0000-7000-8000-000000000002&skewed=true&sort=exited&order=desc&maxResults=10&nextToken=abc".parse().unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .list_actors(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::ListActorsInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::ListActorsInput {
-                                label: ::std::option::Option::Some(vec![
-                                    "project:castlist".to_owned(),
-                                    "tpm.role:auditor".to_owned(),
-                                ]),
-                                binding: ::std::option::Option::Some(
-                                    "cmux.workspace.ref:workspace:3".to_owned(),
-                                ),
-                                at: ::std::option::Option::Some(
-                                    ::aws_smithy_types::DateTime::from_fractional_secs(
-                                        1795478400, 0_f64,
-                                    ),
-                                ),
-                                active_from: ::std::option::Option::Some(
-                                    ::aws_smithy_types::DateTime::from_fractional_secs(
-                                        1795478400, 0_f64,
-                                    ),
-                                ),
-                                active_to: ::std::option::Option::Some(
-                                    ::aws_smithy_types::DateTime::from_fractional_secs(
-                                        1795564800, 0_f64,
-                                    ),
-                                ),
-                                kind: ::std::option::Option::Some("ai".to_owned()),
-                                model: ::std::option::Option::Some("claude-opus-5-5".to_owned()),
-                                effort: ::std::option::Option::Some("high".to_owned()),
-                                active: ::std::option::Option::Some(true),
-                                launched_by: ::std::option::Option::Some(
-                                    "019abcde-0000-7000-8000-000000000002".to_owned(),
-                                ),
-                                skewed: ::std::option::Option::Some(true),
-                                sort: ::std::option::Option::Some("exited".to_owned()),
-                                order: ::std::option::Option::Some("desc".to_owned()),
-                                max_results: ::std::option::Option::Some(10),
-                                next_token: ::std::option::Option::Some("abc".to_owned()),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::ListActorsOutput {
-                                as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                actors: vec![],
-                                next_token: ::std::option::Option::None,
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い
-    /// Test ID: ListActorsResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn list_actors_response_response() {
-        let output = crate::output::ListActorsOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-            actors: vec![crate::model::ActorRow {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                kind: "ai".to_owned(),
-                issuer: "tpm".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-                labels: {
-                    let mut ret = ::std::collections::HashMap::new();
-                    ret.insert("project".to_owned(), "castlist".to_owned());
-                    ret
-                },
-                first_entered_at: ::std::option::Option::Some(
-                    ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                ),
-                last_exited_at: ::std::option::Option::Some(
-                    ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-                ),
-                last_exit_type: ::std::option::Option::Some("closed".to_owned()),
-                present: false,
-                inferred: true,
-                model: ::std::option::Option::Some("claude-opus-5-5".to_owned()),
-                effort: ::std::option::Option::Some("high".to_owned()),
-                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
-                presence: ::std::option::Option::None,
-                skewed: ::std::option::Option::None,
-            }],
-            next_token: ::std::option::Option::None,
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-
-    /// 次の頁があれば nextToken を付ける
-    /// Test ID: ListActorsResponseWithNextToken
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn list_actors_response_with_next_token_response() {
-        let output = crate::output::ListActorsOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-            actors: vec![],
-            next_token: ::std::option::Option::Some("abc".to_owned()),
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_body(
-            &body,
-            "{\"asOf\":\"2026-11-24T00:00:00Z\",\"actors\":[],\"nextToken\":\"abc\"}",
-            ::aws_smithy_protocol_test::MediaType::from("application/json"),
-        ));
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`GetLineageInput`](crate::input::GetLineageInput) using modelled bindings.
-    pub struct GetLineageInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetLineageInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for GetLineageInputFuture {
-    type Output = Result<
-        crate::input::GetLineageInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::GetLineageInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = GetLineageInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_get_lineage::de_get_lineage_http_request(request).await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        GetLineageInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::GetLineageOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_lineage::ser_get_lineage_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::GetLineageError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_lineage::ser_get_lineage_http_error(&self) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod get_lineage_test {
-
-    /// 向き・深さ・線の種類は引数
-    /// Test ID: GetLineageRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_lineage_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/actors/019abcde-0000-7000-8000-000000000001/lineage")
-            .method("GET")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Empty::new(),
-            ))
-            .unwrap();
-        *http_request.uri_mut() = "/api/actors/019abcde-0000-7000-8000-000000000001/lineage?direction=up&depth=3&type=launched".parse().unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .get_lineage(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::GetLineageInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::GetLineageInput {
-                                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                                direction: ::std::option::Option::Some("up".to_owned()),
-                                depth: ::std::option::Option::Some(3),
-                                r#type: ::std::option::Option::Some("launched".to_owned()),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::GetLineageOutput {
-                                as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                actor_id: "".to_owned(),
-                                nodes: vec![],
-                                edges: vec![],
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 点は一覧の形、線は GetActor の線と同じ形
-    /// Test ID: GetLineageResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_lineage_response_response() {
-        let output = crate::output::GetLineageOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-            nodes: vec![crate::model::ActorRow {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                kind: "ai".to_owned(),
-                issuer: "tpm".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-                labels: ::std::collections::HashMap::new(),
-                present: false,
-                inferred: false,
-                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
-                first_entered_at: ::std::option::Option::None,
-                last_exited_at: ::std::option::Option::None,
-                last_exit_type: ::std::option::Option::None,
-                presence: ::std::option::Option::None,
-                skewed: ::std::option::Option::None,
-                model: ::std::option::Option::None,
-                effort: ::std::option::Option::None,
-            }],
-            edges: vec![crate::model::Link {
-                id: "l-1".to_owned(),
-                r#type: "launched".to_owned(),
-                from: "019abcde-0000-7000-8000-000000000002".to_owned(),
-                to: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-            }],
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`ListActorSettingsInput`](crate::input::ListActorSettingsInput) using modelled bindings.
-    pub struct ListActorSettingsInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::ListActorSettingsInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for ListActorSettingsInputFuture {
-    type Output = Result<
-        crate::input::ListActorSettingsInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::ListActorSettingsInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = ListActorSettingsInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_list_actor_settings::de_list_actor_settings_http_request(
-                request,
-            )
-            .await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        ListActorSettingsInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::ListActorSettingsOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_list_actor_settings::ser_list_actor_settings_http_response(self) {
-                        Ok(response) => response,
-                        Err(e) => {
-                            ::tracing::error!(error = %e, "failed to serialize response");
-                            ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-                        }
-                    }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::ListActorSettingsError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_list_actor_settings::ser_list_actor_settings_http_error(
-            &self,
-        ) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod list_actor_settings_test {
-
-    /// 引数は無い
-    /// Test ID: ListActorSettingsRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn list_actor_settings_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/actors/019abcde-0000-7000-8000-000000000001/settings")
-            .method("GET")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Empty::new(),
-            ))
-            .unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .list_actor_settings(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::ListActorSettingsInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::ListActorSettingsInput {
-                                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::ListActorSettingsOutput {
-                                as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                actor_id: "".to_owned(),
-                                settings: vec![],
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 行は GetActor の model と effort と同じ形（登録の時に頼んだ物には id が無い）
-    /// Test ID: ListActorSettingsResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn list_actor_settings_response_response() {
-        let output = crate::output::ListActorSettingsOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-            settings: vec![
-                crate::model::Setting {
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    model: "claude-opus-5-5".to_owned(),
-                    effort: "high".to_owned(),
-                    source: "requested".to_owned(),
-                    sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                    received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                        1795478401, 0_f64,
-                    ),
-                    clock_skew: false,
-                    id: ::std::option::Option::None,
-                },
-                crate::model::Setting {
-                    id: ::std::option::Option::Some("t-1".to_owned()),
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                    model: "claude-sonnet-5".to_owned(),
-                    effort: "high".to_owned(),
-                    source: "observed".to_owned(),
-                    sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                    received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
-                        1795478402, 0_f64,
-                    ),
-                    clock_skew: false,
-                },
-            ],
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false},{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`GetActorSettingAtInput`](crate::input::GetActorSettingAtInput) using modelled bindings.
-    pub struct GetActorSettingAtInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::GetActorSettingAtInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for GetActorSettingAtInputFuture {
-    type Output = Result<
-        crate::input::GetActorSettingAtInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::GetActorSettingAtInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = GetActorSettingAtInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_get_actor_setting_at::de_get_actor_setting_at_http_request(
-                request,
-            )
-            .await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        GetActorSettingAtInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::GetActorSettingAtOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_actor_setting_at::ser_get_actor_setting_at_http_response(self) {
-                        Ok(response) => response,
-                        Err(e) => {
-                            ::tracing::error!(error = %e, "failed to serialize response");
-                            ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-                        }
-                    }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::GetActorSettingAtError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_get_actor_setting_at::ser_get_actor_setting_at_http_error(
-            &self,
-        ) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod get_actor_setting_at_test {
-
-    /// 時刻は引数 time
-    /// Test ID: GetActorSettingAtRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_actor_setting_at_request_request() {
-        #[allow(unused_mut)]
-        let mut http_request = ::http_1x::Request::builder()
-            .uri("/api/actors/019abcde-0000-7000-8000-000000000001/settings/at")
-            .method("GET")
-            .body(::aws_smithy_http_server::body::boxed(
-                ::http_body_util::Empty::new(),
-            ))
-            .unwrap();
-        *http_request.uri_mut() = "/api/actors/019abcde-0000-7000-8000-000000000001/settings/at?time=2026-11-24T00%3A00%3A01Z".parse().unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .get_actor_setting_at(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::GetActorSettingAtInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::GetActorSettingAtInput {
-                                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                                time: ::aws_smithy_types::DateTime::from_fractional_secs(
-                                    1795478401, 0_f64,
-                                ),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::GetActorSettingAtOutput {
-                                as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                actor_id: "".to_owned(),
-                                at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                setting: ::std::option::Option::None,
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// その時に効いていた 1 行
-    /// Test ID: GetActorSettingAtResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_actor_setting_at_response_response() {
-        let output = crate::output::GetActorSettingAtOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-            at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-            setting: ::std::option::Option::Some(crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                model: "claude-opus-5-5".to_owned(),
-                effort: "high".to_owned(),
-                source: "requested".to_owned(),
-                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-                received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
-                clock_skew: false,
-                id: ::std::option::Option::None,
-            }),
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2026-11-24T00:00:01Z\",\"setting\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-
-    /// その時までに行が無ければ setting が無い
-    /// Test ID: GetActorSettingAtResponseNone
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn get_actor_setting_at_response_none_response() {
-        let output = crate::output::GetActorSettingAtOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-            at: ::aws_smithy_types::DateTime::from_fractional_secs(946684800, 0_f64),
-            setting: ::std::option::Option::None,
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"at\":\"2000-01-01T00:00:00Z\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
-    /// [`ResolveActorsInput`](crate::input::ResolveActorsInput) using modelled bindings.
-    pub struct ResolveActorsInputFuture {
-        inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::ResolveActorsInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
-    }
-}
-
-impl std::future::Future for ResolveActorsInputFuture {
-    type Output = Result<
-        crate::input::ResolveActorsInput,
-        ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError,
-    >;
-
-    fn poll(
-        self: std::pin::Pin<&mut Self>,
-        cx: &mut std::task::Context<'_>,
-    ) -> std::task::Poll<Self::Output> {
-        let this = self.project();
-        this.inner.as_mut().poll(cx)
-    }
-}
-
-impl<B>
-    ::aws_smithy_http_server::request::FromRequest<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-        B,
-    > for crate::input::ResolveActorsInput
-where
-    B: ::aws_smithy_http_server::body::HttpBody + Send,
-    B: 'static,
-
-    B::Data: Send,
-    ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection:
-        From<<B as ::aws_smithy_http_server::body::HttpBody>::Error>,
-{
-    type Rejection = ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError;
-    type Future = ResolveActorsInputFuture;
-
-    fn from_request(request: ::http_1x::Request<B>) -> Self::Future {
-        let fut = async move {
-            if !::aws_smithy_http_server::protocol::accept_header_classifier(
-                request.headers(),
-                &crate::mimes::CONTENT_TYPE_APPLICATION_JSON,
-            ) {
-                return Err(::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection::NotAcceptable);
-            }
-            crate::protocol_serde::shape_resolve_actors::de_resolve_actors_http_request(request)
-                .await
-        };
-        use ::futures_util::future::TryFutureExt;
-        let fut = fut.map_err(
-            |e: ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection| {
-                ::tracing::debug!(error = %e, "failed to deserialize request");
-                ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(
-                    e,
-                )
-            },
-        );
-        ResolveActorsInputFuture {
-            inner: Box::pin(fut),
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::output::ResolveActorsOutput
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_resolve_actors::ser_resolve_actors_http_response(self) {
-            Ok(response) => response,
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-impl
-    ::aws_smithy_http_server::response::IntoResponse<
-        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-    > for crate::error::ResolveActorsError
-{
-    fn into_response(self) -> ::aws_smithy_http_server::response::Response {
-        match crate::protocol_serde::shape_resolve_actors::ser_resolve_actors_http_error(&self) {
-            Ok(mut response) => {
-                response.extensions_mut().insert(
-                    ::aws_smithy_http_server::extension::ModeledErrorExtension::new(self.name()),
-                );
-                response
-            }
-            Err(e) => {
-                ::tracing::error!(error = %e, "failed to serialize response");
-                ::aws_smithy_http_server::response::IntoResponse::<::aws_smithy_http_server::protocol::rest_json_1::RestJson1>::into_response(::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError::from(e))
-            }
-        }
-    }
-}
-
-#[allow(unreachable_code, unused_variables)]
-#[cfg(test)]
-mod resolve_actors_test {
-
-    /// 参照は初めの `:` で種類と値に分ける（値に `:` があってよい）
-    /// Test ID: ResolveActorsRequest
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn resolve_actors_request_request() {
-        #[allow(unused_mut)]
-                    let mut http_request = ::http_1x::Request::builder()
-                        .uri("/api/resolve")
-                        .method("POST")
-        .header("Content-Type", "application/json")
-        .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
-                            ::bytes::Bytes::copy_from_slice(
-                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"refs\":[\"claude.session:s-1\",\"cmux.workspace.ref:workspace:1\"]}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
-                            )
-                        ))).unwrap();
-        #[allow(unused_mut)]
-        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
-        let config = crate::service::CastlistConfig::builder().build();
-        let service =
-            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
-                config,
-            )
-            .resolve_actors(
-                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
-                // since `send()` only borrows it.
-                #[allow(unused_assignments)]
-                move |input: crate::input::ResolveActorsInput| {
-                    let sender = sender.clone();
-                    async move {
-                        let result = {
-                            let expected = crate::input::ResolveActorsInput {
-                                issuer: "tpm".to_owned(),
-                                refs: vec![
-                                    "claude.session:s-1".to_owned(),
-                                    "cmux.workspace.ref:workspace:1".to_owned(),
-                                ]
-                                .try_into()
-                                .expect("this is only used in tests"),
-                            };
-                            ::pretty_assertions::assert_eq!(input, expected);
-                            let output = crate::output::ResolveActorsOutput {
-                                as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
-                                results: vec![],
-                            };
-                            Ok(output)
-                        };
-                        sender.send(()).await.expect("receiver dropped early");
-                        result
-                    }
-                },
-            )
-            .build_unchecked();
-        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
-            .await
-            .expect("unable to make an HTTP request");
-        assert!(
-            receiver.recv().await.is_some(),
-            "we expected operation handler to be invoked but it was not entered"
-        );
-    }
-
-    /// 問いと同じ順。引けない物は actor が無い
-    /// Test ID: ResolveActorsResponse
-    #[::tokio::test]
-    #[::tracing_test::traced_test]
-    async fn resolve_actors_response_response() {
-        let output = crate::output::ResolveActorsOutput {
-            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
-            results: vec![
-                crate::model::Resolution {
-                    r#ref: "claude.session:s-1".to_owned(),
-                    actor: ::std::option::Option::Some(crate::model::ActorSummary {
-                        id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                        name: "se.1".to_owned(),
-                        kind: "ai".to_owned(),
-                    }),
-                },
-                crate::model::Resolution {
-                    r#ref: "claude.session:none".to_owned(),
-                    actor: ::std::option::Option::None,
-                },
-            ],
-        };
-        use ::aws_smithy_http_server::response::IntoResponse;
-        let http_response = output.into_response();
-        ::pretty_assertions::assert_eq!(
-            ::http_1x::StatusCode::from_u16(200).expect("invalid expected HTTP status code"),
-            http_response.status()
-        );
-        let expected_headers = [("Content-Type", "application/json")];
-        ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_headers(
-            http_response.headers(),
-            expected_headers,
-        ));
-        use ::http_body_util::BodyExt;
-        let body = http_response
-            .into_body()
-            .collect()
-            .await
-            .expect("unable to collect body")
-            .to_bytes();
-        ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:00Z\",\"results\":[{\"ref\":\"claude.session:s-1\",\"actor\":{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\"}},{\"ref\":\"claude.session:none\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
-        );
-    }
-}
-
-::pin_project_lite::pin_project! {
-    /// A [`Future`](std::future::Future) aggregating the body bytes of a [`Request`] and constructing the
     /// [`PutEventInput`](crate::input::PutEventInput) using modelled bindings.
     pub struct PutEventInputFuture {
         inner: std::pin::Pin<Box<dyn std::future::Future<Output = Result<crate::input::PutEventInput, ::aws_smithy_http_server::protocol::rest_json_1::runtime_error::RuntimeError>> + Send>>
@@ -4011,7 +2173,6 @@ mod put_event_test {
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutEventOutput {
                             id: "".to_owned(),
-                            actor_id: "".to_owned(),
                             r#type: "".to_owned(),
                             detail: {
                                 let json_bytes = br#"{}"#;
@@ -4053,7 +2214,6 @@ mod put_event_test {
     async fn put_event_created_response() {
         let output = crate::output::PutEventOutput {
             id: "e-1".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             r#type: "closed".to_owned(),
             detail: {
@@ -4090,7 +2250,7 @@ mod put_event_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"e-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"detail\":{\"inferred\":true,\"reason\":\"workspace_gone\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -4101,7 +2261,6 @@ mod put_event_test {
     async fn put_event_same_response() {
         let output = crate::output::PutEventOutput {
             id: "e-2".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             r#type: "entered".to_owned(),
             detail: {
@@ -4135,7 +2294,7 @@ mod put_event_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"e-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"detail\":{},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"e-2\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"detail\":{},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -4256,7 +2415,7 @@ mod list_events_test {
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() = "/api/events?type=model_unreadable&type=closed&actor=019abcde-0000-7000-8000-000000000001&from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&reason=timeout&source=clear&skewed=true&maxResults=10&nextToken=abc".parse().unwrap();
+        *http_request.uri_mut() = "/api/events?type=model_unreadable&type=closed&session=019abcde-0000-7000-8000-000000000001&from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&reason=timeout&source=clear&skewed=true&maxResults=10&nextToken=abc".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::CastlistConfig::builder().build();
@@ -4277,7 +2436,7 @@ mod list_events_test {
                                     "model_unreadable".to_owned(),
                                     "closed".to_owned(),
                                 ]),
-                                actor: ::std::option::Option::Some(
+                                session: ::std::option::Option::Some(
                                     "019abcde-0000-7000-8000-000000000001".to_owned(),
                                 ),
                                 from: ::std::option::Option::Some(
@@ -4295,7 +2454,6 @@ mod list_events_test {
                                 skewed: ::std::option::Option::Some(true),
                                 max_results: ::std::option::Option::Some(10),
                                 next_token: ::std::option::Option::Some("abc".to_owned()),
-                                session: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::ListEventsOutput {
@@ -4329,9 +2487,7 @@ mod list_events_test {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
             events: vec![crate::model::EventRow {
                 id: "e-1".to_owned(),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                actor_name: "se.1".to_owned(),
                 session_name: "se.1".to_owned(),
                 r#type: "model_unreadable".to_owned(),
                 detail: {
@@ -4368,7 +2524,7 @@ mod list_events_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"sessionName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"events\":[{\"id\":\"e-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionName\":\"se.1\",\"type\":\"model_unreadable\",\"detail\":{\"reason\":\"timeout\"},\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -4735,7 +2891,6 @@ mod put_setting_test {
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutSettingOutput {
-                            actor_id: "".to_owned(),
                             model: "".to_owned(),
                             effort: "".to_owned(),
                             source: "".to_owned(),
@@ -4772,7 +2927,6 @@ mod put_setting_test {
     async fn put_setting_created_response() {
         let output = crate::output::PutSettingOutput {
             id: ::std::option::Option::Some("o-1".to_owned()),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             model: "claude-opus-5-5".to_owned(),
             effort: "high".to_owned(),
@@ -4801,7 +2955,7 @@ mod put_setting_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"o-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"o-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -4811,7 +2965,6 @@ mod put_setting_test {
     #[::tracing_test::traced_test]
     async fn put_setting_same_as_latest_response() {
         let output = crate::output::PutSettingOutput {
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             model: "claude-opus-5-5".to_owned(),
             effort: "high".to_owned(),
@@ -4841,7 +2994,7 @@ mod put_setting_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5029,9 +3182,7 @@ mod list_settings_test {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
             settings: vec![crate::model::SettingRow {
                 id: ::std::option::Option::Some("t-1".to_owned()),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                actor_name: "se.1".to_owned(),
                 session_name: "se.1".to_owned(),
                 model: "claude-sonnet-5".to_owned(),
                 effort: "high".to_owned(),
@@ -5061,7 +3212,7 @@ mod list_settings_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"settings\":[{\"id\":\"t-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"actorName\":\"se.1\",\"sessionName\":\"se.1\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"settings\":[{\"id\":\"t-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionName\":\"se.1\",\"model\":\"claude-sonnet-5\",\"effort\":\"high\",\"source\":\"observed\",\"sentAt\":\"2026-11-24T00:00:01Z\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"clockSkew\":false}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5290,7 +3441,7 @@ mod get_graph_test {
         );
     }
 
-    /// 点は登録の欄と今の状態と最新の model と effort、線は GetActor の線と同じ形
+    /// 点は登録の欄と今の状態と最新の model と effort、線は GetSession の線と同じ形
     /// Test ID: GetGraphResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5308,7 +3459,7 @@ mod get_graph_test {
                         1795478401, 0_f64,
                     ),
                     clock_skew: false,
-                    state: crate::model::ActorState {
+                    state: crate::model::SessionState {
                         presence: ::std::option::Option::Some("entered".to_owned()),
                         present: true,
                         inferred: false,
@@ -5318,7 +3469,6 @@ mod get_graph_test {
                         exited_at: ::std::option::Option::None,
                     },
                     current_settings: ::std::option::Option::Some(crate::model::Setting {
-                        actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                         session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                         model: "claude-opus-5-5".to_owned(),
                         effort: "high".to_owned(),
@@ -5343,7 +3493,7 @@ mod get_graph_test {
                         1795478401, 0_f64,
                     ),
                     clock_skew: false,
-                    state: crate::model::ActorState {
+                    state: crate::model::SessionState {
                         present: false,
                         inferred: false,
                         presence: ::std::option::Option::None,
@@ -5382,7 +3532,7 @@ mod get_graph_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"presence\":\"entered\",\"present\":true,\"inferred\":false,\"enteredAt\":\"2026-11-24T00:00:01Z\"},\"currentSettings\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}},{\"id\":\"019abcde-0000-7000-8000-000000000002\",\"name\":\"pm.1\",\"kind\":\"human\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"present\":false,\"inferred\":false}}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"presence\":\"entered\",\"present\":true,\"inferred\":false,\"enteredAt\":\"2026-11-24T00:00:01Z\"},\"currentSettings\":{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}},{\"id\":\"019abcde-0000-7000-8000-000000000002\",\"name\":\"pm.1\",\"kind\":\"human\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"present\":false,\"inferred\":false}}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5615,7 +3765,7 @@ mod get_timeline_test {
         );
     }
 
-    /// 点と線は GetGraph と同じ形。出来事は帯と印に要る欄だけ、model と effort は GetActor の行と同じ形
+    /// 点と線は GetGraph と同じ形。出来事は帯と印に要る欄だけ、model と effort は GetSession の行と同じ形
     /// Test ID: GetTimelineResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5630,7 +3780,7 @@ mod get_timeline_test {
                 sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478400, 0_f64),
                 received_at: ::aws_smithy_types::DateTime::from_fractional_secs(1795478401, 0_f64),
                 clock_skew: false,
-                state: crate::model::ActorState {
+                state: crate::model::SessionState {
                     presence: ::std::option::Option::Some("closed".to_owned()),
                     present: false,
                     inferred: true,
@@ -5642,7 +3792,6 @@ mod get_timeline_test {
                     ),
                 },
                 current_settings: ::std::option::Option::Some(crate::model::Setting {
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     model: "claude-opus-5-5".to_owned(),
                     effort: "high".to_owned(),
@@ -5658,7 +3807,6 @@ mod get_timeline_test {
             edges: vec![],
             events: vec![
                 crate::model::TimelineEvent {
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     r#type: "entered".to_owned(),
                     received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -5668,7 +3816,6 @@ mod get_timeline_test {
                     reason: ::std::option::Option::None,
                 },
                 crate::model::TimelineEvent {
-                    actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                     r#type: "closed".to_owned(),
                     received_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -5679,7 +3826,6 @@ mod get_timeline_test {
                 },
             ],
             settings: vec![crate::model::Setting {
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 model: "claude-opus-5-5".to_owned(),
                 effort: "high".to_owned(),
@@ -5709,7 +3855,7 @@ mod get_timeline_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:05Z\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"enteredAt\":\"2026-11-24T00:00:02Z\",\"exitedAt\":\"2026-11-24T00:00:04Z\"},\"currentSettings\":{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}],\"edges\":[],\"events\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"inferred\":false},{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"receivedAt\":\"2026-11-24T00:00:04Z\",\"inferred\":true,\"reason\":\"workspace_gone\"}],\"settings\":[{\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:05Z\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"state\":{\"presence\":\"closed\",\"present\":false,\"inferred\":true,\"enteredAt\":\"2026-11-24T00:00:02Z\",\"exitedAt\":\"2026-11-24T00:00:04Z\"},\"currentSettings\":{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}}],\"edges\":[],\"events\":[{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"entered\",\"receivedAt\":\"2026-11-24T00:00:02Z\",\"inferred\":false},{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"type\":\"closed\",\"receivedAt\":\"2026-11-24T00:00:04Z\",\"inferred\":true,\"reason\":\"workspace_gone\"}],\"settings\":[{\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"source\":\"requested\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5899,7 +4045,6 @@ mod put_usage_test {
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutUsageOutput {
                             id: "".to_owned(),
-                            actor_id: "".to_owned(),
                             model: "".to_owned(),
                             speed: "".to_owned(),
                             service_tier: "".to_owned(),
@@ -5955,7 +4100,6 @@ mod put_usage_test {
     async fn put_usage_created_response() {
         let output = crate::output::PutUsageOutput {
             id: "u-1".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             model: "claude-opus-5-5".to_owned(),
             speed: "standard".to_owned(),
@@ -6017,7 +4161,7 @@ mod put_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"inputCostMicroUsd\":150,\"outputCostMicroUsd\":30000,\"cacheReadCostMicroUsd\":45000,\"cacheWrite5mCostMicroUsd\":0,\"cacheWrite1hCostMicroUsd\":174850,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -6028,7 +4172,6 @@ mod put_usage_test {
     async fn put_usage_same_response() {
         let output = crate::output::PutUsageOutput {
             id: "u-2".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             model: "claude-opus-5-5".to_owned(),
             agent: ::std::option::Option::Some("Explore".to_owned()),
@@ -6083,7 +4226,7 @@ mod put_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"apiRequestCount\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"peakTotalInputTokens\":1000000,\"totalInputTokens\":9000000000,\"buckets\":[{\"bucket\":40,\"apiRequestCount\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"u-2\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"agent\":\"Explore\",\"speed\":\"fast\",\"serviceTier\":\"priority\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:05:00Z\",\"apiRequestCount\":1,\"inputTokens\":0,\"outputTokens\":0,\"cacheReadTokens\":9000000000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":0,\"webSearchRequests\":0,\"webFetchRequests\":6000000000,\"costMicroUsd\":0,\"peakTotalInputTokens\":1000000,\"totalInputTokens\":9000000000,\"buckets\":[{\"bucket\":40,\"apiRequestCount\":1,\"costMicroUsd\":0}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -6204,7 +4347,7 @@ mod list_usage_test {
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() = "/api/usage?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&label=project%3Acastlist&label=tpm.role%3Aauditor&actorId=019abcde-0000-7000-8000-000000000001&maxResults=10&nextToken=abc".parse().unwrap();
+        *http_request.uri_mut() = "/api/usage?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&label=project%3Acastlist&label=tpm.role%3Aauditor&sessionId=019abcde-0000-7000-8000-000000000001&maxResults=10&nextToken=abc".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::CastlistConfig::builder().build();
@@ -6231,18 +4374,16 @@ mod list_usage_test {
                                     "project:castlist".to_owned(),
                                     "tpm.role:auditor".to_owned(),
                                 ]),
-                                actor_id: ::std::option::Option::Some(
+                                session_id: ::std::option::Option::Some(
                                     "019abcde-0000-7000-8000-000000000001".to_owned(),
                                 ),
                                 max_results: ::std::option::Option::Some(10),
                                 next_token: ::std::option::Option::Some("abc".to_owned()),
-                                session_id: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::ListUsageOutput {
                                 as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                                 usage: vec![],
-                                actors: vec![],
                                 sessions: vec![],
                                 next_token: ::std::option::Option::None,
                             };
@@ -6263,7 +4404,7 @@ mod list_usage_test {
         );
     }
 
-    /// 行は PutUsage の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
+    /// 行は PutUsage の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListUsageResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -6272,7 +4413,6 @@ mod list_usage_test {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             usage: vec![crate::model::Usage {
                 id: "u-1".to_owned(),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 model: "claude-opus-5-5".to_owned(),
                 speed: "standard".to_owned(),
@@ -6314,15 +4454,6 @@ mod list_usage_test {
                 cache_write5m_cost_micro_usd: ::std::option::Option::None,
                 cache_write1h_cost_micro_usd: ::std::option::Option::None,
             }],
-            actors: vec![crate::model::UsageActor {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                labels: {
-                    let mut ret = ::std::collections::HashMap::new();
-                    ret.insert("project".to_owned(), "castlist".to_owned());
-                    ret
-                },
-            }],
             sessions: vec![crate::model::UsageSession {
                 id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 name: "se.1".to_owned(),
@@ -6353,7 +4484,7 @@ mod list_usage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[{\"id\":\"u-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"model\":\"claude-opus-5-5\",\"speed\":\"standard\",\"serviceTier\":\"standard\",\"fromAt\":\"2026-11-24T10:05:00Z\",\"toAt\":\"2026-11-24T10:55:00Z\",\"apiRequestCount\":3,\"inputTokens\":30,\"outputTokens\":1200,\"cacheReadTokens\":90000,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":4000,\"webSearchRequests\":2,\"webFetchRequests\":5,\"costMicroUsd\":250000,\"peakTotalInputTokens\":61000,\"totalInputTokens\":94030,\"buckets\":[{\"bucket\":1,\"apiRequestCount\":1,\"costMicroUsd\":50000},{\"bucket\":2,\"apiRequestCount\":2,\"costMicroUsd\":200000}],\"sentAt\":\"2026-11-24T11:00:00Z\",\"receivedAt\":\"2026-11-24T11:00:01Z\",\"clockSkew\":false}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -6365,7 +4496,6 @@ mod list_usage_test {
         let output = crate::output::ListUsageOutput {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             usage: vec![],
-            actors: vec![],
             sessions: vec![],
             next_token: ::std::option::Option::None,
         };
@@ -6389,7 +4519,7 @@ mod list_usage_test {
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_body(
             &body,
-            "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[],\"actors\":[],\"sessions\":[]}",
+            "{\"asOf\":\"2026-11-24T12:00:00Z\",\"usage\":[],\"sessions\":[]}",
             ::aws_smithy_protocol_test::MediaType::from("application/json"),
         ));
     }
@@ -6555,7 +4685,6 @@ mod put_work_test {
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutWorkOutput {
                             id: "".to_owned(),
-                            actor_id: "".to_owned(),
                             issuer: "".to_owned(),
                             kind: "".to_owned(),
                             occurred_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -6653,7 +4782,6 @@ mod put_work_test {
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutWorkOutput {
                             id: "".to_owned(),
-                            actor_id: "".to_owned(),
                             issuer: "".to_owned(),
                             kind: "".to_owned(),
                             occurred_at: ::aws_smithy_types::DateTime::from_fractional_secs(
@@ -6699,7 +4827,6 @@ mod put_work_test {
     async fn put_work_created_response() {
         let output = crate::output::PutWorkOutput {
             id: "w-1".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             issuer: "tpm".to_owned(),
             kind: "done".to_owned(),
@@ -6736,7 +4863,7 @@ mod put_work_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"w-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"done\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"w-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"done\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -6747,7 +4874,6 @@ mod put_work_test {
     async fn put_work_same_response() {
         let output = crate::output::PutWorkOutput {
             id: "w-2".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             issuer: "tpm".to_owned(),
             kind: "review".to_owned(),
@@ -6784,7 +4910,7 @@ mod put_work_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"w-2\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"review\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"verdict\":\"approve\",\"round\":1,\"light\":false,\"target\":\"https://example.com/p\",\"targetKind\":\"page\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"w-2\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"review\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"verdict\":\"approve\",\"round\":1,\"light\":false,\"target\":\"https://example.com/p\",\"targetKind\":\"page\",\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -6905,7 +5031,7 @@ mod list_work_test {
                 ::http_body_util::Empty::new(),
             ))
             .unwrap();
-        *http_request.uri_mut() = "/api/work?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&label=project%3Acastlist&label=tpm.role%3Aauditor&actorId=019abcde-0000-7000-8000-000000000001&kind=review&maxResults=10&nextToken=abc".parse().unwrap();
+        *http_request.uri_mut() = "/api/work?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&label=project%3Acastlist&label=tpm.role%3Aauditor&sessionId=019abcde-0000-7000-8000-000000000001&kind=review&maxResults=10&nextToken=abc".parse().unwrap();
         #[allow(unused_mut)]
         let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
         let config = crate::service::CastlistConfig::builder().build();
@@ -6932,9 +5058,6 @@ mod list_work_test {
                                     "project:castlist".to_owned(),
                                     "tpm.role:auditor".to_owned(),
                                 ]),
-                                actor_id: ::std::option::Option::Some(
-                                    "019abcde-0000-7000-8000-000000000001".to_owned(),
-                                ),
                                 kind: ::std::option::Option::Some("review".to_owned()),
                                 max_results: ::std::option::Option::Some(10),
                                 next_token: ::std::option::Option::Some("abc".to_owned()),
@@ -6944,7 +5067,6 @@ mod list_work_test {
                             let output = crate::output::ListWorkOutput {
                                 as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                                 work: vec![],
-                                actors: vec![],
                                 sessions: vec![],
                                 next_token: ::std::option::Option::None,
                             };
@@ -6965,7 +5087,7 @@ mod list_work_test {
         );
     }
 
-    /// 行は PutWork の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
+    /// 行は PutWork の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListWorkResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -6974,7 +5096,6 @@ mod list_work_test {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             work: vec![crate::model::Work {
                 id: "w-1".to_owned(),
-                actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
                 issuer: "tpm".to_owned(),
                 kind: "incident".to_owned(),
@@ -6994,15 +5115,6 @@ mod list_work_test {
                 light: ::std::option::Option::None,
                 target: ::std::option::Option::None,
                 target_kind: ::std::option::Option::None,
-            }],
-            actors: vec![crate::model::WorkActor {
-                id: "019abcde-0000-7000-8000-000000000001".to_owned(),
-                name: "se.1".to_owned(),
-                labels: {
-                    let mut ret = ::std::collections::HashMap::new();
-                    ret.insert("project".to_owned(), "castlist".to_owned());
-                    ret
-                },
             }],
             sessions: vec![crate::model::WorkSession {
                 id: "019abcde-0000-7000-8000-000000000001".to_owned(),
@@ -7034,7 +5146,7 @@ mod list_work_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[{\"id\":\"w-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"incident\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"incidentType\":\"safety\",\"tags\":[\"guard\"],\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}],\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[{\"id\":\"w-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"kind\":\"incident\",\"occurredAt\":\"2026-11-24T10:05:00Z\",\"key\":\"t-ytmq\",\"incidentType\":\"safety\",\"tags\":[\"guard\"],\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}],\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"labels\":{\"project\":\"castlist\"}}],\"nextToken\":\"abc\"}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -7046,7 +5158,6 @@ mod list_work_test {
         let output = crate::output::ListWorkOutput {
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             work: vec![],
-            actors: vec![],
             sessions: vec![],
             next_token: ::std::option::Option::None,
         };
@@ -7070,7 +5181,7 @@ mod list_work_test {
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(::aws_smithy_protocol_test::validate_body(
             &body,
-            "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[],\"actors\":[],\"sessions\":[]}",
+            "{\"asOf\":\"2026-11-24T12:00:00Z\",\"work\":[],\"sessions\":[]}",
             ::aws_smithy_protocol_test::MediaType::from("application/json"),
         ));
     }
@@ -7240,7 +5351,6 @@ mod put_request_interval_test {
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutRequestIntervalOutput {
                             id: "".to_owned(),
-                            actor_id: "".to_owned(),
                             issuer: "".to_owned(),
                             at: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             model: "".to_owned(),
@@ -7285,7 +5395,6 @@ mod put_request_interval_test {
     async fn put_request_interval_created_response() {
         let output = crate::output::PutRequestIntervalOutput {
             id: "g-1".to_owned(),
-            actor_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             session_id: "019abcde-0000-7000-8000-000000000001".to_owned(),
             issuer: "tpm".to_owned(),
             at: ::aws_smithy_types::DateTime::from_fractional_secs(1795514700, 0_f64),
@@ -7323,7 +5432,7 @@ mod put_request_interval_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"g-1\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"intervalMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":true,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"id\":\"g-1\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"issuer\":\"tpm\",\"at\":\"2026-11-24T10:05:00Z\",\"model\":\"claude-opus-5-5\",\"intervalMs\":3900000,\"contextTokens\":150000,\"cacheReadTokens\":0,\"cacheWrite5mTokens\":0,\"cacheWrite1hTokens\":150000,\"result\":\"miss\",\"afterCompaction\":true,\"writeCostMicroUsd\":1875000,\"sentAt\":\"2026-11-24T10:05:01Z\",\"receivedAt\":\"2026-11-24T10:05:02Z\",\"clockSkew\":false}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }

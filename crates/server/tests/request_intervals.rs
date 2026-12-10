@@ -77,7 +77,7 @@ async fn conflict(app: &App, id: &str, body: &Value) {
 }
 
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 /// frame を読み、200 であることを見て、本文の byte と JSON を返す。
@@ -157,7 +157,7 @@ async fn a_new_gap_is_201_and_the_answer_has_the_stored_row() {
     let (status, answer) = put(&app, "g-1", &gap(SE1, T1)).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(answer["id"], "g-1");
-    assert_eq!(answer["actorId"], se1.as_str());
+    assert_eq!(answer["sessionId"], se1.as_str());
     assert_eq!(answer["issuer"], "tpm");
     assert_eq!(answer["at"], T1);
     assert_eq!(answer["model"], "claude-opus-5-5");
@@ -279,7 +279,7 @@ async fn the_same_id_with_a_different_body_is_409_and_the_old_row_stays() {
 
 /// 同じ id かは、by を引くより先に見る。by は出し手の中の鍵だけで引き、引けなければ 400。
 #[tokio::test]
-async fn an_unknown_actor_is_400_and_the_same_id_is_checked_first() {
+async fn an_unknown_session_is_400_and_the_same_id_is_checked_first() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
     let message = invalid(&app, "g-1", &gap("claude.session:none", T1)).await;
@@ -358,12 +358,12 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
     let se1 = id(&app.register(&ai("se", "s-1")).await);
     created(&app, "g-1", &gap(SE1, T1)).await;
     let now = at(0);
-    let insert = |id: &str, actor: &str, result: &str, after: i64| {
+    let insert = |id: &str, session: &str, result: &str, after: i64| {
         format!(
             "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
-             values('{id}', 'tpm', '{actor}', '{now}', 'm', null, 0, 0, 0, 0, 0, '{result}', {after}, 0,
+             values('{id}', 'tpm', '{session}', '{now}', 'm', null, 0, 0, 0, 0, 0, '{result}', {after}, 0,
                     '{now}', '{now}', 0, 'x')"
         )
     };
@@ -373,7 +373,7 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
             "update request_intervals set interval_ms = 1".to_owned(),
         ),
         ("delete", "delete from request_intervals".to_owned()),
-        ("actor", insert("g-2", "missing", "miss", 0)),
+        ("session", insert("g-2", "missing", "miss", 0)),
         ("result", insert("g-3", &se1, "maybe", 0)),
         ("after", insert("g-4", &se1, "hit", 2)),
         ("id", insert("g-1", &se1, "hit", 0)),
@@ -427,7 +427,7 @@ async fn sample() -> (App, [String; 2], [String; 2]) {
     )
     .await;
     created(&app, "g-out", &gap(SE1, "2026-11-25T00:00:00Z")).await;
-    let name = |r: &Value| r["actor"]["name"].as_str().unwrap().to_owned();
+    let name = |r: &Value| r["session"]["name"].as_str().unwrap().to_owned();
     (app, [name(&a), name(&b)], [id(&a), id(&b)])
 }
 

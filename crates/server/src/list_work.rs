@@ -1,4 +1,4 @@
-//! ListWork: 仕事の出来事の行を、セッションをまたいで読む。値の形（時刻・`鍵:値`・ActorId・種類）と、from と to が在ることは
+//! ListWork: 仕事の出来事の行を、セッションをまたいで読む。値の形（時刻・`鍵:値`・SessionId・種類）と、from と to が在ることは
 //! 定義（model/）が見てあるので、ここでは窓の長さと頁の印を見る。集計はしない（まとめるのは呼ぶ側）。
 use std::sync::Arc;
 
@@ -51,13 +51,7 @@ pub async fn list_work(db: Arc<Db>, input: ListWorkInput) -> Result<ListWorkOutp
             .into_iter()
             .map(|w| rows::work(w).map_err(data))
             .collect::<Result<_, _>>()?,
-        sessions: found
-            .actors
-            .iter()
-            .cloned()
-            .map(rows::work_session)
-            .collect(),
-        actors: found.actors.into_iter().map(rows::work_actor).collect(),
+        sessions: found.sessions.into_iter().map(rows::work_session).collect(),
         next_token,
     })
 }
@@ -79,8 +73,7 @@ fn query(input: ListWorkInput) -> Result<WorkQuery, ListWorkError> {
                 (r.kind, r.value)
             })
             .collect(),
-        actor: crate::same_query("actorId", input.actor_id, "sessionId", input.session_id)
-            .map_err(invalid)?,
+        session: input.session_id,
         kind: input.kind,
         after: input
             .next_token

@@ -29,11 +29,11 @@ async fn conflict(app: &App, id: &str, body: &Value) {
 }
 
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 #[tokio::test]
-async fn a_new_event_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_actor() {
+async fn a_new_event_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_session() {
     let app = App::start().await;
     let se1 = id(&app.register(&ai("se", "s-1")).await);
     let mut body = event(SE1, "entered");
@@ -41,7 +41,7 @@ async fn a_new_event_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_
     let (status, answer) = put(&app, "e-1", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(answer["id"], "e-1");
-    assert_eq!(answer["actorId"], se1.as_str());
+    assert_eq!(answer["sessionId"], se1.as_str());
     assert_eq!(answer["type"], "entered");
     assert_eq!(answer["detail"], json!({ "source": "startup" }));
     assert_eq!(answer["clockSkew"], false);
@@ -53,9 +53,9 @@ async fn a_new_event_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_
         answer["receivedAt"].as_str().unwrap().ends_with('Z'),
         "{answer}"
     );
-    let (_, _, actor) = app.get(&format!("/api/actors/{se1}")).await;
-    assert_eq!(actor["events"], json!([answer]), "{actor}");
-    assert_eq!(actor["state"]["presence"], "entered", "{actor}");
+    let (_, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
+    assert_eq!(session["events"], json!([answer]), "{session}");
+    assert_eq!(session["state"]["presence"], "entered", "{session}");
 }
 
 #[tokio::test]
@@ -199,12 +199,12 @@ async fn a_detail_that_is_not_a_json_object_is_400() {
     assert_eq!(app.count("events").await, 0);
 }
 
-/// 推しの幕引き（detail.inferred が JSON の true の closed）を PutEvent で送ると、GetActor の状態が推しになる。
+/// 推しの幕引き（detail.inferred が JSON の true の closed）を PutEvent で送ると、GetSession の状態が推しになる。
 #[tokio::test]
-async fn an_inferred_close_sent_by_put_event_shows_inferred_in_get_actor() {
+async fn an_inferred_close_sent_by_put_event_shows_inferred_in_get_session() {
     let app = App::start().await;
     let se1 = id(&app.register(&ai("se", "s-1")).await);
-    let state = async || app.get(&format!("/api/actors/{se1}")).await.2["state"].clone();
+    let state = async || app.get(&format!("/api/sessions/{se1}")).await.2["state"].clone();
     put(&app, "i-1", &event(SE1, "entered")).await;
     let mut close = event(SE1, "closed");
     close["detail"] = json!({ "inferred": true, "reason": "workspace_gone" });
