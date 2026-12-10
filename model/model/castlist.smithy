@@ -2367,7 +2367,7 @@ operation GetRequestIntervalFrame {
         /// 切った訳（`size`）。切っていなければ無い。
         truncatedBy: String
 
-        /// 画面の手がかり（既定の散布図の軸）。
+        /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
         @required
         hints: Document
     }
