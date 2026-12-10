@@ -87,6 +87,9 @@ pub fn ser_put_request_interval_output_output(
         )?;
     }
     {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
+    {
         object.key("writeCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
             ::aws_smithy_types::Number::NegInt((input.write_cost_micro_usd).into()),

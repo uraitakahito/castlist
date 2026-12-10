@@ -158,5 +158,8 @@ pub fn ser_usage(
             ::aws_smithy_types::Number::NegInt((*var_10).into()),
         );
     }
+    {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
     Ok(())
 }

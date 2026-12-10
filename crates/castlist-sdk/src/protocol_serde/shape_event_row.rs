@@ -33,5 +33,13 @@ pub fn ser_event_row(
     {
         object.key("actorName").string(input.actor_name.as_str());
     }
+    {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
+    {
+        object
+            .key("sessionName")
+            .string(input.session_name.as_str());
+    }
     Ok(())
 }

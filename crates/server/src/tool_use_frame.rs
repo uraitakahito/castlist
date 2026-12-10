@@ -349,7 +349,7 @@ fn hints(keys: &[String]) -> Value {
                 { "source": "castlist", "table": "work" },
                 { "source": SOURCE },
             ],
-            "on": "actor",
+            "on": "session",
             "require": { "left": 0 },
         }],
     })
@@ -382,22 +382,27 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         },
         FrameField {
             key: Some(true),
-            entity: Some("actor".to_owned()),
+            entity: Some("session".to_owned()),
             hidden: Some(true),
             description: Some(both(
-                "castlist のアクターの id（ほかの表と結ぶ鍵）",
-                "castlist actor id (the key to join other tables)",
+                "castlist のセッションの id（ほかの表と結ぶ鍵）",
+                "castlist session id (the key to join other tables)",
             )),
             ..field(
-                "actorId",
+                "sessionId",
                 "string",
                 "dimension",
-                both("アクターの id", "Actor id"),
+                both("セッションの id", "Session id"),
             )
         },
         FrameField {
             agg: latest(),
-            ..field("actor", "string", "dimension", both("アクター", "Actor"))
+            ..field(
+                "session",
+                "string",
+                "dimension",
+                both("セッション", "Session"),
+            )
         },
     ];
     for (key, name) in keys.iter().zip(label_names(keys)) {

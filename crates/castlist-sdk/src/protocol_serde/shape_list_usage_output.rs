@@ -38,16 +38,31 @@ pub fn ser_list_usage_output_output(
         object.key("nextToken").string(var_4.as_str());
     }
     {
-        let mut array_5 = object.key("usage").start_array();
-        for item_6 in &input.usage {
+        let mut array_5 = object.key("sessions").start_array();
+        for item_6 in &input.sessions {
             {
                 #[allow(unused_mut)]
                 let mut object_7 = array_5.value().start_object();
-                crate::protocol_serde::shape_usage::ser_usage(&mut object_7, item_6)?;
+                crate::protocol_serde::shape_usage_session::ser_usage_session(
+                    &mut object_7,
+                    item_6,
+                )?;
                 object_7.finish();
             }
         }
         array_5.finish();
+    }
+    {
+        let mut array_8 = object.key("usage").start_array();
+        for item_9 in &input.usage {
+            {
+                #[allow(unused_mut)]
+                let mut object_10 = array_8.value().start_object();
+                crate::protocol_serde::shape_usage::ser_usage(&mut object_10, item_9)?;
+                object_10.finish();
+            }
+        }
+        array_8.finish();
     }
     Ok(())
 }

@@ -19,11 +19,16 @@ pub(crate) fn service_config() -> &'static ::aws_smithy_http_server::config::Ser
 ("ai.castlist#GetHealth".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#GetLineage".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#GetRequestIntervalFrame".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#GetSession".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#GetSessionLineage".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#GetSessionSettingAt".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#GetTimeline".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#GetToolUseFrame".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListActors".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListActorSettings".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListEvents".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#ListSessions".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#ListSessionSettings".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListSettings".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListUsage".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#ListWork".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
@@ -34,7 +39,9 @@ pub(crate) fn service_config() -> &'static ::aws_smithy_http_server::config::Ser
 ("ai.castlist#PutUsage".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#PutWork".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
 ("ai.castlist#RegisterActor".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
-("ai.castlist#ResolveActors".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),])))
+("ai.castlist#RegisterSession".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#ResolveActors".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),
+("ai.castlist#ResolveSessions".to_owned(), global.with_read_timeout(::std::option::Option::Some(::aws_smithy_http_server::settings::DEFAULT_NON_PAYLOAD_REQUEST_BODY_READ_TIMEOUT))),])))
                             .with_event_stream(::aws_smithy_http_server::config::ServiceEventStreamConfig::default()
                                 .with_global(event_global)
                                 .with_per_operation(std::collections::HashMap::from([])))

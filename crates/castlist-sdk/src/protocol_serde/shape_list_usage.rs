@@ -25,6 +25,7 @@ where
         let mut from_seen = false;
         let mut max_results_seen = false;
         let mut next_token_seen = false;
+        let mut session_id_seen = false;
         let mut to_seen = false;
         let mut label = Vec::new();
         for (k, v) in pairs {
@@ -49,6 +50,12 @@ where
                     crate::protocol_serde::shape_list_usage_input::de_next_token(&v)?,
                 );
                 next_token_seen = true;
+            }
+            if !session_id_seen && k == "sessionId" {
+                input = input.set_session_id(
+                    crate::protocol_serde::shape_list_usage_input::de_session_id(&v)?,
+                );
+                session_id_seen = true;
             }
             if !to_seen && k == "to" {
                 input = input.set_to(crate::protocol_serde::shape_list_usage_input::de_to(&v)?);

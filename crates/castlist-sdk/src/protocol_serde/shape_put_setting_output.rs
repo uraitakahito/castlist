@@ -44,6 +44,9 @@ pub fn ser_put_setting_output_output(
         )?;
     }
     {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
+    {
         object.key("source").string(input.source.as_str());
     }
     Ok(())

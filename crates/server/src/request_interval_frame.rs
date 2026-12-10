@@ -397,17 +397,22 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             "time",
             both("リクエストの時刻", "Request time"),
         ),
-        field("actor", "string", "dimension", both("アクター", "Actor")),
+        field(
+            "session",
+            "string",
+            "dimension",
+            both("セッション", "Session"),
+        ),
         // hexascope の組み込みの castlist の表と同じ名と印（アクターの名は出し手の違うアクターで重なりうるので、id で結ぶ）。
         // 束ねの鍵（key）は付けない: この frame はリクエスト 1 つで 1 点にする。
         FrameField {
-            entity: Some("actor".to_owned()),
+            entity: Some("session".to_owned()),
             hidden: Some(true),
             ..field(
-                "actorId",
+                "sessionId",
                 "string",
                 "dimension",
-                both("アクターの id", "Actor id"),
+                both("セッションの id", "Session id"),
             )
         },
     ];

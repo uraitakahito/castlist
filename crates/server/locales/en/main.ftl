@@ -17,7 +17,7 @@ busy = Busy. Wait a moment and send again
 
 ## Actors (src/actor.rs, lineage.rs, actor_settings.rs, register.rs)
 
-actor-not-found = Actor { $id } does not exist
+session-not-found = Actor { $id } does not exist
 register-needs-binding = bindings needs at least one entry (the first one is the key)
 setting-time-range = time must be a time between year 0001 and year 9999
 
@@ -25,18 +25,19 @@ setting-time-range = time must be a time between year 0001 and year 9999
 
 time-range = { $name } must be a time between year 0000 and year 9999
 only-true = { $name } accepts only true (omit it to not filter)
+query-names-differ = { $old } and { $new } name the same thing (if both are given, they must be equal)
 sent-at-out-of-range = sentAt is outside the supported time range
 
 ## Actor search (src/list_actors.rs)
 
-actors-need-filter = Give at least one filter (one of label, binding, activeFrom, activeTo, active=true, model, effort, launchedBy, skewed)
-actors-at-needs-binding = at must be given together with binding (to search by active period, use activeFrom and activeTo)
-actors-token-other-order = Pass a nextToken from an answer with the same sort and order
+sessions-need-filter = Give at least one filter (one of label, binding, activeFrom, activeTo, active=true, model, effort, launchedBy, skewed)
+sessions-at-needs-binding = at must be given together with binding (to search by active period, use activeFrom and activeTo)
+sessions-token-other-order = Pass a nextToken from an answer with the same sort and order
 
 ## Page tokens (src/token.rs). One message per search, because word order differs between languages
 
 token-broken = Cannot read nextToken (pass the nextToken from the previous answer unchanged)
-token-other-actors = Cannot read nextToken (it is not a nextToken of the actor search)
+token-other-sessions = Cannot read nextToken (it is not a nextToken of the actor search)
 token-other-events = Cannot read nextToken (it is not a nextToken of the event search)
 token-other-settings = Cannot read nextToken (it is not a nextToken of the model and effort search)
 token-other-usage = Cannot read nextToken (it is not a nextToken of the usage search)
@@ -51,8 +52,8 @@ conflict-link = A link with the same id ({ $id }) already exists with different 
 conflict-setting = A model and effort record with the same id ({ $id }) already exists with different content
 conflict-usage = A token usage record with the same id ({ $id }) already exists with different content
 conflict-work = A work event with the same id ({ $id }) already exists with different content
-link-same-actor = from and to are the same actor ({ $actor })
-link-already-launched = { $actor } has already been launched by another link
+link-same-session = from and to are the same actor ({ $session })
+link-already-launched = { $session } has already been launched by another link
 usage-span-too-long = from and to must be at most 31 days apart
 usage-from-after-to = fromAt ({ $fromAt }) must not be after toAt ({ $toAt })
 usage-not-same-hour = fromAt ({ $fromAt }) and toAt ({ $toAt }) must be within the same UTC hour (same date and hour)

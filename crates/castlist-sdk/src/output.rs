@@ -38,6 +38,341 @@ impl GetHealthOutput {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
+pub struct RegisterSessionOutput {
+    /// セッションを指す時の短い形。
+    pub session: crate::model::SessionSummary,
+    /// 新しく作ったか。
+    pub created: bool,
+    /// 新しく作れば 201、鍵が既にあれば 200。
+    pub status: i32,
+}
+impl RegisterSessionOutput {
+    /// セッションを指す時の短い形。
+    pub fn session(&self) -> &crate::model::SessionSummary {
+        &self.session
+    }
+    /// 新しく作ったか。
+    pub fn created(&self) -> bool {
+        self.created
+    }
+    /// 新しく作れば 201、鍵が既にあれば 200。
+    pub fn status(&self) -> i32 {
+        self.status
+    }
+}
+impl RegisterSessionOutput {
+    /// Creates a new builder-style object to manufacture [`RegisterSessionOutput`](crate::output::RegisterSessionOutput).
+    pub fn builder() -> crate::output::register_session_output::Builder {
+        crate::output::register_session_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct GetSessionOutput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub name: ::std::string::String,
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub kind: ::std::string::String,
+    /// 出し手。
+    pub issuer: ::std::string::String,
+    /// 登録の送り手の時刻。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 登録を受けた castlist の時刻。
+    pub received_at: ::aws_smithy_types::DateTime,
+    /// 送り手の時刻と受けた時刻が 5 分より離れていたか。
+    pub clock_skew: bool,
+    /// ラベル（登録の時に書いた物）。
+    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    /// 付随する id の全部（受けた順）。
+    pub bindings: ::std::vec::Vec<crate::model::SessionBinding>,
+    /// 種類ごとの最新（種類の順）。
+    pub current_bindings: ::std::vec::Vec<crate::model::SessionBinding>,
+    /// 出来事の全部（受けた順）。
+    pub events: ::std::vec::Vec<crate::model::Event>,
+    /// model と effort の全部（受けた順）。
+    pub settings: ::std::vec::Vec<crate::model::Setting>,
+    /// model と effort の最新（受けた順で）。1 つも無ければ無い。
+    pub current_settings: ::std::option::Option<crate::model::Setting>,
+    /// このセッションへの線（受けた順）。
+    pub links_in: ::std::vec::Vec<crate::model::Link>,
+    /// このセッションからの線（受けた順）。
+    pub links_out: ::std::vec::Vec<crate::model::Link>,
+    /// 今の状態。
+    pub state: crate::model::SessionState,
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+}
+impl GetSessionOutput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 出し手。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 登録の送り手の時刻。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 登録を受けた castlist の時刻。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    /// 送り手の時刻と受けた時刻が 5 分より離れていたか。
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+    /// ラベル（登録の時に書いた物）。
+    pub fn labels(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+        &self.labels
+    }
+    /// 付随する id の全部（受けた順）。
+    pub fn bindings(&self) -> &[crate::model::SessionBinding] {
+        use std::ops::Deref;
+        self.bindings.deref()
+    }
+    /// 種類ごとの最新（種類の順）。
+    pub fn current_bindings(&self) -> &[crate::model::SessionBinding] {
+        use std::ops::Deref;
+        self.current_bindings.deref()
+    }
+    /// 出来事の全部（受けた順）。
+    pub fn events(&self) -> &[crate::model::Event] {
+        use std::ops::Deref;
+        self.events.deref()
+    }
+    /// model と effort の全部（受けた順）。
+    pub fn settings(&self) -> &[crate::model::Setting] {
+        use std::ops::Deref;
+        self.settings.deref()
+    }
+    /// model と effort の最新（受けた順で）。1 つも無ければ無い。
+    pub fn current_settings(&self) -> ::std::option::Option<&crate::model::Setting> {
+        self.current_settings.as_ref()
+    }
+    /// このセッションへの線（受けた順）。
+    pub fn links_in(&self) -> &[crate::model::Link] {
+        use std::ops::Deref;
+        self.links_in.deref()
+    }
+    /// このセッションからの線（受けた順）。
+    pub fn links_out(&self) -> &[crate::model::Link] {
+        use std::ops::Deref;
+        self.links_out.deref()
+    }
+    /// 今の状態。
+    pub fn state(&self) -> &crate::model::SessionState {
+        &self.state
+    }
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+}
+impl GetSessionOutput {
+    /// Creates a new builder-style object to manufacture [`GetSessionOutput`](crate::output::GetSessionOutput).
+    pub fn builder() -> crate::output::get_session_output::Builder {
+        crate::output::get_session_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct ListSessionsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub sessions: ::std::vec::Vec<crate::model::SessionRow>,
+    /// 次の頁の印。終わりなら無い。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListSessionsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn sessions(&self) -> &[crate::model::SessionRow] {
+        use std::ops::Deref;
+        self.sessions.deref()
+    }
+    /// 次の頁の印。終わりなら無い。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl ListSessionsOutput {
+    /// Creates a new builder-style object to manufacture [`ListSessionsOutput`](crate::output::ListSessionsOutput).
+    pub fn builder() -> crate::output::list_sessions_output::Builder {
+        crate::output::list_sessions_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct GetSessionLineageOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// 起点のセッション。
+    pub session_id: ::std::string::String,
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
+    pub nodes: ::std::vec::Vec<crate::model::SessionRow>,
+    /// 辿った線（受けた順）。
+    pub edges: ::std::vec::Vec<crate::model::Link>,
+}
+impl GetSessionLineageOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// 起点のセッション。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
+    pub fn nodes(&self) -> &[crate::model::SessionRow] {
+        use std::ops::Deref;
+        self.nodes.deref()
+    }
+    /// 辿った線（受けた順）。
+    pub fn edges(&self) -> &[crate::model::Link] {
+        use std::ops::Deref;
+        self.edges.deref()
+    }
+}
+impl GetSessionLineageOutput {
+    /// Creates a new builder-style object to manufacture [`GetSessionLineageOutput`](crate::output::GetSessionLineageOutput).
+    pub fn builder() -> crate::output::get_session_lineage_output::Builder {
+        crate::output::get_session_lineage_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListSessionSettingsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+    /// 受けた順。
+    pub settings: ::std::vec::Vec<crate::model::Setting>,
+}
+impl ListSessionSettingsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// 受けた順。
+    pub fn settings(&self) -> &[crate::model::Setting] {
+        use std::ops::Deref;
+        self.settings.deref()
+    }
+}
+impl ListSessionSettingsOutput {
+    /// Creates a new builder-style object to manufacture [`ListSessionSettingsOutput`](crate::output::ListSessionSettingsOutput).
+    pub fn builder() -> crate::output::list_session_settings_output::Builder {
+        crate::output::list_session_settings_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSessionSettingAtOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+    /// 問いの時刻を、比べた形（UTC・ミリ秒まで）に直した物。
+    pub at: ::aws_smithy_types::DateTime,
+    /// その時に効いていた行。無ければ無い。
+    pub setting: ::std::option::Option<crate::model::Setting>,
+}
+impl GetSessionSettingAtOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// 問いの時刻を、比べた形（UTC・ミリ秒まで）に直した物。
+    pub fn at(&self) -> &::aws_smithy_types::DateTime {
+        &self.at
+    }
+    /// その時に効いていた行。無ければ無い。
+    pub fn setting(&self) -> ::std::option::Option<&crate::model::Setting> {
+        self.setting.as_ref()
+    }
+}
+impl GetSessionSettingAtOutput {
+    /// Creates a new builder-style object to manufacture [`GetSessionSettingAtOutput`](crate::output::GetSessionSettingAtOutput).
+    pub fn builder() -> crate::output::get_session_setting_at_output::Builder {
+        crate::output::get_session_setting_at_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ResolveSessionsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// 問いと同じ順。
+    pub results: ::std::vec::Vec<crate::model::SessionResolution>,
+}
+impl ResolveSessionsOutput {
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// 問いと同じ順。
+    pub fn results(&self) -> &[crate::model::SessionResolution] {
+        use std::ops::Deref;
+        self.results.deref()
+    }
+}
+impl ResolveSessionsOutput {
+    /// Creates a new builder-style object to manufacture [`ResolveSessionsOutput`](crate::output::ResolveSessionsOutput).
+    pub fn builder() -> crate::output::resolve_sessions_output::Builder {
+        crate::output::resolve_sessions_output::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
 pub struct RegisterActorOutput {
     /// アクターを指す時の短い形。
     pub actor: crate::model::ActorSummary,
@@ -375,6 +710,7 @@ pub struct PutEventOutput {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -388,6 +724,8 @@ pub struct PutEventOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl PutEventOutput {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -396,6 +734,7 @@ impl PutEventOutput {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -424,6 +763,11 @@ impl PutEventOutput {
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
     }
 }
 impl PutEventOutput {
@@ -540,6 +884,7 @@ pub struct PutSettingOutput {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -555,6 +900,8 @@ pub struct PutSettingOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文か、最新と同じなら 200。
     pub status: i32,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl PutSettingOutput {
     /// 送り手の id。登録の時に頼んだ物には無い。
@@ -562,6 +909,7 @@ impl PutSettingOutput {
         self.id.as_deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -596,6 +944,11 @@ impl PutSettingOutput {
     /// 新しく足せば 201、同じ id で同じ本文か、最新と同じなら 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
     }
 }
 impl PutSettingOutput {
@@ -731,6 +1084,7 @@ pub struct PutUsageOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -786,6 +1140,8 @@ pub struct PutUsageOutput {
     pub status: i32,
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -794,6 +1150,7 @@ impl PutUsageOutput {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -910,6 +1267,11 @@ impl PutUsageOutput {
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
 }
 impl PutUsageOutput {
     /// Creates a new builder-style object to manufacture [`PutUsageOutput`](crate::output::PutUsageOutput).
@@ -926,9 +1288,12 @@ pub struct ListUsageOutput {
     /// 受けた順。
     pub usage: ::std::vec::Vec<crate::model::Usage>,
     /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub actors: ::std::vec::Vec<crate::model::UsageActor>,
     /// 次の頁の印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub sessions: ::std::vec::Vec<crate::model::UsageSession>,
 }
 impl ListUsageOutput {
     /// 読み始める前の castlist の時刻。
@@ -941,6 +1306,7 @@ impl ListUsageOutput {
         self.usage.deref()
     }
     /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(&self) -> &[crate::model::UsageActor] {
         use std::ops::Deref;
         self.actors.deref()
@@ -948,6 +1314,11 @@ impl ListUsageOutput {
     /// 次の頁の印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub fn sessions(&self) -> &[crate::model::UsageSession] {
+        use std::ops::Deref;
+        self.sessions.deref()
     }
 }
 impl ListUsageOutput {
@@ -965,6 +1336,7 @@ pub struct PutWorkOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -996,6 +1368,8 @@ pub struct PutWorkOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl PutWorkOutput {
     /// 送り手の id。
@@ -1004,6 +1378,7 @@ impl PutWorkOutput {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -1071,6 +1446,11 @@ impl PutWorkOutput {
     pub fn status(&self) -> i32 {
         self.status
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
 }
 impl PutWorkOutput {
     /// Creates a new builder-style object to manufacture [`PutWorkOutput`](crate::output::PutWorkOutput).
@@ -1087,9 +1467,12 @@ pub struct ListWorkOutput {
     /// 受けた順。
     pub work: ::std::vec::Vec<crate::model::Work>,
     /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub actors: ::std::vec::Vec<crate::model::WorkActor>,
     /// 次の頁の印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub sessions: ::std::vec::Vec<crate::model::WorkSession>,
 }
 impl ListWorkOutput {
     /// 読み始める前の castlist の時刻。
@@ -1102,6 +1485,7 @@ impl ListWorkOutput {
         self.work.deref()
     }
     /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(&self) -> &[crate::model::WorkActor] {
         use std::ops::Deref;
         self.actors.deref()
@@ -1109,6 +1493,11 @@ impl ListWorkOutput {
     /// 次の頁の印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+    pub fn sessions(&self) -> &[crate::model::WorkSession] {
+        use std::ops::Deref;
+        self.sessions.deref()
     }
 }
 impl ListWorkOutput {
@@ -1126,6 +1515,7 @@ pub struct PutRequestIntervalOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -1159,6 +1549,8 @@ pub struct PutRequestIntervalOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl PutRequestIntervalOutput {
     /// 送り手の id。
@@ -1167,6 +1559,7 @@ impl PutRequestIntervalOutput {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -1237,6 +1630,11 @@ impl PutRequestIntervalOutput {
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub fn status(&self) -> i32 {
         self.status
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
     }
 }
 impl PutRequestIntervalOutput {
@@ -1486,6 +1884,679 @@ pub mod get_health_output {
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 version: self.version.ok_or(ConstraintViolation::MissingVersion)?,
                 now: self.now.ok_or(ConstraintViolation::MissingNow)?,
+            })
+        }
+    }
+}
+/// See [`RegisterSessionOutput`](crate::output::RegisterSessionOutput).
+pub mod register_session_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `session` was not provided but it is required when building `RegisterSessionOutput`.
+        MissingSession,
+        /// `created` was not provided but it is required when building `RegisterSessionOutput`.
+        MissingCreated,
+        /// `status` was not provided but it is required when building `RegisterSessionOutput`.
+        MissingStatus,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSession => write!(f, "`session` was not provided but it is required when building `RegisterSessionOutput`"),
+                ConstraintViolation::MissingCreated => write!(f, "`created` was not provided but it is required when building `RegisterSessionOutput`"),
+                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `RegisterSessionOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::RegisterSessionOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`RegisterSessionOutput`](crate::output::RegisterSessionOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) session: ::std::option::Option<crate::model::SessionSummary>,
+        pub(crate) created: ::std::option::Option<bool>,
+        pub(crate) status: ::std::option::Option<i32>,
+    }
+    impl Builder {
+        /// セッションを指す時の短い形。
+        pub fn session(mut self, input: crate::model::SessionSummary) -> Self {
+            self.session = Some(input);
+            self
+        }
+        /// 新しく作ったか。
+        pub fn created(mut self, input: bool) -> Self {
+            self.created = Some(input);
+            self
+        }
+        /// 新しく作れば 201、鍵が既にあれば 200。
+        pub fn status(mut self, input: i32) -> Self {
+            self.status = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`RegisterSessionOutput`](crate::output::RegisterSessionOutput).
+        ///
+        /// The builder fails to construct a [`RegisterSessionOutput`](crate::output::RegisterSessionOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::RegisterSessionOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::RegisterSessionOutput, ConstraintViolation> {
+            Ok(crate::output::RegisterSessionOutput {
+                session: self.session.ok_or(ConstraintViolation::MissingSession)?,
+                created: self.created.ok_or(ConstraintViolation::MissingCreated)?,
+                status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+            })
+        }
+    }
+}
+/// See [`GetSessionOutput`](crate::output::GetSessionOutput).
+pub mod get_session_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `GetSessionOutput`.
+        MissingId,
+        /// `name` was not provided but it is required when building `GetSessionOutput`.
+        MissingName,
+        /// `kind` was not provided but it is required when building `GetSessionOutput`.
+        MissingKind,
+        /// `issuer` was not provided but it is required when building `GetSessionOutput`.
+        MissingIssuer,
+        /// `sent_at` was not provided but it is required when building `GetSessionOutput`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `GetSessionOutput`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `GetSessionOutput`.
+        MissingClockSkew,
+        /// `labels` was not provided but it is required when building `GetSessionOutput`.
+        MissingLabels,
+        /// `bindings` was not provided but it is required when building `GetSessionOutput`.
+        MissingBindings,
+        /// `current_bindings` was not provided but it is required when building `GetSessionOutput`.
+        MissingCurrentBindings,
+        /// `events` was not provided but it is required when building `GetSessionOutput`.
+        MissingEvents,
+        /// `settings` was not provided but it is required when building `GetSessionOutput`.
+        MissingSettings,
+        /// `links_in` was not provided but it is required when building `GetSessionOutput`.
+        MissingLinksIn,
+        /// `links_out` was not provided but it is required when building `GetSessionOutput`.
+        MissingLinksOut,
+        /// `state` was not provided but it is required when building `GetSessionOutput`.
+        MissingState,
+        /// `as_of` was not provided but it is required when building `GetSessionOutput`.
+        MissingAsOf,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingName => write!(f, "`name` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingLabels => write!(f, "`labels` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingBindings => write!(f, "`bindings` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingCurrentBindings => write!(f, "`current_bindings` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingEvents => write!(f, "`events` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingSettings => write!(f, "`settings` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingLinksIn => write!(f, "`links_in` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingLinksOut => write!(f, "`links_out` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingState => write!(f, "`state` was not provided but it is required when building `GetSessionOutput`"),
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetSessionOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetSessionOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionOutput`](crate::output::GetSessionOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+        pub(crate) bindings: ::std::option::Option<::std::vec::Vec<crate::model::SessionBinding>>,
+        pub(crate) current_bindings:
+            ::std::option::Option<::std::vec::Vec<crate::model::SessionBinding>>,
+        pub(crate) events: ::std::option::Option<::std::vec::Vec<crate::model::Event>>,
+        pub(crate) settings: ::std::option::Option<::std::vec::Vec<crate::model::Setting>>,
+        pub(crate) current_settings: ::std::option::Option<crate::model::Setting>,
+        pub(crate) links_in: ::std::option::Option<::std::vec::Vec<crate::model::Link>>,
+        pub(crate) links_out: ::std::option::Option<::std::vec::Vec<crate::model::Link>>,
+        pub(crate) state: ::std::option::Option<crate::model::SessionState>,
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 出し手。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 登録の送り手の時刻。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 登録を受けた castlist の時刻。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        /// 送り手の時刻と受けた時刻が 5 分より離れていたか。
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// ラベル（登録の時に書いた物）。
+        pub fn labels(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        ) -> Self {
+            self.labels = Some(input);
+            self
+        }
+        /// 付随する id の全部（受けた順）。
+        pub fn bindings(mut self, input: ::std::vec::Vec<crate::model::SessionBinding>) -> Self {
+            self.bindings = Some(input);
+            self
+        }
+        /// 種類ごとの最新（種類の順）。
+        pub fn current_bindings(
+            mut self,
+            input: ::std::vec::Vec<crate::model::SessionBinding>,
+        ) -> Self {
+            self.current_bindings = Some(input);
+            self
+        }
+        /// 出来事の全部（受けた順）。
+        pub fn events(mut self, input: ::std::vec::Vec<crate::model::Event>) -> Self {
+            self.events = Some(input);
+            self
+        }
+        /// model と effort の全部（受けた順）。
+        pub fn settings(mut self, input: ::std::vec::Vec<crate::model::Setting>) -> Self {
+            self.settings = Some(input);
+            self
+        }
+        /// model と effort の最新（受けた順で）。1 つも無ければ無い。
+        pub fn current_settings(
+            mut self,
+            input: ::std::option::Option<crate::model::Setting>,
+        ) -> Self {
+            self.current_settings = input;
+            self
+        }
+        /// このセッションへの線（受けた順）。
+        pub fn links_in(mut self, input: ::std::vec::Vec<crate::model::Link>) -> Self {
+            self.links_in = Some(input);
+            self
+        }
+        /// このセッションからの線（受けた順）。
+        pub fn links_out(mut self, input: ::std::vec::Vec<crate::model::Link>) -> Self {
+            self.links_out = Some(input);
+            self
+        }
+        /// 今の状態。
+        pub fn state(mut self, input: crate::model::SessionState) -> Self {
+            self.state = Some(input);
+            self
+        }
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionOutput`](crate::output::GetSessionOutput).
+        ///
+        /// The builder fails to construct a [`GetSessionOutput`](crate::output::GetSessionOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetSessionOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetSessionOutput, ConstraintViolation> {
+            Ok(crate::output::GetSessionOutput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+                labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+                bindings: self.bindings.ok_or(ConstraintViolation::MissingBindings)?,
+                current_bindings: self
+                    .current_bindings
+                    .ok_or(ConstraintViolation::MissingCurrentBindings)?,
+                events: self.events.ok_or(ConstraintViolation::MissingEvents)?,
+                settings: self.settings.ok_or(ConstraintViolation::MissingSettings)?,
+                current_settings: self.current_settings,
+                links_in: self.links_in.ok_or(ConstraintViolation::MissingLinksIn)?,
+                links_out: self.links_out.ok_or(ConstraintViolation::MissingLinksOut)?,
+                state: self.state.ok_or(ConstraintViolation::MissingState)?,
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+            })
+        }
+    }
+}
+/// See [`ListSessionsOutput`](crate::output::ListSessionsOutput).
+pub mod list_sessions_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `ListSessionsOutput`.
+        MissingAsOf,
+        /// `sessions` was not provided but it is required when building `ListSessionsOutput`.
+        MissingSessions,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `ListSessionsOutput`"),
+                ConstraintViolation::MissingSessions => write!(f, "`sessions` was not provided but it is required when building `ListSessionsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListSessionsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionsOutput`](crate::output::ListSessionsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) sessions: ::std::option::Option<::std::vec::Vec<crate::model::SessionRow>>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn sessions(mut self, input: ::std::vec::Vec<crate::model::SessionRow>) -> Self {
+            self.sessions = Some(input);
+            self
+        }
+        /// 次の頁の印。終わりなら無い。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionsOutput`](crate::output::ListSessionsOutput).
+        ///
+        /// The builder fails to construct a [`ListSessionsOutput`](crate::output::ListSessionsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ListSessionsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListSessionsOutput, ConstraintViolation> {
+            Ok(crate::output::ListSessionsOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                sessions: self.sessions.ok_or(ConstraintViolation::MissingSessions)?,
+                next_token: self.next_token,
+            })
+        }
+    }
+}
+/// See [`GetSessionLineageOutput`](crate::output::GetSessionLineageOutput).
+pub mod get_session_lineage_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `GetSessionLineageOutput`.
+        MissingAsOf,
+        /// `session_id` was not provided but it is required when building `GetSessionLineageOutput`.
+        MissingSessionId,
+        /// `nodes` was not provided but it is required when building `GetSessionLineageOutput`.
+        MissingNodes,
+        /// `edges` was not provided but it is required when building `GetSessionLineageOutput`.
+        MissingEdges,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetSessionLineageOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionLineageOutput`"),
+                ConstraintViolation::MissingNodes => write!(f, "`nodes` was not provided but it is required when building `GetSessionLineageOutput`"),
+                ConstraintViolation::MissingEdges => write!(f, "`edges` was not provided but it is required when building `GetSessionLineageOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetSessionLineageOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionLineageOutput`](crate::output::GetSessionLineageOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) nodes: ::std::option::Option<::std::vec::Vec<crate::model::SessionRow>>,
+        pub(crate) edges: ::std::option::Option<::std::vec::Vec<crate::model::Link>>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// 起点のセッション。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
+        pub fn nodes(mut self, input: ::std::vec::Vec<crate::model::SessionRow>) -> Self {
+            self.nodes = Some(input);
+            self
+        }
+        /// 辿った線（受けた順）。
+        pub fn edges(mut self, input: ::std::vec::Vec<crate::model::Link>) -> Self {
+            self.edges = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionLineageOutput`](crate::output::GetSessionLineageOutput).
+        ///
+        /// The builder fails to construct a [`GetSessionLineageOutput`](crate::output::GetSessionLineageOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetSessionLineageOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetSessionLineageOutput, ConstraintViolation> {
+            Ok(crate::output::GetSessionLineageOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                nodes: self.nodes.ok_or(ConstraintViolation::MissingNodes)?,
+                edges: self.edges.ok_or(ConstraintViolation::MissingEdges)?,
+            })
+        }
+    }
+}
+/// See [`ListSessionSettingsOutput`](crate::output::ListSessionSettingsOutput).
+pub mod list_session_settings_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `ListSessionSettingsOutput`.
+        MissingAsOf,
+        /// `session_id` was not provided but it is required when building `ListSessionSettingsOutput`.
+        MissingSessionId,
+        /// `settings` was not provided but it is required when building `ListSessionSettingsOutput`.
+        MissingSettings,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `ListSessionSettingsOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `ListSessionSettingsOutput`"),
+                ConstraintViolation::MissingSettings => write!(f, "`settings` was not provided but it is required when building `ListSessionSettingsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ListSessionSettingsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionSettingsOutput`](crate::output::ListSessionSettingsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) settings: ::std::option::Option<::std::vec::Vec<crate::model::Setting>>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// 受けた順。
+        pub fn settings(mut self, input: ::std::vec::Vec<crate::model::Setting>) -> Self {
+            self.settings = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionSettingsOutput`](crate::output::ListSessionSettingsOutput).
+        ///
+        /// The builder fails to construct a [`ListSessionSettingsOutput`](crate::output::ListSessionSettingsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(
+            self,
+        ) -> Result<crate::output::ListSessionSettingsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ListSessionSettingsOutput, ConstraintViolation> {
+            Ok(crate::output::ListSessionSettingsOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                settings: self.settings.ok_or(ConstraintViolation::MissingSettings)?,
+            })
+        }
+    }
+}
+/// See [`GetSessionSettingAtOutput`](crate::output::GetSessionSettingAtOutput).
+pub mod get_session_setting_at_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `GetSessionSettingAtOutput`.
+        MissingAsOf,
+        /// `session_id` was not provided but it is required when building `GetSessionSettingAtOutput`.
+        MissingSessionId,
+        /// `at` was not provided but it is required when building `GetSessionSettingAtOutput`.
+        MissingAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetSessionSettingAtOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionSettingAtOutput`"),
+                ConstraintViolation::MissingAt => write!(f, "`at` was not provided but it is required when building `GetSessionSettingAtOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetSessionSettingAtOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionSettingAtOutput`](crate::output::GetSessionSettingAtOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) setting: ::std::option::Option<crate::model::Setting>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// 問いの時刻を、比べた形（UTC・ミリ秒まで）に直した物。
+        pub fn at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.at = Some(input);
+            self
+        }
+        /// その時に効いていた行。無ければ無い。
+        pub fn setting(mut self, input: ::std::option::Option<crate::model::Setting>) -> Self {
+            self.setting = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionSettingAtOutput`](crate::output::GetSessionSettingAtOutput).
+        ///
+        /// The builder fails to construct a [`GetSessionSettingAtOutput`](crate::output::GetSessionSettingAtOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(
+            self,
+        ) -> Result<crate::output::GetSessionSettingAtOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetSessionSettingAtOutput, ConstraintViolation> {
+            Ok(crate::output::GetSessionSettingAtOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                at: self.at.ok_or(ConstraintViolation::MissingAt)?,
+                setting: self.setting,
+            })
+        }
+    }
+}
+/// See [`ResolveSessionsOutput`](crate::output::ResolveSessionsOutput).
+pub mod resolve_sessions_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `as_of` was not provided but it is required when building `ResolveSessionsOutput`.
+        MissingAsOf,
+        /// `results` was not provided but it is required when building `ResolveSessionsOutput`.
+        MissingResults,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `ResolveSessionsOutput`"),
+                ConstraintViolation::MissingResults => write!(f, "`results` was not provided but it is required when building `ResolveSessionsOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::ResolveSessionsOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ResolveSessionsOutput`](crate::output::ResolveSessionsOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) results: ::std::option::Option<::std::vec::Vec<crate::model::SessionResolution>>,
+    }
+    impl Builder {
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// 問いと同じ順。
+        pub fn results(mut self, input: ::std::vec::Vec<crate::model::SessionResolution>) -> Self {
+            self.results = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ResolveSessionsOutput`](crate::output::ResolveSessionsOutput).
+        ///
+        /// The builder fails to construct a [`ResolveSessionsOutput`](crate::output::ResolveSessionsOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::ResolveSessionsOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::ResolveSessionsOutput, ConstraintViolation> {
+            Ok(crate::output::ResolveSessionsOutput {
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                results: self.results.ok_or(ConstraintViolation::MissingResults)?,
             })
         }
     }
@@ -2182,6 +3253,8 @@ pub mod put_event_output {
         MissingClockSkew,
         /// `status` was not provided but it is required when building `PutEventOutput`.
         MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutEventOutput`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2194,6 +3267,7 @@ pub mod put_event_output {
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutEventOutput`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutEventOutput`"),
                 ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutEventOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutEventOutput`"),
             }
         }
     }
@@ -2216,6 +3290,7 @@ pub mod put_event_output {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -2224,6 +3299,7 @@ pub mod put_event_output {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -2258,6 +3334,11 @@ pub mod put_event_output {
             self.status = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`PutEventOutput`](crate::output::PutEventOutput).
         ///
         /// The builder fails to construct a [`PutEventOutput`](crate::output::PutEventOutput) if you do not provide a value for all non-`Option`al members.
@@ -2281,6 +3362,9 @@ pub mod put_event_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -2509,6 +3593,8 @@ pub mod put_setting_output {
         MissingClockSkew,
         /// `status` was not provided but it is required when building `PutSettingOutput`.
         MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutSettingOutput`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2521,6 +3607,7 @@ pub mod put_setting_output {
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutSettingOutput`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutSettingOutput`"),
                 ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutSettingOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutSettingOutput`"),
             }
         }
     }
@@ -2544,6 +3631,7 @@ pub mod put_setting_output {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。登録の時に頼んだ物には無い。
@@ -2552,6 +3640,7 @@ pub mod put_setting_output {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -2591,6 +3680,11 @@ pub mod put_setting_output {
             self.status = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`PutSettingOutput`](crate::output::PutSettingOutput).
         ///
         /// The builder fails to construct a [`PutSettingOutput`](crate::output::PutSettingOutput) if you do not provide a value for all non-`Option`al members.
@@ -2615,6 +3709,9 @@ pub mod put_setting_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -2912,6 +4009,8 @@ pub mod put_usage_output {
         MissingClockSkew,
         /// `status` was not provided but it is required when building `PutUsageOutput`.
         MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutUsageOutput`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2938,6 +4037,7 @@ pub mod put_usage_output {
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutUsageOutput`"),
                 ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutUsageOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutUsageOutput`"),
             }
         }
     }
@@ -2981,6 +4081,7 @@ pub mod put_usage_output {
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -2989,6 +4090,7 @@ pub mod put_usage_output {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -3128,6 +4230,11 @@ pub mod put_usage_output {
             self.total_input_tokens = input;
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
         ///
         /// The builder fails to construct a [`PutUsageOutput`](crate::output::PutUsageOutput) if you do not provide a value for all non-`Option`al members.
@@ -3194,6 +4301,9 @@ pub mod put_usage_output {
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
                 total_input_tokens: self.total_input_tokens,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -3211,22 +4321,16 @@ pub mod list_usage_output {
         MissingUsage,
         /// `actors` was not provided but it is required when building `ListUsageOutput`.
         MissingActors,
+        /// `sessions` was not provided but it is required when building `ListUsageOutput`.
+        MissingSessions,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
-                ConstraintViolation::MissingAsOf => write!(
-                    f,
-                    "`as_of` was not provided but it is required when building `ListUsageOutput`"
-                ),
-                ConstraintViolation::MissingUsage => write!(
-                    f,
-                    "`usage` was not provided but it is required when building `ListUsageOutput`"
-                ),
-                ConstraintViolation::MissingActors => write!(
-                    f,
-                    "`actors` was not provided but it is required when building `ListUsageOutput`"
-                ),
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `ListUsageOutput`"),
+                ConstraintViolation::MissingUsage => write!(f, "`usage` was not provided but it is required when building `ListUsageOutput`"),
+                ConstraintViolation::MissingActors => write!(f, "`actors` was not provided but it is required when building `ListUsageOutput`"),
+                ConstraintViolation::MissingSessions => write!(f, "`sessions` was not provided but it is required when building `ListUsageOutput`"),
             }
         }
     }
@@ -3245,6 +4349,7 @@ pub mod list_usage_output {
         pub(crate) usage: ::std::option::Option<::std::vec::Vec<crate::model::Usage>>,
         pub(crate) actors: ::std::option::Option<::std::vec::Vec<crate::model::UsageActor>>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) sessions: ::std::option::Option<::std::vec::Vec<crate::model::UsageSession>>,
     }
     impl Builder {
         /// 読み始める前の castlist の時刻。
@@ -3258,6 +4363,7 @@ pub mod list_usage_output {
             self
         }
         /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actors(mut self, input: ::std::vec::Vec<crate::model::UsageActor>) -> Self {
             self.actors = Some(input);
             self
@@ -3265,6 +4371,11 @@ pub mod list_usage_output {
         /// 次の頁の印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
+            self
+        }
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+        pub fn sessions(mut self, input: ::std::vec::Vec<crate::model::UsageSession>) -> Self {
+            self.sessions = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`ListUsageOutput`](crate::output::ListUsageOutput).
@@ -3282,6 +4393,7 @@ pub mod list_usage_output {
                 usage: self.usage.ok_or(ConstraintViolation::MissingUsage)?,
                 actors: self.actors.ok_or(ConstraintViolation::MissingActors)?,
                 next_token: self.next_token,
+                sessions: self.sessions.ok_or(ConstraintViolation::MissingSessions)?,
             })
         }
     }
@@ -3313,6 +4425,8 @@ pub mod put_work_output {
         MissingClockSkew,
         /// `status` was not provided but it is required when building `PutWorkOutput`.
         MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutWorkOutput`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3327,6 +4441,7 @@ pub mod put_work_output {
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutWorkOutput`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutWorkOutput`"),
                 ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutWorkOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutWorkOutput`"),
             }
         }
     }
@@ -3358,6 +4473,7 @@ pub mod put_work_output {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -3366,6 +4482,7 @@ pub mod put_work_output {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -3451,6 +4568,11 @@ pub mod put_work_output {
             self.status = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`PutWorkOutput`](crate::output::PutWorkOutput).
         ///
         /// The builder fails to construct a [`PutWorkOutput`](crate::output::PutWorkOutput) if you do not provide a value for all non-`Option`al members.
@@ -3485,6 +4607,9 @@ pub mod put_work_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -3502,6 +4627,8 @@ pub mod list_work_output {
         MissingWork,
         /// `actors` was not provided but it is required when building `ListWorkOutput`.
         MissingActors,
+        /// `sessions` was not provided but it is required when building `ListWorkOutput`.
+        MissingSessions,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3517,6 +4644,10 @@ pub mod list_work_output {
                 ConstraintViolation::MissingActors => write!(
                     f,
                     "`actors` was not provided but it is required when building `ListWorkOutput`"
+                ),
+                ConstraintViolation::MissingSessions => write!(
+                    f,
+                    "`sessions` was not provided but it is required when building `ListWorkOutput`"
                 ),
             }
         }
@@ -3536,6 +4667,7 @@ pub mod list_work_output {
         pub(crate) work: ::std::option::Option<::std::vec::Vec<crate::model::Work>>,
         pub(crate) actors: ::std::option::Option<::std::vec::Vec<crate::model::WorkActor>>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) sessions: ::std::option::Option<::std::vec::Vec<crate::model::WorkSession>>,
     }
     impl Builder {
         /// 読み始める前の castlist の時刻。
@@ -3549,6 +4681,7 @@ pub mod list_work_output {
             self
         }
         /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actors(mut self, input: ::std::vec::Vec<crate::model::WorkActor>) -> Self {
             self.actors = Some(input);
             self
@@ -3556,6 +4689,11 @@ pub mod list_work_output {
         /// 次の頁の印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
+            self
+        }
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+        pub fn sessions(mut self, input: ::std::vec::Vec<crate::model::WorkSession>) -> Self {
+            self.sessions = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`ListWorkOutput`](crate::output::ListWorkOutput).
@@ -3573,6 +4711,7 @@ pub mod list_work_output {
                 work: self.work.ok_or(ConstraintViolation::MissingWork)?,
                 actors: self.actors.ok_or(ConstraintViolation::MissingActors)?,
                 next_token: self.next_token,
+                sessions: self.sessions.ok_or(ConstraintViolation::MissingSessions)?,
             })
         }
     }
@@ -3618,6 +4757,8 @@ pub mod put_request_interval_output {
         MissingClockSkew,
         /// `status` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutRequestIntervalOutput`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3639,6 +4780,7 @@ pub mod put_request_interval_output {
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutRequestIntervalOutput`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutRequestIntervalOutput`"),
                 ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutRequestIntervalOutput`"),
             }
         }
     }
@@ -3671,6 +4813,7 @@ pub mod put_request_interval_output {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -3679,6 +4822,7 @@ pub mod put_request_interval_output {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -3763,6 +4907,11 @@ pub mod put_request_interval_output {
             self.status = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput).
         ///
         /// The builder fails to construct a [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput) if you do not provide a value for all non-`Option`al members.
@@ -3810,6 +4959,9 @@ pub mod put_request_interval_output {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }

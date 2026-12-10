@@ -30,5 +30,8 @@ pub fn ser_event(
     {
         object.key("clockSkew").boolean(input.clock_skew);
     }
+    {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
     Ok(())
 }

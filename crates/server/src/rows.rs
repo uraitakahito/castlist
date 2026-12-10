@@ -3,7 +3,7 @@
 use aws_smithy_types::{Document, Number};
 use castlist_sdk::model::{
     ActorRow, ActorState, Event, EventRow, GraphNode, Link, Setting, SettingRow, TimelineEvent,
-    Usage, UsageActor, UsageBucket, Work, WorkActor,
+    Usage, UsageActor, UsageBucket, UsageSession, Work, WorkActor, WorkSession,
 };
 
 use crate::datetime;
@@ -16,6 +16,7 @@ pub fn event(e: db::Event) -> Result<Event, String> {
         sent_at: datetime(&e.sent_at)?,
         received_at: datetime(&e.received_at)?,
         id: e.id,
+        session_id: e.actor_id.clone(),
         actor_id: e.actor_id,
         r#type: e.kind,
         detail: document(detail),
@@ -28,6 +29,7 @@ pub fn setting(s: db::Setting) -> Result<Setting, String> {
         sent_at: datetime(&s.sent_at)?,
         received_at: datetime(&s.received_at)?,
         id: s.id,
+        session_id: s.actor_id.clone(),
         actor_id: s.actor_id,
         model: s.model,
         effort: s.effort,
@@ -72,6 +74,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         sent_at: datetime(&u.sent_at)?,
         received_at: datetime(&u.received_at)?,
         id: u.id,
+        session_id: u.actor_id.clone(),
         actor_id: u.actor_id,
         model: u.model,
         agent: u.agent,
@@ -112,8 +115,17 @@ fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
 }
 
 /// トークンの使用量の行に出てきたアクターを、答えの形にする。
-pub fn usage_actor(a: search::PageActor) -> UsageActor {
+pub fn usage_actor(a: search::PageSession) -> UsageActor {
     UsageActor {
+        id: a.id,
+        name: a.name,
+        labels: a.labels.into_iter().collect(),
+    }
+}
+
+/// トークンの使用量の行に出てきたセッションを、答えの形にする（usage_actor と同じ物）。
+pub fn usage_session(a: search::PageSession) -> UsageSession {
+    UsageSession {
         id: a.id,
         name: a.name,
         labels: a.labels.into_iter().collect(),
@@ -139,6 +151,7 @@ pub fn work(w: db::Work) -> Result<Work, String> {
         sent_at: datetime(&w.sent_at)?,
         received_at: datetime(&w.received_at)?,
         id: w.id,
+        session_id: w.actor_id.clone(),
         actor_id: w.actor_id,
         issuer: w.issuer,
         kind: w.kind,
@@ -155,8 +168,17 @@ pub fn work(w: db::Work) -> Result<Work, String> {
 }
 
 /// 仕事の出来事の行に出てきたアクターを、答えの形にする。
-pub fn work_actor(a: search::PageActor) -> WorkActor {
+pub fn work_actor(a: search::PageSession) -> WorkActor {
     WorkActor {
+        id: a.id,
+        name: a.name,
+        labels: a.labels.into_iter().collect(),
+    }
+}
+
+/// 仕事の出来事の行に出てきたセッションを、答えの形にする（work_actor と同じ物）。
+pub fn work_session(a: search::PageSession) -> WorkSession {
+    WorkSession {
         id: a.id,
         name: a.name,
         labels: a.labels.into_iter().collect(),
@@ -193,6 +215,7 @@ pub fn graph_node(n: graph::Node) -> Result<GraphNode, String> {
 pub fn timeline_event(m: graph::Moment) -> Result<TimelineEvent, String> {
     Ok(TimelineEvent {
         received_at: datetime(&m.received_at)?,
+        session_id: m.actor_id.clone(),
         actor_id: m.actor_id,
         r#type: m.kind,
         inferred: m.inferred,
@@ -248,7 +271,9 @@ pub fn setting_row(item: search::SettingItem) -> Result<SettingRow, String> {
     let s = setting(item.setting)?;
     Ok(SettingRow {
         id: s.id,
+        session_id: s.actor_id.clone(),
         actor_id: s.actor_id,
+        session_name: item.actor_name.clone(),
         actor_name: item.actor_name,
         model: s.model,
         effort: s.effort,
@@ -264,7 +289,9 @@ pub fn event_row(item: search::EventItem) -> Result<EventRow, String> {
     let e = event(item.event)?;
     Ok(EventRow {
         id: e.id,
+        session_id: e.actor_id.clone(),
         actor_id: e.actor_id,
+        session_name: item.actor_name.clone(),
         actor_name: item.actor_name,
         r#type: e.r#type,
         detail: e.detail,

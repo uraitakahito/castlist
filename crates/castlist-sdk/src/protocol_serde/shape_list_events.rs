@@ -26,6 +26,7 @@ where
         let mut max_results_seen = false;
         let mut next_token_seen = false;
         let mut reason_seen = false;
+        let mut session_seen = false;
         let mut skewed_seen = false;
         let mut source_seen = false;
         let mut to_seen = false;
@@ -59,6 +60,12 @@ where
                     crate::protocol_serde::shape_list_events_input::de_reason(&v)?,
                 );
                 reason_seen = true;
+            }
+            if !session_seen && k == "session" {
+                input = input.set_session(
+                    crate::protocol_serde::shape_list_events_input::de_session(&v)?,
+                );
+                session_seen = true;
             }
             if !skewed_seen && k == "skewed" {
                 input = input.set_skewed(

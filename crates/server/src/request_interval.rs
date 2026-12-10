@@ -57,6 +57,7 @@ async fn put(
         sent_at: datetime(&g.sent_at).map_err(data)?,
         received_at: datetime(&g.received_at).map_err(data)?,
         id: g.id,
+        session_id: g.actor_id.clone(),
         actor_id: g.actor_id,
         issuer: g.issuer,
         model: g.model,

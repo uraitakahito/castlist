@@ -9,11 +9,16 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_lineage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_request_interval_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_session: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_session_lineage: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_session_setting_at: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_timeline: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_tool_use_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_actors: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_actor_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_events: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    list_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    list_session_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -24,7 +29,9 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     put_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
     register_actor: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    register_session: Option<::aws_smithy_http_server::routing::Route<Body>>,
     resolve_actors: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    resolve_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     layer: L,
     http_plugin: HttpPl,
     model_plugin: ModelPl,
@@ -1075,6 +1082,528 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`GetSession`](crate::operation_shape::GetSession) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionInput) -> Result<output::GetSessionOutput, error::GetSessionError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .get_session(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetSession, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetSession, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSession,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSession::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSession",
+                        "ai.castlist",
+                        "GetSession",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSession",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_custom(svc)
+    }
+
+    /// Sets the [`GetSession`](crate::operation_shape::GetSession) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionInput) -> Result<output::GetSessionOutput, error::GetSessionError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .get_session_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetSession, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetSession, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSession,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSession,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSession::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSession",
+                        "ai.castlist",
+                        "GetSession",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSession",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_custom(svc)
+    }
+
+    /// Sets the [`GetSession`](crate::operation_shape::GetSession) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_session_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_session = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`GetSessionLineage`](crate::operation_shape::GetSessionLineage) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionLineageInput) -> Result<output::GetSessionLineageOutput, error::GetSessionLineageError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .get_session_lineage(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session_lineage<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetSessionLineage, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetSessionLineage, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSessionLineage,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSessionLineage::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSessionLineage",
+                        "ai.castlist",
+                        "GetSessionLineage",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSessionLineage",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_lineage_custom(svc)
+    }
+
+    /// Sets the [`GetSessionLineage`](crate::operation_shape::GetSessionLineage) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionLineageInput) -> Result<output::GetSessionLineageOutput, error::GetSessionLineageError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .get_session_lineage_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session_lineage_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetSessionLineage, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetSessionLineage, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionLineage,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSessionLineage,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSessionLineage::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSessionLineage",
+                        "ai.castlist",
+                        "GetSessionLineage",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSessionLineage",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_lineage_custom(svc)
+    }
+
+    /// Sets the [`GetSessionLineage`](crate::operation_shape::GetSessionLineage) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_session_lineage_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_session_lineage = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`GetSessionSettingAt`](crate::operation_shape::GetSessionSettingAt) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionSettingAtInput) -> Result<output::GetSessionSettingAtOutput, error::GetSessionSettingAtError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .get_session_setting_at(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session_setting_at<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetSessionSettingAt, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetSessionSettingAt, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSessionSettingAt,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSessionSettingAt::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSessionSettingAt",
+                        "ai.castlist",
+                        "GetSessionSettingAt",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSessionSettingAt",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_setting_at_custom(svc)
+    }
+
+    /// Sets the [`GetSessionSettingAt`](crate::operation_shape::GetSessionSettingAt) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetSessionSettingAtInput) -> Result<output::GetSessionSettingAtOutput, error::GetSessionSettingAtError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .get_session_setting_at_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_session_setting_at_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetSessionSettingAt, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetSessionSettingAt, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetSessionSettingAt,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetSessionSettingAt,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetSessionSettingAt::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetSessionSettingAt",
+                        "ai.castlist",
+                        "GetSessionSettingAt",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetSessionSettingAt",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_session_setting_at_custom(svc)
+    }
+
+    /// Sets the [`GetSessionSettingAt`](crate::operation_shape::GetSessionSettingAt) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_session_setting_at_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_session_setting_at = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`GetTimeline`](crate::operation_shape::GetTimeline) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -1942,6 +2471,354 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.list_events = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`ListSessions`](crate::operation_shape::ListSessions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListSessionsInput) -> Result<output::ListSessionsOutput, error::ListSessionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .list_sessions(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_sessions<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListSessions, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListSessions, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ListSessions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListSessions::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ListSessions",
+                        "ai.castlist",
+                        "ListSessions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ListSessions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_sessions_custom(svc)
+    }
+
+    /// Sets the [`ListSessions`](crate::operation_shape::ListSessions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListSessionsInput) -> Result<output::ListSessionsOutput, error::ListSessionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .list_sessions_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_sessions_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListSessions, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListSessions, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ListSessions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListSessions::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ListSessions",
+                        "ai.castlist",
+                        "ListSessions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ListSessions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_sessions_custom(svc)
+    }
+
+    /// Sets the [`ListSessions`](crate::operation_shape::ListSessions) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn list_sessions_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.list_sessions = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`ListSessionSettings`](crate::operation_shape::ListSessionSettings) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListSessionSettingsInput) -> Result<output::ListSessionSettingsOutput, error::ListSessionSettingsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .list_session_settings(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_session_settings<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListSessionSettings, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListSessionSettings, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ListSessionSettings,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListSessionSettings::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ListSessionSettings",
+                        "ai.castlist",
+                        "ListSessionSettings",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ListSessionSettings",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_session_settings_custom(svc)
+    }
+
+    /// Sets the [`ListSessionSettings`](crate::operation_shape::ListSessionSettings) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ListSessionSettingsInput) -> Result<output::ListSessionSettingsOutput, error::ListSessionSettingsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .list_session_settings_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn list_session_settings_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListSessionSettings, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListSessionSettings, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ListSessionSettings,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ListSessionSettings,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ListSessionSettings::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ListSessionSettings",
+                        "ai.castlist",
+                        "ListSessionSettings",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ListSessionSettings",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.list_session_settings_custom(svc)
+    }
+
+    /// Sets the [`ListSessionSettings`](crate::operation_shape::ListSessionSettings) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn list_session_settings_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.list_session_settings = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -3685,6 +4562,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`RegisterSession`](crate::operation_shape::RegisterSession) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::RegisterSessionInput) -> Result<output::RegisterSessionOutput, error::RegisterSessionError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .register_session(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn register_session<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::RegisterSession, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::RegisterSession, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::RegisterSession,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::RegisterSession::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#RegisterSession",
+                        "ai.castlist",
+                        "RegisterSession",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#RegisterSession",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.register_session_custom(svc)
+    }
+
+    /// Sets the [`RegisterSession`](crate::operation_shape::RegisterSession) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::RegisterSessionInput) -> Result<output::RegisterSessionOutput, error::RegisterSessionError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .register_session_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn register_session_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::RegisterSession, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::RegisterSession, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::RegisterSession,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::RegisterSession,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::RegisterSession::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#RegisterSession",
+                        "ai.castlist",
+                        "RegisterSession",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#RegisterSession",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.register_session_custom(svc)
+    }
+
+    /// Sets the [`RegisterSession`](crate::operation_shape::RegisterSession) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn register_session_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.register_session = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`ResolveActors`](crate::operation_shape::ResolveActors) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -3858,6 +4909,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self.resolve_actors = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
+
+    /// Sets the [`ResolveSessions`](crate::operation_shape::ResolveSessions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ResolveSessionsInput) -> Result<output::ResolveSessionsOutput, error::ResolveSessionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .resolve_sessions(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn resolve_sessions<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ResolveSessions, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ResolveSessions, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ResolveSessions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ResolveSessions::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ResolveSessions",
+                        "ai.castlist",
+                        "ResolveSessions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ResolveSessions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.resolve_sessions_custom(svc)
+    }
+
+    /// Sets the [`ResolveSessions`](crate::operation_shape::ResolveSessions) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::ResolveSessionsInput) -> Result<output::ResolveSessionsOutput, error::ResolveSessionsError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .resolve_sessions_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn resolve_sessions_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ResolveSessions, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ResolveSessions, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::ResolveSessions,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::ResolveSessions,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::ResolveSessions::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#ResolveSessions",
+                        "ai.castlist",
+                        "ResolveSessions",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#ResolveSessions",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.resolve_sessions_custom(svc)
+    }
+
+    /// Sets the [`ResolveSessions`](crate::operation_shape::ResolveSessions) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn resolve_sessions_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.resolve_sessions = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
 }
 
 impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
@@ -3912,6 +5137,22 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     ".get_request_interval_frame()",
                 );
             }
+            if self.get_session.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::GetSession::ID, ".get_session()");
+            }
+            if self.get_session_lineage.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::GetSessionLineage::ID,
+                    ".get_session_lineage()",
+                );
+            }
+            if self.get_session_setting_at.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::GetSessionSettingAt::ID,
+                    ".get_session_setting_at()",
+                );
+            }
             if self.get_timeline.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetTimeline::ID, ".get_timeline()");
@@ -3935,6 +5176,16 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             if self.list_events.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::ListEvents::ID, ".list_events()");
+            }
+            if self.list_sessions.is_none() {
+                missing_operation_names
+                    .insert(crate::operation_shape::ListSessions::ID, ".list_sessions()");
+            }
+            if self.list_session_settings.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::ListSessionSettings::ID,
+                    ".list_session_settings()",
+                );
             }
             if self.list_settings.is_none() {
                 missing_operation_names
@@ -3978,10 +5229,22 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     ".register_actor()",
                 );
             }
+            if self.register_session.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::RegisterSession::ID,
+                    ".register_session()",
+                );
+            }
             if self.resolve_actors.is_none() {
                 missing_operation_names.insert(
                     crate::operation_shape::ResolveActors::ID,
                     ".resolve_actors()",
+                );
+            }
+            if self.resolve_sessions.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::ResolveSessions::ID,
+                    ".resolve_sessions()",
                 );
             }
             if !missing_operation_names.is_empty() {
@@ -3992,14 +5255,18 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             let unexpected_error_msg = "this should never panic since we are supposed to check beforehand that a handler has been registered for this operation; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues";
 
             crate::model::Name::compile_regex();
-            crate::model::ActorKind::compile_regex();
+            crate::model::SessionKind::compile_regex();
             crate::model::NamePrefix::compile_regex();
-            crate::model::ActorId::compile_regex();
-            crate::model::ActorRef::compile_regex();
-            crate::model::ActorSort::compile_regex();
+            crate::model::SessionId::compile_regex();
+            crate::model::SessionRef::compile_regex();
+            crate::model::SessionSort::compile_regex();
             crate::model::SortOrder::compile_regex();
             crate::model::LineageDirection::compile_regex();
             crate::model::LinkType::compile_regex();
+            crate::model::ActorKind::compile_regex();
+            crate::model::ActorId::compile_regex();
+            crate::model::ActorRef::compile_regex();
+            crate::model::ActorSort::compile_regex();
             crate::model::SenderId::compile_regex();
             crate::model::EventType::compile_regex();
             crate::model::Text::compile_regex();
@@ -4037,6 +5304,18 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     self.get_request_interval_frame.expect(unexpected_error_msg),
                 ),
                 (
+                    request_specs::get_session(),
+                    self.get_session.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_session_lineage(),
+                    self.get_session_lineage.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_session_setting_at(),
+                    self.get_session_setting_at.expect(unexpected_error_msg),
+                ),
+                (
                     request_specs::get_timeline(),
                     self.get_timeline.expect(unexpected_error_msg),
                 ),
@@ -4055,6 +5334,14 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::list_events(),
                     self.list_events.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::list_sessions(),
+                    self.list_sessions.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::list_session_settings(),
+                    self.list_session_settings.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::list_settings(),
@@ -4097,8 +5384,16 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     self.register_actor.expect(unexpected_error_msg),
                 ),
                 (
+                    request_specs::register_session(),
+                    self.register_session.expect(unexpected_error_msg),
+                ),
+                (
                     request_specs::resolve_actors(),
                     self.resolve_actors.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::resolve_sessions(),
+                    self.resolve_sessions.expect(unexpected_error_msg),
                 ),
             ])
         };
@@ -4180,6 +5475,33 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
+                request_specs::get_session(),
+                self.get_session.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_session_lineage(),
+                self.get_session_lineage.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_session_setting_at(),
+                self.get_session_setting_at.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::get_timeline(),
                 self.get_timeline.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -4218,6 +5540,24 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::list_events(),
                 self.list_events.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::list_sessions(),
+                self.list_sessions.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::list_session_settings(),
+                self.list_session_settings.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4315,8 +5655,26 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
+                request_specs::register_session(),
+                self.register_session.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
                 request_specs::resolve_actors(),
                 self.resolve_actors.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::resolve_sessions(),
+                self.resolve_sessions.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4464,6 +5822,59 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn get_session() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn get_session_lineage(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("lineage")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn get_session_setting_at(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("settings")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("at")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn get_timeline() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -4537,6 +5948,39 @@ mod request_specs {
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("events")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn list_sessions() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn list_session_settings(
+    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("settings")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -4701,6 +6145,22 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn register_session() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn resolve_actors() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::POST,
@@ -4708,6 +6168,23 @@ mod request_specs {
                         ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("resolve")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
+    pub(super) fn resolve_sessions() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::POST,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("resolve")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
@@ -4753,11 +6230,16 @@ impl Castlist<()> {
             get_health: None,
             get_lineage: None,
             get_request_interval_frame: None,
+            get_session: None,
+            get_session_lineage: None,
+            get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
             list_actors: None,
             list_actor_settings: None,
             list_events: None,
+            list_sessions: None,
+            list_session_settings: None,
             list_settings: None,
             list_usage: None,
             list_work: None,
@@ -4768,7 +6250,9 @@ impl Castlist<()> {
             put_usage: None,
             put_work: None,
             register_actor: None,
+            register_session: None,
             resolve_actors: None,
+            resolve_sessions: None,
             layer: config.layers,
             http_plugin: config.http_plugins,
             model_plugin: config.model_plugins,
@@ -4802,11 +6286,16 @@ impl Castlist<()> {
             get_health: None,
             get_lineage: None,
             get_request_interval_frame: None,
+            get_session: None,
+            get_session_lineage: None,
+            get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
             list_actors: None,
             list_actor_settings: None,
             list_events: None,
+            list_sessions: None,
+            list_session_settings: None,
             list_settings: None,
             list_usage: None,
             list_work: None,
@@ -4817,7 +6306,9 @@ impl Castlist<()> {
             put_usage: None,
             put_work: None,
             register_actor: None,
+            register_session: None,
             resolve_actors: None,
+            resolve_sessions: None,
             layer: ::tower::layer::util::Identity::new(),
             http_plugin,
             model_plugin,
@@ -4946,11 +6437,16 @@ pub enum Operation {
     GetHealth,
     GetLineage,
     GetRequestIntervalFrame,
+    GetSession,
+    GetSessionLineage,
+    GetSessionSettingAt,
     GetTimeline,
     GetToolUseFrame,
     ListActors,
     ListActorSettings,
     ListEvents,
+    ListSessions,
+    ListSessionSettings,
     ListSettings,
     ListUsage,
     ListWork,
@@ -4961,7 +6457,9 @@ pub enum Operation {
     PutUsage,
     PutWork,
     RegisterActor,
+    RegisterSession,
     ResolveActors,
+    ResolveSessions,
 }
 
 impl Operation {
@@ -4998,6 +6496,21 @@ impl Operation {
                 "ai.castlist",
                 "GetRequestIntervalFrame",
             ),
+            Operation::GetSession => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#GetSession",
+                "ai.castlist",
+                "GetSession",
+            ),
+            Operation::GetSessionLineage => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#GetSessionLineage",
+                "ai.castlist",
+                "GetSessionLineage",
+            ),
+            Operation::GetSessionSettingAt => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#GetSessionSettingAt",
+                "ai.castlist",
+                "GetSessionSettingAt",
+            ),
             Operation::GetTimeline => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#GetTimeline",
                 "ai.castlist",
@@ -5022,6 +6535,16 @@ impl Operation {
                 "ai.castlist#ListEvents",
                 "ai.castlist",
                 "ListEvents",
+            ),
+            Operation::ListSessions => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#ListSessions",
+                "ai.castlist",
+                "ListSessions",
+            ),
+            Operation::ListSessionSettings => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#ListSessionSettings",
+                "ai.castlist",
+                "ListSessionSettings",
             ),
             Operation::ListSettings => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#ListSettings",
@@ -5073,10 +6596,20 @@ impl Operation {
                 "ai.castlist",
                 "RegisterActor",
             ),
+            Operation::RegisterSession => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#RegisterSession",
+                "ai.castlist",
+                "RegisterSession",
+            ),
             Operation::ResolveActors => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#ResolveActors",
                 "ai.castlist",
                 "ResolveActors",
+            ),
+            Operation::ResolveSessions => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#ResolveSessions",
+                "ai.castlist",
+                "ResolveSessions",
             ),
         }
     }
@@ -5114,6 +6647,24 @@ impl<L>
 {
     const VALUE: Operation = Operation::GetRequestIntervalFrame;
 }
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetSession>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::GetSession;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetSessionLineage>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::GetSessionLineage;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<
+        crate::operation_shape::GetSessionSettingAt,
+    > for Castlist<L>
+{
+    const VALUE: Operation = Operation::GetSessionSettingAt;
+}
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetTimeline>
     for Castlist<L>
 {
@@ -5140,6 +6691,18 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for Castlist<L>
 {
     const VALUE: Operation = Operation::ListEvents;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListSessions>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::ListSessions;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<
+        crate::operation_shape::ListSessionSettings,
+    > for Castlist<L>
+{
+    const VALUE: Operation = Operation::ListSessionSettings;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListSettings>
     for Castlist<L>
@@ -5192,10 +6755,22 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
 {
     const VALUE: Operation = Operation::RegisterActor;
 }
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::RegisterSession>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::RegisterSession;
+}
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ResolveActors>
     for Castlist<L>
 {
     const VALUE: Operation = Operation::ResolveActors;
+}
+impl<L>
+    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ResolveSessions>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::ResolveSessions;
 }
 
 impl<S> ::aws_smithy_http_server::service::ServiceShape for Castlist<S> {
@@ -5439,6 +7014,33 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (GetRequestIntervalFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // GetSession match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetSession $($ member: ident)*) ($($ temp: ident)*) (GetSession $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetSession match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetSession $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetSession $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // GetSessionLineage match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetSessionLineage $($ member: ident)*) ($($ temp: ident)*) (GetSessionLineage $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetSessionLineage match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetSessionLineage $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetSessionLineage $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // GetSessionSettingAt match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetSessionSettingAt $($ member: ident)*) ($($ temp: ident)*) (GetSessionSettingAt $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetSessionSettingAt match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetSessionSettingAt $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetSessionSettingAt $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // GetTimeline match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (GetTimeline $($ member: ident)*) ($($ temp: ident)*) (GetTimeline $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5482,6 +7084,24 @@ macro_rules! scope {
                         // ListEvents match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (ListEvents $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (ListEvents $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // ListSessions match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ListSessions $($ member: ident)*) ($($ temp: ident)*) (ListSessions $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ListSessions match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ListSessions $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ListSessions $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // ListSessionSettings match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ListSessionSettings $($ member: ident)*) ($($ temp: ident)*) (ListSessionSettings $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ListSessionSettings match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ListSessionSettings $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ListSessionSettings $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // ListSettings match found, pop from both `member` and `not_member`
@@ -5574,6 +7194,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (RegisterActor $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // RegisterSession match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (RegisterSession $($ member: ident)*) ($($ temp: ident)*) (RegisterSession $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // RegisterSession match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (RegisterSession $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (RegisterSession $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // ResolveActors match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (ResolveActors $($ member: ident)*) ($($ temp: ident)*) (ResolveActors $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5581,6 +7210,15 @@ macro_rules! scope {
                         // ResolveActors match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (ResolveActors $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (ResolveActors $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
+                        // ResolveSessions match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (ResolveSessions $($ member: ident)*) ($($ temp: ident)*) (ResolveSessions $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // ResolveSessions match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (ResolveSessions $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (ResolveSessions $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                     (
@@ -5597,7 +7235,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor ResolveActors) }
+                        scope! { @ $ name, False ($($ include)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor RegisterSession ResolveActors ResolveSessions) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -5614,6 +7252,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor ResolveActors) }
+                        scope! { @ $ name, True ($($ exclude)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor RegisterSession ResolveActors ResolveSessions) }
                     };
                 }

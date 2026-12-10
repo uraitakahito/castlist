@@ -26,7 +26,7 @@ pub async fn get_actor(db: Arc<Db>, input: GetActorInput) -> Result<GetActorOutp
         .map_err(|e| Failure::db(OPERATION, e))?
     else {
         return Err(NotFound {
-            message: text_with("actor-not-found", &[("id", &input.actor_id)]),
+            message: text_with("session-not-found", &[("id", &input.actor_id)]),
         }
         .into());
     };

@@ -98,19 +98,19 @@ mod test_name {
     }
 }
 
-/// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+/// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorKind::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionKind::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorKind(pub(crate) ::std::string::String);
+pub(crate) struct SessionKind(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorKind {
+impl SessionKind {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -126,19 +126,19 @@ impl ActorKind {
         self.0
     }
 }
-impl ActorKind {
+impl SessionKind {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_kind_internal::ConstraintViolation,
+        crate::model::session_kind_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_kind_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_kind_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -152,45 +152,45 @@ impl ActorKind {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorKind {
-    type Error = crate::model::actor_kind_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionKind {
+    type Error = crate::model::session_kind_internal::ConstraintViolation;
 
-    /// Constructs a `ActorKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorKind {
+impl crate::constrained::Constrained for SessionKind {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorKind>
+    for crate::constrained::MaybeConstrained<crate::model::SessionKind>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorKind {
+impl ::std::fmt::Display for SessionKind {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorKind> for ::std::string::String {
-    fn from(value: ActorKind) -> Self {
+impl ::std::convert::From<SessionKind> for ::std::string::String {
+    fn from(value: SessionKind) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_kind {
+mod test_session_kind {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorKind::compile_regex();
+        crate::model::SessionKind::compile_regex();
     }
 }
 
@@ -371,20 +371,20 @@ impl RequestedSettings {
     }
 }
 
-/// アクターを指す時の短い形。
+/// セッションを指す時の短い形。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub struct ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+pub struct SessionSummary {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
 }
-impl ActorSummary {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+impl SessionSummary {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -394,32 +394,32 @@ impl ActorSummary {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
     }
 }
-impl ActorSummary {
-    /// Creates a new builder-style object to manufacture [`ActorSummary`](crate::model::ActorSummary).
-    pub fn builder() -> crate::model::actor_summary::Builder {
-        crate::model::actor_summary::Builder::default()
+impl SessionSummary {
+    /// Creates a new builder-style object to manufacture [`SessionSummary`](crate::model::SessionSummary).
+    pub fn builder() -> crate::model::session_summary::Builder {
+        crate::model::session_summary::Builder::default()
     }
 }
 
-/// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+/// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorId::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionId::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorId(pub(crate) ::std::string::String);
+pub(crate) struct SessionId(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorId {
+impl SessionId {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -435,19 +435,19 @@ impl ActorId {
         self.0
     }
 }
-impl ActorId {
+impl SessionId {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_id_internal::ConstraintViolation,
+        crate::model::session_id_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_id_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_id_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -461,45 +461,45 @@ impl ActorId {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorId {
-    type Error = crate::model::actor_id_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionId {
+    type Error = crate::model::session_id_internal::ConstraintViolation;
 
-    /// Constructs a `ActorId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorId {
+impl crate::constrained::Constrained for SessionId {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorId>
+    for crate::constrained::MaybeConstrained<crate::model::SessionId>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorId {
+impl ::std::fmt::Display for SessionId {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorId> for ::std::string::String {
-    fn from(value: ActorId) -> Self {
+impl ::std::convert::From<SessionId> for ::std::string::String {
+    fn from(value: SessionId) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_id {
+mod test_session_id {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorId::compile_regex();
+        crate::model::SessionId::compile_regex();
     }
 }
 
@@ -511,6 +511,7 @@ pub struct Setting {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -524,6 +525,8 @@ pub struct Setting {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl Setting {
     /// 送り手の id。登録の時に頼んだ物には無い。
@@ -531,6 +534,7 @@ impl Setting {
         self.id.as_deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -562,6 +566,11 @@ impl Setting {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
 }
 impl Setting {
     /// Creates a new builder-style object to manufacture [`Setting`](crate::model::Setting).
@@ -574,7 +583,7 @@ impl Setting {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub struct ActorState {
+pub struct SessionState {
     /// 居る・居ないを替える出来事（6 種）の最新の種類（受けた順で）。1 つも無ければ無い。
     pub presence: ::std::option::Option<::std::string::String>,
     /// 居るか（`presence` が entered・reentered・forked）。
@@ -586,7 +595,7 @@ pub struct ActorState {
     /// 最後の退場（cleared・exited・closed）を受けた時刻。
     pub exited_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
-impl ActorState {
+impl SessionState {
     /// 居る・居ないを替える出来事（6 種）の最新の種類（受けた順で）。1 つも無ければ無い。
     pub fn presence(&self) -> ::std::option::Option<&str> {
         self.presence.as_deref()
@@ -608,26 +617,26 @@ impl ActorState {
         self.exited_at.as_ref()
     }
 }
-impl ActorState {
-    /// Creates a new builder-style object to manufacture [`ActorState`](crate::model::ActorState).
-    pub fn builder() -> crate::model::actor_state::Builder {
-        crate::model::actor_state::Builder::default()
+impl SessionState {
+    /// Creates a new builder-style object to manufacture [`SessionState`](crate::model::SessionState).
+    pub fn builder() -> crate::model::session_state::Builder {
+        crate::model::session_state::Builder::default()
     }
 }
 
 /// 付随する id を指す参照: `種類:値`。初めの `:` で分ける（種類は `:` を持たないので、値に `:` があってよい）。 種類は英小文字・数字・`-`・`.` で 64 字まで。値は空でなく、制御文字（Unicode の Cc）の無い、256 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorRef::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionRef::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorRef(pub(crate) ::std::string::String);
+pub(crate) struct SessionRef(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorRef {
+impl SessionRef {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -643,19 +652,19 @@ impl ActorRef {
         self.0
     }
 }
-impl ActorRef {
+impl SessionRef {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_ref_internal::ConstraintViolation,
+        crate::model::session_ref_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_ref_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_ref_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -669,61 +678,61 @@ impl ActorRef {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorRef {
-    type Error = crate::model::actor_ref_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionRef {
+    type Error = crate::model::session_ref_internal::ConstraintViolation;
 
-    /// Constructs a `ActorRef` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionRef` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorRef {
+impl crate::constrained::Constrained for SessionRef {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorRef>
+    for crate::constrained::MaybeConstrained<crate::model::SessionRef>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorRef {
+impl ::std::fmt::Display for SessionRef {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorRef> for ::std::string::String {
-    fn from(value: ActorRef) -> Self {
+impl ::std::convert::From<SessionRef> for ::std::string::String {
+    fn from(value: SessionRef) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_ref {
+mod test_session_ref {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorRef::compile_regex();
+        crate::model::SessionRef::compile_regex();
     }
 }
 
-/// アクターの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
+/// セッションの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
-/// [constraint traits]. Use [`ActorSort::try_from`] to construct values of this type.
+/// [constraint traits]. Use [`SessionSort::try_from`] to construct values of this type.
 ///
 /// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
 ///
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub(crate) struct ActorSort(pub(crate) ::std::string::String);
+pub(crate) struct SessionSort(pub(crate) ::std::string::String);
 #[allow(dead_code)]
-impl ActorSort {
+impl SessionSort {
     /// Extracts a string slice containing the entire underlying `String`.
     pub fn as_str(&self) -> &str {
         &self.0
@@ -739,19 +748,19 @@ impl ActorSort {
         self.0
     }
 }
-impl ActorSort {
+impl SessionSort {
     fn check_pattern(
         string: ::std::string::String,
     ) -> ::std::result::Result<
         ::std::string::String,
-        crate::model::actor_sort_internal::ConstraintViolation,
+        crate::model::session_sort_internal::ConstraintViolation,
     > {
         let regex = Self::compile_regex();
 
         if regex.is_match(&string) {
             Ok(string)
         } else {
-            Err(crate::model::actor_sort_internal::ConstraintViolation::Pattern(string))
+            Err(crate::model::session_sort_internal::ConstraintViolation::Pattern(string))
         }
     }
 
@@ -765,45 +774,45 @@ impl ActorSort {
         &REGEX
     }
 }
-impl ::std::convert::TryFrom<::std::string::String> for ActorSort {
-    type Error = crate::model::actor_sort_internal::ConstraintViolation;
+impl ::std::convert::TryFrom<::std::string::String> for SessionSort {
+    type Error = crate::model::session_sort_internal::ConstraintViolation;
 
-    /// Constructs a `ActorSort` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    /// Constructs a `SessionSort` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
     fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
         let value = Self::check_pattern(value)?;
 
         Ok(Self(value))
     }
 }
-impl crate::constrained::Constrained for ActorSort {
+impl crate::constrained::Constrained for SessionSort {
     type Unconstrained = ::std::string::String;
 }
 
 impl ::std::convert::From<::std::string::String>
-    for crate::constrained::MaybeConstrained<crate::model::ActorSort>
+    for crate::constrained::MaybeConstrained<crate::model::SessionSort>
 {
     fn from(value: ::std::string::String) -> Self {
         Self::Unconstrained(value)
     }
 }
 
-impl ::std::fmt::Display for ActorSort {
+impl ::std::fmt::Display for SessionSort {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         self.0.fmt(f)
     }
 }
 
-impl ::std::convert::From<ActorSort> for ::std::string::String {
-    fn from(value: ActorSort) -> Self {
+impl ::std::convert::From<SessionSort> for ::std::string::String {
+    fn from(value: SessionSort) -> Self {
         value.into_inner()
     }
 }
 
 #[cfg(test)]
-mod test_actor_sort {
+mod test_session_sort {
     #[test]
     fn regex_compiles() {
-        crate::model::ActorSort::compile_regex();
+        crate::model::SessionSort::compile_regex();
     }
 }
 
@@ -1303,6 +1312,525 @@ mod test_link_type {
     #[test]
     fn regex_compiles() {
         crate::model::LinkType::compile_regex();
+    }
+}
+
+/// 引く参照の並び（1 から 100 個）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`SessionRefs::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct SessionRefs(pub(crate) ::std::vec::Vec<crate::model::SessionRef>);
+impl SessionRefs {
+    /// Consumes the value, returning the underlying [`::std::vec::Vec<crate::model::SessionRef>`].
+    pub fn into_inner(self) -> ::std::vec::Vec<crate::model::SessionRef> {
+        self.0
+    }
+
+    fn check_length(
+        length: usize,
+    ) -> ::std::result::Result<(), crate::model::session_refs_internal::ConstraintViolation> {
+        if (1..=100).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::session_refs_internal::ConstraintViolation::Length(length))
+        }
+    }
+}
+impl ::std::convert::TryFrom<::std::vec::Vec<crate::model::SessionRef>> for SessionRefs {
+    type Error = crate::model::session_refs_internal::ConstraintViolation;
+
+    /// Constructs a `SessionRefs` from an [`::std::vec::Vec<crate::model::SessionRef>`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(
+        value: ::std::vec::Vec<crate::model::SessionRef>,
+    ) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(value.len())?;
+
+        Ok(Self(value))
+    }
+}
+
+impl ::std::convert::From<SessionRefs> for ::std::vec::Vec<crate::model::SessionRef> {
+    fn from(value: SessionRefs) -> Self {
+        value.into_inner()
+    }
+}
+impl ::std::convert::From<SessionRefs> for ::std::vec::Vec<::std::string::String> {
+    fn from(value: SessionRefs) -> Self {
+        value.into_inner().into_iter().map(|v| v.into()).collect()
+    }
+}
+impl crate::constrained::Constrained for SessionRefs {
+    type Unconstrained = crate::unconstrained::session_refs_unconstrained::SessionRefsUnconstrained;
+}
+
+/// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ActorKind::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ActorKind(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ActorKind {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ActorKind {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::actor_kind_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::actor_kind_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(ai|human)$"#).expect(r#"The regular expression ^(ai|human)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ActorKind {
+    type Error = crate::model::actor_kind_internal::ConstraintViolation;
+
+    /// Constructs a `ActorKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ActorKind {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ActorKind>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ActorKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ActorKind> for ::std::string::String {
+    fn from(value: ActorKind) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_actor_kind {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ActorKind::compile_regex();
+    }
+}
+
+/// アクターを指す時の短い形。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ActorSummary {
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
+    pub name: ::std::string::String,
+    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub kind: ::std::string::String,
+}
+impl ActorSummary {
+    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+}
+impl ActorSummary {
+    /// Creates a new builder-style object to manufacture [`ActorSummary`](crate::model::ActorSummary).
+    pub fn builder() -> crate::model::actor_summary::Builder {
+        crate::model::actor_summary::Builder::default()
+    }
+}
+
+/// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ActorId::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ActorId(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ActorId {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ActorId {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::actor_id_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::actor_id_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#).expect(r#"The regular expression ^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ActorId {
+    type Error = crate::model::actor_id_internal::ConstraintViolation;
+
+    /// Constructs a `ActorId` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ActorId {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ActorId>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ActorId {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ActorId> for ::std::string::String {
+    fn from(value: ActorId) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_actor_id {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ActorId::compile_regex();
+    }
+}
+
+/// 今の状態。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ActorState {
+    /// 居る・居ないを替える出来事（6 種）の最新の種類（受けた順で）。1 つも無ければ無い。
+    pub presence: ::std::option::Option<::std::string::String>,
+    /// 居るか（`presence` が entered・reentered・forked）。
+    pub present: bool,
+    /// 今の停止が推し（最後の居る出来事より後の初めの退場が、`detail.inferred` が JSON の true の `closed`）か。居る間は false。
+    pub inferred: bool,
+    /// 初めの `entered` を受けた時刻。
+    pub entered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 最後の退場（cleared・exited・closed）を受けた時刻。
+    pub exited_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+}
+impl ActorState {
+    /// 居る・居ないを替える出来事（6 種）の最新の種類（受けた順で）。1 つも無ければ無い。
+    pub fn presence(&self) -> ::std::option::Option<&str> {
+        self.presence.as_deref()
+    }
+    /// 居るか（`presence` が entered・reentered・forked）。
+    pub fn present(&self) -> bool {
+        self.present
+    }
+    /// 今の停止が推し（最後の居る出来事より後の初めの退場が、`detail.inferred` が JSON の true の `closed`）か。居る間は false。
+    pub fn inferred(&self) -> bool {
+        self.inferred
+    }
+    /// 初めの `entered` を受けた時刻。
+    pub fn entered_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.entered_at.as_ref()
+    }
+    /// 最後の退場（cleared・exited・closed）を受けた時刻。
+    pub fn exited_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.exited_at.as_ref()
+    }
+}
+impl ActorState {
+    /// Creates a new builder-style object to manufacture [`ActorState`](crate::model::ActorState).
+    pub fn builder() -> crate::model::actor_state::Builder {
+        crate::model::actor_state::Builder::default()
+    }
+}
+
+/// 付随する id を指す参照: `種類:値`。初めの `:` で分ける（種類は `:` を持たないので、値に `:` があってよい）。 種類は英小文字・数字・`-`・`.` で 64 字まで。値は空でなく、制御文字（Unicode の Cc）の無い、256 字まで。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ActorRef::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ActorRef(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ActorRef {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ActorRef {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::actor_ref_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::actor_ref_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$"#).expect(r#"The regular expression ^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ActorRef {
+    type Error = crate::model::actor_ref_internal::ConstraintViolation;
+
+    /// Constructs a `ActorRef` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ActorRef {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ActorRef>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ActorRef {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ActorRef> for ::std::string::String {
+    fn from(value: ActorRef) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_actor_ref {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ActorRef::compile_regex();
+    }
+}
+
+/// アクターの一覧の並べ方: 初めの登場（`entered`）・最後の退場（`exited`）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ActorSort::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ActorSort(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ActorSort {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ActorSort {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::actor_sort_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::actor_sort_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(entered|exited)$"#).expect(r#"The regular expression ^(entered|exited)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ActorSort {
+    type Error = crate::model::actor_sort_internal::ConstraintViolation;
+
+    /// Constructs a `ActorSort` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ActorSort {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ActorSort>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ActorSort {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ActorSort> for ::std::string::String {
+    fn from(value: ActorSort) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_actor_sort {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ActorSort::compile_regex();
     }
 }
 
@@ -2766,7 +3294,7 @@ impl ValidationExceptionField {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub struct ActorBinding {
+pub struct SessionBinding {
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub issuer: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -2780,7 +3308,7 @@ pub struct ActorBinding {
     /// 時刻（RFC 3339）。
     pub received_at: ::aws_smithy_types::DateTime,
 }
-impl ActorBinding {
+impl SessionBinding {
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub fn issuer(&self) -> &str {
         use std::ops::Deref;
@@ -2809,10 +3337,10 @@ impl ActorBinding {
         &self.received_at
     }
 }
-impl ActorBinding {
-    /// Creates a new builder-style object to manufacture [`ActorBinding`](crate::model::ActorBinding).
-    pub fn builder() -> crate::model::actor_binding::Builder {
-        crate::model::actor_binding::Builder::default()
+impl SessionBinding {
+    /// Creates a new builder-style object to manufacture [`SessionBinding`](crate::model::SessionBinding).
+    pub fn builder() -> crate::model::session_binding::Builder {
+        crate::model::session_binding::Builder::default()
     }
 }
 
@@ -2822,6 +3350,7 @@ pub struct Event {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -2833,6 +3362,8 @@ pub struct Event {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl Event {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -2841,6 +3372,7 @@ impl Event {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -2865,6 +3397,11 @@ impl Event {
     #[allow(missing_docs)] // documentation missing in model
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
     }
 }
 impl Event {
@@ -2932,6 +3469,216 @@ impl Link {
     /// Creates a new builder-style object to manufacture [`Link`](crate::model::Link).
     pub fn builder() -> crate::model::link::Builder {
         crate::model::link::Builder::default()
+    }
+}
+
+/// 一覧の 1 行（セッション）。
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct SessionRow {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    #[allow(missing_docs)] // documentation missing in model
+    pub name: ::std::string::String,
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub kind: ::std::string::String,
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub issuer: ::std::string::String,
+    /// 登録の送り手の時刻。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 登録を受けた castlist の時刻。
+    pub received_at: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub clock_skew: bool,
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    /// 初めの登場（entered・reentered・forked）を受けた時刻。
+    pub first_entered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 最後の退場（cleared・exited・closed）を受けた時刻。
+    pub last_exited_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 最後の退場の種類。
+    pub last_exit_type: ::std::option::Option<::std::string::String>,
+    /// 今稼働中か。
+    pub present: bool,
+    /// 今の停止が推しか（GetSession の `state.inferred` と同じ）。
+    pub inferred: bool,
+    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+    pub presence: ::std::option::Option<::std::string::String>,
+    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    pub skewed: ::std::option::Option<bool>,
+    /// 最新の model（受けた順で）。
+    pub model: ::std::option::Option<::std::string::String>,
+    /// 最新の effort（受けた順で）。
+    pub effort: ::std::option::Option<::std::string::String>,
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    pub url: ::std::string::String,
+}
+impl SessionRow {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 登録の送り手の時刻。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 登録を受けた castlist の時刻。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub fn labels(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+        &self.labels
+    }
+    /// 初めの登場（entered・reentered・forked）を受けた時刻。
+    pub fn first_entered_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.first_entered_at.as_ref()
+    }
+    /// 最後の退場（cleared・exited・closed）を受けた時刻。
+    pub fn last_exited_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.last_exited_at.as_ref()
+    }
+    /// 最後の退場の種類。
+    pub fn last_exit_type(&self) -> ::std::option::Option<&str> {
+        self.last_exit_type.as_deref()
+    }
+    /// 今稼働中か。
+    pub fn present(&self) -> bool {
+        self.present
+    }
+    /// 今の停止が推しか（GetSession の `state.inferred` と同じ）。
+    pub fn inferred(&self) -> bool {
+        self.inferred
+    }
+    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+    pub fn presence(&self) -> ::std::option::Option<&str> {
+        self.presence.as_deref()
+    }
+    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    pub fn skewed(&self) -> ::std::option::Option<bool> {
+        self.skewed
+    }
+    /// 最新の model（受けた順で）。
+    pub fn model(&self) -> ::std::option::Option<&str> {
+        self.model.as_deref()
+    }
+    /// 最新の effort（受けた順で）。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
+    }
+    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    pub fn url(&self) -> &str {
+        use std::ops::Deref;
+        self.url.deref()
+    }
+}
+impl SessionRow {
+    /// Creates a new builder-style object to manufacture [`SessionRow`](crate::model::SessionRow).
+    pub fn builder() -> crate::model::session_row::Builder {
+        crate::model::session_row::Builder::default()
+    }
+}
+
+/// 参照 1 つの答え。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct SessionResolution {
+    /// 問いの参照のまま。
+    pub r#ref: ::std::string::String,
+    /// 引けたセッション。引けなければ無い。
+    pub session: ::std::option::Option<crate::model::SessionSummary>,
+}
+impl SessionResolution {
+    /// 問いの参照のまま。
+    pub fn r#ref(&self) -> &str {
+        use std::ops::Deref;
+        self.r#ref.deref()
+    }
+    /// 引けたセッション。引けなければ無い。
+    pub fn session(&self) -> ::std::option::Option<&crate::model::SessionSummary> {
+        self.session.as_ref()
+    }
+}
+impl SessionResolution {
+    /// Creates a new builder-style object to manufacture [`SessionResolution`](crate::model::SessionResolution).
+    pub fn builder() -> crate::model::session_resolution::Builder {
+        crate::model::session_resolution::Builder::default()
+    }
+}
+
+/// 付随する id 1 つ（行のまま）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ActorBinding {
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub issuer: ::std::string::String,
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub r#type: ::std::string::String,
+    /// 値: 空でなく、制御文字（Unicode の Cc）の無い、256 字までの字。
+    pub value: ::std::string::String,
+    /// 鍵か（登録の初めの物）。
+    pub is_key: bool,
+    /// 時刻（RFC 3339）。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub received_at: ::aws_smithy_types::DateTime,
+}
+impl ActorBinding {
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+    pub fn r#type(&self) -> &str {
+        use std::ops::Deref;
+        self.r#type.deref()
+    }
+    /// 値: 空でなく、制御文字（Unicode の Cc）の無い、256 字までの字。
+    pub fn value(&self) -> &str {
+        use std::ops::Deref;
+        self.value.deref()
+    }
+    /// 鍵か（登録の初めの物）。
+    pub fn is_key(&self) -> bool {
+        self.is_key
+    }
+    /// 時刻（RFC 3339）。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+}
+impl ActorBinding {
+    /// Creates a new builder-style object to manufacture [`ActorBinding`](crate::model::ActorBinding).
+    pub fn builder() -> crate::model::actor_binding::Builder {
+        crate::model::actor_binding::Builder::default()
     }
 }
 
@@ -3097,6 +3844,7 @@ pub struct EventRow {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -3109,7 +3857,12 @@ pub struct EventRow {
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
     /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_name: ::std::string::String,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    pub session_name: ::std::string::String,
 }
 impl EventRow {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -3118,6 +3871,7 @@ impl EventRow {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -3144,9 +3898,20 @@ impl EventRow {
         self.clock_skew
     }
     /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_name(&self) -> &str {
         use std::ops::Deref;
         self.actor_name.deref()
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    pub fn session_name(&self) -> &str {
+        use std::ops::Deref;
+        self.session_name.deref()
     }
 }
 impl EventRow {
@@ -3164,6 +3929,7 @@ pub struct SettingRow {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -3178,7 +3944,12 @@ pub struct SettingRow {
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
     /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_name: ::std::string::String,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    pub session_name: ::std::string::String,
 }
 impl SettingRow {
     /// 送り手の id。登録の時に頼んだ物には無い。
@@ -3186,6 +3957,7 @@ impl SettingRow {
         self.id.as_deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -3218,9 +3990,20 @@ impl SettingRow {
         self.clock_skew
     }
     /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_name(&self) -> &str {
         use std::ops::Deref;
         self.actor_name.deref()
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+    pub fn session_name(&self) -> &str {
+        use std::ops::Deref;
+        self.session_name.deref()
     }
 }
 impl SettingRow {
@@ -3309,6 +4092,7 @@ impl GraphNode {
 )]
 pub struct TimelineEvent {
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -3318,9 +4102,12 @@ pub struct TimelineEvent {
     pub inferred: bool,
     /// `detail.reason`（字の時だけ）。
     pub reason: ::std::option::Option<::std::string::String>,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl TimelineEvent {
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -3341,6 +4128,11 @@ impl TimelineEvent {
     /// `detail.reason`（字の時だけ）。
     pub fn reason(&self) -> ::std::option::Option<&str> {
         self.reason.as_deref()
+    }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
     }
 }
 impl TimelineEvent {
@@ -3394,6 +4186,7 @@ pub struct Usage {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -3447,6 +4240,8 @@ pub struct Usage {
     pub clock_skew: bool,
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl Usage {
     /// 送り手の id。
@@ -3455,6 +4250,7 @@ impl Usage {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -3567,6 +4363,11 @@ impl Usage {
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
 }
 impl Usage {
     /// Creates a new builder-style object to manufacture [`Usage`](crate::model::Usage).
@@ -3610,6 +4411,41 @@ impl UsageActor {
     }
 }
 
+/// トークンの使用量の行に出てきたセッション（id・名・ラベル）。
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct UsageSession {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub name: ::std::string::String,
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+}
+impl UsageSession {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub fn labels(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+        &self.labels
+    }
+}
+impl UsageSession {
+    /// Creates a new builder-style object to manufacture [`UsageSession`](crate::model::UsageSession).
+    pub fn builder() -> crate::model::usage_session::Builder {
+        crate::model::usage_session::Builder::default()
+    }
+}
+
 /// 仕事の出来事の 1 行（欄は WorkFields）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -3618,6 +4454,7 @@ pub struct Work {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -3647,6 +4484,8 @@ pub struct Work {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
+    /// 行のセッションの id。actorId と同じ物
+    pub session_id: ::std::string::String,
 }
 impl Work {
     /// 送り手の id。
@@ -3655,6 +4494,7 @@ impl Work {
         self.id.deref()
     }
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -3718,6 +4558,11 @@ impl Work {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
+    /// 行のセッションの id。actorId と同じ物
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
 }
 impl Work {
     /// Creates a new builder-style object to manufacture [`Work`](crate::model::Work).
@@ -3758,6 +4603,41 @@ impl WorkActor {
     /// Creates a new builder-style object to manufacture [`WorkActor`](crate::model::WorkActor).
     pub fn builder() -> crate::model::work_actor::Builder {
         crate::model::work_actor::Builder::default()
+    }
+}
+
+/// 仕事の出来事の行に出てきたセッション（id・名・ラベル）。
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct WorkSession {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub id: ::std::string::String,
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub name: ::std::string::String,
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+}
+impl WorkSession {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+    pub fn name(&self) -> &str {
+        use std::ops::Deref;
+        self.name.deref()
+    }
+    /// ラベル（JSON の鍵の順は決まらない）。
+    pub fn labels(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
+        &self.labels
+    }
+}
+impl WorkSession {
+    /// Creates a new builder-style object to manufacture [`WorkSession`](crate::model::WorkSession).
+    pub fn builder() -> crate::model::work_session::Builder {
+        crate::model::work_session::Builder::default()
     }
 }
 
@@ -3999,7 +4879,7 @@ pub(crate) mod name_internal {
         }
     }
 }
-pub(crate) mod actor_kind_internal {
+pub(crate) mod session_kind_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -4013,7 +4893,7 @@ pub(crate) mod actor_kind_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^(ai|human)$"#
                     )
                 }
@@ -4350,18 +5230,18 @@ pub mod requested_settings {
         }
     }
 }
-/// See [`ActorSummary`](crate::model::ActorSummary).
-pub mod actor_summary {
+/// See [`SessionSummary`](crate::model::SessionSummary).
+pub mod session_summary {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `id` was not provided but it is required when building `ActorSummary`.
+        /// `id` was not provided but it is required when building `SessionSummary`.
         MissingId,
-        /// `name` was not provided but it is required when building `ActorSummary`.
+        /// `name` was not provided but it is required when building `SessionSummary`.
         MissingName,
-        /// `kind` was not provided but it is required when building `ActorSummary`.
+        /// `kind` was not provided but it is required when building `SessionSummary`.
         MissingKind,
     }
     impl ::std::fmt::Display for ConstraintViolation {
@@ -4369,28 +5249,28 @@ pub mod actor_summary {
             match self {
                 ConstraintViolation::MissingId => write!(
                     f,
-                    "`id` was not provided but it is required when building `ActorSummary`"
+                    "`id` was not provided but it is required when building `SessionSummary`"
                 ),
                 ConstraintViolation::MissingName => write!(
                     f,
-                    "`name` was not provided but it is required when building `ActorSummary`"
+                    "`name` was not provided but it is required when building `SessionSummary`"
                 ),
                 ConstraintViolation::MissingKind => write!(
                     f,
-                    "`kind` was not provided but it is required when building `ActorSummary`"
+                    "`kind` was not provided but it is required when building `SessionSummary`"
                 ),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::model::ActorSummary {
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionSummary {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`ActorSummary`](crate::model::ActorSummary).
+    /// A builder for [`SessionSummary`](crate::model::SessionSummary).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) id: ::std::option::Option<::std::string::String>,
@@ -4398,7 +5278,7 @@ pub mod actor_summary {
         pub(crate) kind: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -4408,22 +5288,22 @@ pub mod actor_summary {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
         }
-        /// Consumes the builder and constructs a [`ActorSummary`](crate::model::ActorSummary).
+        /// Consumes the builder and constructs a [`SessionSummary`](crate::model::SessionSummary).
         ///
-        /// The builder fails to construct a [`ActorSummary`](crate::model::ActorSummary) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`SessionSummary`](crate::model::SessionSummary) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::model::ActorSummary, ConstraintViolation> {
+        pub fn build(self) -> Result<crate::model::SessionSummary, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::model::ActorSummary, ConstraintViolation> {
-            Ok(crate::model::ActorSummary {
+        ) -> Result<crate::model::SessionSummary, ConstraintViolation> {
+            Ok(crate::model::SessionSummary {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
@@ -4431,7 +5311,7 @@ pub mod actor_summary {
         }
     }
 }
-pub(crate) mod actor_id_internal {
+pub(crate) mod session_id_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -4445,7 +5325,7 @@ pub(crate) mod actor_id_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#
                     )
                 }
@@ -4491,6 +5371,8 @@ pub mod setting {
         MissingReceivedAt,
         /// `clock_skew` was not provided but it is required when building `Setting`.
         MissingClockSkew,
+        /// `session_id` was not provided but it is required when building `Setting`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -4523,6 +5405,10 @@ pub mod setting {
                     f,
                     "`clock_skew` was not provided but it is required when building `Setting`"
                 ),
+                ConstraintViolation::MissingSessionId => write!(
+                    f,
+                    "`session_id` was not provided but it is required when building `Setting`"
+                ),
             }
         }
     }
@@ -4545,6 +5431,7 @@ pub mod setting {
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。登録の時に頼んだ物には無い。
@@ -4553,6 +5440,7 @@ pub mod setting {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -4587,6 +5475,11 @@ pub mod setting {
             self.clock_skew = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`Setting`](crate::model::Setting).
         ///
         /// The builder fails to construct a [`Setting`](crate::model::Setting) if you do not provide a value for all non-`Option`al members.
@@ -4610,20 +5503,23 @@ pub mod setting {
                 clock_skew: self
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
 }
-/// See [`ActorState`](crate::model::ActorState).
-pub mod actor_state {
+/// See [`SessionState`](crate::model::SessionState).
+pub mod session_state {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `present` was not provided but it is required when building `ActorState`.
+        /// `present` was not provided but it is required when building `SessionState`.
         MissingPresent,
-        /// `inferred` was not provided but it is required when building `ActorState`.
+        /// `inferred` was not provided but it is required when building `SessionState`.
         MissingInferred,
     }
     impl ::std::fmt::Display for ConstraintViolation {
@@ -4631,24 +5527,24 @@ pub mod actor_state {
             match self {
                 ConstraintViolation::MissingPresent => write!(
                     f,
-                    "`present` was not provided but it is required when building `ActorState`"
+                    "`present` was not provided but it is required when building `SessionState`"
                 ),
                 ConstraintViolation::MissingInferred => write!(
                     f,
-                    "`inferred` was not provided but it is required when building `ActorState`"
+                    "`inferred` was not provided but it is required when building `SessionState`"
                 ),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::model::ActorState {
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionState {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`ActorState`](crate::model::ActorState).
+    /// A builder for [`SessionState`](crate::model::SessionState).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) presence: ::std::option::Option<::std::string::String>,
@@ -4689,17 +5585,17 @@ pub mod actor_state {
             self.exited_at = input;
             self
         }
-        /// Consumes the builder and constructs a [`ActorState`](crate::model::ActorState).
+        /// Consumes the builder and constructs a [`SessionState`](crate::model::SessionState).
         ///
-        /// The builder fails to construct a [`ActorState`](crate::model::ActorState) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`SessionState`](crate::model::SessionState) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::model::ActorState, ConstraintViolation> {
+        pub fn build(self) -> Result<crate::model::SessionState, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::model::ActorState, ConstraintViolation> {
-            Ok(crate::model::ActorState {
+        ) -> Result<crate::model::SessionState, ConstraintViolation> {
+            Ok(crate::model::SessionState {
                 presence: self.presence,
                 present: self.present.ok_or(ConstraintViolation::MissingPresent)?,
                 inferred: self.inferred.ok_or(ConstraintViolation::MissingInferred)?,
@@ -4749,7 +5645,7 @@ pub(crate) mod label_filters_internal {
         }
     }
 }
-pub(crate) mod actor_ref_internal {
+pub(crate) mod session_ref_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -4763,7 +5659,7 @@ pub(crate) mod actor_ref_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.common#ActorRef` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.common#SessionRef` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$"#
                     )
                 }
@@ -4788,7 +5684,7 @@ pub(crate) mod actor_ref_internal {
         }
     }
 }
-pub(crate) mod actor_sort_internal {
+pub(crate) mod session_sort_internal {
 
     #[derive(Debug, PartialEq)]
     pub enum ConstraintViolation {
@@ -4802,7 +5698,7 @@ pub(crate) mod actor_sort_internal {
             let message = match self {
                 Self::Pattern(_) => {
                     format!(
-                        r#"Value provided for `ai.castlist#ActorSort` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"Value provided for `ai.castlist#SessionSort` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
                         r#"^(entered|exited)$"#
                     )
                 }
@@ -5028,6 +5924,387 @@ pub(crate) mod link_type_internal {
                             #[allow(unused_variables)]
     Self::Pattern(_) => crate::model::ValidationExceptionField {
                             message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(launched|continued)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod session_refs_internal {
+
+    #[allow(clippy::enum_variant_names)]
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation error when the list doesn't have the required length
+        Length(usize),
+        /// Constraint violation error when an element doesn't satisfy its own constraints.
+        /// The first component of the tuple is the index in the collection where the
+        /// first constraint violation was found.
+        #[doc(hidden)]
+        Member(
+            usize,
+            crate::model::session_ref_internal::ConstraintViolation,
+        ),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'ai.castlist#SessionRefs' failed to satisfy constraint: Member must have length between 1 and 100, inclusive", length)
+                }
+                Self::Member(index, failing_member) => format!(
+                    "Value at index {index} failed to satisfy constraint. {}",
+                    failing_member
+                ),
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                        Self::Length(length) => crate::model::ValidationExceptionField {
+                                message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 100, inclusive", length, &path),
+                                path,
+                            },
+    Self::Member(index, member_constraint_violation) =>
+                        member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
+                    }
+        }
+    }
+}
+pub(crate) mod actor_kind_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.common#ActorKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(ai|human)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(ai|human)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+/// See [`ActorSummary`](crate::model::ActorSummary).
+pub mod actor_summary {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `ActorSummary`.
+        MissingId,
+        /// `name` was not provided but it is required when building `ActorSummary`.
+        MissingName,
+        /// `kind` was not provided but it is required when building `ActorSummary`.
+        MissingKind,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `ActorSummary`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `ActorSummary`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `ActorSummary`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ActorSummary {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ActorSummary`](crate::model::ActorSummary).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// `&lt;接頭辞&gt;.&lt;番号&gt;`（番号は出し手と接頭辞ごとに 1 から）。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ActorSummary`](crate::model::ActorSummary).
+        ///
+        /// The builder fails to construct a [`ActorSummary`](crate::model::ActorSummary) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ActorSummary, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ActorSummary, ConstraintViolation> {
+            Ok(crate::model::ActorSummary {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+            })
+        }
+    }
+}
+pub(crate) mod actor_id_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.common#ActorId` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+/// See [`ActorState`](crate::model::ActorState).
+pub mod actor_state {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `present` was not provided but it is required when building `ActorState`.
+        MissingPresent,
+        /// `inferred` was not provided but it is required when building `ActorState`.
+        MissingInferred,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingPresent => write!(
+                    f,
+                    "`present` was not provided but it is required when building `ActorState`"
+                ),
+                ConstraintViolation::MissingInferred => write!(
+                    f,
+                    "`inferred` was not provided but it is required when building `ActorState`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ActorState {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ActorState`](crate::model::ActorState).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) presence: ::std::option::Option<::std::string::String>,
+        pub(crate) present: ::std::option::Option<bool>,
+        pub(crate) inferred: ::std::option::Option<bool>,
+        pub(crate) entered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) exited_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 居る・居ないを替える出来事（6 種）の最新の種類（受けた順で）。1 つも無ければ無い。
+        pub fn presence(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.presence = input;
+            self
+        }
+        /// 居るか（`presence` が entered・reentered・forked）。
+        pub fn present(mut self, input: bool) -> Self {
+            self.present = Some(input);
+            self
+        }
+        /// 今の停止が推し（最後の居る出来事より後の初めの退場が、`detail.inferred` が JSON の true の `closed`）か。居る間は false。
+        pub fn inferred(mut self, input: bool) -> Self {
+            self.inferred = Some(input);
+            self
+        }
+        /// 初めの `entered` を受けた時刻。
+        pub fn entered_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.entered_at = input;
+            self
+        }
+        /// 最後の退場（cleared・exited・closed）を受けた時刻。
+        pub fn exited_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.exited_at = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ActorState`](crate::model::ActorState).
+        ///
+        /// The builder fails to construct a [`ActorState`](crate::model::ActorState) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ActorState, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ActorState, ConstraintViolation> {
+            Ok(crate::model::ActorState {
+                presence: self.presence,
+                present: self.present.ok_or(ConstraintViolation::MissingPresent)?,
+                inferred: self.inferred.ok_or(ConstraintViolation::MissingInferred)?,
+                entered_at: self.entered_at,
+                exited_at: self.exited_at,
+            })
+        }
+    }
+}
+pub(crate) mod actor_ref_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.common#ActorRef` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^[a-z0-9.-]{1,64}:[^\x00-\x1F\x7F-\x9F]{1,256}$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod actor_sort_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#ActorSort` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(entered|exited)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(entered|exited)$"#),
                             path
                         },
                         }
@@ -6077,47 +7354,47 @@ pub mod validation_exception_field {
         }
     }
 }
-/// See [`ActorBinding`](crate::model::ActorBinding).
-pub mod actor_binding {
+/// See [`SessionBinding`](crate::model::SessionBinding).
+pub mod session_binding {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `issuer` was not provided but it is required when building `ActorBinding`.
+        /// `issuer` was not provided but it is required when building `SessionBinding`.
         MissingIssuer,
-        /// `r#type` was not provided but it is required when building `ActorBinding`.
+        /// `r#type` was not provided but it is required when building `SessionBinding`.
         MissingType,
-        /// `value` was not provided but it is required when building `ActorBinding`.
+        /// `value` was not provided but it is required when building `SessionBinding`.
         MissingValue,
-        /// `is_key` was not provided but it is required when building `ActorBinding`.
+        /// `is_key` was not provided but it is required when building `SessionBinding`.
         MissingIsKey,
-        /// `sent_at` was not provided but it is required when building `ActorBinding`.
+        /// `sent_at` was not provided but it is required when building `SessionBinding`.
         MissingSentAt,
-        /// `received_at` was not provided but it is required when building `ActorBinding`.
+        /// `received_at` was not provided but it is required when building `SessionBinding`.
         MissingReceivedAt,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
-                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `ActorBinding`"),
-                ConstraintViolation::MissingType => write!(f, "`r#type` was not provided but it is required when building `ActorBinding`"),
-                ConstraintViolation::MissingValue => write!(f, "`value` was not provided but it is required when building `ActorBinding`"),
-                ConstraintViolation::MissingIsKey => write!(f, "`is_key` was not provided but it is required when building `ActorBinding`"),
-                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `ActorBinding`"),
-                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `SessionBinding`"),
+                ConstraintViolation::MissingType => write!(f, "`r#type` was not provided but it is required when building `SessionBinding`"),
+                ConstraintViolation::MissingValue => write!(f, "`value` was not provided but it is required when building `SessionBinding`"),
+                ConstraintViolation::MissingIsKey => write!(f, "`is_key` was not provided but it is required when building `SessionBinding`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `SessionBinding`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `SessionBinding`"),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::model::ActorBinding {
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionBinding {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`ActorBinding`](crate::model::ActorBinding).
+    /// A builder for [`SessionBinding`](crate::model::SessionBinding).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) issuer: ::std::option::Option<::std::string::String>,
@@ -6158,17 +7435,17 @@ pub mod actor_binding {
             self.received_at = Some(input);
             self
         }
-        /// Consumes the builder and constructs a [`ActorBinding`](crate::model::ActorBinding).
+        /// Consumes the builder and constructs a [`SessionBinding`](crate::model::SessionBinding).
         ///
-        /// The builder fails to construct a [`ActorBinding`](crate::model::ActorBinding) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`SessionBinding`](crate::model::SessionBinding) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::model::ActorBinding, ConstraintViolation> {
+        pub fn build(self) -> Result<crate::model::SessionBinding, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::model::ActorBinding, ConstraintViolation> {
-            Ok(crate::model::ActorBinding {
+        ) -> Result<crate::model::SessionBinding, ConstraintViolation> {
+            Ok(crate::model::SessionBinding {
                 issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
                 r#type: self.r#type.ok_or(ConstraintViolation::MissingType)?,
                 value: self.value.ok_or(ConstraintViolation::MissingValue)?,
@@ -6202,6 +7479,8 @@ pub mod event {
         MissingReceivedAt,
         /// `clock_skew` was not provided but it is required when building `Event`.
         MissingClockSkew,
+        /// `session_id` was not provided but it is required when building `Event`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -6234,6 +7513,10 @@ pub mod event {
                     f,
                     "`clock_skew` was not provided but it is required when building `Event`"
                 ),
+                ConstraintViolation::MissingSessionId => write!(
+                    f,
+                    "`session_id` was not provided but it is required when building `Event`"
+                ),
             }
         }
     }
@@ -6255,6 +7538,7 @@ pub mod event {
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -6263,6 +7547,7 @@ pub mod event {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -6292,6 +7577,11 @@ pub mod event {
             self.clock_skew = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`Event`](crate::model::Event).
         ///
         /// The builder fails to construct a [`Event`](crate::model::Event) if you do not provide a value for all non-`Option`al members.
@@ -6314,6 +7604,9 @@ pub mod event {
                 clock_skew: self
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -6451,6 +7744,427 @@ pub mod link {
                 clock_skew: self
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
+            })
+        }
+    }
+}
+/// See [`SessionRow`](crate::model::SessionRow).
+pub mod session_row {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `SessionRow`.
+        MissingId,
+        /// `name` was not provided but it is required when building `SessionRow`.
+        MissingName,
+        /// `kind` was not provided but it is required when building `SessionRow`.
+        MissingKind,
+        /// `issuer` was not provided but it is required when building `SessionRow`.
+        MissingIssuer,
+        /// `sent_at` was not provided but it is required when building `SessionRow`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `SessionRow`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `SessionRow`.
+        MissingClockSkew,
+        /// `labels` was not provided but it is required when building `SessionRow`.
+        MissingLabels,
+        /// `present` was not provided but it is required when building `SessionRow`.
+        MissingPresent,
+        /// `inferred` was not provided but it is required when building `SessionRow`.
+        MissingInferred,
+        /// `url` was not provided but it is required when building `SessionRow`.
+        MissingUrl,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingIssuer => write!(
+                    f,
+                    "`issuer` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingSentAt => write!(
+                    f,
+                    "`sent_at` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingReceivedAt => write!(
+                    f,
+                    "`received_at` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingClockSkew => write!(
+                    f,
+                    "`clock_skew` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingLabels => write!(
+                    f,
+                    "`labels` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingPresent => write!(
+                    f,
+                    "`present` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingInferred => write!(
+                    f,
+                    "`inferred` was not provided but it is required when building `SessionRow`"
+                ),
+                ConstraintViolation::MissingUrl => write!(
+                    f,
+                    "`url` was not provided but it is required when building `SessionRow`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionRow {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SessionRow`](crate::model::SessionRow).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+        pub(crate) first_entered_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) last_exited_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) last_exit_type: ::std::option::Option<::std::string::String>,
+        pub(crate) present: ::std::option::Option<bool>,
+        pub(crate) inferred: ::std::option::Option<bool>,
+        pub(crate) presence: ::std::option::Option<::std::string::String>,
+        pub(crate) skewed: ::std::option::Option<bool>,
+        pub(crate) model: ::std::option::Option<::std::string::String>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
+        pub(crate) url: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 登録の送り手の時刻。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 登録を受けた castlist の時刻。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// ラベル（JSON の鍵の順は決まらない）。
+        pub fn labels(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        ) -> Self {
+            self.labels = Some(input);
+            self
+        }
+        /// 初めの登場（entered・reentered・forked）を受けた時刻。
+        pub fn first_entered_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.first_entered_at = input;
+            self
+        }
+        /// 最後の退場（cleared・exited・closed）を受けた時刻。
+        pub fn last_exited_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.last_exited_at = input;
+            self
+        }
+        /// 最後の退場の種類。
+        pub fn last_exit_type(
+            mut self,
+            input: ::std::option::Option<::std::string::String>,
+        ) -> Self {
+            self.last_exit_type = input;
+            self
+        }
+        /// 今稼働中か。
+        pub fn present(mut self, input: bool) -> Self {
+            self.present = Some(input);
+            self
+        }
+        /// 今の停止が推しか（GetSession の `state.inferred` と同じ）。
+        pub fn inferred(mut self, input: bool) -> Self {
+            self.inferred = Some(input);
+            self
+        }
+        /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+        pub fn presence(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.presence = input;
+            self
+        }
+        /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+        pub fn skewed(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.skewed = input;
+            self
+        }
+        /// 最新の model（受けた順で）。
+        pub fn model(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.model = input;
+            self
+        }
+        /// 最新の effort（受けた順で）。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
+        /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+        pub fn url(mut self, input: ::std::string::String) -> Self {
+            self.url = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`SessionRow`](crate::model::SessionRow).
+        ///
+        /// The builder fails to construct a [`SessionRow`](crate::model::SessionRow) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::SessionRow, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::SessionRow, ConstraintViolation> {
+            Ok(crate::model::SessionRow {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+                labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+                first_entered_at: self.first_entered_at,
+                last_exited_at: self.last_exited_at,
+                last_exit_type: self.last_exit_type,
+                present: self.present.ok_or(ConstraintViolation::MissingPresent)?,
+                inferred: self.inferred.ok_or(ConstraintViolation::MissingInferred)?,
+                presence: self.presence,
+                skewed: self.skewed,
+                model: self.model,
+                effort: self.effort,
+                url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
+            })
+        }
+    }
+}
+/// See [`SessionResolution`](crate::model::SessionResolution).
+pub mod session_resolution {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `r#ref` was not provided but it is required when building `SessionResolution`.
+        MissingRef,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingRef => write!(
+                    f,
+                    "`r#ref` was not provided but it is required when building `SessionResolution`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionResolution {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SessionResolution`](crate::model::SessionResolution).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) r#ref: ::std::option::Option<::std::string::String>,
+        pub(crate) session: ::std::option::Option<crate::model::SessionSummary>,
+    }
+    impl Builder {
+        /// 問いの参照のまま。
+        pub fn r#ref(mut self, input: ::std::string::String) -> Self {
+            self.r#ref = Some(input);
+            self
+        }
+        /// 引けたセッション。引けなければ無い。
+        pub fn session(
+            mut self,
+            input: ::std::option::Option<crate::model::SessionSummary>,
+        ) -> Self {
+            self.session = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`SessionResolution`](crate::model::SessionResolution).
+        ///
+        /// The builder fails to construct a [`SessionResolution`](crate::model::SessionResolution) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::SessionResolution, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::SessionResolution, ConstraintViolation> {
+            Ok(crate::model::SessionResolution {
+                r#ref: self.r#ref.ok_or(ConstraintViolation::MissingRef)?,
+                session: self.session,
+            })
+        }
+    }
+}
+/// See [`ActorBinding`](crate::model::ActorBinding).
+pub mod actor_binding {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `issuer` was not provided but it is required when building `ActorBinding`.
+        MissingIssuer,
+        /// `r#type` was not provided but it is required when building `ActorBinding`.
+        MissingType,
+        /// `value` was not provided but it is required when building `ActorBinding`.
+        MissingValue,
+        /// `is_key` was not provided but it is required when building `ActorBinding`.
+        MissingIsKey,
+        /// `sent_at` was not provided but it is required when building `ActorBinding`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `ActorBinding`.
+        MissingReceivedAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingType => write!(f, "`r#type` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingValue => write!(f, "`value` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingIsKey => write!(f, "`is_key` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `ActorBinding`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `ActorBinding`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::ActorBinding {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ActorBinding`](crate::model::ActorBinding).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) r#type: ::std::option::Option<::std::string::String>,
+        pub(crate) value: ::std::option::Option<::std::string::String>,
+        pub(crate) is_key: ::std::option::Option<bool>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
+        pub fn r#type(mut self, input: ::std::string::String) -> Self {
+            self.r#type = Some(input);
+            self
+        }
+        /// 値: 空でなく、制御文字（Unicode の Cc）の無い、256 字までの字。
+        pub fn value(mut self, input: ::std::string::String) -> Self {
+            self.value = Some(input);
+            self
+        }
+        /// 鍵か（登録の初めの物）。
+        pub fn is_key(mut self, input: bool) -> Self {
+            self.is_key = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ActorBinding`](crate::model::ActorBinding).
+        ///
+        /// The builder fails to construct a [`ActorBinding`](crate::model::ActorBinding) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::ActorBinding, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::ActorBinding, ConstraintViolation> {
+            Ok(crate::model::ActorBinding {
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                r#type: self.r#type.ok_or(ConstraintViolation::MissingType)?,
+                value: self.value.ok_or(ConstraintViolation::MissingValue)?,
+                is_key: self.is_key.ok_or(ConstraintViolation::MissingIsKey)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
             })
         }
     }
@@ -6792,6 +8506,10 @@ pub mod event_row {
         MissingClockSkew,
         /// `actor_name` was not provided but it is required when building `EventRow`.
         MissingActorName,
+        /// `session_id` was not provided but it is required when building `EventRow`.
+        MissingSessionId,
+        /// `session_name` was not provided but it is required when building `EventRow`.
+        MissingSessionName,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -6828,6 +8546,14 @@ pub mod event_row {
                     f,
                     "`actor_name` was not provided but it is required when building `EventRow`"
                 ),
+                ConstraintViolation::MissingSessionId => write!(
+                    f,
+                    "`session_id` was not provided but it is required when building `EventRow`"
+                ),
+                ConstraintViolation::MissingSessionName => write!(
+                    f,
+                    "`session_name` was not provided but it is required when building `EventRow`"
+                ),
             }
         }
     }
@@ -6850,6 +8576,8 @@ pub mod event_row {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) actor_name: ::std::option::Option<::std::string::String>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) session_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
@@ -6858,6 +8586,7 @@ pub mod event_row {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -6888,8 +8617,19 @@ pub mod event_row {
             self
         }
         /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_name(mut self, input: ::std::string::String) -> Self {
             self.actor_name = Some(input);
+            self
+        }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+        pub fn session_name(mut self, input: ::std::string::String) -> Self {
+            self.session_name = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`EventRow`](crate::model::EventRow).
@@ -6917,6 +8657,12 @@ pub mod event_row {
                 actor_name: self
                     .actor_name
                     .ok_or(ConstraintViolation::MissingActorName)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                session_name: self
+                    .session_name
+                    .ok_or(ConstraintViolation::MissingSessionName)?,
             })
         }
     }
@@ -6944,6 +8690,10 @@ pub mod setting_row {
         MissingClockSkew,
         /// `actor_name` was not provided but it is required when building `SettingRow`.
         MissingActorName,
+        /// `session_id` was not provided but it is required when building `SettingRow`.
+        MissingSessionId,
+        /// `session_name` was not provided but it is required when building `SettingRow`.
+        MissingSessionName,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -6980,6 +8730,14 @@ pub mod setting_row {
                     f,
                     "`actor_name` was not provided but it is required when building `SettingRow`"
                 ),
+                ConstraintViolation::MissingSessionId => write!(
+                    f,
+                    "`session_id` was not provided but it is required when building `SettingRow`"
+                ),
+                ConstraintViolation::MissingSessionName => write!(
+                    f,
+                    "`session_name` was not provided but it is required when building `SettingRow`"
+                ),
             }
         }
     }
@@ -7003,6 +8761,8 @@ pub mod setting_row {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) actor_name: ::std::option::Option<::std::string::String>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) session_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。登録の時に頼んだ物には無い。
@@ -7011,6 +8771,7 @@ pub mod setting_row {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -7046,8 +8807,19 @@ pub mod setting_row {
             self
         }
         /// アクターの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        #[deprecated(note = "sessionName を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_name(mut self, input: ::std::string::String) -> Self {
             self.actor_name = Some(input);
+            self
+        }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// セッションの名（`&lt;接頭辞&gt;.&lt;番号&gt;`）。actorName と同じ物
+        pub fn session_name(mut self, input: ::std::string::String) -> Self {
+            self.session_name = Some(input);
             self
         }
         /// Consumes the builder and constructs a [`SettingRow`](crate::model::SettingRow).
@@ -7076,6 +8848,12 @@ pub mod setting_row {
                 actor_name: self
                     .actor_name
                     .ok_or(ConstraintViolation::MissingActorName)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                session_name: self
+                    .session_name
+                    .ok_or(ConstraintViolation::MissingSessionName)?,
             })
         }
     }
@@ -7255,6 +9033,8 @@ pub mod timeline_event {
         MissingReceivedAt,
         /// `inferred` was not provided but it is required when building `TimelineEvent`.
         MissingInferred,
+        /// `session_id` was not provided but it is required when building `TimelineEvent`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -7263,6 +9043,7 @@ pub mod timeline_event {
                 ConstraintViolation::MissingType => write!(f, "`r#type` was not provided but it is required when building `TimelineEvent`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `TimelineEvent`"),
                 ConstraintViolation::MissingInferred => write!(f, "`inferred` was not provided but it is required when building `TimelineEvent`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `TimelineEvent`"),
             }
         }
     }
@@ -7282,9 +9063,11 @@ pub mod timeline_event {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) inferred: ::std::option::Option<bool>,
         pub(crate) reason: ::std::option::Option<::std::string::String>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -7309,6 +9092,11 @@ pub mod timeline_event {
             self.reason = input;
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`TimelineEvent`](crate::model::TimelineEvent).
         ///
         /// The builder fails to construct a [`TimelineEvent`](crate::model::TimelineEvent) if you do not provide a value for all non-`Option`al members.
@@ -7327,6 +9115,9 @@ pub mod timeline_event {
                     .ok_or(ConstraintViolation::MissingReceivedAt)?,
                 inferred: self.inferred.ok_or(ConstraintViolation::MissingInferred)?,
                 reason: self.reason,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -7615,6 +9406,8 @@ pub mod usage {
         MissingReceivedAt,
         /// `clock_skew` was not provided but it is required when building `Usage`.
         MissingClockSkew,
+        /// `session_id` was not provided but it is required when building `Usage`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -7640,6 +9433,7 @@ pub mod usage {
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `Usage`"),
                 ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `Usage`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `Usage`"),
             }
         }
     }
@@ -7682,6 +9476,7 @@ pub mod usage {
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -7690,6 +9485,7 @@ pub mod usage {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -7824,6 +9620,11 @@ pub mod usage {
             self.total_input_tokens = input;
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`Usage`](crate::model::Usage).
         ///
         /// The builder fails to construct a [`Usage`](crate::model::Usage) if you do not provide a value for all non-`Option`al members.
@@ -7889,6 +9690,9 @@ pub mod usage {
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
                 total_input_tokens: self.total_input_tokens,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -7979,6 +9783,92 @@ pub mod usage_actor {
         }
     }
 }
+/// See [`UsageSession`](crate::model::UsageSession).
+pub mod usage_session {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `UsageSession`.
+        MissingId,
+        /// `name` was not provided but it is required when building `UsageSession`.
+        MissingName,
+        /// `labels` was not provided but it is required when building `UsageSession`.
+        MissingLabels,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `UsageSession`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `UsageSession`"
+                ),
+                ConstraintViolation::MissingLabels => write!(
+                    f,
+                    "`labels` was not provided but it is required when building `UsageSession`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::UsageSession {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`UsageSession`](crate::model::UsageSession).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// ラベル（JSON の鍵の順は決まらない）。
+        pub fn labels(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        ) -> Self {
+            self.labels = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`UsageSession`](crate::model::UsageSession).
+        ///
+        /// The builder fails to construct a [`UsageSession`](crate::model::UsageSession) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::UsageSession, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::UsageSession, ConstraintViolation> {
+            Ok(crate::model::UsageSession {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+            })
+        }
+    }
+}
 /// See [`Work`](crate::model::Work).
 pub mod work {
 
@@ -8004,6 +9894,8 @@ pub mod work {
         MissingReceivedAt,
         /// `clock_skew` was not provided but it is required when building `Work`.
         MissingClockSkew,
+        /// `session_id` was not provided but it is required when building `Work`.
+        MissingSessionId,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -8044,6 +9936,10 @@ pub mod work {
                     f,
                     "`clock_skew` was not provided but it is required when building `Work`"
                 ),
+                ConstraintViolation::MissingSessionId => write!(
+                    f,
+                    "`session_id` was not provided but it is required when building `Work`"
+                ),
             }
         }
     }
@@ -8074,6 +9970,7 @@ pub mod work {
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -8082,6 +9979,7 @@ pub mod work {
             self
         }
         /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -8162,6 +10060,11 @@ pub mod work {
             self.clock_skew = Some(input);
             self
         }
+        /// 行のセッションの id。actorId と同じ物
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
         /// Consumes the builder and constructs a [`Work`](crate::model::Work).
         ///
         /// The builder fails to construct a [`Work`](crate::model::Work) if you do not provide a value for all non-`Option`al members.
@@ -8195,6 +10098,9 @@ pub mod work {
                 clock_skew: self
                     .clock_skew
                     .ok_or(ConstraintViolation::MissingClockSkew)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }
@@ -8278,6 +10184,92 @@ pub mod work_actor {
             self,
         ) -> Result<crate::model::WorkActor, ConstraintViolation> {
             Ok(crate::model::WorkActor {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                name: self.name.ok_or(ConstraintViolation::MissingName)?,
+                labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+            })
+        }
+    }
+}
+/// See [`WorkSession`](crate::model::WorkSession).
+pub mod work_session {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `WorkSession`.
+        MissingId,
+        /// `name` was not provided but it is required when building `WorkSession`.
+        MissingName,
+        /// `labels` was not provided but it is required when building `WorkSession`.
+        MissingLabels,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(
+                    f,
+                    "`id` was not provided but it is required when building `WorkSession`"
+                ),
+                ConstraintViolation::MissingName => write!(
+                    f,
+                    "`name` was not provided but it is required when building `WorkSession`"
+                ),
+                ConstraintViolation::MissingLabels => write!(
+                    f,
+                    "`labels` was not provided but it is required when building `WorkSession`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::WorkSession {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`WorkSession`](crate::model::WorkSession).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) name: ::std::option::Option<::std::string::String>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
+        pub fn name(mut self, input: ::std::string::String) -> Self {
+            self.name = Some(input);
+            self
+        }
+        /// ラベル（JSON の鍵の順は決まらない）。
+        pub fn labels(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        ) -> Self {
+            self.labels = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`WorkSession`](crate::model::WorkSession).
+        ///
+        /// The builder fails to construct a [`WorkSession`](crate::model::WorkSession) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::WorkSession, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::WorkSession, ConstraintViolation> {
+            Ok(crate::model::WorkSession {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,

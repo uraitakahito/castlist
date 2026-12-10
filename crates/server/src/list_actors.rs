@@ -32,7 +32,7 @@ pub async fn list_actors(
     let as_of = db::now();
     let query = query(input, &as_of)?;
     if !query.narrowed() {
-        return Err(invalid(text("actors-need-filter")));
+        return Err(invalid(text("sessions-need-filter")));
     }
     let page = db
         .search_actors(&query)
@@ -59,7 +59,7 @@ fn query(input: ListActorsInput, as_of: &str) -> Result<ActorQuery, ListActorsEr
     let binding = match (&input.binding, at) {
         (Some(b), at) => Some((Ref::parse(b), at.unwrap_or_else(|| as_of.to_owned()))),
         (None, Some(_)) => {
-            return Err(invalid(text("actors-at-needs-binding")));
+            return Err(invalid(text("sessions-at-needs-binding")));
         }
         (None, None) => None,
     };
@@ -132,7 +132,7 @@ fn after(token: &str, sort: Sort, desc: bool) -> Result<(String, i64), ListActor
         return Err(invalid(token::broken()));
     };
     if token_sort != sort_name(sort) || token_order != order_name(desc) {
-        return Err(invalid(text("actors-token-other-order")));
+        return Err(invalid(text("sessions-token-other-order")));
     }
     let seq = seq.parse().map_err(|_| invalid(token::broken()))?;
     Ok((value.clone(), seq))

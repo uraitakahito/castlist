@@ -70,7 +70,8 @@ fn query(input: ListEventsInput) -> Result<EventQuery, ListEventsError> {
             .unwrap_or(0),
         limit: input.max_results.map_or(LIMIT, i64::from),
         types: input.r#type.unwrap_or_default(),
-        actor: input.actor,
+        actor: crate::same_query("actor", input.actor, "session", input.session)
+            .map_err(invalid)?,
         reason: input.reason,
         source: input.source,
     })

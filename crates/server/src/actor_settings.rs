@@ -15,7 +15,7 @@ use crate::{datetime, rows, stored_time};
 
 fn not_found(id: &str) -> NotFound {
     NotFound {
-        message: text_with("actor-not-found", &[("id", &id)]),
+        message: text_with("session-not-found", &[("id", &id)]),
     }
 }
 

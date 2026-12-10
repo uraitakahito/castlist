@@ -22,7 +22,7 @@ impl Search {
     /// ほかの検索の印の訳（今の検索が self）。
     fn other(self) -> String {
         match self {
-            Search::Actors => text("token-other-actors"),
+            Search::Actors => text("token-other-sessions"),
             Search::Events => text("token-other-events"),
             Search::Settings => text("token-other-settings"),
             Search::Usage => text("token-other-usage"),

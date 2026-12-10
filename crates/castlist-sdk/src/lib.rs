@@ -182,11 +182,16 @@
 //!        .get_health(get_health)
 //!        .get_lineage(get_lineage)
 //!        .get_request_interval_frame(get_request_interval_frame)
+//!        .get_session(get_session)
+//!        .get_session_lineage(get_session_lineage)
+//!        .get_session_setting_at(get_session_setting_at)
 //!        .get_timeline(get_timeline)
 //!        .get_tool_use_frame(get_tool_use_frame)
 //!        .list_actors(list_actors)
 //!        .list_actor_settings(list_actor_settings)
 //!        .list_events(list_events)
+//!        .list_sessions(list_sessions)
+//!        .list_session_settings(list_session_settings)
 //!        .list_settings(list_settings)
 //!        .list_usage(list_usage)
 //!        .list_work(list_work)
@@ -197,7 +202,9 @@
 //!        .put_usage(put_usage)
 //!        .put_work(put_work)
 //!        .register_actor(register_actor)
+//!        .register_session(register_session)
 //!        .resolve_actors(resolve_actors)
+//!        .resolve_sessions(resolve_sessions)
 //!        .build()
 //!        .expect("failed to build an instance of Castlist");
 //!
@@ -239,6 +246,18 @@
 //!     todo!()
 //! }
 //!
+//! async fn get_session(input: input::GetSessionInput) -> Result<output::GetSessionOutput, error::GetSessionError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_session_lineage(input: input::GetSessionLineageInput) -> Result<output::GetSessionLineageOutput, error::GetSessionLineageError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_session_setting_at(input: input::GetSessionSettingAtInput) -> Result<output::GetSessionSettingAtOutput, error::GetSessionSettingAtError> {
+//!     todo!()
+//! }
+//!
 //! async fn get_timeline(input: input::GetTimelineInput) -> Result<output::GetTimelineOutput, error::GetTimelineError> {
 //!     todo!()
 //! }
@@ -256,6 +275,14 @@
 //! }
 //!
 //! async fn list_events(input: input::ListEventsInput) -> Result<output::ListEventsOutput, error::ListEventsError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_sessions(input: input::ListSessionsInput) -> Result<output::ListSessionsOutput, error::ListSessionsError> {
+//!     todo!()
+//! }
+//!
+//! async fn list_session_settings(input: input::ListSessionSettingsInput) -> Result<output::ListSessionSettingsOutput, error::ListSessionSettingsError> {
 //!     todo!()
 //! }
 //!
@@ -299,7 +326,15 @@
 //!     todo!()
 //! }
 //!
+//! async fn register_session(input: input::RegisterSessionInput) -> Result<output::RegisterSessionOutput, error::RegisterSessionError> {
+//!     todo!()
+//! }
+//!
 //! async fn resolve_actors(input: input::ResolveActorsInput) -> Result<output::ResolveActorsOutput, error::ResolveActorsError> {
+//!     todo!()
+//! }
+//!
+//! async fn resolve_sessions(input: input::ResolveSessionsInput) -> Result<output::ResolveSessionsOutput, error::ResolveSessionsError> {
 //!     todo!()
 //! }
 //!

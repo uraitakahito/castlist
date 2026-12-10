@@ -838,7 +838,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
                 { "source": "castlist", "table": "work" },
                 { "source": "tool-use" },
             ],
-            "on": "actor",
+            "on": "session",
             "require": { "left": 0 },
         }])
     );
@@ -853,8 +853,8 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         names,
         [
             "time",
-            "actorId",
-            "actor",
+            "sessionId",
+            "session",
             "label_project",
             "label_tpm_code_mode",
             "label_tpm_key",
@@ -872,13 +872,14 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     );
     assert_eq!(field(&frame, "time")["role"], "time");
     assert_eq!(field(&frame, "time")["bucket"], "PT1H");
-    let id = field(&frame, "actorId");
+    // 4.1.0 で actorId・actor（entity "actor"）から替えた（frame だけは新旧を並べない）。
+    let id = field(&frame, "sessionId");
     assert_eq!(id["type"], "string");
     assert_eq!(id["role"], "dimension");
-    assert_eq!(id["entity"], "actor");
+    assert_eq!(id["entity"], "session");
     assert_eq!(id["hidden"], true);
     assert_eq!(id["key"], true);
-    assert_eq!(field(&frame, "actor")["agg"], "latest");
+    assert_eq!(field(&frame, "session")["agg"], "latest");
     assert_eq!(
         field(&frame, "label_tpm_code_mode")["label"]["ja"],
         "tpm.code-mode"
@@ -915,11 +916,11 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         ]
     );
     assert_eq!(
-        column(&frame, "actorId"),
+        column(&frame, "sessionId"),
         &vec![a["id"].clone(), b["id"].clone()]
     );
     assert_eq!(
-        column(&frame, "actor"),
+        column(&frame, "session"),
         &vec![a["name"].clone(), b["name"].clone()]
     );
     assert_eq!(

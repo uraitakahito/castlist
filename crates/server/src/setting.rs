@@ -42,6 +42,7 @@ async fn put(db: &Db, input: PutSettingInput) -> Result<PutSettingOutput, PutFai
     let s = rows::setting(row).map_err(|e| Failure::data(OPERATION, &e))?;
     Ok(PutSettingOutput {
         id: s.id,
+        session_id: s.actor_id.clone(),
         actor_id: s.actor_id,
         model: s.model,
         effort: s.effort,

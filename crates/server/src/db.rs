@@ -1182,8 +1182,8 @@ impl Db {
         let to = must_resolve(&mut tx, new.issuer, new.to, "to").await?;
         if from.id == to.id {
             return Err(WriteError::Invalid(text_with(
-                "link-same-actor",
-                &[("actor", &from.name)],
+                "link-same-session",
+                &[("session", &from.name)],
             )));
         }
         let received = received_at(&mut tx).await?;
@@ -1206,7 +1206,7 @@ impl Db {
             Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
                 return Err(WriteError::Conflict(text_with(
                     "link-already-launched",
-                    &[("actor", &to.name)],
+                    &[("session", &to.name)],
                 )));
             }
             other => other?,
