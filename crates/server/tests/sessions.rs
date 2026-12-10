@@ -40,6 +40,8 @@ fn without_as_of(value: &Value) -> Value {
 async fn session_operations_answer_what_actor_operations_answer() {
     let s = sample().await;
     let (se2, se3) = (s.id("se.2"), s.id("se.3"));
+    // 新旧の路に同じ時刻を渡す（答えの at はこの時刻を返すので、別々に今を取ると、ミリ秒がずれて食い違う）。
+    let now = at(0);
     let pairs = [
         (format!("/api/actors/{se2}"), format!("/api/sessions/{se2}")),
         (
@@ -55,8 +57,8 @@ async fn session_operations_answer_what_actor_operations_answer() {
             format!("/api/sessions/{se2}/settings"),
         ),
         (
-            format!("/api/actors/{se2}/settings/at?time={}", at(0)),
-            format!("/api/sessions/{se2}/settings/at?time={}", at(0)),
+            format!("/api/actors/{se2}/settings/at?time={now}"),
+            format!("/api/sessions/{se2}/settings/at?time={now}"),
         ),
     ];
     for (old, new) in &pairs {
