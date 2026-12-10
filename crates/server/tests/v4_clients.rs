@@ -304,6 +304,22 @@ fn second(secs: i64) -> String {
     t.format(&Rfc3339).expect("時刻")
 }
 
+/// 使用量の窓（`fromAt`・`toAt`）: 今を秒に丸めた時刻と、その時の頭。どちらも同じ UTC の時の内に入る
+/// （`second(-60)` からだと、時の頭の 1 分の内に流すと前の時にまたがり、400 になる）。
+fn hour_span() -> (String, String) {
+    let to = OffsetDateTime::now_utc()
+        .replace_nanosecond(0)
+        .expect("時刻");
+    let from = to
+        .replace_minute(0)
+        .and_then(|t| t.replace_second(0))
+        .expect("時刻");
+    (
+        from.format(&Rfc3339).expect("時刻"),
+        to.format(&Rfc3339).expect("時刻"),
+    )
+}
+
 #[tokio::test]
 async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
     let model = Model::load();
@@ -312,6 +328,7 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
     s.app.tool_event_at("s-auditor", 1, &now(), &now()).await;
     let (se2, se3) = (s.id("se.2"), s.id("se.3"));
     let window = format!("from={}&to={}", second(-3600), second(3600));
+    let (from_at, to_at) = hour_span();
     let calls = vec![
         // 書く操作を先に（後の読む操作の答えに載るように）。
         with_body(
@@ -344,7 +361,7 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
             "/api/usage/u-v4",
             json!({
                 "issuer": "tpm", "by": AUDITOR, "model": OPUS, "speed": "standard", "serviceTier": "standard",
-                "fromAt": second(-60), "toAt": second(0), "apiRequestCount": 1, "inputTokens": 10,
+                "fromAt": from_at, "toAt": to_at, "apiRequestCount": 1, "inputTokens": 10,
                 "outputTokens": 20, "cacheReadTokens": 0, "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 0,
                 "webSearchRequests": 0, "webFetchRequests": 0, "costMicroUsd": 100, "peakTotalInputTokens": 10,
                 "buckets": [{ "bucket": 0, "apiRequestCount": 1, "costMicroUsd": 100 }], "sentAt": second(0),
