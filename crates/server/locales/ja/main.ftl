@@ -66,10 +66,10 @@ work-field-not-allowed = { $field } は、kind が { $allowed } の行にだけ�
 work-target-kind-without-target = targetKind は、target と一緒にだけ付ける
 work-occurred-in-future = occurredAt（{ $occurredAt }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（起きた時刻は、送り手の時計の今までの時刻にする）
 
-## 取り置きの間（PutCacheGap・GetCacheGapFrame）
-conflict-cache-gap = 同じ id（{ $id }）の取り置きの間が、違う中身で既にある
-cache-gap-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（要求の時刻は、送り手の時計の今までの時刻にする）
-cache-gap-span-too-long = from から to までは 31 日まで
+## リクエストの間隔と cache（PutRequestInterval・GetRequestIntervalFrame）
+conflict-request-interval = 同じ id（{ $id }）のリクエストの間隔と cache の行が、違う中身で既にある
+request-interval-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（リクエストの時刻は、送り手の時計の今までの時刻にする）
+request-interval-span-too-long = from から to までは 31 日まで
 
 ## 道具の呼び（POST /v1/logs・GetToolUseFrame）
 logs-unsupported-type = OTLP/HTTP の JSON（Content-Type: application/json）だけを受ける（protobuf は受けない）

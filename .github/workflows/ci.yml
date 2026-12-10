@@ -38,6 +38,7 @@ jobs:
       - run: "! ci/check-wording.sh ci/testdata/bad-usage.md"
       - run: "! ci/check-wording.sh ci/testdata/glossary/bad-seat.md"
       - run: "! ci/check-wording.sh ci/testdata/bad-seat.md"
+      - run: "! ci/check-wording.sh ci/testdata/bad-cache.md"
       # 「動かす」の container の命令が、名 castlist.box を指し、pm-only の守り（.claude/roles/config.jsonc）に当たるか。
       - run: ci/check-run-docs.sh
       # 見張りが、名の違う命令と守りから漏れた命令を本当に当てるか（当てなければ落とす）。

@@ -140,17 +140,17 @@ pub(crate) use work_sql;
 const WORK: &str = work_sql!(" where w.id = ?1");
 const WORK_HASH: &str = "select body_hash from work where id = ?1";
 
-/// 取り置きの間の行（受けた順も）。
-const CACHE_GAP: &str = "select seq, id, actor_id, issuer, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+/// リクエストの間隔と cache の行（受けた順も）。
+const REQUEST_INTERVAL: &str = "select seq, id, actor_id, issuer, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
             cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd,
             sent_at, received_at, clock_skew
-     from cache_gaps where id = ?1";
-const CACHE_GAP_HASH: &str = "select body_hash from cache_gaps where id = ?1";
-/// 要求の時刻の窓（`from <= at < to`）の取り置きの間を、新しい順に（frame。アクターの名も）。`?3` は行の数の上限。
-pub(crate) const CACHE_GAP_WINDOW: &str = "select g.at, g.actor_id, a.name as actor_name, g.model, g.agent, g.gap_ms,
+     from request_intervals where id = ?1";
+const REQUEST_INTERVAL_HASH: &str = "select body_hash from request_intervals where id = ?1";
+/// リクエストの時刻の窓（`from <= at < to`）のリクエストの間隔と cache の行を、新しい順に（frame。アクターの名も）。`?3` は行の数の上限。
+pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.at, g.actor_id, a.name as actor_name, g.model, g.agent, g.interval_ms,
             g.context_tokens, g.cache_write_5m_tokens, g.cache_write_1h_tokens, g.result, g.after_compaction,
             g.write_cost_micro_usd
-     from cache_gaps g join actors a on a.id = g.actor_id
+     from request_intervals g join actors a on a.id = g.actor_id
      where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
 /// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「アクター × 1 時間」に束ねて、新しい順に（frame）。
 /// アクターは、会話の id を結び付き `claude.session` の鍵で初めに持ったアクター（出し手は問わない）。当たらない出来事は
@@ -206,9 +206,9 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("usage_hash", USAGE_HASH),
     ("work", WORK),
     ("work_hash", WORK_HASH),
-    ("cache_gap", CACHE_GAP),
-    ("cache_gap_hash", CACHE_GAP_HASH),
-    ("cache_gap_window", CACHE_GAP_WINDOW),
+    ("request_interval", REQUEST_INTERVAL),
+    ("request_interval_hash", REQUEST_INTERVAL_HASH),
+    ("request_interval_window", REQUEST_INTERVAL_WINDOW),
     ("tool_use_window", TOOL_USE_WINDOW),
 ];
 
@@ -222,7 +222,7 @@ const CLOCK: &str = "select max(t) from (
        union all select (select received_at from settings order by seq desc limit 1)
        union all select (select received_at from usage order by seq desc limit 1)
        union all select (select received_at from work order by seq desc limit 1)
-       union all select (select received_at from cache_gaps order by seq desc limit 1)
+       union all select (select received_at from request_intervals order by seq desc limit 1)
        union all select (select received_at from tool_events order by seq desc limit 1))";
 
 pub struct Db {
@@ -371,16 +371,16 @@ pub struct NewWork<'a> {
     pub sent_at: OffsetDateTime,
 }
 
-/// 取り置きの間の中身（形は定義が見てある）。
-pub struct NewCacheGap<'a> {
+/// リクエストの間隔と cache の行の中身（形は定義が見てある）。
+pub struct NewRequestInterval<'a> {
     pub issuer: &'a str,
     pub by: &'a Ref,
-    /// 要求の時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
+    /// リクエストの時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
     pub at: &'a str,
     pub model: &'a str,
     /// subagent の種類の名。本会話なら無い。
     pub agent: Option<&'a str>,
-    pub gap_ms: i64,
+    pub interval_ms: i64,
     pub context_tokens: i64,
     pub cache_read_tokens: i64,
     pub cache_write_5m_tokens: i64,
@@ -537,9 +537,9 @@ pub struct Work {
     pub clock_skew: bool,
 }
 
-/// 取り置きの間の行。
+/// リクエストの間隔と cache の行。
 #[derive(Clone, Debug, FromRow)]
-pub struct CacheGap {
+pub struct RequestInterval {
     pub seq: i64,
     pub id: String,
     pub actor_id: String,
@@ -547,7 +547,7 @@ pub struct CacheGap {
     pub at: String,
     pub model: String,
     pub agent: Option<String>,
-    pub gap_ms: i64,
+    pub interval_ms: i64,
     pub context_tokens: i64,
     pub cache_read_tokens: i64,
     pub cache_write_5m_tokens: i64,
@@ -1067,7 +1067,7 @@ enum Stored {
     Setting,
     Usage,
     Work,
-    CacheGap,
+    RequestInterval,
 }
 
 impl Stored {
@@ -1080,7 +1080,7 @@ impl Stored {
             Stored::Setting => text_with("conflict-setting", id),
             Stored::Usage => text_with("conflict-usage", id),
             Stored::Work => text_with("conflict-work", id),
-            Stored::CacheGap => text_with("conflict-cache-gap", id),
+            Stored::RequestInterval => text_with("conflict-request-interval", id),
         }
     }
 }
@@ -1445,20 +1445,21 @@ impl Db {
         Ok(Put::Created(work))
     }
 
-    /// 取り置きの間を 1 行足す。同じ id の扱いは出来事と同じ。要求の時刻が、受けた時刻から 5 分より後なら中身の誤り
+    /// リクエストの間隔と cache の行を 1 行足す。同じ id の扱いは出来事と同じ。リクエストの時刻が、受けた時刻から 5 分より後なら中身の誤り
     /// （同じ id かと、by を見た後）。
-    pub async fn put_cache_gap(
+    pub async fn put_request_interval(
         &self,
         id: &str,
-        new: &NewCacheGap<'_>,
-    ) -> Result<Put<CacheGap>, WriteError> {
+        new: &NewRequestInterval<'_>,
+    ) -> Result<Put<RequestInterval>, WriteError> {
         let sent_at = sent_text(new.sent_at)?;
         let mut body = json!({
             "issuer": new.issuer,
             "by": new.by.to_string(),
             "at": new.at,
             "model": new.model,
-            "gapMs": new.gap_ms,
+            // 写しの鍵は前の名（3.3 までに受けた行の送り直しも同じ写しになる。body.rs の頭の 1）。
+            "gapMs": new.interval_ms,
             "contextTokens": new.context_tokens,
             "cacheReadTokens": new.cache_read_tokens,
             "cacheWrite5mTokens": new.cache_write_5m_tokens,
@@ -1474,19 +1475,27 @@ impl Db {
         }
         let hash = body::hash(&body);
         let mut tx = self.write.begin().await?;
-        if let Some(stored) = stored_hash(&mut tx, CACHE_GAP_HASH, id).await? {
-            return same_or_conflict(tx, stored, &hash, CACHE_GAP, id, Stored::CacheGap).await;
+        if let Some(stored) = stored_hash(&mut tx, REQUEST_INTERVAL_HASH, id).await? {
+            return same_or_conflict(
+                tx,
+                stored,
+                &hash,
+                REQUEST_INTERVAL,
+                id,
+                Stored::RequestInterval,
+            )
+            .await;
         }
         let actor = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         if ahead(new.at, &received) {
             return Err(WriteError::Invalid(text_with(
-                "cache-gap-at-in-future",
+                "request-interval-at-in-future",
                 &[("at", &new.at), ("receivedAt", &received)],
             )));
         }
         sqlx::query(
-            "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+            "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                     cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                     write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
              values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18)",
@@ -1497,7 +1506,7 @@ impl Db {
         .bind(new.at)
         .bind(new.model)
         .bind(new.agent)
-        .bind(new.gap_ms)
+        .bind(new.interval_ms)
         .bind(new.context_tokens)
         .bind(new.cache_read_tokens)
         .bind(new.cache_write_5m_tokens)
@@ -1511,12 +1520,12 @@ impl Db {
         .bind(&hash)
         .execute(&mut *tx)
         .await?;
-        let gap = sqlx::query_as(CACHE_GAP)
+        let row = sqlx::query_as(REQUEST_INTERVAL)
             .bind(id)
             .fetch_one(&mut *tx)
             .await?;
         tx.commit().await?;
-        Ok(Put::Created(gap))
+        Ok(Put::Created(row))
     }
 }
 

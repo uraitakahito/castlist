@@ -2,11 +2,11 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use castlist_sdk::error::{
-    Conflict, GetActorError, GetActorSettingAtError, GetCacheGapFrameError, GetGraphError,
-    GetLineageError, GetTimelineError, GetToolUseFrameError, InternalError, ListActorSettingsError,
-    ListActorsError, ListEventsError, ListSettingsError, ListUsageError, ListWorkError,
-    PutCacheGapError, PutEventError, PutLinkError, PutSettingError, PutUsageError, PutWorkError,
-    ResolveActorsError, Unavailable, ValidationException,
+    Conflict, GetActorError, GetActorSettingAtError, GetGraphError, GetLineageError,
+    GetRequestIntervalFrameError, GetTimelineError, GetToolUseFrameError, InternalError,
+    ListActorSettingsError, ListActorsError, ListEventsError, ListSettingsError, ListUsageError,
+    ListWorkError, PutEventError, PutLinkError, PutRequestIntervalError, PutSettingError,
+    PutUsageError, PutWorkError, ResolveActorsError, Unavailable, ValidationException,
 };
 
 use crate::db::WriteError;
@@ -104,7 +104,7 @@ from_failure!(
     GetTimelineError,
     ListUsageError,
     ListWorkError,
-    GetCacheGapFrameError,
+    GetRequestIntervalFrameError,
     GetToolUseFrameError
 );
 
@@ -162,5 +162,5 @@ from_put_failure!(
     PutSettingError,
     PutUsageError,
     PutWorkError,
-    PutCacheGapError
+    PutRequestIntervalError
 );

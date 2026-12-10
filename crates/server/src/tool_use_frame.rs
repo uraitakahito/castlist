@@ -1,6 +1,6 @@
 //! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「アクター × 1 時間」に束ね、hexascope の受け渡しの形
 //! （`hexascope/1` の frame）で読む（3.2.0 から。AI-60）。束ねるのは SQL（[`TOOL_USE_WINDOW`]）で、ここでは窓の長さを見て、
-//! 行を列ごとの並びに直す。頁に分けず、答えが [`FRAME_MAX`] を越える所で古い方の行を切る（[`crate::cache_gap_frame`] と同じ）。
+//! 行を列ごとの並びに直す。頁に分けず、答えが [`FRAME_MAX`] を越える所で古い方の行を切る（[`crate::request_interval_frame`] と同じ）。
 //! 名乗っていない会話（当たるアクターの無い会話）の出来事は行にせず、数を `notes.unboundRows` に出す。
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
@@ -12,10 +12,12 @@ use castlist_sdk::output::GetToolUseFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::cache_gap_frame::{FRAME_MAX, both, field, field_json, json_len, label_names, measure};
 use crate::db::{self, Db, TOOL_USE_WINDOW};
 use crate::errors::Failure;
 use crate::i18n::text;
+use crate::request_interval_frame::{
+    FRAME_MAX, both, field, field_json, json_len, label_names, measure,
+};
 use crate::rows::document;
 use crate::search::ACTOR_LABELS;
 use crate::{datetime, stored_time};

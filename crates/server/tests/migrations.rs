@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 7] = [
+const RELEASED: [(&str, &str); 8] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -40,6 +40,10 @@ const RELEASED: [(&str, &str); 7] = [
     (
         "0007_tool_events.sql",
         "1575e00403fa68ce20ff18b5fc21135d43ebad37402d37e15d45fa2dd422d25b",
+    ),
+    (
+        "0008_request_intervals.sql",
+        "79dab568f4f0e3581603f7d31d7403858fa54c9b7466618b58e6a1e28159e78f",
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
@@ -167,22 +171,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜7 を当てていない DB に、後の版 8 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜8 を当てていない DB に、後の版 9 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(8, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(9, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 8 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 9 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![8])
+        (vec!["_sqlx_migrations".to_owned()], vec![9])
     );
     common::remove_db(&path);
 }
@@ -319,7 +323,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -566,6 +570,149 @@ async fn migration_0004_renames_the_usage_columns_and_bucket_keys_and_keeps_coun
         answer["buckets"][1],
         serde_json::json!({ "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 })
     );
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0008（t-wbzy）: 0007 までの DB の表 cache_gaps を request_intervals に、列 gap_ms を interval_ms にする。行と本文の写しは
+/// 替わらず、索引と足すだけの trigger は新しい名で付け直され、前の名の物は残らない。前に受けた行を新しい名（`intervalMs`）で
+/// 送り直すと 200（写しは前の名の鍵 `gapMs` で組むので同じ）、中身が違えば 409。
+#[tokio::test]
+async fn migration_0008_renames_the_cache_gaps_table_and_keeps_rows_and_hashes() {
+    let path = temp_db("request-intervals");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..7] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0007 まで当てる");
+    // 3.3.x の server が受けた形の行。写しは、3.3.x の server が組んだ字（鍵 gapMs）の SHA-256:
+    // {"afterCompaction":false,"at":"2026-11-24T10:05:00.000Z","by":"claude.session:s-1","cacheReadTokens":0,
+    //  "cacheWrite1hTokens":150000,"cacheWrite5mTokens":0,"contextTokens":150000,"gapMs":3900000,"issuer":"tpm",
+    //  "model":"claude-opus-5-5","result":"miss","sentAt":"2026-11-24T10:05:01Z","writeCostMicroUsd":1875000}
+    // （g-sub は、それに "agent":"Explore" を足した字）。
+    let setup = [
+        "insert into actors(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('a-1', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+        "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+                                cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
+                                write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
+         values('g-old', 'tpm', 'a-1', '2026-11-24T10:05:00.000Z', 'claude-opus-5-5', null, 3900000, 150000, 0, 0, 150000,
+                'miss', 0, 1875000, '2026-11-24T10:05:01Z', '2026-11-24T10:05:02.000Z', 0,
+                '2ebd21298953448c609f6c19b51a3966e8513a900ecc72a26272d5aec9a76951')",
+        "insert into cache_gaps(id, issuer, actor_id, at, model, agent, gap_ms, context_tokens, cache_read_tokens,
+                                cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
+                                write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
+         values('g-sub', 'tpm', 'a-1', '2026-11-24T10:05:00.000Z', 'claude-opus-5-5', 'Explore', 3900000, 150000, 0, 0, 150000,
+                'miss', 0, 1875000, '2026-11-24T10:05:01Z', '2026-11-24T10:05:03.000Z', 0,
+                'f89a77ef2cc7a0c5f5b5d14649a38b04041bd195cbdb1bb60dd4b702c7c429f6')",
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    let before: Vec<(String, i64, String)> =
+        sqlx::query_as("select id, gap_ms, body_hash from cache_gaps order by seq")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0008 を当てて開く"));
+    let after: Vec<(String, i64, String)> =
+        sqlx::query_as("select id, interval_ms, body_hash from request_intervals order by seq")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(after, before);
+    // 索引と trigger は新しい名だけ（前の名の物も、前の表も残らない）。
+    let names: Vec<String> = sqlx::query_scalar(
+        "select type || ' ' || name from sqlite_master
+         where name like 'cache_gaps%' or name like 'request_intervals%' order by type, name",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        names,
+        [
+            "index request_intervals_actor",
+            "index request_intervals_at",
+            "table request_intervals",
+            "trigger request_intervals_no_delete",
+            "trigger request_intervals_no_update",
+        ]
+    );
+    for sql in [
+        "update request_intervals set interval_ms = 9 where id = 'g-old'",
+        "delete from request_intervals where id = 'g-old'",
+    ] {
+        let refused = sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(db.write())
+            .await;
+        assert!(
+            refused.is_err_and(|e| e.to_string().contains("append-only: request_intervals")),
+            "{sql}"
+        );
+    }
+    // 前に受けた行を、新しい名で送り直すと 200（写しが同じ）。中身が違えば 409。
+    let app = castlist::app(db.clone());
+    let body = |id: &str, interval: i64| {
+        let mut body = serde_json::json!({
+            "issuer": "tpm", "by": "claude.session:s-1", "at": "2026-11-24T10:05:00Z",
+            "model": "claude-opus-5-5", "intervalMs": interval, "contextTokens": 150_000,
+            "cacheReadTokens": 0, "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 150_000,
+            "result": "miss", "afterCompaction": false, "writeCostMicroUsd": 1_875_000,
+            "sentAt": "2026-11-24T10:05:01Z",
+        });
+        if id == "g-sub" {
+            body["agent"] = serde_json::json!("Explore");
+        }
+        common::put(&format!("/api/request-intervals/{id}"), &body)
+    };
+    for (id, interval, want) in [
+        ("g-old", 3_900_000, axum::http::StatusCode::OK),
+        ("g-sub", 3_900_000, axum::http::StatusCode::OK),
+        ("g-old", 3_900_001, axum::http::StatusCode::CONFLICT),
+    ] {
+        let response = tower::ServiceExt::oneshot(app.clone(), body(id, interval))
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = http_body_util::BodyExt::collect(response.into_body())
+            .await
+            .unwrap()
+            .to_bytes();
+        assert_eq!(
+            status,
+            want,
+            "{id} {interval}: {}",
+            String::from_utf8_lossy(&bytes)
+        );
+        if want == axum::http::StatusCode::OK {
+            let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(answer["intervalMs"], 3_900_000);
+        }
+    }
     db.close().await;
     common::remove_db(&path);
 }

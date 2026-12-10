@@ -1,24 +1,24 @@
-//! GetCacheGapFrame: 取り置きの間を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む。値の形（時刻）と、from と to が
+//! GetRequestIntervalFrame: リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む。値の形（時刻）と、from と to が
 //! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。頁に分けず、答えが
 //! [`FRAME_MAX`] を越える所で古い方の行を切る。
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;
 
-use castlist_sdk::error::{GetCacheGapFrameError, ValidationException};
-use castlist_sdk::input::GetCacheGapFrameInput;
+use castlist_sdk::error::{GetRequestIntervalFrameError, ValidationException};
+use castlist_sdk::input::GetRequestIntervalFrameInput;
 use castlist_sdk::model::{FrameField, FrameSource, FrameText};
-use castlist_sdk::output::GetCacheGapFrameOutput;
+use castlist_sdk::output::GetRequestIntervalFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::db::{self, CACHE_GAP_WINDOW, Db};
+use crate::db::{self, Db, REQUEST_INTERVAL_WINDOW};
 use crate::errors::Failure;
 use crate::i18n::text;
 use crate::rows::document;
 use crate::search::ACTOR_LABELS;
 use crate::{datetime, stored_time};
 
-const OPERATION: &str = "GetCacheGapFrame";
+const OPERATION: &str = "GetRequestIntervalFrame";
 
 /// 窓（`to - from`）の上限。
 const MAX_WINDOW: time::Duration = time::Duration::days(31);
@@ -29,7 +29,7 @@ pub const FRAME_MAX: usize = 3_670_016;
 /// ラベルの列のほかの列の数（[`GapRow::cells`] の前と後）。
 const COLUMNS: usize = 13;
 
-/// `gapMinutes`（log の軸）の下の端（分。0.6 秒）。
+/// `intervalMinutes`（log の軸）の下の端（分。0.6 秒）。
 const GAP_FLOOR_MINUTES: f64 = 0.01;
 
 /// 1 行の値の字の数の下限（時刻だけで 26 字。列 14 本と区切り）。読む行の数の上限を、これで決める（越えて読んでも、みな切る）。
@@ -39,9 +39,9 @@ const MIN_ROW_BYTES: usize = 60;
 const HEAD_SLACK: usize = 1024;
 
 /// frame の出どころの名。
-const SOURCE: &str = "castlist-cache";
+const SOURCE: &str = "request-intervals";
 
-fn invalid(message: impl Into<String>) -> GetCacheGapFrameError {
+fn invalid(message: impl Into<String>) -> GetRequestIntervalFrameError {
     ValidationException {
         message: message.into(),
         field_list: None,
@@ -57,7 +57,7 @@ struct GapRow {
     actor_name: String,
     model: String,
     agent: Option<String>,
-    gap_ms: i64,
+    interval_ms: i64,
     context_tokens: i64,
     cache_write_5m_tokens: i64,
     cache_write_1h_tokens: i64,
@@ -86,7 +86,7 @@ impl GapRow {
                 json!(self.model),
                 json!(self.agent.as_deref().unwrap_or("main")),
                 json!(result),
-                json!(self.gap_ms as f64 / 60_000.0),
+                json!(self.interval_ms as f64 / 60_000.0),
                 json!(self.context_tokens),
                 json!(
                     self.cache_write_5m_tokens
@@ -101,12 +101,12 @@ impl GapRow {
     }
 }
 
-pub async fn get_cache_gap_frame(
+pub async fn get_request_interval_frame(
     db: Arc<Db>,
-    input: GetCacheGapFrameInput,
-) -> Result<GetCacheGapFrameOutput, GetCacheGapFrameError> {
+    input: GetRequestIntervalFrameInput,
+) -> Result<GetRequestIntervalFrameOutput, GetRequestIntervalFrameError> {
     if input.to.as_nanos() - input.from.as_nanos() > MAX_WINDOW.whole_nanoseconds() {
-        return Err(invalid(text("cache-gap-span-too-long")));
+        return Err(invalid(text("request-interval-span-too-long")));
     }
     let from = stored_time("from", &input.from).map_err(invalid)?;
     let to = stored_time("to", &input.to).map_err(invalid)?;
@@ -115,11 +115,11 @@ pub async fn get_cache_gap_frame(
         .await
         .map_err(|e| Failure::db(OPERATION, e))?;
     let data = |e: String| Failure::data(OPERATION, &e);
-    let mut frame = GetCacheGapFrameOutput {
+    let mut frame = GetRequestIntervalFrameOutput {
         protocol: "hexascope/1".to_owned(),
         source: FrameSource {
             name: SOURCE.to_owned(),
-            title: Some(both("取り置きの間", "Cache gaps")),
+            title: Some(both("リクエストの間隔と cache", "Cache gaps")),
         },
         from: input.from,
         to: input.to,
@@ -129,7 +129,7 @@ pub async fn get_cache_gap_frame(
         truncated: false,
         truncated_by: None,
         hints: document(json!({
-            "defaults": { "scatter": { "x": "gapMinutes", "y": "contextTokens", "color": "result" } }
+            "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } }
         })),
     };
     // 大きさは、窓のどのアクターのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
@@ -156,7 +156,7 @@ async fn read(
 ) -> Result<(Vec<GapRow>, BTreeMap<String, BTreeMap<String, String>>), sqlx::Error> {
     let limit = i64::try_from(FRAME_MAX / MIN_ROW_BYTES + 1).unwrap_or(i64::MAX);
     let mut tx = db.heavy().begin().await?;
-    let rows: Vec<GapRow> = sqlx::query_as(CACHE_GAP_WINDOW)
+    let rows: Vec<GapRow> = sqlx::query_as(REQUEST_INTERVAL_WINDOW)
         .bind(from)
         .bind(to)
         .bind(limit)
@@ -234,7 +234,7 @@ fn fit(
 }
 
 /// 行の無い答えの大きさの見積もり（列の記述と、空の列の並び。`truncatedBy` は在るとして測り、余りを足す）。
-fn head_bytes(frame: &GetCacheGapFrameOutput, fields: &[FrameField]) -> usize {
+fn head_bytes(frame: &GetRequestIntervalFrameOutput, fields: &[FrameField]) -> usize {
     let fields: Vec<Value> = fields.iter().map(field_json).collect();
     let head = json!({
         "protocol": frame.protocol,
@@ -249,7 +249,7 @@ fn head_bytes(frame: &GetCacheGapFrameOutput, fields: &[FrameField]) -> usize {
         "fields": fields,
         "truncated": true,
         "truncatedBy": "size",
-        "hints": { "defaults": { "scatter": { "x": "gapMinutes", "y": "contextTokens", "color": "result" } } },
+        "hints": { "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } } },
     });
     json_len(&head) + HEAD_SLACK
 }
@@ -395,11 +395,11 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             "time",
             "datetime",
             "time",
-            both("要求の時刻", "Request time"),
+            both("リクエストの時刻", "Request time"),
         ),
         field("actor", "string", "dimension", both("アクター", "Actor")),
         // hexascope の組み込みの castlist の表と同じ名と印（アクターの名は出し手の違うアクターで重なりうるので、id で結ぶ）。
-        // 束ねの鍵（key）は付けない: この frame は要求 1 つで 1 点にする。
+        // 束ねの鍵（key）は付けない: この frame はリクエスト 1 つで 1 点にする。
         FrameField {
             entity: Some("actor".to_owned()),
             hidden: Some(true),
@@ -431,7 +431,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         },
         FrameField {
             description: Some(both(
-                "hit（取り置きを読めた）・miss（書き直した）・after-compaction（圧縮の直後）",
+                "hit（cache を読めた）・miss（cache に書き直した）・after-compaction（圧縮の直後）",
                 "hit (read from the cache), miss (written again), after-compaction (right after a compaction)",
             )),
             ..field("result", "string", "dimension", both("結果", "Result"))
@@ -440,14 +440,14 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             log: Some(true),
             floor: Some(GAP_FLOOR_MINUTES),
             description: Some(both(
-                "前の要求からの間（log の軸の下の端は 0.01 分）",
+                "前のリクエストからの間隔（log の軸の下の端は 0.01 分）",
                 "Time since the previous request (log axis floor: 0.01 min)",
             )),
-            ..measure("gapMinutes", "number", both("間", "Gap"), Some("min"), json!("median"))
+            ..measure("intervalMinutes", "number", both("間隔", "Gap"), Some("min"), json!("median"))
         },
         FrameField {
             description: Some(both(
-                "同じ model の 1 つ前の要求が取り置きから読んだ token と書いた token（5 分・1 時間）の和",
+                "同じ model の 1 つ前のリクエストが cache から読んだ token と書いた token（5 分・1 時間）の和",
                 "Cache read plus cache write tokens (5-minute and 1-hour) of the previous request on the same model",
             )),
             ..measure(
@@ -460,7 +460,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         },
         FrameField {
             description: Some(both(
-                "取り置きに書いた token（5 分と 1 時間の和）",
+                "cache に書いた token（5 分と 1 時間の和）",
                 "Tokens written to the cache (5-minute and 1-hour)",
             )),
             ..measure(
@@ -474,7 +474,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         FrameField {
             currency: Some("USD".to_owned()),
             description: Some(both(
-                "外れの要求で取り置きを書いた額（当たりは 0）",
+                "外れのリクエストで cache に書いた額（当たりは 0）",
                 "Cost of the cache writes of the misses (0 for hits)",
             )),
             ..measure("missCost", "number", both("外れの額", "Miss cost"), None, json!("sum"))
@@ -482,7 +482,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         measure(
             "requests",
             "integer",
-            both("要求", "Requests"),
+            both("リクエスト", "Requests"),
             Some("{request}"),
             json!("sum"),
         ),
@@ -495,7 +495,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         ),
         FrameField {
             description: Some(both(
-                "外れの割合（misses ÷ requests）。1 分以上空いた要求か外れの要求だけを数えた割合で、全ての要求の割合ではない",
+                "外れの割合（misses ÷ requests）。1 分以上空いたリクエストか外れのリクエストだけを数えた割合で、全てのリクエストの割合ではない",
                 "Share of misses (misses / requests), counted only over requests after a gap of 1 minute or more and missed requests, not over all requests",
             )),
             ..measure(

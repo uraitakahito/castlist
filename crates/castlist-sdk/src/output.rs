@@ -372,7 +372,7 @@ impl ResolveActorsOutput {
 /// 出来事の欄（GetActor の出来事と、PutEvent の答えで同じ形）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
@@ -390,7 +390,7 @@ pub struct PutEventOutput {
     pub status: i32,
 }
 impl PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -470,7 +470,7 @@ impl ListEventsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -488,7 +488,7 @@ pub struct PutLinkOutput {
     pub status: i32,
 }
 impl PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -1118,25 +1118,25 @@ impl ListWorkOutput {
     }
 }
 
-/// 取り置きの間の欄（PutCacheGap の答え）。付けなかった欄は無い。
+/// リクエストの間隔と cache の欄（PutRequestInterval の答え）。付けなかった欄は無い。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
-pub struct PutCacheGapOutput {
+pub struct PutRequestIntervalOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
     /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
-    /// 要求の時刻（ミリ秒まで）。
+    /// リクエストの時刻（ミリ秒まで）。
     pub at: ::aws_smithy_types::DateTime,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
     /// subagent の種類の名（送られた時だけ）。
     pub agent: ::std::option::Option<::std::string::String>,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
-    pub gap_ms: i64,
+    pub interval_ms: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub context_tokens: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -1145,7 +1145,7 @@ pub struct PutCacheGapOutput {
     pub cache_write5m_tokens: i64,
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub cache_write1h_tokens: i64,
-    /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+    /// リクエストの間隔と cache の結果（2 種）: `hit`（cache を読めた）・`miss`（cache に書き直した）。
     pub result: ::std::string::String,
     #[allow(missing_docs)] // documentation missing in model
     pub after_compaction: bool,
@@ -1160,7 +1160,7 @@ pub struct PutCacheGapOutput {
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
 }
-impl PutCacheGapOutput {
+impl PutRequestIntervalOutput {
     /// 送り手の id。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
@@ -1176,7 +1176,7 @@ impl PutCacheGapOutput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// 要求の時刻（ミリ秒まで）。
+    /// リクエストの時刻（ミリ秒まで）。
     pub fn at(&self) -> &::aws_smithy_types::DateTime {
         &self.at
     }
@@ -1190,8 +1190,8 @@ impl PutCacheGapOutput {
         self.agent.as_deref()
     }
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
-    pub fn gap_ms(&self) -> i64 {
-        self.gap_ms
+    pub fn interval_ms(&self) -> i64 {
+        self.interval_ms
     }
     /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
     pub fn context_tokens(&self) -> i64 {
@@ -1209,7 +1209,7 @@ impl PutCacheGapOutput {
     pub fn cache_write1h_tokens(&self) -> i64 {
         self.cache_write1h_tokens
     }
-    /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+    /// リクエストの間隔と cache の結果（2 種）: `hit`（cache を読めた）・`miss`（cache に書き直した）。
     pub fn result(&self) -> &str {
         use std::ops::Deref;
         self.result.deref()
@@ -1239,16 +1239,16 @@ impl PutCacheGapOutput {
         self.status
     }
 }
-impl PutCacheGapOutput {
-    /// Creates a new builder-style object to manufacture [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
-    pub fn builder() -> crate::output::put_cache_gap_output::Builder {
-        crate::output::put_cache_gap_output::Builder::default()
+impl PutRequestIntervalOutput {
+    /// Creates a new builder-style object to manufacture [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput).
+    pub fn builder() -> crate::output::put_request_interval_output::Builder {
+        crate::output::put_request_interval_output::Builder::default()
     }
 }
 
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
-pub struct GetCacheGapFrameOutput {
+pub struct GetRequestIntervalFrameOutput {
     /// 受け渡しの版（`hexascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
@@ -1271,7 +1271,7 @@ pub struct GetCacheGapFrameOutput {
     /// 画面の手がかり（既定の散布図の軸）。
     pub hints: ::aws_smithy_types::Document,
 }
-impl GetCacheGapFrameOutput {
+impl GetRequestIntervalFrameOutput {
     /// 受け渡しの版（`hexascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
@@ -1318,10 +1318,10 @@ impl GetCacheGapFrameOutput {
         &self.hints
     }
 }
-impl GetCacheGapFrameOutput {
-    /// Creates a new builder-style object to manufacture [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
-    pub fn builder() -> crate::output::get_cache_gap_frame_output::Builder {
-        crate::output::get_cache_gap_frame_output::Builder::default()
+impl GetRequestIntervalFrameOutput {
+    /// Creates a new builder-style object to manufacture [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput).
+    pub fn builder() -> crate::output::get_request_interval_frame_output::Builder {
+        crate::output::get_request_interval_frame_output::Builder::default()
     }
 }
 
@@ -2218,7 +2218,7 @@ pub mod put_event_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2419,7 +2419,7 @@ pub mod put_link_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・取り置きの間）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -3577,80 +3577,80 @@ pub mod list_work_output {
         }
     }
 }
-/// See [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
-pub mod put_cache_gap_output {
+/// See [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput).
+pub mod put_request_interval_output {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `id` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `id` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingId,
-        /// `actor_id` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `actor_id` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingActorId,
-        /// `issuer` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `issuer` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingIssuer,
-        /// `at` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `at` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingAt,
-        /// `model` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `model` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingModel,
-        /// `gap_ms` was not provided but it is required when building `PutCacheGapOutput`.
-        MissingGapMs,
-        /// `context_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `interval_ms` was not provided but it is required when building `PutRequestIntervalOutput`.
+        MissingIntervalMs,
+        /// `context_tokens` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingContextTokens,
-        /// `cache_read_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `cache_read_tokens` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingCacheReadTokens,
-        /// `cache_write5m_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `cache_write5m_tokens` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingCacheWrite5mTokens,
-        /// `cache_write1h_tokens` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `cache_write1h_tokens` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingCacheWrite1hTokens,
-        /// `result` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `result` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingResult,
-        /// `after_compaction` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `after_compaction` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingAfterCompaction,
-        /// `write_cost_micro_usd` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `write_cost_micro_usd` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingWriteCostMicroUsd,
-        /// `sent_at` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `sent_at` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingSentAt,
-        /// `received_at` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `received_at` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingReceivedAt,
-        /// `clock_skew` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `clock_skew` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingClockSkew,
-        /// `status` was not provided but it is required when building `PutCacheGapOutput`.
+        /// `status` was not provided but it is required when building `PutRequestIntervalOutput`.
         MissingStatus,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
-                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingActorId => write!(f, "`actor_id` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingAt => write!(f, "`at` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingModel => write!(f, "`model` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingGapMs => write!(f, "`gap_ms` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingContextTokens => write!(f, "`context_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingCacheReadTokens => write!(f, "`cache_read_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingCacheWrite5mTokens => write!(f, "`cache_write5m_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingCacheWrite1hTokens => write!(f, "`cache_write1h_tokens` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingResult => write!(f, "`result` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingAfterCompaction => write!(f, "`after_compaction` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingWriteCostMicroUsd => write!(f, "`write_cost_micro_usd` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutCacheGapOutput`"),
-                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutCacheGapOutput`"),
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingActorId => write!(f, "`actor_id` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingAt => write!(f, "`at` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingModel => write!(f, "`model` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingIntervalMs => write!(f, "`interval_ms` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingContextTokens => write!(f, "`context_tokens` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingCacheReadTokens => write!(f, "`cache_read_tokens` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingCacheWrite5mTokens => write!(f, "`cache_write5m_tokens` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingCacheWrite1hTokens => write!(f, "`cache_write1h_tokens` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingResult => write!(f, "`result` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingAfterCompaction => write!(f, "`after_compaction` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingWriteCostMicroUsd => write!(f, "`write_cost_micro_usd` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutRequestIntervalOutput`"),
+                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutRequestIntervalOutput`"),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::output::PutCacheGapOutput {
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutRequestIntervalOutput {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+    /// A builder for [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) id: ::std::option::Option<::std::string::String>,
@@ -3659,7 +3659,7 @@ pub mod put_cache_gap_output {
         pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) model: ::std::option::Option<::std::string::String>,
         pub(crate) agent: ::std::option::Option<::std::string::String>,
-        pub(crate) gap_ms: ::std::option::Option<i64>,
+        pub(crate) interval_ms: ::std::option::Option<i64>,
         pub(crate) context_tokens: ::std::option::Option<i64>,
         pub(crate) cache_read_tokens: ::std::option::Option<i64>,
         pub(crate) cache_write5m_tokens: ::std::option::Option<i64>,
@@ -3688,7 +3688,7 @@ pub mod put_cache_gap_output {
             self.issuer = Some(input);
             self
         }
-        /// 要求の時刻（ミリ秒まで）。
+        /// リクエストの時刻（ミリ秒まで）。
         pub fn at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.at = Some(input);
             self
@@ -3704,8 +3704,8 @@ pub mod put_cache_gap_output {
             self
         }
         /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
-        pub fn gap_ms(mut self, input: i64) -> Self {
-            self.gap_ms = Some(input);
+        pub fn interval_ms(mut self, input: i64) -> Self {
+            self.interval_ms = Some(input);
             self
         }
         /// 0 以上の数（トークンの数・web の検索と取得の回数・額・total input tokens）。
@@ -3728,7 +3728,7 @@ pub mod put_cache_gap_output {
             self.cache_write1h_tokens = Some(input);
             self
         }
-        /// 取り置きの間の結果（2 種）: `hit`（取り置きを読めた）・`miss`（書き直した）。
+        /// リクエストの間隔と cache の結果（2 種）: `hit`（cache を読めた）・`miss`（cache に書き直した）。
         pub fn result(mut self, input: ::std::string::String) -> Self {
             self.result = Some(input);
             self
@@ -3763,24 +3763,26 @@ pub mod put_cache_gap_output {
             self.status = Some(input);
             self
         }
-        /// Consumes the builder and constructs a [`PutCacheGapOutput`](crate::output::PutCacheGapOutput).
+        /// Consumes the builder and constructs a [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput).
         ///
-        /// The builder fails to construct a [`PutCacheGapOutput`](crate::output::PutCacheGapOutput) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`PutRequestIntervalOutput`](crate::output::PutRequestIntervalOutput) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::output::PutCacheGapOutput, ConstraintViolation> {
+        pub fn build(self) -> Result<crate::output::PutRequestIntervalOutput, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::output::PutCacheGapOutput, ConstraintViolation> {
-            Ok(crate::output::PutCacheGapOutput {
+        ) -> Result<crate::output::PutRequestIntervalOutput, ConstraintViolation> {
+            Ok(crate::output::PutRequestIntervalOutput {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 actor_id: self.actor_id.ok_or(ConstraintViolation::MissingActorId)?,
                 issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
                 at: self.at.ok_or(ConstraintViolation::MissingAt)?,
                 model: self.model.ok_or(ConstraintViolation::MissingModel)?,
                 agent: self.agent,
-                gap_ms: self.gap_ms.ok_or(ConstraintViolation::MissingGapMs)?,
+                interval_ms: self
+                    .interval_ms
+                    .ok_or(ConstraintViolation::MissingIntervalMs)?,
                 context_tokens: self
                     .context_tokens
                     .ok_or(ConstraintViolation::MissingContextTokens)?,
@@ -3812,56 +3814,56 @@ pub mod put_cache_gap_output {
         }
     }
 }
-/// See [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
-pub mod get_cache_gap_frame_output {
+/// See [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput).
+pub mod get_request_interval_frame_output {
 
     #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
     /// Holds one variant for each of the ways the builder can fail.
     #[allow(clippy::enum_variant_names)]
     pub enum ConstraintViolation {
-        /// `protocol` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `protocol` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingProtocol,
-        /// `source` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `source` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingSource,
-        /// `from` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `from` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingFrom,
-        /// `to` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `to` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingTo,
-        /// `as_of` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `as_of` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingAsOf,
-        /// `fields` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `fields` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingFields,
-        /// `values` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `values` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingValues,
-        /// `truncated` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `truncated` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingTruncated,
-        /// `hints` was not provided but it is required when building `GetCacheGapFrameOutput`.
+        /// `hints` was not provided but it is required when building `GetRequestIntervalFrameOutput`.
         MissingHints,
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
             match self {
-                ConstraintViolation::MissingProtocol => write!(f, "`protocol` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingSource => write!(f, "`source` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingFields => write!(f, "`fields` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingValues => write!(f, "`values` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingTruncated => write!(f, "`truncated` was not provided but it is required when building `GetCacheGapFrameOutput`"),
-                ConstraintViolation::MissingHints => write!(f, "`hints` was not provided but it is required when building `GetCacheGapFrameOutput`"),
+                ConstraintViolation::MissingProtocol => write!(f, "`protocol` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingSource => write!(f, "`source` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingFields => write!(f, "`fields` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingValues => write!(f, "`values` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingTruncated => write!(f, "`truncated` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
+                ConstraintViolation::MissingHints => write!(f, "`hints` was not provided but it is required when building `GetRequestIntervalFrameOutput`"),
             }
         }
     }
     impl ::std::error::Error for ConstraintViolation {}
-    impl ::std::convert::TryFrom<Builder> for crate::output::GetCacheGapFrameOutput {
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetRequestIntervalFrameOutput {
         type Error = ConstraintViolation;
 
         fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
             builder.build()
         }
     }
-    /// A builder for [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+    /// A builder for [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput).
     #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
     pub struct Builder {
         pub(crate) protocol: ::std::option::Option<::std::string::String>,
@@ -3933,17 +3935,19 @@ pub mod get_cache_gap_frame_output {
             self.hints = Some(input);
             self
         }
-        /// Consumes the builder and constructs a [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput).
+        /// Consumes the builder and constructs a [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput).
         ///
-        /// The builder fails to construct a [`GetCacheGapFrameOutput`](crate::output::GetCacheGapFrameOutput) if you do not provide a value for all non-`Option`al members.
+        /// The builder fails to construct a [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput) if you do not provide a value for all non-`Option`al members.
         ///
-        pub fn build(self) -> Result<crate::output::GetCacheGapFrameOutput, ConstraintViolation> {
+        pub fn build(
+            self,
+        ) -> Result<crate::output::GetRequestIntervalFrameOutput, ConstraintViolation> {
             self.build_enforcing_required_and_enum_traits()
         }
         fn build_enforcing_required_and_enum_traits(
             self,
-        ) -> Result<crate::output::GetCacheGapFrameOutput, ConstraintViolation> {
-            Ok(crate::output::GetCacheGapFrameOutput {
+        ) -> Result<crate::output::GetRequestIntervalFrameOutput, ConstraintViolation> {
+            Ok(crate::output::GetRequestIntervalFrameOutput {
                 protocol: self.protocol.ok_or(ConstraintViolation::MissingProtocol)?,
                 source: self.source.ok_or(ConstraintViolation::MissingSource)?,
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,

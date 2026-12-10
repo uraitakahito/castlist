@@ -308,20 +308,20 @@ const JA: &[Copied] = &[
         "se.1 は、もう別の線で起こされている",
     ),
     (
-        "conflict-cache-gap",
+        "conflict-request-interval",
         &[("id", "g-1")],
-        "同じ id（g-1）の取り置きの間が、違う中身で既にある",
+        "同じ id（g-1）のリクエストの間隔と cache の行が、違う中身で既にある",
     ),
     (
-        "cache-gap-at-in-future",
+        "request-interval-at-in-future",
         &[
             ("at", "2026-11-24T10:11:00.000Z"),
             ("receivedAt", "2026-11-24T10:05:00.000Z"),
         ],
-        "at（2026-11-24T10:11:00.000Z）が、castlist の受けた時刻（2026-11-24T10:05:00.000Z）より 5 分を越えて後（要求の時刻は、送り手の時計の今までの時刻にする）",
+        "at（2026-11-24T10:11:00.000Z）が、castlist の受けた時刻（2026-11-24T10:05:00.000Z）より 5 分を越えて後（リクエストの時刻は、送り手の時計の今までの時刻にする）",
     ),
     (
-        "cache-gap-span-too-long",
+        "request-interval-span-too-long",
         &[],
         "from から to までは 31 日まで",
     ),
