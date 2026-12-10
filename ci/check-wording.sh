@@ -13,11 +13,11 @@
 # 「席」は、用語集の外でも書かない。roster は「席」を、人・物は「担当」、Claude Code の session 1 つは「アクター」に言い替えた
 # （roster の t-mmen。この repo は t-m63k）。CHANGELOG.md は出した版の記録に残りうるので見ず、「札」と同じく model/model と crates の注釈も見る。
 # prompt cache の前の呼び方「取り置き」は書かない（cache と書く。4.0.0 で操作の名も「リクエストの間隔と cache」に替えた。t-wbzy）。
-# CHANGELOG.md・出した移行の file（crates/server/migrations）は「費え」「席」と同じ訳で見ない。用語集の断片（docs/src/glossary/）は
-# OpenMetadata の正本から引く物で、正本を直して引き直すまでは見ない（t-wbzy の後の PR で外す）。model/model と crates の注釈も見る。
+# CHANGELOG.md・出した移行の file（crates/server/migrations）は「費え」「席」と同じ訳で見ない。用語集の断片（docs/src/glossary/）も見る
+# （正本の OpenMetadata を直し、glossary v11 で引き直した。t-wbzy）。model/model と crates の注釈も見る。
 # 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
 # 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）・
-#   取り置き（CHANGELOG.md・用語集の断片を除く字・model/model・crates の *.rs・*.ftl）
+#   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）
 # 1 つでも当たれば、file と行を出して exit 1。
 # 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」は model/model と crates（*.rs・*.ftl）も）
 set -euo pipefail
@@ -74,9 +74,8 @@ if [ -n "$rest" ] && grep -Hn '費え' $rest >&2; then
   echo "NG: 公開する字に、前の呼び方「費え」がある（上の行）。「トークンの使用量」と書く" >&2
   exit 1
 fi
-okiba=$(printf '%s\n' "$rest" | grep -vE '(^|/)glossary/' || true)
 # shellcheck disable=SC2086
-if [ -n "$okiba" ] && grep -Hn '取り置き' $okiba >&2; then
+if [ -n "$rest" ] && grep -Hn '取り置き' $rest >&2; then
   echo "NG: 公開する字に、前の呼び方「取り置き」がある（上の行）。prompt cache は「cache」と書く（定義を替えたら ci/gen.sh で骨も作り直す）" >&2
   exit 1
 fi
