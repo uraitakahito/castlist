@@ -576,7 +576,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   ],
   "values": [["2026-11-24T10:00:00.000Z"], ["se.1"], ["019a…"], ["software-engineer"], [65.0], [null]],
   "truncated": false,
-  "hints": { "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } } }
+  "hints": { "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } }, "joined": ["…"] }
 }
 ```
 
@@ -599,7 +599,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `misses` | `integer`・measure | 外れの数（DB の `result` が `miss` なら 1、ほかは 0。`agg` は `sum`） |
   | `missRatio` | `number`・measure | 外れの割合（`agg` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
 
-- `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。
+- `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`agg` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
 - 頁に分けない（`next` は無い。hexascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）で試験が見る（[作る](development.md)）。

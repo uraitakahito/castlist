@@ -128,9 +128,7 @@ pub async fn get_request_interval_frame(
         values: Vec::new(),
         truncated: false,
         truncated_by: None,
-        hints: document(json!({
-            "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } }
-        })),
+        hints: document(hints()),
     };
     // 大きさは、窓のどのセッションのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
     let all_keys = label_keys(&rows, &labels);
@@ -249,9 +247,27 @@ fn head_bytes(frame: &GetRequestIntervalFrameOutput, fields: &[FrameField]) -> u
         "fields": fields,
         "truncated": true,
         "truncatedBy": "size",
-        "hints": { "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } } },
+        "hints": hints(),
     });
     json_len(&head) + HEAD_SLACK
+}
+
+/// 画面の手がかり: 散布図の初めの割り当てと、使用量と仕事の表との結び（`GetToolUseFrame` と同じ形）。
+fn hints() -> Value {
+    json!({
+        "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } },
+        "joined": [{
+            "id": "request-intervals-usage-work",
+            "label": { "ja": "セッションごとの使用量と仕事とリクエストの間隔", "en": "Usage, work and cache gaps by session" },
+            "tables": [
+                { "source": "castlist", "table": "usage" },
+                { "source": "castlist", "table": "work" },
+                { "source": SOURCE },
+            ],
+            "on": "session",
+            "require": { "left": 0 },
+        }],
+    })
 }
 
 /// 列の記述を、答えと同じ欄の JSON にする（大きさの見積もりだけに使う）。
