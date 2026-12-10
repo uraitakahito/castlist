@@ -5,7 +5,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 > [!WARNING]
 > castlist の container を起こす・止める・消すのと、data の volume（`castlist-data-v1`）を消すのは、**Product Manager だけ**がする。この章の命令は、Product Manager が自分の terminal で直に打つ。
 >
-> AI の担当は、この章の命令を打てない（repo の `.claude/roles/config.jsonc` の `infra.castlist` は `pm-only` で、`--name castlist.box`・`container start castlist.box`・`container stop castlist.box` などに当たる命令は、どの担当にも断られる）。担当は、打ってほしい 1 行を確認のページに書いて、`roster ask pm` で Product Manager に送る。
+> AI のメンバーは、この章の命令を打てない（repo の `.claude/roles/config.jsonc` の `infra.castlist` は `pm-only` で、`--name castlist.box`・`container start castlist.box`・`container stop castlist.box` などに当たる命令は、どのメンバーにも断られる）。メンバーは、打ってほしい 1 行を確認のページに書いて、`roster ask pm` で Product Manager に送る。
 
 | 物 | 値 |
 |---|---|
@@ -39,10 +39,10 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 ```sh
 container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
 sudo container system dns create box         # 無い機械でだけ
-container image pull ghcr.io/uraitakahito/castlist:v4.0.0
-container image inspect ghcr.io/uraitakahito/castlist:v4.0.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/castlist:v4.1.0
+container image inspect ghcr.io/uraitakahito/castlist:v4.1.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
-container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v4.0.0
+container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v4.1.0
 ```
 
 - domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
@@ -69,7 +69,7 @@ container start castlist.box
 2. `curl -s http://127.0.0.1:8802/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こした版）。
 3. `lsof -nP -iTCP:8802 -sTCP:LISTEN` が `127.0.0.1:8802` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs castlist.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`castlist <version> listen=0.0.0.0:8080 db=/data/castlist.db` で終わる行（0.3.0 から、どの行も頭に時刻と `INFO` などの重さが付く）。
-5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、アクターは callboard の相関図（`http://127.0.0.1:8803/graph/network`。図の下にアクターの表）で見る。
+5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、セッションは callboard の相関図（`http://127.0.0.1:8803/graph/network`。図の下にセッションの表）で見る。
 
 ## 落ちた後に調べる
 
@@ -81,7 +81,7 @@ container start castlist.box
 | `runs.log` | 終わり方の印。起きた・止める合図を受けた・閉じ終えた・panic・誤りで終わった、を 1 行ずつ | 64 KiB。超える前に、古い半分を落とす |
 | `alive` | 生きている印の時刻。30 秒ごとに上書きする | 数十 byte |
 
-読むのは `curl -s http://127.0.0.1:8802/api/logs`（止めなくてよい。印と記録を、古い順の字で返す。[API](api.md) の「操作」の手の道）。これは AI の担当も打てる。
+読むのは `curl -s http://127.0.0.1:8802/api/logs`（止めなくてよい。印と記録を、古い順の字で返す。[API](api.md) の「操作」の手の道）。これは AI のメンバーも打てる。
 
 castlist が起きない時は、止めたまま、volume を別の container に付けて読む（volume は、動いている container と同時には付けられない）:
 
@@ -115,7 +115,7 @@ sqlite3 "$B" 'select count(*) from actors'    # 開けて、件数が合うか
 ```
 
 - 名に日時を入れるのは、バックアップを取り直した時に前の物を上書きしないため。
-- バックアップには台帳のすべて（アクター・付随する id・出来事・線・model と effort）が入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
+- バックアップには台帳のすべて（セッション・付随する id・出来事・線・model と effort）が入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
 ## 版を上げる
 
@@ -155,6 +155,6 @@ container start castlist.box
 ## volume を消す
 
 > [!CAUTION]
-> `container volume delete castlist-data-v1` は、**台帳（アクター・出来事・線・model と effort のすべて）を消す**。足すだけの記録なので、ほかに控えは無い。リストアできるのは、前に取ったバックアップからだけ。
+> `container volume delete castlist-data-v1` は、**台帳（セッション・出来事・線・model と effort のすべて）を消す**。足すだけの記録なので、ほかに控えは無い。リストアできるのは、前に取ったバックアップからだけ。
 >
-> volume を消すのは Product Manager だけで、消す前に「DB のバックアップを取る」をする。AI の担当は消さない（`pm-only` で断られる）。
+> volume を消すのは Product Manager だけで、消す前に「DB のバックアップを取る」をする。AI のメンバーは消さない（`pm-only` で断られる）。

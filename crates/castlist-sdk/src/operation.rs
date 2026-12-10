@@ -2323,7 +2323,7 @@ mod register_actor_test {
         );
     }
 
-    /// 鍵が既にあれば、そのアクターを 200 で返す
+    /// 鍵が既にあれば、そのセッションを 200 で返す
     /// Test ID: RegisterActorExisting
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -2464,7 +2464,7 @@ impl
 #[cfg(test)]
 mod get_actor_test {
 
-    /// アクターの id を道に入れる
+    /// セッションの id を道に入れる
     /// Test ID: GetActorRequest
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -2853,7 +2853,7 @@ mod list_actors_test {
         );
     }
 
-    /// 行は一覧の形（url はアクターの盤）。次の頁が無ければ nextToken が無い
+    /// 行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い
     /// Test ID: ListActorsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -4320,7 +4320,7 @@ mod list_events_test {
         );
     }
 
-    /// 行は出来事の形にアクターの名を足した物
+    /// 行は出来事の形にセッションの名を足した物
     /// Test ID: ListEventsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -4548,7 +4548,7 @@ mod put_link_test {
         );
     }
 
-    /// 新しく足せば 201 で、足した行を返す（from と to はアクターの id）
+    /// 新しく足せば 201 で、足した行を返す（from と to はセッションの id）
     /// Test ID: PutLinkCreated
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5020,7 +5020,7 @@ mod list_settings_test {
         );
     }
 
-    /// 行は model と effort の形にアクターの名を足した物
+    /// 行は model と effort の形にセッションの名を足した物
     /// Test ID: ListSettingsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5234,7 +5234,7 @@ mod get_graph_test {
         );
     }
 
-    /// 引数はどれも無くてよい（全部のアクター）
+    /// 引数はどれも無くてよい（全部のセッション）
     /// Test ID: GetGraphRequestWithoutParams
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5557,7 +5557,7 @@ mod get_timeline_test {
         );
     }
 
-    /// 引数はどれも無くてよい（全部のアクター）
+    /// 引数はどれも無くてよい（全部のセッション）
     /// Test ID: GetTimelineRequestWithoutParams
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -6263,7 +6263,7 @@ mod list_usage_test {
         );
     }
 
-    /// 行は PutUsage の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ
+    /// 行は PutUsage の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListUsageResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -6965,7 +6965,7 @@ mod list_work_test {
         );
     }
 
-    /// 行は PutWork の答えと同じ形。actors は、頁に出てきたアクターを 1 度ずつ
+    /// 行は PutWork の答えと同じ形。actors は、頁に出てきたセッションを 1 度ずつ
     /// Test ID: ListWorkResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

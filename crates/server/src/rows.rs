@@ -1,5 +1,5 @@
 //! DB の行を、答えの形に直す（GetActor の中の物と、Put… の答えと、図の点で同じ形。一覧の行は ListActors と GetLineage で同じ形。
-//! 探した出来事と model と effort の行は、その形にアクターの名を足した物）。直せなければ、その訳の字を返す（呼ぶ側が中の失敗にする）。
+//! 探した出来事と model と effort の行は、その形にセッションの名を足した物）。直せなければ、その訳の字を返す（呼ぶ側が中の失敗にする）。
 use aws_smithy_types::{Document, Number};
 use castlist_sdk::model::{
     ActorRow, ActorState, Event, EventRow, GraphNode, Link, Setting, SettingRow, TimelineEvent,
@@ -114,7 +114,7 @@ fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
     .ok_or_else(|| format!("total input tokens of usage {} overflow", u.id))
 }
 
-/// トークンの使用量の行に出てきたアクターを、答えの形にする。
+/// トークンの使用量の行に出てきたセッションを、答えの形にする。
 pub fn usage_actor(a: search::PageSession) -> UsageActor {
     UsageActor {
         id: a.id,
@@ -167,7 +167,7 @@ pub fn work(w: db::Work) -> Result<Work, String> {
     })
 }
 
-/// 仕事の出来事の行に出てきたアクターを、答えの形にする。
+/// 仕事の出来事の行に出てきたセッションを、答えの形にする。
 pub fn work_actor(a: search::PageSession) -> WorkActor {
     WorkActor {
         id: a.id,
@@ -266,7 +266,7 @@ pub fn actor_row(a: search::ActorItem) -> Result<ActorRow, String> {
     })
 }
 
-/// 探した model と effort の 1 行を、答えの形にする（model と effort の形に、アクターの名を足した物）。
+/// 探した model と effort の 1 行を、答えの形にする（model と effort の形に、セッションの名を足した物）。
 pub fn setting_row(item: search::SettingItem) -> Result<SettingRow, String> {
     let s = setting(item.setting)?;
     Ok(SettingRow {
@@ -284,7 +284,7 @@ pub fn setting_row(item: search::SettingItem) -> Result<SettingRow, String> {
     })
 }
 
-/// 探した出来事の 1 行を、答えの形にする（出来事の形に、アクターの名を足した物）。
+/// 探した出来事の 1 行を、答えの形にする（出来事の形に、セッションの名を足した物）。
 pub fn event_row(item: search::EventItem) -> Result<EventRow, String> {
     let e = event(item.event)?;
     Ok(EventRow {

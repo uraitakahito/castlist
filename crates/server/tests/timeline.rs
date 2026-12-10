@@ -7,7 +7,7 @@ use common::sample::{KEY, OPUS, SONNET, field, names, ok, sample};
 use common::{App, ai, error_type};
 use serde_json::{Value, json};
 
-/// あるアクターの出来事の種類（受けた順）。
+/// あるセッションの出来事の種類（受けた順）。
 fn kinds<'a>(timeline: &'a Value, actor: &str) -> Vec<&'a str> {
     timeline["events"]
         .as_array()
@@ -114,7 +114,7 @@ async fn the_events_of_the_nodes_come_in_the_order_received_with_only_the_fields
         );
         assert_eq!(event["sessionId"], event["actorId"], "{event}");
     }
-    // 出来事の数は、点のアクターの出来事の全部（ListEvents で数える）。
+    // 出来事の数は、点のセッションの出来事の全部（ListEvents で数える）。
     let all = ok(&s.app, "/api/events?label=project:castlist&maxResults=1000").await;
     assert_eq!(
         events.len(),
@@ -148,7 +148,7 @@ async fn a_label_narrows_the_events_and_settings_to_the_nodes() {
 async fn the_settings_are_every_row_in_the_order_received_in_the_shape_of_get_actor() {
     let s = sample().await;
     let timeline = ok(&s.app, &format!("/api/timeline?label=tpm.key:{KEY}")).await;
-    // どの点のアクターも、GetActor の settings と同じ行（同じ欄・同じ順）。
+    // どの点のセッションも、GetActor の settings と同じ行（同じ欄・同じ順）。
     let mut seen = 0;
     for node in timeline["nodes"].as_array().unwrap() {
         let id = node["id"].as_str().unwrap();

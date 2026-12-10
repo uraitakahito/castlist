@@ -27,7 +27,7 @@ async fn conflict(app: &App, id: &str, body: &Value) {
     assert!(answer["message"].is_string(), "{answer}");
 }
 
-/// pm・se.1・se.2 を登録し、アクターの id を返す。
+/// pm・se.1・se.2 を登録し、セッションの id を返す。
 async fn three(app: &App) -> (String, String, String) {
     let id = |answer: Value| answer["actor"]["id"].as_str().expect("id").to_owned();
     (
@@ -160,7 +160,7 @@ async fn an_actor_is_launched_only_once() {
     assert_eq!(status, StatusCode::CREATED);
     // 別の id でも、2 度目の起こされるは 409。
     conflict(&app, "l-2", &link("launched", SE2, SE1)).await;
-    // 後を継ぐ線と、ほかのアクターを起こす線は足せる。
+    // 後を継ぐ線と、ほかのセッションを起こす線は足せる。
     let (status, _) = put(&app, "l-3", &link("continued", SE2, SE1)).await;
     assert_eq!(status, StatusCode::CREATED);
     let (status, _) = put(&app, "l-4", &link("launched", PM, SE2)).await;

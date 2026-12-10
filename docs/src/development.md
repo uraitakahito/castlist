@@ -29,7 +29,7 @@ ci/gen.sh --lock                                                   # 生成器�
 
 GitHub の ruleset「main: CI が通らないと merge できない」（Settings → Rules → Rulesets）が、`main` への変更に、CI の `test`・`model`・`load`・`image`・`advisories`・`docs` の 6 つが通っていることを求める。PR は、6 つが通るまで merge できない（`roster pr merge` も、通るまで断られる）。この ruleset には bypass できる人がいない（repo の admin も）ので、`main` への直の push も、6 つが通った commit でなければ止まる。workflow の job の名を変えた・PR で流れる job を足したら、ruleset の check の名も合わせて直す（合わないと、PR がいつまでも merge できない）。
 
-急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、Product Manager が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。担当は打たない。
+急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、Product Manager が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。メンバーは打たない。
 
 ```sh
 gh api -X PUT repos/uraitakahito/castlist/rulesets/28760200 -f enforcement=disabled   # 止める
@@ -67,7 +67,7 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 - **文を足す**: 日本語と英語の 2 つの file に、同じ鍵と同じ値の名（`{ $名 }`）で 1 行ずつ足し、コードから `text(…)` で引く。鍵は `<所>-<中身>`（英小文字・数字・`-`）。どの操作にも共通の物（`internal`・`busy`）と使い方の行（`usage`）は、頭を付けない。鍵は、`text(` のすぐ後ろに字でじかに書く（試験が、コードの鍵と file の鍵を突き合わせる）。`{`・`}` の字は `{"{"}`・`{"}"}` と書く。
 - **言語**: 頼みの `Accept-Language` から決めた言語が、その頼みを捌く間だけ届く（tokio の `task_local`）。だから、文を作る所でそのまま `text(…)` を呼べばよい。決まりは 1 つ: **答えを返す前に字にする**。
 - **名詞を埋めて文を組まない**: 言語で語順が違うので、「{検索}の nextToken ではない」のような文は、種類ごとに文を分ける（`token.rs` の `Search`・`db.rs` の `Stored`）。欄の名・id・時刻・数は、値として埋めてよい（数も字にして入れる。桁の区切りは付けない）。
-- **日本語の字を替えない**: roster は、誤りの文を担当にそのまま出す。日本語の字を替える時は、`crates/server/tests/locales.rs` の写しの表（`JA`）と CHANGELOG を一緒に直す。
+- **日本語の字を替えない**: roster は、誤りの文をメンバーにそのまま出す。日本語の字を替える時は、`crates/server/tests/locales.rs` の写しの表（`JA`）と CHANGELOG を一緒に直す。
 - **記録（log）に、頼みの言語の字を書かない**: 記録は英語の決まった字で書く（要る時は `text_in(Lang::En, …)`）。
 - **試験**: `tests/locales.rs`（日英の鍵と値の名のそろい・英語の文にかなと漢字が無い・コードが引く鍵が在り使わない鍵が無い・日本語の字の写し）と、`tests/i18n.rs`（言語の決まり）。ほかの試験の共通の送り方（`tests/common` の `App::send`）は日本語を頼む。言語を付けない頼みを見る時は `App::send_raw`。
 - **言語を足す**: `locales/<言語>/main.ftl` を足し、`i18n.rs` の `Lang` と `negotiate` に足す。

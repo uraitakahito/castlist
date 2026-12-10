@@ -2,7 +2,7 @@
 //! - 日本語と英語は、同じ鍵と、同じ値の名を持つ。
 //! - 英語の文に、かなと漢字が無い。
 //! - コードが引く鍵は、どちらの言語にも在り、使わない鍵は無い。
-//! - 日本語の文は、鍵へ移す前の字と 1 字も違わない（[`JA`] の写し。roster と担当が読む字を、移す時に変えないため）。
+//! - 日本語の文は、鍵へ移す前の字と 1 字も違わない（[`JA`] の写し。roster とメンバーが読む字を、移す時に変えないため）。
 #![allow(clippy::disallowed_methods)]
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -114,7 +114,7 @@ type Copied = (
 );
 
 /// 鍵へ移す前（castlist 2.1.1）の日本語の字の写し: 鍵・見本の値・その値を入れた字。
-/// 字を替える時は、ここと CHANGELOG を一緒に直す（roster は、この日本語を担当にそのまま出す）。
+/// 字を替える時は、ここと CHANGELOG を一緒に直す（roster は、この日本語をメンバーにそのまま出す）。
 const JA: &[Copied] = &[
     (
         "guard-host",
@@ -136,7 +136,11 @@ const JA: &[Copied] = &[
     ("guard-unreadable-body", &[], "本文を読めない"),
     ("internal", &[], "castlist の中で失敗した（記録を見る）"),
     ("busy", &[], "混んでいる。少し待ってから送り直す"),
-    ("session-not-found", &[("id", "a-1")], "アクター a-1 は無い"),
+    (
+        "session-not-found",
+        &[("id", "a-1")],
+        "セッション a-1 は無い",
+    ),
     ("event-detail-object", &[], "detail は JSON の物（{…}）"),
     (
         "sessions-need-filter",
@@ -162,7 +166,7 @@ const JA: &[Copied] = &[
     (
         "token-other-sessions",
         &[],
-        "nextToken が読めない（アクターの検索の nextToken ではない）",
+        "nextToken が読めない（セッションの検索の nextToken ではない）",
     ),
     (
         "token-other-events",
@@ -300,12 +304,12 @@ const JA: &[Copied] = &[
             ("ref", "session:s-9"),
             ("issuer", "roster"),
         ],
-        "by のアクター（session:s-9）が、出し手 roster の鍵の付随する id に無い",
+        "by のセッション（session:s-9）が、出し手 roster の鍵の付随する id に無い",
     ),
     (
         "link-same-session",
         &[("session", "se.1")],
-        "from と to が同じアクター（se.1）",
+        "from と to が同じセッション（se.1）",
     ),
     (
         "link-already-launched",

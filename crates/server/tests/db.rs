@@ -271,7 +271,7 @@ async fn a_db_with_broken_foreign_keys_is_not_opened() {
     let path = temp_db("broken");
     let db = Db::open(&path).await.expect("Db::open");
     db.close().await;
-    // 外のキーを切った接続で、無いアクターを指す行を入れる。
+    // 外のキーを切った接続で、無いセッションを指す行を入れる。
     let mut conn = SqliteConnectOptions::new()
         .filename(&path)
         .foreign_keys(false)

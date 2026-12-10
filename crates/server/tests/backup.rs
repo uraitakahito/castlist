@@ -43,7 +43,7 @@ async fn backup_is_a_whole_sqlite_file_with_the_registered_actors() {
     // 送り始めたら、一時の file は消す。
     assert_eq!(leftovers(&app.path), Vec::<String>::new());
 
-    // 受けた file を別の所に置いて開く: 壊れておらず、外のキーの崩れも無く、登録したアクターが入っている。
+    // 受けた file を別の所に置いて開く: 壊れておらず、外のキーの崩れも無く、登録したセッションが入っている。
     let copy = temp_db("backup-copy");
     tokio::fs::write(&copy, &bytes).await.unwrap();
     let pool = SqlitePoolOptions::new()

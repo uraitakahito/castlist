@@ -41,7 +41,7 @@ pub const SKEW: time::Duration = time::Duration::minutes(5);
 
 // --- 引き当てと見る SQL（試験が LOOKUPS で、索引を使うかを見る） ---
 
-/// 鍵の付随する id から、アクターを引く。
+/// 鍵の付随する id から、セッションを引く。
 const RESOLVE: &str =
     "select a.id, a.name, a.kind from bindings b join actors a on a.id = b.actor_id
      where b.issuer = ?1 and b.type = ?2 and b.value = ?3 and b.is_key = 1";
@@ -70,7 +70,7 @@ const LINKS_OUT: &str =
      where from_actor = ?1 order by seq";
 /// 今の停止を決めた出来事（最後の居る出来事より後の、初めの退場。停止中の後の退場は数えない）が、
 /// 推しの幕引き（`closed` で `detail.inferred` が JSON の true）か。居るままなら 0。
-/// `$actor` はアクターの id の列の式（一覧（search.rs）と図でも同じ決まりを使う）。
+/// `$actor` はセッションの id の列の式（一覧（search.rs）と図でも同じ決まりを使う）。
 macro_rules! inferred_sql {
     ($actor:literal) => {
         concat!(
@@ -102,7 +102,7 @@ const SETTING: &str = "select s.id, s.actor_id, m.name as model, f.name as effor
      from settings s join models m on m.id = s.model_id join efforts f on f.id = s.effort_id
      where s.id = ?1";
 const SETTING_HASH: &str = "select body_hash from settings where id = ?1";
-/// そのアクターの最新（seq で）の model と effort の番号。
+/// そのセッションの最新（seq で）の model と effort の番号。
 const LATEST_SETTING: &str =
     "select model_id, effort_id from settings where actor_id = ?1 order by seq desc limit 1";
 
@@ -146,15 +146,15 @@ const REQUEST_INTERVAL: &str = "select seq, id, actor_id, issuer, at, model, age
             sent_at, received_at, clock_skew
      from request_intervals where id = ?1";
 const REQUEST_INTERVAL_HASH: &str = "select body_hash from request_intervals where id = ?1";
-/// リクエストの時刻の窓（`from <= at < to`）のリクエストの間隔と cache の行を、新しい順に（frame。アクターの名も）。`?3` は行の数の上限。
+/// リクエストの時刻の窓（`from <= at < to`）のリクエストの間隔と cache の行を、新しい順に（frame。セッションの名も）。`?3` は行の数の上限。
 pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.at, g.actor_id, a.name as actor_name, g.model, g.agent, g.interval_ms,
             g.context_tokens, g.cache_write_5m_tokens, g.cache_write_1h_tokens, g.result, g.after_compaction,
             g.write_cost_micro_usd
      from request_intervals g join actors a on a.id = g.actor_id
      where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
-/// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「アクター × 1 時間」に束ねて、新しい順に（frame）。
-/// アクターは、会話の id を結び付き `claude.session` の鍵で初めに持ったアクター（出し手は問わない）。当たらない出来事は
-/// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからアクターを引く
+/// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「セッション × 1 時間」に束ねて、新しい順に（frame）。
+/// セッションは、会話の id を結び付き `claude.session` の鍵で初めに持ったセッション（出し手は問わない）。当たらない出来事は
+/// actor_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからセッションを引く
 /// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_actor は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
 pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
        select substr(t.at, 1, 13) || ':00:00.000Z' as hour, t.session_id,
@@ -423,7 +423,7 @@ pub enum Put<T> {
     Same(T),
 }
 
-/// アクターを指す時の短い形。
+/// セッションを指す時の短い形。
 #[derive(Clone, Debug, FromRow, PartialEq, Eq)]
 pub struct ActorRef {
     pub id: String,
@@ -431,7 +431,7 @@ pub struct ActorRef {
     pub kind: String,
 }
 
-/// アクターの行。
+/// セッションの行。
 #[derive(Clone, Debug, FromRow)]
 pub struct Actor {
     pub id: String,
@@ -583,7 +583,7 @@ pub struct State {
     pub exited_at: Option<String>,
 }
 
-/// 1 つのアクターの全部。
+/// 1 つのセッションの全部。
 #[derive(Clone, Debug)]
 pub struct ActorDetail {
     pub actor: Actor,
@@ -604,7 +604,7 @@ pub struct ActorDetail {
 pub enum WriteError {
     /// 書く接続が空かない（混んでいる）。
     Busy,
-    /// 定義の形では言えない、中身の誤り（指すアクターが無いなど）。
+    /// 定義の形では言えない、中身の誤り（指すセッションが無いなど）。
     Invalid(String),
     /// 同じ id で違う中身・2 度目の起こされるなど。
     Conflict(String),
@@ -934,7 +934,7 @@ async fn insert_binding(
 }
 
 impl Db {
-    /// アクターを登録する。鍵の付随する id が出し手の中に既にあれば、そのアクターを返す（created = false）。
+    /// セッションを登録する。鍵の付随する id が出し手の中に既にあれば、そのセッションを返す（created = false）。
     /// その時は、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
     pub async fn register(&self, new: &NewActor<'_>) -> Result<(ActorRef, bool), WriteError> {
         let (key, rest) = new
@@ -954,7 +954,7 @@ impl Db {
         let (actor, created) = match found {
             Some(actor) => (actor, false),
             None => {
-                // n は、同じ出し手と接頭辞のアクターの数 ＋ 1（数を持つ行は作らない）。
+                // n は、同じ出し手と接頭辞のセッションの数 ＋ 1（数を持つ行は作らない）。
                 let n: i64 = sqlx::query_scalar(
                     "select count(*) + 1 from actors where issuer = ?1 and prefix = ?2",
                 )
@@ -1001,7 +1001,7 @@ impl Db {
                 (actor, true)
             }
         };
-        // 鍵でない付随する id は、そのアクターの同じ種類の最新と違う時だけ足す（新しく作った時も）。
+        // 鍵でない付随する id は、そのセッションの同じ種類の最新と違う時だけ足す（新しく作った時も）。
         for binding in rest {
             let latest: Option<String> = sqlx::query_scalar(
                 "select value from bindings where actor_id = ?1 and type = ?2 order by seq desc limit 1",
@@ -1105,7 +1105,7 @@ where
     Ok(Put::Same(row))
 }
 
-/// 出し手の中の鍵の付随する id で、アクターを引く。引けなければ中身の誤り（`field` は本文の欄の名）。
+/// 出し手の中の鍵の付随する id で、セッションを引く。引けなければ中身の誤り（`field` は本文の欄の名）。
 async fn must_resolve(
     tx: &mut Transaction<'_, Sqlite>,
     issuer: &str,
@@ -1163,8 +1163,8 @@ impl Db {
         Ok(Put::Created(event))
     }
 
-    /// 線を足す。同じ id の扱いは出来事と同じ。from と to が同じアクターなら中身の誤り（同じ id かを見た後）。
-    /// 起こされる（launched）のは、1 つのアクターに 1 度だけ（2 度目は Conflict）。
+    /// 線を足す。同じ id の扱いは出来事と同じ。from と to が同じセッションなら中身の誤り（同じ id かを見た後）。
+    /// 起こされる（launched）のは、1 つのセッションに 1 度だけ（2 度目は Conflict）。
     pub async fn put_link(&self, id: &str, new: &NewLink<'_>) -> Result<Put<Link>, WriteError> {
         let sent_at = sent_text(new.sent_at)?;
         let hash = body::hash(&json!({
@@ -1216,7 +1216,7 @@ impl Db {
         Ok(Put::Created(link))
     }
 
-    /// model と effort を足す。同じ id の扱いは出来事と同じ。新しい id でも、そのアクターの最新（seq で。source は比べない）と
+    /// model と effort を足す。同じ id の扱いは出来事と同じ。新しい id でも、そのセッションの最新（seq で。source は比べない）と
     /// model と effort が同じなら、足さずに最新の行を Same で返す（その id は残らない）。知らない名は一覧に足す。
     pub async fn put_setting(
         &self,
@@ -1576,7 +1576,7 @@ impl Db {
 // --- 読む ---
 
 impl Db {
-    /// 鍵の付随する id から、出し手の中のアクターを引く（引けなければ None）。答えは問いと同じ順。
+    /// 鍵の付随する id から、出し手の中のセッションを引く（引けなければ None）。答えは問いと同じ順。
     pub async fn resolve(
         &self,
         issuer: &str,
@@ -1598,7 +1598,7 @@ impl Db {
         Ok(found)
     }
 
-    /// 1 つのアクターの全部（無ければ None）。1 つの読む transaction の中で、揃った写しを読む。
+    /// 1 つのセッションの全部（無ければ None）。1 つの読む transaction の中で、揃った写しを読む。
     pub async fn actor(&self, id: &str) -> Result<Option<ActorDetail>, sqlx::Error> {
         let mut tx = self.read.begin().await?;
         let Some(actor) = sqlx::query_as::<_, Actor>(ACTOR)

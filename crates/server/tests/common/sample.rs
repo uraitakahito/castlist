@@ -26,7 +26,7 @@ pub async fn tick() {
     tokio::time::sleep(Duration::from_millis(5)).await;
 }
 
-/// 担当のアクターの登録の本文（鍵は claude.session、workspace も付ける。頼んだ model と effort は opus と high）。
+/// メンバーのセッションの登録の本文（鍵は claude.session、workspace も付ける。頼んだ model と effort は opus と high）。
 pub fn seat(prefix: &str, session: &str, role: &str, workspace: &str) -> Value {
     json!({
         "issuer": "tpm",
@@ -42,7 +42,7 @@ pub fn seat(prefix: &str, session: &str, role: &str, workspace: &str) -> Value {
     })
 }
 
-/// 人のアクターの登録の本文（鍵は tpm.person）。
+/// 人のセッションの登録の本文（鍵は tpm.person）。
 pub fn person(prefix: &str, person: &str) -> Value {
     json!({
         "issuer": "tpm",

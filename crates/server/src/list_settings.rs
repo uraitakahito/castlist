@@ -1,4 +1,4 @@
-//! ListSettings: model と effort の行を、アクターをまたいで探す（監査の検索）。値の形は定義（model/）が見てあるので、
+//! ListSettings: model と effort の行を、セッションをまたいで探す（監査の検索）。値の形は定義（model/）が見てあるので、
 //! ここでは true だけの絞りと頁の印を見る。
 use std::sync::Arc;
 

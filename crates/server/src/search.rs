@@ -4,8 +4,8 @@
 //!
 //! - 時刻の条件は、castlist が受けた時刻（`received_at`）で比べる。ただし ListUsage は区間の終わりの `to_at`、ListWork は起きた時刻の `occurred_at` で比べる。問いの時刻は DB に残す字（[`crate::db::stamp`]）に直して渡す。
 //!   「最新」は seq の大きい方。
-//! - 頁は keyset で分ける（並べる値と seq か、seq だけを後ろから続ける）。辿る間に足されたアクターでは、穴も重なりも出ない。
-//!   ただし並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したアクターが辿る間に退場すると、次の頁で出直すことがある。
+//! - 頁は keyset で分ける（並べる値と seq か、seq だけを後ろから続ける）。辿る間に足されたセッションでは、穴も重なりも出ない。
+//!   ただし並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したセッションが辿る間に退場すると、次の頁で出直すことがある。
 //! - SQL は決まった欠片を繋ぎ、値は bind するだけ（[`plans`] の試験が、索引で引くことを見る）。 0.4.x の server（v0.4.0 の tag の src/search.rs）の SQL と同じ。
 use std::collections::{BTreeMap, HashSet};
 
@@ -19,9 +19,9 @@ pub const LIMIT: i64 = 100;
 /// 線を辿る段の上限（上りの既定）。
 pub const MAX_DEPTH: u32 = 20;
 
-/// 一覧の 1 行（アクター）。初めの登場・最後の退場・稼働中か・最新の model と effort は、
-/// アクター 1 つごとの「order by seq limit 1」で引く（events(actor_id, type, seq)・settings(actor_id, seq)）。
-/// 稼働を替える出来事の最新（presence）と、時刻ずれの行を持つか（skewed）も、アクター 1 つごとに引く（答えの行の `presence`・`skewed`）。
+/// 一覧の 1 行（セッション）。初めの登場・最後の退場・稼働中か・最新の model と effort は、
+/// セッション 1 つごとの「order by seq limit 1」で引く（events(actor_id, type, seq)・settings(actor_id, seq)）。
+/// 稼働を替える出来事の最新（presence）と、時刻ずれの行を持つか（skewed）も、セッション 1 つごとに引く（答えの行の `presence`・`skewed`）。
 const ACTOR_ITEM: &str = concat!(
     "select a.seq, a.id, a.name, a.kind, a.issuer, a.sent_at, a.received_at, a.clock_skew,
        (select e.received_at from events e
@@ -53,12 +53,12 @@ const ACTOR_ITEM: &str = concat!(
         where s.actor_id = a.id order by s.seq desc limit 1) as effort
      from actors a where 1"
 );
-/// 頁のアクターのラベル（JSON の配列の id で）。
+/// 頁のセッションのラベル（JSON の配列の id で）。
 pub(crate) const ACTOR_LABELS: &str = "select actor_id, key, value from labels
      where actor_id in (select value from json_each(?1)) order by key";
-/// アクターの種類（無ければ行が無い）。線を上る時に、人で止める。
+/// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
 const ACTOR_KIND: &str = "select kind from actors where id = ?1";
-/// 上る線（そのアクターを起こした・継がせた線）と、下る線。
+/// 上る線（そのセッションを起こした・継がせた線）と、下る線。
 const LINEAGE_UP: &str =
     "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
      where to_actor = ?1 and (?2 is null or type = ?2) order by seq";
@@ -66,7 +66,7 @@ const LINEAGE_DOWN: &str =
     "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
      where from_actor = ?1 and (?2 is null or type = ?2) order by seq";
 
-/// model と effort の行（名に直し、アクターの名と受けた順も）。
+/// model と effort の行（名に直し、セッションの名と受けた順も）。
 macro_rules! setting_row {
     () => {
         "select s.seq, s.id, s.actor_id, a.name as actor_name, m.name as model, f.name as effort,
@@ -75,27 +75,27 @@ macro_rules! setting_row {
          join models m on m.id = s.model_id join efforts f on f.id = s.effort_id"
     };
 }
-/// あるアクターの model と effort の全部（受けた順）と、ある時に効いていた物（受けた時刻がそれまでの、seq の最大）。
+/// あるセッションの model と effort の全部（受けた順）と、ある時に効いていた物（受けた時刻がそれまでの、seq の最大）。
 const ACTOR_SETTINGS: &str = concat!(setting_row!(), " where s.actor_id = ?1 order by s.seq");
 const ACTOR_SETTINGS_AT: &str = concat!(
     setting_row!(),
     " where s.actor_id = ?1 and s.received_at <= ?2 order by s.seq desc limit 1"
 );
-/// 見た行が、同じアクターのその前の最新の頼んだ行と、model か effort で違う（前に頼んだ行が無ければ入らない）。
+/// 見た行が、同じセッションのその前の最新の頼んだ行と、model か effort で違う（前に頼んだ行が無ければ入らない）。
 const MISMATCH: &str = " and s.source = 'observed'
      and coalesce((select r.model_id != s.model_id or r.effort_id != s.effort_id from settings r
                    where r.actor_id = s.actor_id and r.source = 'requested' and r.seq < s.seq
                    order by r.seq desc limit 1), 0)";
-/// 出来事の行（アクターの名と受けた順も）。
+/// 出来事の行（セッションの名と受けた順も）。
 const EVENT_ROW: &str = "select e.seq, e.id, e.actor_id, a.name as actor_name, e.type, e.detail,
             e.sent_at, e.received_at, e.clock_skew
      from events e join actors a on a.id = e.actor_id";
 
-/// 頁に出てきたアクターの id と名（JSON の配列の id で）。ラベルは [`ACTOR_LABELS`] で引く。
+/// 頁に出てきたセッションの id と名（JSON の配列の id で）。ラベルは [`ACTOR_LABELS`] で引く。
 const PAGE_ACTORS: &str =
     "select id, name from actors where id in (select value from json_each(?1))";
 
-/// アクターの一覧の並べ方。
+/// セッションの一覧の並べ方。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Sort {
     /// 初めの登場（entered・reentered・forked）の受けた時刻。
@@ -115,12 +115,12 @@ impl Sort {
     }
 }
 
-/// アクターを探す条件（どれも AND）。時刻は DB に残す字（UTC・ミリ秒まで・24 字）。
+/// セッションを探す条件（どれも AND）。時刻は DB に残す字（UTC・ミリ秒まで・24 字）。
 #[derive(Clone, Debug, Default)]
 pub struct ActorQuery {
     /// ラベル（鍵・値）。どれも持つ。
     pub labels: Vec<(String, String)>,
-    /// 付随する id と時刻: その時までに、その値を最後に受けたアクター（出し手と鍵かを問わない）。
+    /// 付随する id と時刻: その時までに、その値を最後に受けたセッション（出し手と鍵かを問わない）。
     pub binding: Option<(Ref, String)>,
     /// 稼働した期間（初めの登場〜最後の退場。退いていなければ今まで）が、この窓に掛かる（両端を含む）。
     pub active_from: Option<String>,
@@ -131,9 +131,9 @@ pub struct ActorQuery {
     pub effort: Option<String>,
     /// 今稼働中か（GetActor の state.present と同じ決め方）。
     pub active: Option<bool>,
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub launched_by: Option<String>,
-    /// clock_skew = 1 の行（アクター・出来事・model と effort）を持つ。
+    /// clock_skew = 1 の行（セッション・出来事・model と effort）を持つ。
     pub skewed: bool,
     /// id の JSON の配列（線の上下の点を引く時）。
     pub ids: Option<String>,
@@ -166,7 +166,7 @@ pub struct ActorItem {
     pub inferred: bool,
     /// 稼働を替える出来事（6 種）の最新の種類（答えの行の `presence`）。
     pub presence: Option<String>,
-    /// アクター・出来事・model と effort のどれかに、時刻ずれの行がある（答えの行の `skewed`）。
+    /// セッション・出来事・model と effort のどれかに、時刻ずれの行がある（答えの行の `skewed`）。
     pub skewed: bool,
     pub model: Option<String>,
     pub effort: Option<String>,
@@ -189,7 +189,7 @@ pub struct SettingQuery {
     /// 受けた時刻の窓（両端を含む）。
     pub from: Option<String>,
     pub to: Option<String>,
-    /// 見た行が、同じアクターのその前の最新の頼んだ行と、model か effort で違う。
+    /// 見た行が、同じセッションのその前の最新の頼んだ行と、model か effort で違う。
     pub mismatch: bool,
     pub skewed: bool,
     /// 前の頁の最後の seq（無ければ 0）。
@@ -221,7 +221,7 @@ pub struct UsageQuery {
     /// 区間の終わりの時刻（to_at）の窓。始めは含み、終わりは含まない。
     pub from: String,
     pub to: String,
-    /// ラベル（鍵・値）。どれも持つアクターの行。
+    /// ラベル（鍵・値）。どれも持つセッションの行。
     pub labels: Vec<(String, String)>,
     pub actor: Option<String>,
     /// 前の頁の最後の seq（無ければ 0）。
@@ -229,7 +229,7 @@ pub struct UsageQuery {
     pub limit: i64,
 }
 
-/// 頁の行（トークンの使用量・仕事の出来事）に出てきたアクター。
+/// 頁の行（トークンの使用量・仕事の出来事）に出てきたセッション。
 #[derive(Clone, Debug)]
 pub struct PageSession {
     pub id: String,
@@ -237,7 +237,7 @@ pub struct PageSession {
     pub labels: BTreeMap<String, String>,
 }
 
-/// トークンの使用量の 1 頁と、その頁に出てきたアクター（行に初めて出た順に 1 度ずつ）。
+/// トークンの使用量の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct UsagePage {
     pub page: Page<Usage>,
     pub actors: Vec<PageSession>,
@@ -249,7 +249,7 @@ pub struct WorkQuery {
     /// 起きた時刻（occurred_at）の窓。始めは含み、終わりは含まない。
     pub from: String,
     pub to: String,
-    /// ラベル（鍵・値）。どれも持つアクターの行。
+    /// ラベル（鍵・値）。どれも持つセッションの行。
     pub labels: Vec<(String, String)>,
     pub actor: Option<String>,
     pub kind: Option<String>,
@@ -258,13 +258,13 @@ pub struct WorkQuery {
     pub limit: i64,
 }
 
-/// 仕事の出来事の 1 頁と、その頁に出てきたアクター（行に初めて出た順に 1 度ずつ）。
+/// 仕事の出来事の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct WorkPage {
     pub page: Page<Work>,
     pub actors: Vec<PageSession>,
 }
 
-/// 探した model と effort の 1 行（アクターの名と、受けた順も）。
+/// 探した model と effort の 1 行（セッションの名と、受けた順も）。
 #[derive(Clone, Debug, FromRow)]
 pub struct SettingItem {
     pub seq: i64,
@@ -273,7 +273,7 @@ pub struct SettingItem {
     pub setting: Setting,
 }
 
-/// 探した出来事の 1 行（アクターの名と、受けた順も）。
+/// 探した出来事の 1 行（セッションの名と、受けた順も）。
 #[derive(Clone, Debug, FromRow)]
 pub struct EventItem {
     pub seq: i64,
@@ -298,7 +298,7 @@ struct SeqLink {
 
 impl ActorQuery {
     /// 索引で引ける条件（ラベル・付随する id・窓・model・effort・起こした者・時刻ずれ・今稼働中・id の組）があるか。
-    /// これが無いと、アクターの表を端から読むことになる（kind と active=false は数えない）。
+    /// これが無いと、セッションの表を端から読むことになる（kind と active=false は数えない）。
     pub fn narrowed(&self) -> bool {
         !self.labels.is_empty()
             || self.binding.is_some()
@@ -482,8 +482,8 @@ impl EventQuery {
 }
 
 impl UsageQuery {
-    /// 窓は区間の終わりの時刻（to_at）で、usage(to_at) の索引で引く（アクターを名指した時は usage(actor_id, seq)）。
-    /// ラベルの条件は、索引を選ばせない形（`+u.actor_id`）で書く: 広いラベル（project など）のアクターの行を初めから全部辿らせず、
+    /// 窓は区間の終わりの時刻（to_at）で、usage(to_at) の索引で引く（セッションを名指した時は usage(actor_id, seq)）。
+    /// ラベルの条件は、索引を選ばせない形（`+u.actor_id`）で書く: 広いラベル（project など）のセッションの行を初めから全部辿らせず、
     /// 窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで）。
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let mut q = QueryBuilder::new(usage_sql!(" where u.to_at >= "));
@@ -509,7 +509,7 @@ impl UsageQuery {
 }
 
 impl WorkQuery {
-    /// 窓は起きた時刻（occurred_at）で、work(occurred_at) の索引で引く（アクターを名指した時は work(actor_id, seq)）。
+    /// 窓は起きた時刻（occurred_at）で、work(occurred_at) の索引で引く（セッションを名指した時は work(actor_id, seq)）。
     /// ラベルの条件は、使用量と同じく索引を選ばせない形（`+w.actor_id`）で書く。
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let mut q = QueryBuilder::new(work_sql!(" where w.occurred_at >= "));
@@ -758,7 +758,7 @@ fn page<T>(mut rows: Vec<T>, limit: Option<i64>) -> Page<T> {
     Page { rows, more }
 }
 
-/// 条件に合うアクターの 1 頁を、同じ transaction の中で読み、ラベルを付ける。
+/// 条件に合うセッションの 1 頁を、同じ transaction の中で読み、ラベルを付ける。
 async fn actor_page(
     tx: &mut Transaction<'_, Sqlite>,
     q: &ActorQuery,
@@ -782,7 +782,7 @@ async fn actor_page(
 }
 
 impl Db {
-    /// アクターを探す（1 つの読む transaction の中で、揃った写しを読む）。
+    /// セッションを探す（1 つの読む transaction の中で、揃った写しを読む）。
     pub async fn search_actors(&self, q: &ActorQuery) -> Result<Page<ActorItem>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let page = actor_page(&mut tx, q).await?;
@@ -790,7 +790,7 @@ impl Db {
         Ok(page)
     }
 
-    /// 線を上り（人で止める。人は含む）、下る（幅から先に、重ねずに）。アクターが無ければ None。
+    /// 線を上り（人で止める。人は含む）、下る（幅から先に、重ねずに）。セッションが無ければ None。
     /// 点は一覧の形を初めの登場の順（同じなら受けた順）に、線は受けた順に返す。1 つの読む transaction の中で読む。
     pub async fn lineage(
         &self,
@@ -860,7 +860,7 @@ impl Db {
         }))
     }
 
-    /// あるアクターの model と effort の全部（受けた順）。アクターが無ければ None。1 つの読む transaction の中で読む。
+    /// あるセッションの model と effort の全部（受けた順）。セッションが無ければ None。1 つの読む transaction の中で読む。
     pub async fn actor_settings(&self, id: &str) -> Result<Option<Vec<SettingItem>>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         if !actor_exists(&mut tx, id).await? {
@@ -874,7 +874,7 @@ impl Db {
         Ok(Some(rows))
     }
 
-    /// ある時刻（DB の字）に効いていた model と effort（受けた時刻がそれまでの、seq の最大）。アクターが無ければ None。
+    /// ある時刻（DB の字）に効いていた model と effort（受けた時刻がそれまでの、seq の最大）。セッションが無ければ None。
     pub async fn actor_setting_at(
         &self,
         id: &str,
@@ -893,7 +893,7 @@ impl Db {
         Ok(Some(row))
     }
 
-    /// model と effort の行を、アクターをまたいで探す（受けた順）。
+    /// model と effort の行を、セッションをまたいで探す（受けた順）。
     pub async fn search_settings(
         &self,
         q: &SettingQuery,
@@ -904,7 +904,7 @@ impl Db {
         Ok(page(rows, Some(q.limit)))
     }
 
-    /// トークンの使用量の行を、アクターをまたいで読む（受けた順）。その頁に出てきたアクター（id・名・ラベル）も、
+    /// トークンの使用量の行を、セッションをまたいで読む（受けた順）。その頁に出てきたセッション（id・名・ラベル）も、
     /// 同じ読む transaction の中で引く。
     pub async fn search_usage(&self, q: &UsageQuery) -> Result<UsagePage, sqlx::Error> {
         let mut tx = self.read().begin().await?;
@@ -915,7 +915,7 @@ impl Db {
         Ok(UsagePage { page, actors })
     }
 
-    /// 仕事の出来事の行を、アクターをまたいで読む（受けた順）。その頁に出てきたアクターも、同じ読む transaction の中で引く。
+    /// 仕事の出来事の行を、セッションをまたいで読む（受けた順）。その頁に出てきたセッションも、同じ読む transaction の中で引く。
     pub async fn search_work(&self, q: &WorkQuery) -> Result<WorkPage, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let rows: Vec<Work> = q.builder().build_query_as().fetch_all(&mut *tx).await?;
@@ -925,7 +925,7 @@ impl Db {
         Ok(WorkPage { page, actors })
     }
 
-    /// 出来事を、アクターをまたいで探す（受けた順）。
+    /// 出来事を、セッションをまたいで探す（受けた順）。
     pub async fn search_events(&self, q: &EventQuery) -> Result<Page<EventItem>, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let rows = q.builder().build_query_as().fetch_all(&mut *tx).await?;
@@ -934,7 +934,7 @@ impl Db {
     }
 }
 
-/// 頁の行の指すアクター（id・名・ラベル）を、行に初めて出た順に 1 度ずつ引く。
+/// 頁の行の指すセッション（id・名・ラベル）を、行に初めて出た順に 1 度ずつ引く。
 async fn page_actors<'a>(
     tx: &mut Transaction<'_, Sqlite>,
     actor_ids: impl Iterator<Item = &'a str>,
@@ -956,7 +956,7 @@ async fn page_actors<'a>(
     for (actor, key, value) in labels {
         by_actor.entry(actor).or_default().insert(key, value);
     }
-    // 行はアクターを指す外のキーを持つので、名は必ず引ける。
+    // 行はセッションを指す外のキーを持つので、名は必ず引ける。
     Ok(order
         .into_iter()
         .filter_map(|id| {
@@ -969,7 +969,7 @@ async fn page_actors<'a>(
         .collect())
 }
 
-/// アクターがあるか。
+/// セッションがあるか。
 async fn actor_exists(tx: &mut Transaction<'_, Sqlite>, id: &str) -> Result<bool, sqlx::Error> {
     let kind: Option<String> = sqlx::query_scalar(ACTOR_KIND)
         .bind(id)

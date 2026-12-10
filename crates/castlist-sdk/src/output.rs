@@ -374,7 +374,7 @@ impl ResolveSessionsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct RegisterActorOutput {
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub actor: crate::model::ActorSummary,
     /// 新しく作ったか。
     pub created: bool,
@@ -382,7 +382,7 @@ pub struct RegisterActorOutput {
     pub status: i32,
 }
 impl RegisterActorOutput {
-    /// アクターを指す時の短い形。
+    /// セッションを指す時の短い形。
     pub fn actor(&self) -> &crate::model::ActorSummary {
         &self.actor
     }
@@ -405,11 +405,11 @@ impl RegisterActorOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetActorOutput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub id: ::std::string::String,
     /// `&lt;接頭辞&gt;.&lt;番号&gt;`。
     pub name: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
     /// 出し手。
     pub issuer: ::std::string::String,
@@ -431,9 +431,9 @@ pub struct GetActorOutput {
     pub settings: ::std::vec::Vec<crate::model::Setting>,
     /// model と effort の最新（受けた順で）。1 つも無ければ無い。
     pub current_settings: ::std::option::Option<crate::model::Setting>,
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub links_in: ::std::vec::Vec<crate::model::Link>,
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub links_out: ::std::vec::Vec<crate::model::Link>,
     /// 今の状態。
     pub state: crate::model::ActorState,
@@ -441,7 +441,7 @@ pub struct GetActorOutput {
     pub as_of: ::aws_smithy_types::DateTime,
 }
 impl GetActorOutput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -451,7 +451,7 @@ impl GetActorOutput {
         use std::ops::Deref;
         self.name.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -503,12 +503,12 @@ impl GetActorOutput {
     pub fn current_settings(&self) -> ::std::option::Option<&crate::model::Setting> {
         self.current_settings.as_ref()
     }
-    /// このアクターへの線（受けた順）。
+    /// このセッションへの線（受けた順）。
     pub fn links_in(&self) -> &[crate::model::Link] {
         use std::ops::Deref;
         self.links_in.deref()
     }
-    /// このアクターからの線（受けた順）。
+    /// このセッションからの線（受けた順）。
     pub fn links_out(&self) -> &[crate::model::Link] {
         use std::ops::Deref;
         self.links_out.deref()
@@ -566,9 +566,9 @@ impl ListActorsOutput {
 pub struct GetLineageOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub actor_id: ::std::string::String,
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub nodes: ::std::vec::Vec<crate::model::ActorRow>,
     /// 辿った線（受けた順）。
     pub edges: ::std::vec::Vec<crate::model::Link>,
@@ -578,12 +578,12 @@ impl GetLineageOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 起点のアクター。
+    /// 起点のセッション。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
     }
-    /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+    /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
     pub fn nodes(&self) -> &[crate::model::ActorRow] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -608,7 +608,7 @@ impl GetLineageOutput {
 pub struct ListActorSettingsOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// 受けた順。
     pub settings: ::std::vec::Vec<crate::model::Setting>,
@@ -618,7 +618,7 @@ impl ListActorSettingsOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -643,7 +643,7 @@ impl ListActorSettingsOutput {
 pub struct GetActorSettingAtOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// 問いの時刻を、比べた形（UTC・ミリ秒まで）に直した物。
     pub at: ::aws_smithy_types::DateTime,
@@ -655,7 +655,7 @@ impl GetActorSettingAtOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -709,7 +709,7 @@ impl ResolveActorsOutput {
 pub struct PutEventOutput {
     /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
@@ -733,7 +733,7 @@ impl PutEventOutput {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -809,7 +809,7 @@ impl ListEventsOutput {
     }
 }
 
-/// 線の欄（`from` が `to` を起こした・`to` が `from` の後を継いだ）。GetActor の線と、PutLink の答えで同じ形。 答えの `from`・`to` はアクターの id（PutLink の要求の `from`・`to` は付随する id の参照 `種類:値` で、castlist が引き当てた物）。
+/// 線の欄（`from` が `to` を起こした・`to` が `from` の後を継いだ）。GetActor の線と、PutLink の答えで同じ形。 答えの `from`・`to` はセッションの id（PutLink の要求の `from`・`to` は付随する id の参照 `種類:値` で、castlist が引き当てた物）。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
@@ -818,9 +818,9 @@ pub struct PutLinkOutput {
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub from: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub to: ::std::string::String,
     /// 時刻（RFC 3339）。
     pub sent_at: ::aws_smithy_types::DateTime,
@@ -842,12 +842,12 @@ impl PutLinkOutput {
         use std::ops::Deref;
         self.r#type.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn from(&self) -> &str {
         use std::ops::Deref;
         self.from.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn to(&self) -> &str {
         use std::ops::Deref;
         self.to.deref()
@@ -883,7 +883,7 @@ impl PutLinkOutput {
 pub struct PutSettingOutput {
     /// 送り手の id。登録の時に頼んだ物には無い。
     pub id: ::std::option::Option<::std::string::String>,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -908,7 +908,7 @@ impl PutSettingOutput {
     pub fn id(&self) -> ::std::option::Option<&str> {
         self.id.as_deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -999,7 +999,7 @@ impl ListSettingsOutput {
 pub struct GetGraphOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub nodes: ::std::vec::Vec<crate::model::GraphNode>,
     /// 組に触れる線の全部（受けた順）。
     pub edges: ::std::vec::Vec<crate::model::Link>,
@@ -1009,7 +1009,7 @@ impl GetGraphOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
     pub fn nodes(&self) -> &[crate::model::GraphNode] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -1034,13 +1034,13 @@ impl GetGraphOutput {
 pub struct GetTimelineOutput {
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub nodes: ::std::vec::Vec<crate::model::GraphNode>,
     /// 組に触れる線の全部（受けた順）。GetGraph の `edges` と同じ。
     pub edges: ::std::vec::Vec<crate::model::Link>,
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub events: ::std::vec::Vec<crate::model::TimelineEvent>,
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub settings: ::std::vec::Vec<crate::model::Setting>,
 }
 impl GetTimelineOutput {
@@ -1048,7 +1048,7 @@ impl GetTimelineOutput {
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
     }
-    /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+    /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
     pub fn nodes(&self) -> &[crate::model::GraphNode] {
         use std::ops::Deref;
         self.nodes.deref()
@@ -1058,12 +1058,12 @@ impl GetTimelineOutput {
         use std::ops::Deref;
         self.edges.deref()
     }
-    /// 点のアクターの出来事の全部（受けた順）。
+    /// 点のセッションの出来事の全部（受けた順）。
     pub fn events(&self) -> &[crate::model::TimelineEvent] {
         use std::ops::Deref;
         self.events.deref()
     }
-    /// 点のアクターの model と effort の行の全部（受けた順）。
+    /// 点のセッションの model と effort の行の全部（受けた順）。
     pub fn settings(&self) -> &[crate::model::Setting] {
         use std::ops::Deref;
         self.settings.deref()
@@ -1083,7 +1083,7 @@ impl GetTimelineOutput {
 pub struct PutUsageOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
@@ -1149,7 +1149,7 @@ impl PutUsageOutput {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -1287,7 +1287,7 @@ pub struct ListUsageOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub usage: ::std::vec::Vec<crate::model::Usage>,
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub actors: ::std::vec::Vec<crate::model::UsageActor>,
     /// 次の頁の印。終わりなら無い。
@@ -1305,7 +1305,7 @@ impl ListUsageOutput {
         use std::ops::Deref;
         self.usage.deref()
     }
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(&self) -> &[crate::model::UsageActor] {
         use std::ops::Deref;
@@ -1335,7 +1335,7 @@ impl ListUsageOutput {
 pub struct PutWorkOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
@@ -1377,7 +1377,7 @@ impl PutWorkOutput {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -1466,7 +1466,7 @@ pub struct ListWorkOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub work: ::std::vec::Vec<crate::model::Work>,
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub actors: ::std::vec::Vec<crate::model::WorkActor>,
     /// 次の頁の印。終わりなら無い。
@@ -1484,7 +1484,7 @@ impl ListWorkOutput {
         use std::ops::Deref;
         self.work.deref()
     }
-    /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actors(&self) -> &[crate::model::WorkActor] {
         use std::ops::Deref;
@@ -1514,7 +1514,7 @@ impl ListWorkOutput {
 pub struct PutRequestIntervalOutput {
     /// 送り手の id。
     pub id: ::std::string::String,
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::string::String,
     /// 出し手。
@@ -1558,7 +1558,7 @@ impl PutRequestIntervalOutput {
         use std::ops::Deref;
         self.id.deref()
     }
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
@@ -2600,7 +2600,7 @@ pub mod register_actor_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// アクターを指す時の短い形。
+        /// セッションを指す時の短い形。
         pub fn actor(mut self, input: crate::model::ActorSummary) -> Self {
             self.actor = Some(input);
             self
@@ -2728,7 +2728,7 @@ pub mod get_actor_output {
         pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2738,7 +2738,7 @@ pub mod get_actor_output {
             self.name = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -2802,12 +2802,12 @@ pub mod get_actor_output {
             self.current_settings = input;
             self
         }
-        /// このアクターへの線（受けた順）。
+        /// このセッションへの線（受けた順）。
         pub fn links_in(mut self, input: ::std::vec::Vec<crate::model::Link>) -> Self {
             self.links_in = Some(input);
             self
         }
-        /// このアクターからの線（受けた順）。
+        /// このセッションからの線（受けた順）。
         pub fn links_out(mut self, input: ::std::vec::Vec<crate::model::Link>) -> Self {
             self.links_out = Some(input);
             self
@@ -2983,12 +2983,12 @@ pub mod get_lineage_output {
             self.as_of = Some(input);
             self
         }
-        /// 起点のアクター。
+        /// 起点のセッション。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
         }
-        /// 起点と、辿って着いたアクター（初めの登場の順。同じなら受けた順）。
+        /// 起点と、辿って着いたセッション（初めの登場の順。同じなら受けた順）。
         pub fn nodes(mut self, input: ::std::vec::Vec<crate::model::ActorRow>) -> Self {
             self.nodes = Some(input);
             self
@@ -3061,7 +3061,7 @@ pub mod list_actor_settings_output {
             self.as_of = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -3134,7 +3134,7 @@ pub mod get_actor_setting_at_output {
             self.as_of = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -3298,7 +3298,7 @@ pub mod put_event_output {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -3513,12 +3513,12 @@ pub mod put_link_output {
             self.r#type = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn from(mut self, input: ::std::string::String) -> Self {
             self.from = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn to(mut self, input: ::std::string::String) -> Self {
             self.to = Some(input);
             self
@@ -3639,7 +3639,7 @@ pub mod put_setting_output {
             self.id = input;
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -3838,7 +3838,7 @@ pub mod get_graph_output {
             self.as_of = Some(input);
             self
         }
-        /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。
+        /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。
         pub fn nodes(mut self, input: ::std::vec::Vec<crate::model::GraphNode>) -> Self {
             self.nodes = Some(input);
             self
@@ -3918,7 +3918,7 @@ pub mod get_timeline_output {
             self.as_of = Some(input);
             self
         }
-        /// 絞った組と、組に触れる線の向こうの端のアクター（受けた順）。GetGraph の `nodes` と同じ。
+        /// 絞った組と、組に触れる線の向こうの端のセッション（受けた順）。GetGraph の `nodes` と同じ。
         pub fn nodes(mut self, input: ::std::vec::Vec<crate::model::GraphNode>) -> Self {
             self.nodes = Some(input);
             self
@@ -3928,12 +3928,12 @@ pub mod get_timeline_output {
             self.edges = Some(input);
             self
         }
-        /// 点のアクターの出来事の全部（受けた順）。
+        /// 点のセッションの出来事の全部（受けた順）。
         pub fn events(mut self, input: ::std::vec::Vec<crate::model::TimelineEvent>) -> Self {
             self.events = Some(input);
             self
         }
-        /// 点のアクターの model と effort の行の全部（受けた順）。
+        /// 点のセッションの model と effort の行の全部（受けた順）。
         pub fn settings(mut self, input: ::std::vec::Vec<crate::model::Setting>) -> Self {
             self.settings = Some(input);
             self
@@ -4089,7 +4089,7 @@ pub mod put_usage_output {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -4362,7 +4362,7 @@ pub mod list_usage_output {
             self.usage = Some(input);
             self
         }
-        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actors(mut self, input: ::std::vec::Vec<crate::model::UsageActor>) -> Self {
             self.actors = Some(input);
@@ -4481,7 +4481,7 @@ pub mod put_work_output {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
@@ -4680,7 +4680,7 @@ pub mod list_work_output {
             self.work = Some(input);
             self
         }
-        /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         #[deprecated(note = "sessions を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actors(mut self, input: ::std::vec::Vec<crate::model::WorkActor>) -> Self {
             self.actors = Some(input);
@@ -4821,7 +4821,7 @@ pub mod put_request_interval_output {
             self.id = Some(input);
             self
         }
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);

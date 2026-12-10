@@ -83,7 +83,7 @@ impl App {
     /// 要求を 1 つ通し、状態と header と本文の byte を返す。
     ///
     /// 言語を付けていない要求には、日本語を頼む（`Accept-Language: ja`）。castlist は、言語を付けない頼みに英語で返す（AI-48）が、
-    /// 試験の多くは日本語の字を見る（roster と担当が読む字）。言語の決まりを見る試験（tests/i18n.rs）は、[`App::send_raw`] で
+    /// 試験の多くは日本語の字を見る（roster とメンバーが読む字）。言語の決まりを見る試験（tests/i18n.rs）は、[`App::send_raw`] で
     /// 何も足さずに送る。
     pub async fn send_bytes(&self, mut request: Request<Body>) -> (StatusCode, HeaderMap, Vec<u8>) {
         request
@@ -131,7 +131,7 @@ impl App {
         )
     }
 
-    /// アクターを登録し、答え（actor・created）を返す。
+    /// セッションを登録し、答え（actor・created）を返す。
     pub async fn register(&self, body: &Value) -> Value {
         let (status, _, answer) = self.post("/api/actors", body).await;
         assert!(
@@ -160,7 +160,7 @@ impl App {
             .unwrap_or_else(|e| panic!("{sql}: {e}"))
     }
 
-    /// 出来事を 1 つ、アクターの id で書く接続に直に置く（受けた時刻を決めて置く試験のため）。受けた時刻は castlist の今。
+    /// 出来事を 1 つ、セッションの id で書く接続に直に置く（受けた時刻を決めて置く試験のため）。受けた時刻は castlist の今。
     pub async fn event(&self, id: &str, actor: &str, kind: &str, detail: &str) {
         self.event_at(id, actor, kind, detail, &castlist::db::now())
             .await;
@@ -182,7 +182,7 @@ impl App {
         .unwrap_or_else(|e| panic!("出来事 {id}: {e}"));
     }
 
-    /// 線を 1 つ、アクターの id で書く接続に直に置く。
+    /// 線を 1 つ、セッションの id で書く接続に直に置く。
     pub async fn link(&self, id: &str, kind: &str, from: &str, to: &str) {
         let now = castlist::db::now();
         sqlx::query(
@@ -199,7 +199,7 @@ impl App {
         .unwrap_or_else(|e| panic!("線 {id}: {e}"));
     }
 
-    /// 見た model と effort を 1 つ、アクターの id で書く接続に直に置く。知らない名は一覧に足す。
+    /// 見た model と effort を 1 つ、セッションの id で書く接続に直に置く。知らない名は一覧に足す。
     pub async fn observed(&self, id: &str, actor: &str, model: &str, effort: &str) {
         let now = castlist::db::now();
         for (table, name) in [("models", model), ("efforts", effort)] {
@@ -227,7 +227,7 @@ impl App {
         .unwrap_or_else(|e| panic!("設定 {id}: {e}"));
     }
 
-    /// トークンの使用量の行を 1 つ、アクターの id で書く接続に直に置く（区間の終わりの時刻と受けた時刻を決めて置く試験のため）。
+    /// トークンの使用量の行を 1 つ、セッションの id で書く接続に直に置く（区間の終わりの時刻と受けた時刻を決めて置く試験のため）。
     /// 区間の始めは終わりと同じ、API リクエストの数は 1、ほかの数は 0。model は claude-opus-5-5（無ければ一覧に足す）。
     pub async fn usage_at(&self, id: &str, actor: &str, to_at: &str, received: &str) {
         sqlx::query(
@@ -254,7 +254,7 @@ impl App {
         .unwrap_or_else(|e| panic!("トークンの使用量 {id}: {e}"));
     }
 
-    /// 仕事の出来事の行（種類は done）を 1 つ、アクターの id で書く接続に直に置く（起きた時刻と受けた時刻を決めて置く試験のため）。
+    /// 仕事の出来事の行（種類は done）を 1 つ、セッションの id で書く接続に直に置く（起きた時刻と受けた時刻を決めて置く試験のため）。
     pub async fn work_at(&self, id: &str, actor: &str, occurred_at: &str, received: &str) {
         sqlx::query(
             "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash)
@@ -360,7 +360,7 @@ pub fn at(secs: i64) -> String {
         .expect("時刻")
 }
 
-/// AI のアクターの登録の本文（鍵は claude.session）。
+/// AI のセッションの登録の本文（鍵は claude.session）。
 pub fn ai(prefix: &str, session: &str) -> Value {
     json!({
         "issuer": "tpm",
@@ -372,7 +372,7 @@ pub fn ai(prefix: &str, session: &str) -> Value {
     })
 }
 
-/// 人のアクターの登録の本文（鍵は tpm.person）。
+/// 人のセッションの登録の本文（鍵は tpm.person）。
 pub fn human(person: &str) -> Value {
     json!({
         "issuer": "tpm",

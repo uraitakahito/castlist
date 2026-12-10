@@ -1,13 +1,13 @@
 # castlist
 
-AI と人の「アクター」の台帳のサーバー。
+AI と人の「セッション」の台帳のサーバー。
 
-- Claude Code の session 1 つ（起動 1 回）を、1 つのアクターとする。`/clear` と fork で新しいアクターに替わり、resume では同じアクターが続く。人（Product Manager）も 1 つのアクター。
+- Claude Code の session 1 つ（起動 1 回）を、1 つのセッションとする。`/clear` と fork で新しいセッションに替わり、resume では同じセッションが続く。人（Product Manager）も 1 つのセッション。
 - 本当の id と名は castlist だけが出す。Claude Code の session の id や cmux の workspace は、それに「付随する id」。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v4.0.0 を出した（image は `ghcr.io/uraitakahito/castlist:v4.0.0`。前の名（`PutCacheGap`・`/api/cache-gaps/{gapId}`・`gapMs`・`castlist-cache`）の操作・道・欄・データソースを、リクエストの間隔と cache の名（`PutRequestInterval`・`/api/request-intervals/{intervalId}`・`intervalMs`・`request-intervals`）に替えた。前の道は 404。DB の移行 0008 で表の名も替わる）。**2.0.0 から、castlist は画面を持たない。**アクターの画面（相関図。アクターの表と盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v4.1.0 を出した（image は `ghcr.io/uraitakahito/castlist:v4.1.0`。「アクター」（`actor`）の名の操作・欄を「セッション」（`session`）の名で足した（`/api/sessions` など）。前の名の操作・欄・引数は 5.0.0 まで残す。DB の移行は無い）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 

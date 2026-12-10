@@ -67,7 +67,7 @@ struct GapRow {
 }
 
 impl GapRow {
-    /// ラベルの列より前の値（時刻・アクターの名と id）と、後の値（model から後）。
+    /// ラベルの列より前の値（時刻・セッションの名と id）と、後の値（model から後）。
     fn cells(&self) -> ([Value; 3], [Value; 10]) {
         let miss = self.result == "miss";
         let result = if self.after_compaction {
@@ -132,7 +132,7 @@ pub async fn get_request_interval_frame(
             "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } }
         })),
     };
-    // 大きさは、窓のどのアクターのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
+    // 大きさは、窓のどのセッションのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
     let all_keys = label_keys(&rows, &labels);
     let head = head_bytes(&frame, &fields(&all_keys));
     let kept = fit(&rows, &labels, &all_keys, head);
@@ -148,7 +148,7 @@ pub async fn get_request_interval_frame(
     Ok(frame)
 }
 
-/// 窓の行（新しい順。答えに入りうる数まで）と、出てきたアクターのラベル（アクター → 鍵 → 値）。
+/// 窓の行（新しい順。答えに入りうる数まで）と、出てきたセッションのラベル（セッション → 鍵 → 値）。
 async fn read(
     db: &Db,
     from: &str,
@@ -180,7 +180,7 @@ async fn read(
     Ok((rows, labels))
 }
 
-/// 行のアクターのラベルの鍵の和（鍵の順）。
+/// 行のセッションのラベルの鍵の和（鍵の順）。
 fn label_keys<'a>(
     rows: impl IntoIterator<Item = &'a GapRow>,
     labels: &BTreeMap<String, BTreeMap<String, String>>,
@@ -194,7 +194,7 @@ fn label_keys<'a>(
     keys.into_iter().collect()
 }
 
-/// 1 行のラベルの列の値（鍵の順。アクターに無い鍵は null）。
+/// 1 行のラベルの列の値（鍵の順。セッションに無い鍵は null）。
 fn label_cells<'a>(
     row: &'a GapRow,
     labels: &'a BTreeMap<String, BTreeMap<String, String>>,
@@ -403,7 +403,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             "dimension",
             both("セッション", "Session"),
         ),
-        // hexascope の組み込みの castlist の表と同じ名と印（アクターの名は出し手の違うアクターで重なりうるので、id で結ぶ）。
+        // hexascope の組み込みの castlist の表と同じ名と印（セッションの名は出し手の違うセッションで重なりうるので、id で結ぶ）。
         // 束ねの鍵（key）は付けない: この frame はリクエスト 1 つで 1 点にする。
         FrameField {
             entity: Some("session".to_owned()),
@@ -419,7 +419,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
     for (key, name) in keys.iter().zip(label_names(keys)) {
         fields.push(FrameField {
             description: Some(both(
-                &format!("アクターのラベル {key} の値"),
+                &format!("セッションのラベル {key} の値"),
                 &format!("Value of the actor label {key}"),
             )),
             ..field(name, "string", "dimension", both(key, key))

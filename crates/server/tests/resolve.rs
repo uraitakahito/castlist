@@ -1,4 +1,4 @@
-//! ResolveActors の振る舞い（処理より先に書く）。鍵の付随する id から、出し手の中のアクターを引く。
+//! ResolveActors の振る舞い（処理より先に書く）。鍵の付随する id から、出し手の中のセッションを引く。
 mod common;
 
 use axum::http::StatusCode;

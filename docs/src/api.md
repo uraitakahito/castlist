@@ -2,19 +2,19 @@
 
 API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols#restJson1` で、本文はどれも JSON。道は `/api/` の下で、`/healthz` だけは外。host（castlist を動かす機械）の外からは届かない。`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は 403（browser で開いたほかのページからの読み書きを断る物。同じ network の container は `Host: 127.0.0.1` で読み書きできる。[動かす](run.md) の「同じ network の container からは届く」）。
 
-- アクターは、鍵の付随する id（`種類:値`。例 `claude.session:5f0c…`・`tpm.person:pm`）で指す。本当の id への引き当ては castlist がする。値には `:` があってよい（初めの `:` で分ける）。
+- セッションは、鍵の付随する id（`種類:値`。例 `claude.session:5f0c…`・`tpm.person:pm`）で指す。本当の id への引き当ては castlist がする。値には `:` があってよい（初めの `:` で分ける）。
 - 定義の形の名は `ai.castlist`（castlist の操作）と `ai.common`（`model/model/common.smithy`。pagetray と共に使う誤り・時刻・ページ送りの形）。
 
 ## 共通の決まり
 
 | 決まり | 形 |
 |---|---|
-| 欄の名 | camelCase（`sentAt`・`receivedAt`・`clockSkew`・`asOf`・`actorId`・`namePrefix`） |
+| 欄の名 | camelCase（`sentAt`・`receivedAt`・`clockSkew`・`asOf`・`sessionId`・`namePrefix`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。Smithy の `date-time` は時差の付いた時刻（`+09:00`）を受けず、400 `SerializationException` で断る。送り手の時刻（`sentAt`）は UTC に直して残す。castlist が受けた時刻（`receivedAt`）は UTC・ミリ秒まで。答えの時刻はマイクロ秒まで書ける形（Smithy の `date-time` の書き方。残す字は切らない） |
 | 誤り | 誤りの種類は header `X-Amzn-Errortype`（定義の型の名）で、訳は本文の `message`。定義に書いた型だけ: 400 `ValidationException`（欄の path と訳）・404 `NotFound`・409 `Conflict`・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。送り直しても直らないので `@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ。`@retryable`）。読めない本文と時刻は、生成した層が 400 `SerializationException`。知らない道は、生成した層が 404 `UnknownOperationException`（道は在るが method の違う物は 405）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable`（時間切れ）は、service の `errors` に置き、どの操作の誤りにも入る（下の「守りの層」） |
 | 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.2.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語。**日本語で受けるには `Accept-Language: ja` を付ける（roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。呼ぶ側は、`message` の字で分けない（字は、言語と版で変わる）。守りの層が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る |
-| 書いて足す操作 | 呼ぶ側が id を決める物は `PUT`（`PUT /api/events/{eventId}` など。`@idempotent`）。同じ id・同じ本文は 200、新しく足せば 201、同じ id で本文が違えば 409（前の行はそのまま）。状態の数は `@httpResponseCode` で返し、本文は足した行（同じなら前の行）を GetActor の中の物と同じ形で返す。同じ id かは、本文のアクターを引くより先に見る（引けないアクターでも、同じ id なら 409） |
-| 引けないアクター | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じアクターの時は、400 `ValidationException`（訳は `message`） |
+| 書いて足す操作 | 呼ぶ側が id を決める物は `PUT`（`PUT /api/events/{eventId}` など。`@idempotent`）。同じ id・同じ本文は 200、新しく足せば 201、同じ id で本文が違えば 409（前の行はそのまま）。状態の数は `@httpResponseCode` で返し、本文は足した行（同じなら前の行）を GetSession の中の物と同じ形で返す。同じ id かは、本文のセッションを引くより先に見る（引けないセッションでも、同じ id なら 409） |
+| 引けないセッション | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じセッションの時は、400 `ValidationException`（訳は `message`） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す（中は読まない）。終わりでは `nextToken` が無い |
 | 探す答え | どれも `asOf`（読み始める前の castlist の時刻）を付ける |
 | 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetRequestIntervalFrame`・`GetToolUseFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
@@ -22,37 +22,59 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
 | 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
 | 時間 | 1 つの問い合わせは 5 秒まで。過ぎれば 503。書く接続を 2 秒・読む接続を 3 秒待っても空かなければ 503「混んでいる」。どちらも、少し待ってから送り直す |
+| 前の名 | 4.1.0 で「アクター」（`actor`）の名を「セッション」（`session`）に替えた。前の名の操作・欄・引数は 5.0.0 まで残す（下の「前の名の操作と欄（4.1.0 から非推奨・5.0.0 で消す）」） |
 
-名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。アクターの id は小文字の UUID（`ActorId`）。
+名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。セッションの id は小文字の UUID（`SessionId`）。
 
 ## 操作
 
 | 操作 | 道 | 中身 |
 |---|---|---|
 | `GetHealth` | `GET /healthz` | 動いているかと、castlist の今の時刻 |
-| `RegisterActor` | `POST /api/actors` | アクターの登録 |
-| `GetActor` | `GET /api/actors/{actorId}` | 1 つのアクターの全部 |
-| `ListActors` | `GET /api/actors` | アクターを探す（監査の検索） |
-| `GetLineage` | `GET /api/actors/{actorId}/lineage` | 誰が起動したか・誰を起動したか |
-| `ListActorSettings` | `GET /api/actors/{actorId}/settings` | 1 つのアクターの model と effort の全部 |
-| `GetActorSettingAt` | `GET /api/actors/{actorId}/settings/at?time=…` | ある時刻に効いていた model と effort |
+| `RegisterSession` | `POST /api/sessions` | セッションの登録 |
+| `GetSession` | `GET /api/sessions/{sessionId}` | 1 つのセッションの全部 |
+| `ListSessions` | `GET /api/sessions` | セッションを探す（監査の検索） |
+| `GetSessionLineage` | `GET /api/sessions/{sessionId}/lineage` | 誰が起動したか・誰を起動したか |
+| `ListSessionSettings` | `GET /api/sessions/{sessionId}/settings` | 1 つのセッションの model と effort の全部 |
+| `GetSessionSettingAt` | `GET /api/sessions/{sessionId}/settings/at?time=…` | ある時刻に効いていた model と effort |
 | `PutEvent` | `PUT /api/events/{eventId}` | 出来事を足す |
-| `ListEvents` | `GET /api/events` | 出来事を、アクターをまたいで探す |
+| `ListEvents` | `GET /api/events` | 出来事を、セッションをまたいで探す |
 | `PutLink` | `PUT /api/links/{linkId}` | 線を足す |
 | `PutSetting` | `PUT /api/settings/{settingId}` | model と effort を足す |
-| `ListSettings` | `GET /api/settings` | model と effort の行を、アクターをまたいで探す |
-| `ResolveActors` | `POST /api/resolve` | 鍵の付随する id からアクターを引く |
+| `ListSettings` | `GET /api/settings` | model と effort の行を、セッションをまたいで探す |
+| `ResolveSessions` | `POST /api/sessions/resolve` | 鍵の付随する id からセッションを引く |
 | `GetGraph` | `GET /api/graph` | 図の点と線 |
 | `GetTimeline` | `GET /api/timeline` | タイムラインを描く元の値（図の点と線と、その点の出来事と、model と effort の行の全部。1.1.0 から） |
-| `PutUsage` | `PUT /api/usage/{usageId}` | アクターのトークンの使用量を 1 行足す（2.1.0 から） |
-| `ListUsage` | `GET /api/usage` | トークンの使用量の行を、アクターをまたいで読む（2.1.0 から） |
+| `PutUsage` | `PUT /api/usage/{usageId}` | セッションのトークンの使用量を 1 行足す（2.1.0 から） |
+| `ListUsage` | `GET /api/usage` | トークンの使用量の行を、セッションをまたいで読む（2.1.0 から） |
 | `PutWork` | `PUT /api/work/{workId}` | 仕事の出来事を 1 行足す（3.1.0 から） |
-| `ListWork` | `GET /api/work` | 仕事の出来事の行を、アクターをまたいで読む（3.1.0 から） |
+| `ListWork` | `GET /api/work` | 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から） |
 | `PutRequestInterval` | `PUT /api/request-intervals/{intervalId}` | リクエストの間隔と cache を 1 行足す（3.2.0 から） |
 | `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
-| `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、アクターと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
+| `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。アクターの画面（相関図。アクターの表と盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+### 前の名の操作と欄（4.1.0 から非推奨・5.0.0 で消す）
+
+4.1.0 で、セッションを「アクター」（`actor`）と呼んでいた名を「セッション」（`session`）に替えた。前の名の操作・欄・引数は、定義で `@deprecated(since: "4.1.0")` にして 5.0.0 まで残す。呼ぶ側は 5.0.0 までに新しい名へ移す。
+
+| 前の名の操作（非推奨） | 前の道 | 新しい名の操作 |
+|---|---|---|
+| `RegisterActor` | `POST /api/actors` | `RegisterSession`（`POST /api/sessions`） |
+| `GetActor` | `GET /api/actors/{actorId}` | `GetSession`（`GET /api/sessions/{sessionId}`） |
+| `ListActors` | `GET /api/actors` | `ListSessions`（`GET /api/sessions`） |
+| `GetLineage` | `GET /api/actors/{actorId}/lineage` | `GetSessionLineage`（`GET /api/sessions/{sessionId}/lineage`） |
+| `ListActorSettings` | `GET /api/actors/{actorId}/settings` | `ListSessionSettings`（`GET /api/sessions/{sessionId}/settings`） |
+| `GetActorSettingAt` | `GET /api/actors/{actorId}/settings/at` | `GetSessionSettingAt`（`GET /api/sessions/{sessionId}/settings/at`） |
+| `ResolveActors` | `POST /api/resolve` | `ResolveSessions`（`POST /api/sessions/resolve`） |
+
+- 前の名の操作は、新しい名の操作と同じ中身で、答えの欄の名だけが前の物（`actor`・`actors`・`actorId`）。決まり・誤り・頁の印（`nextToken`）は同じで、前の名の操作の `nextToken` を新しい名の操作に渡してよい。
+- 新しい名の操作の答えの頭の欄は、新しい名だけ（`session`・`sessions`・`sessionId`）。`GetSession` などの中の出来事・model と effort の行は、下のほかの操作の行と同じく、前の名の欄も並べて持つ。
+- ほかの操作の答えは、前の名の欄と新しい名の欄を、同じ値で並べて持つ: 出来事・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache の行と、`GetTimeline` の出来事の `actorId` と `sessionId`、`ListEvents`・`ListSettings` の行の `actorName` と `sessionName`、`ListUsage`・`ListWork` の `actors` と `sessions`。前の名の欄は 5.0.0 で消す。
+- 引数は、`ListEvents` の `actor`（新しい名は `session`）と、`ListUsage`・`ListWork` の `actorId`（新しい名は `sessionId`）を 5.0.0 まで受ける。前の名と新しい名を両方付けるなら同じ値にする（値が違えば 400 `ValidationException`）。
+- `GetRequestIntervalFrame`・`GetToolUseFrame` の列は、4.1.0 で `actor`・`actorId` を `session`・`sessionId`（`entity` は `session`）に替えた。frame の列は並べない（hexascope の受け渡しの形では、列の名が表の項目になるため）。
+- 4.1.0 で替えない名: セッションの一覧の 1 行の `url` の引数 `?actor=`（画面は callboard の物）・DB の表と列の名（`actors`・`actor_id` など。5.0.0 の移行で替える。[DB](db.md)）。
+
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`curl -fsS -o castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup`。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
@@ -66,9 +88,9 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ## 書く操作
 
-### `RegisterActor` 登録
+### `RegisterSession` 登録
 
-アクターを登録し、本当の id（UUID v7）と名（`<接頭辞>.<番号>`。番号は出し手と接頭辞ごとに 1 から）を返す。`bindings` の初めの物が鍵で、鍵は出し手の中で 1 つのアクターにだけ付く。外で決めた id で登録する道は無い。
+セッションを登録し、本当の id（UUID v7）と名（`<接頭辞>.<番号>`。番号は出し手と接頭辞ごとに 1 から）を返す。`bindings` の初めの物が鍵で、鍵は出し手の中で 1 つのセッションにだけ付く。外で決めた id で登録する道は無い。
 
 ```json
 {
@@ -86,11 +108,11 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "actor": { "id": "019a…", "name": "se.1", "kind": "ai" }, "created": true }
+{ "session": { "id": "019a…", "name": "se.1", "kind": "ai" }, "created": true }
 ```
 
-- 201: 新しいアクター（`created: true`）。
-- 200: 鍵が既にある（`created: false`。同じ id と名）。この時は `kind`・`namePrefix`・`labels` を見ず、鍵でない付随する id のうち、そのアクターの同じ種類の最新と違う物だけを足し、`settings` が最新と違えば `requested` の model と effort を足す。ラベルは登録の初めの時だけ書く。`labels` と `settings` は無くてよい。
+- 201: 新しいセッション（`created: true`）。
+- 200: 鍵が既にある（`created: false`。同じ id と名）。この時は `kind`・`namePrefix`・`labels` を見ず、鍵でない付随する id のうち、そのセッションの同じ種類の最新と違う物だけを足し、`settings` が最新と違えば `requested` の model と effort を足す。ラベルは登録の初めの時だけ書く。`labels` と `settings` は無くてよい。
 - 400: `kind` が `ai`・`human` でない、名の形が違う、`bindings` が空、など。
 
 ### `PutEvent` 出来事
@@ -100,14 +122,14 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "id": "e-1", "actorId": "019a…", "type": "entered", "detail": {}, "sentAt": "2026-11-22T04:00:01Z", "receivedAt": "2026-11-22T04:00:01.123Z", "clockSkew": false }
+{ "id": "e-1", "sessionId": "019a…", "type": "entered", "detail": {}, "sentAt": "2026-11-22T04:00:01Z", "receivedAt": "2026-11-22T04:00:01.123Z", "clockSkew": false }
 ```
 
 `type` は次の 10 のどれか: `entered`・`reentered`・`forked`・`compacted`・`cleared`・`exited`・`closed`・`reported_in`・`model_unreadable`・`retracted`。`detail` は JSON の物（`{…}`。無ければ `{}`）で、ほかの形は 400。答えの `detail` は送られた物と同じ中身（鍵の順は送られた物と同じとは限らない）。
 
-推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのアクター」と「アクターの一覧の 1 行」）と、画面（callboard）の推しの帯と「停止（推し）」に使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
+推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのセッション」と「セッションの一覧の 1 行」）と、画面（callboard）の推しの帯と「停止（推し）」に使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
 
-- 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。400: `by` のアクターを引けない・`type` が決まりの外・`detail` が物でない。
+- 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。400: `by` のセッションを引けない・`type` が決まりの外・`detail` が物でない。
 
 ### `PutLink` 線
 
@@ -121,8 +143,8 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 { "id": "l-1", "type": "launched", "from": "019a…（PM）", "to": "019a…（se.1）", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
 ```
 
-- 答えの `from`・`to` はアクターの id（要求の `from`・`to` は付随する id の参照で、castlist が引き当てた物）。
-- 201・200・409・400 は出来事と同じ。ほかに、1 つのアクターが `launched` で起動されるのは 1 度だけで、2 度目は別の id でも 409。`from` と `to` が同じアクターなら 400。
+- 答えの `from`・`to` はセッションの id（要求の `from`・`to` は付随する id の参照で、castlist が引き当てた物）。
+- 201・200・409・400 は出来事と同じ。ほかに、1 つのセッションが `launched` で起動されるのは 1 度だけで、2 度目は別の id でも 409。`from` と `to` が同じセッションなら 400。
 
 ### `PutSetting` model と effort
 
@@ -131,16 +153,16 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "id": "t-1", "actorId": "019a…", "model": "claude-opus-5-5", "effort": "high", "source": "observed", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+{ "id": "t-1", "sessionId": "019a…", "model": "claude-opus-5-5", "effort": "high", "source": "observed", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
 ```
 
 - `source` は `requested`（指定）か `observed`（実際）。
 - 知らない model・effort の名も断らず、初めて来た時に一覧に足す。断るのは、形の違う名だけ（400）。
-- 201: 新しく足した。200: 同じ id で同じ本文が既にある、または新しい id でも、そのアクターの最新（seq で。`source` は比べない）と同じ model と effort（行を足さず、最新の行を返す。登録の時に頼んだ行なら `id` が無い）。その時の id は残らないので、同じ id を後で送り直すと、その時の最新と比べ直す。409: 同じ id で本文が違う。
+- 201: 新しく足した。200: 同じ id で同じ本文が既にある、または新しい id でも、そのセッションの最新（seq で。`source` は比べない）と同じ model と effort（行を足さず、最新の行を返す。登録の時に頼んだ行なら `id` が無い）。その時の id は残らないので、同じ id を後で送り直すと、その時の最新と比べ直す。409: 同じ id で本文が違う。
 
 ### `PutUsage` トークンの使用量
 
-アクター（Claude Code の session 1 つ）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**アクター 1 人の、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ**。
+セッション（Claude Code の session 1 つ）ごとの、トークンの使用量を残す（2.1.0 から）。1 行は、**セッション 1 つの、時計の 1 時間（UTC の時）の内の、同じ種類（`model`・`agent`・`speed`・`serviceTier`）の API リクエストのまとめ**。
 
 ```json
 {
@@ -158,12 +180,12 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "id": "u-1", "actorId": "019a…", "model": "claude-opus-5-5", "agent": "Explore", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+{ "id": "u-1", "sessionId": "019a…", "model": "claude-opus-5-5", "agent": "Explore", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
 ```
 
 | 欄 | 中身 |
 |---|---|
-| `issuer`・`by` | `PutSetting` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
+| `issuer`・`by` | `PutSetting` と同じ（`by` は鍵の付随する id。セッションに引き当てる） |
 | `model` | model の名（`Name`）。知らない名も断らず、初めて来た時に一覧（`models`）に足す |
 | `agent` | subagent の agent type（`Text`）。main の API リクエストなら付けない（答えにも、欄ごと無い） |
 | `speed`・`serviceTier` | 速さの種類・service tier の名（`Text`。例 `standard`） |
@@ -180,13 +202,13 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - **前の名と新しい名**（t-m4kv）: API リクエストの数は `turns` → `apiRequestCount`、区間で最大の total input tokens は `maxContext` → `peakTotalInputTokens`、段の数は段の `turns` → 段の `apiRequestCount`。2.5.0 は 2 つを並べ（前の名が要り、新しい名は任意。答えには両方）、**3.0.0 で前の名を外した**（新しい名が要る欄。前の名だけの本文は、要る欄が無いので 400。前の名を一緒に送っても、知らない欄として読み飛ばす）。画面の字（「API リクエスト」「Max total input tokens」）と名の対応は、`peakTotalInputTokens` が「Max total input tokens」に当たる（名は peak、字は Max）。
 - **答えの行には `totalInputTokens` が付く**（2.4.0 から。送り手は送らない）: 区間の total input tokens の和（[用語集](glossary.md#total-input-tokens)）。castlist が `inputTokens` ＋ `cacheReadTokens` ＋ `cacheWrite5mTokens` ＋ `cacheWrite1hTokens` を出す（前に足した行にも付く）。`peakTotalInputTokens` は 1 つの API リクエストの最大、こちらは区間のリクエストの和なので、`apiRequestCount` で割れば 1 リクエストあたりの total input tokens になる。読む側は、同じ時の行をまとめる時に足す。
 
-- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`apiRequestCount`・トークンの数（`totalInputTokens` も）・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `apiRequestCount` と `costMicroUsd`）を足し、`peakTotalInputTokens` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
+- **同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる**（送り手が、増えた分を新しい id の行で送る）。**読む側は、数（`apiRequestCount`・トークンの数（`totalInputTokens` も）・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`buckets` の段ごとの `apiRequestCount` と `costMicroUsd`）を足し、`peakTotalInputTokens` は大きい方を取る。** 額の内訳は、内訳の在る行だけを足す（内訳の無い行の額は、内訳に分けられない）。
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutSetting` の「最新と同じなら 200」は無い（数は、同じ中身でも別の行でありうる。同じかは、id と本文の写しだけで決める）。
-- 400: `by` のアクターを引けない・区間が同じ時の内でない・段の決まりを破る・額の内訳が一部だけ（訳に、無い欄の名）・額の内訳の和が `costMicroUsd` と合わない（どれも `ValidationException` で、訳は `message`）。負の数・`apiRequestCount` が 0・`bucket` が 0〜40 の外・要る欄が無い、は生成した層の 400（欄の path と訳）。区間と段と額の内訳の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。
+- 400: `by` のセッションを引けない・区間が同じ時の内でない・段の決まりを破る・額の内訳が一部だけ（訳に、無い欄の名）・額の内訳の和が `costMicroUsd` と合わない（どれも `ValidationException` で、訳は `message`）。負の数・`apiRequestCount` が 0・`bucket` が 0〜40 の外・要る欄が無い、は生成した層の 400（欄の path と訳）。区間と段と額の内訳の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。
 
 ### `PutWork` 仕事の出来事
 
-アクターの仕事の出来事を残す（3.1.0 から）。1 行は、**アクター 1 人の、課題（`key`）の上の出来事 1 つ**。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。
+セッションの仕事の出来事を残す（3.1.0 から）。1 行は、**セッション 1 つの、課題（`key`）の上の出来事 1 つ**。種類（`kind`）は `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）の 4 つ。
 
 ```json
 {
@@ -199,12 +221,12 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "id": "w-1", "actorId": "019a…", "issuer": "tpm", "kind": "review", "occurredAt": "…", "key": "t-ytmq", "verdict": "concerns", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+{ "id": "w-1", "sessionId": "019a…", "issuer": "tpm", "kind": "review", "occurredAt": "…", "key": "t-ytmq", "verdict": "concerns", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
 ```
 
 | 欄 | 中身 |
 |---|---|
-| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
+| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。セッションに引き当てる） |
 | `kind` | `review`・`done`・`merged`・`incident` のどれか |
 | `occurredAt` | 出来事の起きた時刻（送り手の時計）。ミリ秒まで残す（それより下は切る）。**castlist の受けた時刻から 5 分より後なら 400**（送り手の時計のずれは 5 分まで受ける。前の時刻は、どれだけ前でも受ける） |
 | `key` | 課題の Key（`Text`。例 `t-ytmq`） |
@@ -228,11 +250,11 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 - 付けなかった欄は、答えにも欄ごと無い。
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutUsage` と同じく、同じかは id と本文の写しだけで決める。
-- 400: `by` のアクターを引けない・要る欄が無い・付けない欄が在る（訳に欄の名）・`targetKind` だけで `target` が無い・`occurredAt` が受けた時刻から 5 分より後（どれも `ValidationException` で、訳は `message`）。決まった字の外・`round` が 0・`tags` が空・要る欄（`kind`・`occurredAt`・`key` など）が無い、は生成した層の 400（欄の path と訳）。種類ごとの欄の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。`occurredAt` が先すぎるかは、受けた時刻を決めてから見るので、同じ id かと `by` を見た後（同じ id で同じ本文の送り直しは、後で送っても 200）。
+- 400: `by` のセッションを引けない・要る欄が無い・付けない欄が在る（訳に欄の名）・`targetKind` だけで `target` が無い・`occurredAt` が受けた時刻から 5 分より後（どれも `ValidationException` で、訳は `message`）。決まった字の外・`round` が 0・`tags` が空・要る欄（`kind`・`occurredAt`・`key` など）が無い、は生成した層の 400（欄の path と訳）。種類ごとの欄の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。`occurredAt` が先すぎるかは、受けた時刻を決めてから見るので、同じ id かと `by` を見た後（同じ id で同じ本文の送り直しは、後で送っても 200）。
 
 ### `PutRequestInterval` リクエストの間隔と cache
 
-アクターのリクエストの間隔と、prompt cache を読めたかを残す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`PUT /api/cache-gaps/{gapId}`・欄 `gapMs` から替えた。前の道は 404）。1 行は、**アクター 1 人の、リクエスト 1 つ**: 前のリクエストからの間隔（`intervalMs`）と、cache を読めたか（`result`）。送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る（1 分未満の当たりは送らない）。
+セッションのリクエストの間隔と、prompt cache を読めたかを残す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`PUT /api/cache-gaps/{gapId}`・欄 `gapMs` から替えた。前の道は 404）。1 行は、**セッション 1 つの、リクエスト 1 つ**: 前のリクエストからの間隔（`intervalMs`）と、cache を読めたか（`result`）。送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る（1 分未満の当たりは送らない）。
 
 ```json
 {
@@ -246,12 +268,12 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 ```
 
 ```json
-{ "id": "r-1", "actorId": "019a…", "issuer": "tpm", "at": "2026-11-24T10:05:00Z", "model": "claude-opus-5-5", "agent": "Explore", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+{ "id": "r-1", "sessionId": "019a…", "issuer": "tpm", "at": "2026-11-24T10:05:00Z", "model": "claude-opus-5-5", "agent": "Explore", "…": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
 ```
 
 | 欄 | 中身 |
 |---|---|
-| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。アクターに引き当てる） |
+| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。セッションに引き当てる） |
 | `at` | リクエストの時刻（送り手の時計）。ミリ秒まで残す（それより下は切る）。**castlist の受けた時刻から 5 分より後なら 400**（前の時刻は、どれだけ前でも受ける） |
 | `model` | リクエストの model の名（`Name`。models の表は引かない） |
 | `agent` | subagent の種類の名（`Text`。例 `Explore`）。本会話のリクエストには付けない |
@@ -265,9 +287,9 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 - `agent` を付けなかった行は、答えにも `agent` が無い。
 - 201・200・409 は `PutWork` と同じ（同じかは id と本文の写しだけで決める）。
-- 400: `by` のアクターを引けない・`at` が受けた時刻から 5 分より後（どちらも `ValidationException` で、訳は `message`）。`result` が `hit`・`miss` でない・数が負・`model` が `Name` の形でない・`agent` が空・要る欄が無い、は生成した層の 400（欄の path と訳）。読めない時刻は生成した層の 400 `SerializationException`。`at` が先すぎるかは、同じ id かと `by` を見た後。
+- 400: `by` のセッションを引けない・`at` が受けた時刻から 5 分より後（どちらも `ValidationException` で、訳は `message`）。`result` が `hit`・`miss` でない・数が負・`model` が `Name` の形でない・`agent` が空・要る欄が無い、は生成した層の 400（欄の path と訳）。読めない時刻は生成した層の 400 `SerializationException`。`at` が先すぎるかは、同じ id かと `by` を見た後。
 
-### `ResolveActors` 引き当て
+### `ResolveSessions` 引き当て
 
 ```json
 { "issuer": "tpm", "refs": ["claude.session:5f0c2a8e-…", "claude.session:知らない物"] }
@@ -277,33 +299,33 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 {
   "asOf": "2026-11-22T04:00:02Z",
   "results": [
-    { "ref": "claude.session:5f0c2a8e-…", "actor": { "id": "019a…", "name": "se.1", "kind": "ai" } },
+    { "ref": "claude.session:5f0c2a8e-…", "session": { "id": "019a…", "name": "se.1", "kind": "ai" } },
     { "ref": "claude.session:知らない物" }
   ]
 }
 ```
 
-出し手の中の、鍵の付随する id だけで引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。`refs` は 1〜100 個。1 つでも形の違う参照があれば、全体を 400 で断る。
+出し手の中の、鍵の付随する id だけで引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `session` が無い。`refs` は 1〜100 個。1 つでも形の違う参照があれば、全体を 400 で断る。
 
-## `GetActor` 1 つのアクター
+## `GetSession` 1 つのセッション
 
-アクターの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
+セッションの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
 
 ```json
 {
   "id": "019a…", "name": "se.1", "kind": "ai", "issuer": "tpm",
   "labels": { "project": "castlist" },
   "state": { "presence": "entered", "present": true, "inferred": false, "enteredAt": "…" },
-  "currentSettings": { "actorId": "019a…", "model": "claude-opus-5-5", "effort": "high", "source": "observed", "sentAt": "…", "receivedAt": "…", "clockSkew": false },
+  "currentSettings": { "sessionId": "019a…", "model": "claude-opus-5-5", "effort": "high", "source": "observed", "sentAt": "…", "receivedAt": "…", "clockSkew": false },
   "asOf": "…"
 }
 ```
 
-`state.present` は、状態（稼働中・停止）を替える出来事の最新（seq で）が `entered`・`reentered`・`forked` なら `true`、`cleared`・`exited`・`closed` なら `false`（まだ無ければ `false` で、`presence` は無い）。`state.enteredAt` は初めの `entered` を、`state.exitedAt` は最後の退場を受けた時刻。`state.inferred` は、今の帯を終わらせた出来事（最後の稼働にする出来事より後の、初めの停止にする出来事。タイムラインの帯と同じく、停止中の退場は数えない）が推しの幕引き（`closed` で `detail.inferred` が JSON の true）なら `true`。稼働中なら `false`。字の `"true"` は数えない。なので、推しの幕引きの後に遅れて来た退場では `true` のままで、退場の後に来た推しの幕引きでは `false` のまま。無いアクターは 404。
+`state.present` は、状態（稼働中・停止）を替える出来事の最新（seq で）が `entered`・`reentered`・`forked` なら `true`、`cleared`・`exited`・`closed` なら `false`（まだ無ければ `false` で、`presence` は無い）。`state.enteredAt` は初めの `entered` を、`state.exitedAt` は最後の退場を受けた時刻。`state.inferred` は、今の帯を終わらせた出来事（最後の稼働にする出来事より後の、初めの停止にする出来事。タイムラインの帯と同じく、停止中の退場は数えない）が推しの幕引き（`closed` で `detail.inferred` が JSON の true）なら `true`。稼働中なら `false`。字の `"true"` は数えない。なので、推しの幕引きの後に遅れて来た退場では `true` のままで、退場の後に来た推しの幕引きでは `false` のまま。無いセッションは 404。
 
 ## 監査の検索
 
-Auditor（台帳の件を監査する AI の担当）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・cmux の workspace（付随する id `cmux.workspace.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
+Auditor（台帳の件を監査する AI のメンバー）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・cmux の workspace（付随する id `cmux.workspace.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
 
 ### 時刻の決まり
 
@@ -318,12 +340,12 @@ Auditor（台帳の件を監査する AI の担当）が、件の記録に残っ
 - `maxResults` は 1 ページの数（既定 100・1000 まで）。
 - 答えの `nextToken` を、次の要求の `nextToken` にそのまま渡す（中は読まない）。終わりでは `nextToken` が無い。
 - 並べる値と `seq` の続きから読む（keyset）ので、辿る間に行が足されても、元からあった行に穴も重なりも出ない（足された行は、並べ方によって後ろに出るか、もう過ぎた所に入って出ない）。
-- `ListActors` の頁の印は、検索の種類・`sort`・`order`・最後の行の並べる値と seq を 16 進にした字。`ListSettings`・`ListEvents`・`ListUsage`・`ListWork` の物は、検索の種類と最後の行の seq を 16 進にした字。崩れた物・ほかの検索の物・`sort` か `order` の違う物は 400。ほかの条件は結ばない。
-- `ListActors` の並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したアクターが辿る間に退場すると出直すことがある（動かない値で分けるなら並べ方の意味が変わるので、別の課題）。
+- `ListSessions` の頁の印は、検索の種類・`sort`・`order`・最後の行の並べる値と seq を 16 進にした字。`ListSettings`・`ListEvents`・`ListUsage`・`ListWork` の物は、検索の種類と最後の行の seq を 16 進にした字。崩れた物・ほかの検索の物・`sort` か `order` の違う物は 400。ほかの条件は結ばない。
+- `ListSessions` の並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したセッションが辿る間に退場すると出直すことがある（動かない値で分けるなら並べ方の意味が変わるので、別の課題）。
 
-### アクターの一覧の 1 行
+### セッションの一覧の 1 行
 
-`ListActors` の `actors[]` と、`GetLineage` の `nodes[]` は同じ形（`ActorRow`）。
+`ListSessions` の `sessions[]` と、`GetSessionLineage` の `nodes[]` は同じ形（`SessionRow`）。
 
 ```json
 {
@@ -340,55 +362,55 @@ Auditor（台帳の件を監査する AI の担当）が、件の記録に残っ
 
 - `firstEnteredAt`: 最初の登場（`entered`・`reentered`・`forked` のどれか）の受けた時刻。`state.enteredAt`（`entered` だけ）とは違う。
 - `lastExitedAt`・`lastExitType`: 最後の退場（`cleared`・`exited`・`closed`）の受けた時刻と種類。
-- `present`: 今稼働中か（`GetActor` の `state.present` と同じ決め方）。
-- `inferred`: 推しの幕引きで停止したか（`GetActor` の `state.inferred` と同じ決め方）。
-- `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetActor` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
+- `present`: 今稼働中か（`GetSession` の `state.present` と同じ決め方）。
+- `inferred`: 推しの幕引きで停止したか（`GetSession` の `state.inferred` と同じ決め方）。
+- `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetSession` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: アクターの盤（相関図で、そのアクターを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
-### `ListActors` アクターを探す
+### `ListSessions` セッションを探す
 
-`GET /api/actors`。条件は、どれも AND。
+`GET /api/sessions`。条件は、どれも AND。
 
 | 引数 | 中身 |
 |---|---|
 | `label=鍵:値` | そのラベルを持つ。何度でも付けられ、どれも持つ者だけ |
-| `binding=種類:値` | `at`（無ければ `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のアクター（1 つまで）。workspace のように使い回される物を、時刻で引き分ける |
+| `binding=種類:値` | `at`（無ければ `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション（1 つまで）。workspace のように使い回される物を、時刻で引き分ける |
 | `at` | `binding` の時点。castlist の時計（`receivedAt`）での時刻で、送り手の時刻（`sentAt`）ではない。`binding` 無しでは 400 |
-| `activeFrom`・`activeTo` | 稼働した期間が窓に掛かる（両端を含む）。稼働した期間は、最初の登場から最後の退場まで。最新の稼働・停止の出来事が退場でなければ、今まで稼働中。登場の無いアクターは入らない |
+| `activeFrom`・`activeTo` | 稼働した期間が窓に掛かる（両端を含む）。稼働した期間は、最初の登場から最後の退場まで。最新の稼働・停止の出来事が退場でなければ、今まで稼働中。登場の無いセッションは入らない |
 | `kind` | `ai` か `human` |
 | `model`・`effort` | その名の settings の行を、1 つでも持つ（今の物でなくてよい） |
-| `active` | `true` で今稼働中のアクター、`false` で今停止しているアクター |
-| `launchedBy=<アクターの id>` | そのアクターが起動した（`launched`）。id は `ActorId` の形（UUID）だけを受ける（形の違う id は 400） |
-| `skewed=true` | 送り手の時計がずれた行（アクター・出来事・model と effort のどれか）を持つ。true だけを受け、false は 400（「時刻ずれの無いアクター」と読まれないように。絞らないなら付けない） |
+| `active` | `true` で今稼働中のセッション、`false` で今停止しているセッション |
+| `launchedBy=<セッションの id>` | そのセッションが起動した（`launched`）。id は `SessionId` の形（UUID）だけを受ける（形の違う id は 400） |
+| `skewed=true` | 送り手の時計がずれた行（セッション・出来事・model と effort のどれか）を持つ。true だけを受け、false は 400（「時刻ずれの無いセッション」と読まれないように。絞らないなら付けない） |
 | `sort` | `entered`（最初の登場・既定）か `exited`（最後の退場）。まだ無い者は、昇順で先・降順で後。同じ値は受けた順（同じ向き） |
 | `order` | `asc`（既定）か `desc` |
 | `maxResults`・`nextToken` | ページ |
 
-索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active=true`・`model`・`effort`・`launchedBy`・`skewed` のどれか）を 1 つ以上付ける。無ければ 400（アクターの表を端から読むことになるので。`kind` と `active=false` は数えない）。
+索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active=true`・`model`・`effort`・`launchedBy`・`skewed` のどれか）を 1 つ以上付ける。無ければ 400（セッションの表を端から読むことになるので。`kind` と `active=false` は数えない）。
 
 ```json
-{ "asOf": "…", "actors": [{ "id": "019a…", "name": "se.1", "…": "…" }] }
+{ "asOf": "…", "sessions": [{ "id": "019a…", "name": "se.1", "…": "…" }] }
 ```
 
 Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:00Z`〜`03:00:00Z`）:
 
-- t-23zs の担当のアクター（/clear で引き継いだアクターも。引き継いだアクターも同じラベルで登録される）: `?label=tpm.key:t-23zs`
-- t-23zs の担当のアクターで、11:00〜12:00 に稼働したアクター: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
-- t-23zs の software-engineer で、その時間に稼働したアクター: 上に `&label=tpm.role:software-engineer` を足す
+- t-23zs のメンバーのセッション（/clear で引き継いだセッションも。引き継いだセッションも同じラベルで登録される）: `?label=tpm.key:t-23zs`
+- t-23zs のメンバーのセッションで、11:00〜12:00 に稼働したセッション: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
+- t-23zs の software-engineer で、その時間に稼働したセッション: 上に `&label=tpm.role:software-engineer` を足す
 - workspace:3 を、11:30 に使っていたのは誰か: `?binding=cmux.workspace.ref:workspace:3&at=2026-11-22T02:30:00Z`
-- tpm.1 が起動したアクター: `?launchedBy=<tpm.1 の id>`
+- tpm.1 が起動したセッション: `?launchedBy=<tpm.1 の id>`
 - sonnet で動いたことのある者・effort max を使ったことのある者: `?model=claude-sonnet-5`・`?effort=max`
 - 退かないまま残っている者: `?label=tpm.key:t-23zs&active=true`
 - 退き方（`lastExitType`）を、最後に退いた順に: `?label=tpm.key:t-23zs&sort=exited&order=desc`
 - 送り手の時計がずれた行を持つ者: `?label=tpm.key:t-23zs&skewed=true`
 - 前の答えの後に動いた者: `?label=tpm.key:t-23zs&activeFrom=<前の答えの asOf>`
 
-### `GetLineage` 誰が起動したか・誰を起動したか
+### `GetSessionLineage` 誰が起動したか・誰を起動したか
 
-`GET /api/actors/{actorId}/lineage`。
+`GET /api/sessions/{sessionId}/lineage`。
 
 | 引数 | 中身 |
 |---|---|
@@ -396,42 +418,42 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 | `depth` | 辿る段（1〜20）。付ければ上にも下にもそれを使う。無ければ、上は根まで（20 段まで）・下は 1 段 |
 | `type` | `launched` か `continued` だけを辿る（上りと下りの両方。無ければ両方の種類） |
 
-上る時は、人（`kind: human`）のアクターで止める（人は含め、その先へは上らない。起点が人なら上らない）。点を引く所も、線を辿る所と同じ 1 つの読む transaction で読む。
+上る時は、人（`kind: human`）のセッションで止める（人は含め、その先へは上らない。起点が人なら上らない）。点を引く所も、線を辿る所と同じ 1 つの読む transaction で読む。
 
 ```json
 {
-  "asOf": "…", "actorId": "019a…（se.3）",
+  "asOf": "…", "sessionId": "019a…（se.3）",
   "nodes": [{ "id": "019a…", "name": "pm.1", "…": "…" }],
   "edges": [{ "id": "l-1", "type": "launched", "from": "019a…", "to": "019a…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }]
 }
 ```
 
-- `nodes` は起点と、辿って着いたアクター（一覧の 1 行の形。初めの登場の順、同じなら受けた順）。`edges` は辿った線（`GetActor` の線と同じ形。受けた順）。どちらも重ならない。
-- se.3 を起動したのは誰か（/clear の引き継ぎを越えて、人の PM まで）: `/api/actors/<se.3 の id>/lineage?direction=up`
-- tpm.1 が起動したアクターと、その先の引き継ぎ: `/api/actors/<tpm.1 の id>/lineage?direction=down&depth=2`
-- 道のアクターの id は `ActorId` の形だけを受ける（形の違う id は 400）。無いアクターは 404。
+- `nodes` は起点と、辿って着いたセッション（一覧の 1 行の形。初めの登場の順、同じなら受けた順）。`edges` は辿った線（`GetSession` の線と同じ形。受けた順）。どちらも重ならない。
+- se.3 を起動したのは誰か（/clear の引き継ぎを越えて、人の PM まで）: `/api/sessions/<se.3 の id>/lineage?direction=up`
+- tpm.1 が起動したセッションと、その先の引き継ぎ: `/api/sessions/<tpm.1 の id>/lineage?direction=down&depth=2`
+- 道のセッションの id は `SessionId` の形だけを受ける（形の違う id は 400）。無いセッションは 404。
 
-### `ListActorSettings`・`GetActorSettingAt` X の model と effort
+### `ListSessionSettings`・`GetSessionSettingAt` X の model と effort
 
-- `ListActorSettings`（`GET /api/actors/{actorId}/settings`）: そのアクターの model と effort の全部を受けた順に返す（`settings`）。頁は分けない（1 つのアクターの行は少ない）。行は `GetActor` の model と effort と同じ形（`Setting`。アクターの名は付けない）。
-- `GetActorSettingAt`（`GET /api/actors/{actorId}/settings/at?time=…`）: 時刻 `time`（castlist の時計 `receivedAt` での時刻。送り手の時刻 `sentAt` ではない）に効いていた 1 行。受けた時刻が `time` まで（含む）の行の最新（seq で）1 つを `setting` に、比べた形（UTC・ミリ秒まで）に直した `time` を `at` に返す。行が無ければ `setting` は欄ごと無い。`time` は要る（無ければ 400）。`at` は 0001 年からしか書けないので、0000 年の `time` は 400。
+- `ListSessionSettings`（`GET /api/sessions/{sessionId}/settings`）: そのセッションの model と effort の全部を受けた順に返す（`settings`）。頁は分けない（1 つのセッションの行は少ない）。行は `GetSession` の model と effort と同じ形（`Setting`。セッションの名は付けない）。
+- `GetSessionSettingAt`（`GET /api/sessions/{sessionId}/settings/at?time=…`）: 時刻 `time`（castlist の時計 `receivedAt` での時刻。送り手の時刻 `sentAt` ではない）に効いていた 1 行。受けた時刻が `time` まで（含む）の行の最新（seq で）1 つを `setting` に、比べた形（UTC・ミリ秒まで）に直した `time` を `at` に返す。行が無ければ `setting` は欄ごと無い。`time` は要る（無ければ 400）。`at` は 0001 年からしか書けないので、0000 年の `time` は 400。
 
 ```json
 {
-  "asOf": "…", "actorId": "019a…", "at": "2026-11-22T02:30:00Z",
+  "asOf": "…", "sessionId": "019a…", "at": "2026-11-22T02:30:00Z",
   "setting": {
-    "id": "t-1", "actorId": "019a…",
+    "id": "t-1", "sessionId": "019a…",
     "model": "claude-sonnet-5", "effort": "high",
     "source": "observed", "sentAt": "…", "receivedAt": "…", "clockSkew": false
   }
 }
 ```
 
-- se.2 は日本時間の 11:30 に何で動いていたか: `/api/actors/<se.2 の id>/settings/at?time=2026-11-22T02:30:00Z`
+- se.2 は日本時間の 11:30 に何で動いていたか: `/api/sessions/<se.2 の id>/settings/at?time=2026-11-22T02:30:00Z`
 - 登録の時に頼んだ行（`requested`）には `id` が無い。
-- 無いアクターは 404。
+- 無いセッションは 404。
 
-### `ListSettings` model と effort の行を、アクターをまたいで
+### `ListSettings` model と effort の行を、セッションをまたいで
 
 `GET /api/settings`。条件はどれも AND で、無くてもよい。並びは受けた順（seq）。
 
@@ -440,94 +462,94 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 | `model`・`effort` | その名の行 |
 | `source` | `requested` か `observed` |
 | `from`・`to` | 受けた時刻の窓 |
-| `mismatch=true` | 実際の行（`observed`）のうち、同じアクターのそれより前（seq で）に最後に指定した行（`requested`）と、model か effort が違う物。指定した行がまだ無ければ入らない。true だけを受け、false は 400 |
+| `mismatch=true` | 実際の行（`observed`）のうち、同じセッションのそれより前（seq で）に最後に指定した行（`requested`）と、model か effort が違う物。指定した行がまだ無ければ入らない。true だけを受け、false は 400 |
 | `skewed=true` | 送り手の時計がずれた行。true だけを受け、false は 400 |
 | `maxResults`・`nextToken` | ページ（受けた順） |
 
 ```json
-{ "asOf": "…", "settings": [{ "id": "t-1", "actorId": "019a…", "actorName": "se.2", "model": "claude-sonnet-5", "…": "…" }] }
+{ "asOf": "…", "settings": [{ "id": "t-1", "sessionId": "019a…", "sessionName": "se.2", "model": "claude-sonnet-5", "…": "…" }] }
 ```
 
-- 行（`SettingRow`）は、model と effort の欄（mixin の `SettingFields`）に `actorName` を足した形。中の番号（`models`・`efforts` の id）は出さない。
+- 行（`SettingRow`）は、model と effort の欄（mixin の `SettingFields`）に `sessionName` を足した形。中の番号（`models`・`efforts` の id）は出さない。
 - 指定と違う model・effort で動いていた所: `?mismatch=true`
 - 日本時間の 11:00 から後に実際に動いた model: `?source=observed&from=2026-11-22T02:00:00Z`
 
-### `ListEvents` 出来事を、アクターをまたいで
+### `ListEvents` 出来事を、セッションをまたいで
 
 `GET /api/events`。条件はどれも AND で、無くてもよい。並びは受けた順（seq）。
 
 | 引数 | 中身 |
 |---|---|
 | `type` | 出来事の種類（10 のどれか。ほかは 400）。何度でも付けられ、どれか（OR） |
-| `actor=<アクターの id>` | そのアクターの物（`ActorId` の形だけ） |
+| `session=<セッションの id>` | そのセッションの物（`SessionId` の形だけ） |
 | `from`・`to` | 受けた時刻の窓 |
 | `reason`・`source` | `detail` の同じ名の欄（`detail.reason`・`detail.source`）が、その字と等しい（空でない 256 字まで）。ほかの欄では探せない（全文の検索はしない） |
 | `skewed=true` | 送り手の時計がずれた行。true だけを受け、false は 400 |
 | `maxResults`・`nextToken` | ページ（受けた順） |
 
 ```json
-{ "asOf": "…", "events": [{ "id": "e-1", "actorId": "019a…", "actorName": "devops.1", "type": "model_unreadable", "detail": { "reason": "timeout" }, "sentAt": "…", "receivedAt": "…", "clockSkew": false }] }
+{ "asOf": "…", "events": [{ "id": "e-1", "sessionId": "019a…", "sessionName": "devops.1", "type": "model_unreadable", "detail": { "reason": "timeout" }, "sentAt": "…", "receivedAt": "…", "clockSkew": false }] }
 ```
 
-- 行（`EventRow`）は、出来事の欄（mixin の `EventFields`）に `actorName` を足した形。
-- model が読めなかった所（アクターをまたいで）: `?type=model_unreadable`、訳で絞るなら `&reason=timeout`
+- 行（`EventRow`）は、出来事の欄（mixin の `EventFields`）に `sessionName` を足した形。
+- model が読めなかった所（セッションをまたいで）: `?type=model_unreadable`、訳で絞るなら `&reason=timeout`
 - 11:00〜12:00 の退場: `?type=cleared&type=exited&type=closed&from=…&to=…`
 - /clear で入った者の登場: `?type=entered&source=clear`
 - 前の答えの後に起きた物: `?from=<前の答えの asOf>`
 
 ## トークンの使用量
 
-### `ListUsage` トークンの使用量の行を、アクターをまたいで
+### `ListUsage` トークンの使用量の行を、セッションをまたいで
 
 `GET /api/usage`（2.1.0 から）。`PutUsage` で足した行を、そのまま返す。集計はしない（まとめるのは呼ぶ側）。条件はどれも AND。並びは受けた順（seq）。軽い読みの接続（`ListSettings`・`ListEvents` と同じ側）の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
 | `from`・`to` | 区間の終わりの時刻（`toAt`）の窓。**始めは含み、終わりは含まない**（`from ≤ toAt < to`。隣り合う窓で、行が重ならない）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400）。ほかの検索と違い、受けた時刻（`receivedAt`）とは比べない |
-| `label=鍵:値` | そのラベルを持つアクターの行（`ListActors` の `label` と同じ書き方・同じ意味）。何度でも付けられ、どれも持つアクターの行だけ |
-| `actorId=<アクターの id>` | そのアクターの行（`ActorId` の形だけ） |
+| `label=鍵:値` | そのラベルを持つセッションの行（`ListSessions` の `label` と同じ書き方・同じ意味）。何度でも付けられ、どれも持つセッションの行だけ |
+| `sessionId=<セッションの id>` | そのセッションの行（`SessionId` の形だけ） |
 | `maxResults`・`nextToken` | ページ（受けた順。ほかの検索と同じ） |
 
 ```json
 {
   "asOf": "…",
-  "usage": [{ "id": "u-1", "actorId": "019a…", "model": "claude-opus-5-5", "speed": "standard", "serviceTier": "standard", "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z", "apiRequestCount": 3, "…": "…" }],
-  "actors": [{ "id": "019a…", "name": "se.1", "labels": { "project": "castlist", "tpm.key": "t-23zs" } }]
+  "usage": [{ "id": "u-1", "sessionId": "019a…", "model": "claude-opus-5-5", "speed": "standard", "serviceTier": "standard", "fromAt": "2026-11-24T10:05:00Z", "toAt": "2026-11-24T10:55:00Z", "apiRequestCount": 3, "…": "…" }],
+  "sessions": [{ "id": "019a…", "name": "se.1", "labels": { "project": "castlist", "tpm.key": "t-23zs" } }]
 }
 ```
 
-- 行（`Usage`）は `PutUsage` の答えと同じ形（mixin の `UsageFields`）。アクターは `actorId` で指す。
-- `actors` は、**その頁の行に出てきたアクターを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のアクターがまた付く。
-- **同じアクター・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
-- `from > to` の窓と、行の無い窓は、空の答え（`usage` も `actors` も空）。
-- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のアクターの行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
+- 行（`Usage`）は `PutUsage` の答えと同じ形（mixin の `UsageFields`）。セッションは `sessionId` で指す。
+- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のセッションがまた付く。
+- **同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
+- `from > to` の窓と、行の無い窓は、空の答え（`usage` も `sessions` も空）。
+- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のセッションの行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
 
 ## 仕事の出来事
 
-### `ListWork` 仕事の出来事の行を、アクターをまたいで
+### `ListWork` 仕事の出来事の行を、セッションをまたいで
 
 `GET /api/work`（3.1.0 から）。`PutWork` で足した行を、そのまま返す。集計はしない（まとめるのは呼ぶ側）。条件はどれも AND。並びは受けた順（seq）。軽い読みの接続（`ListUsage` と同じ側）の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
 | `from`・`to` | 起きた時刻（`occurredAt`）の窓。**始めは含み、終わりは含まない**（`from ≤ occurredAt < to`）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない |
-| `label=鍵:値` | そのラベルを持つアクターの行（`ListUsage` と同じ書き方・同じ意味）。何度でも付けられ、どれも持つアクターの行だけ |
-| `actorId=<アクターの id>` | そのアクターの行（`ActorId` の形だけ） |
+| `label=鍵:値` | そのラベルを持つセッションの行（`ListUsage` と同じ書き方・同じ意味）。何度でも付けられ、どれも持つセッションの行だけ |
+| `sessionId=<セッションの id>` | そのセッションの行（`SessionId` の形だけ） |
 | `kind` | その種類（`review`・`done`・`merged`・`incident`）の行。1 つだけ |
 | `maxResults`・`nextToken` | ページ（受けた順。ほかの検索と同じ） |
 
 ```json
 {
   "asOf": "…",
-  "work": [{ "id": "w-1", "actorId": "019a…", "issuer": "tpm", "kind": "incident", "occurredAt": "2026-11-24T10:05:00Z", "key": "t-ytmq", "incidentType": "safety", "tags": ["guard"], "…": "…" }],
-  "actors": [{ "id": "019a…", "name": "se.1", "labels": { "project": "castlist", "tpm.key": "t-23zs" } }]
+  "work": [{ "id": "w-1", "sessionId": "019a…", "issuer": "tpm", "kind": "incident", "occurredAt": "2026-11-24T10:05:00Z", "key": "t-ytmq", "incidentType": "safety", "tags": ["guard"], "…": "…" }],
+  "sessions": [{ "id": "019a…", "name": "se.1", "labels": { "project": "castlist", "tpm.key": "t-23zs" } }]
 }
 ```
 
-- 行（`Work`）は `PutWork` の答えと同じ形（mixin の `WorkFields`）。アクターは `actorId` で指す。
-- `actors` は、**その頁の行に出てきたアクターを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のアクターがまた付く。
-- `from > to` の窓と、行の無い窓は、空の答え（`work` も `actors` も空）。
-- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のアクターのレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
+- 行（`Work`）は `PutWork` の答えと同じ形（mixin の `WorkFields`）。セッションは `sessionId` で指す。
+- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のセッションがまた付く。
+- `from > to` の窓と、行の無い窓は、空の答え（`work` も `sessions` も空）。
+- 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のセッションのレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
 
 ## リクエストの間隔と cache
 
@@ -546,8 +568,8 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
   "fields": [
     { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "リクエストの時刻", "en": "Request time" } },
-    { "name": "actor", "type": "string", "role": "dimension", "label": { "ja": "アクター", "en": "Actor" } },
-    { "name": "actorId", "type": "string", "role": "dimension", "entity": "actor", "hidden": true, "…": "…" },
+    { "name": "session", "type": "string", "role": "dimension", "label": { "ja": "セッション", "en": "Session" } },
+    { "name": "sessionId", "type": "string", "role": "dimension", "entity": "session", "hidden": true, "…": "…" },
     { "name": "label_tpm_role", "type": "string", "role": "dimension", "label": { "ja": "tpm.role", "en": "tpm.role" }, "…": "…" },
     { "name": "intervalMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "floor": 0.01, "agg": "median", "…": "…" },
     { "name": "missRatio", "type": "number", "role": "measure", "agg": { "ratio": ["misses", "requests"] }, "…": "…" }
@@ -563,9 +585,9 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | 列 | 型・役 | 中身 |
   |---|---|---|
   | `time` | `datetime`・time | リクエストの時刻（DB に残す字。UTC・ミリ秒まで） |
-  | `actor` | `string`・dimension | アクターの名 |
-  | `actorId` | `string`・dimension | アクターの id。`entity` は `actor`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。アクターの名は出し手の違うアクターで重なりうるので、hexascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
-  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。アクターに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
+  | `session` | `string`・dimension | セッションの名 |
+  | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、hexascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
+  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。セッションに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後のリクエストは、当たりも外れもこれ） |
@@ -586,7 +608,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `GetToolUseFrame` 道具の呼びの frame
 
-`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、アクターと 1 時間ごとに束ね、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、セッションと 1 時間ごとに束ね、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
@@ -599,8 +621,8 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
   "fields": [
     { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "時刻", "en": "Time" }, "bucket": "PT1H", "…": "…" },
-    { "name": "actorId", "type": "string", "role": "dimension", "key": true, "entity": "actor", "hidden": true, "…": "…" },
-    { "name": "actor", "type": "string", "role": "dimension", "agg": "latest", "…": "…" },
+    { "name": "sessionId", "type": "string", "role": "dimension", "key": true, "entity": "session", "hidden": true, "…": "…" },
+    { "name": "session", "type": "string", "role": "dimension", "agg": "latest", "…": "…" },
     { "name": "label_tpm_code_mode", "type": "string", "role": "dimension", "label": { "ja": "tpm.code-mode", "en": "tpm.code-mode" }, "agg": "latest", "…": "…" },
     { "name": "toolCalls", "type": "integer", "role": "measure", "unit": "{call}", "agg": "sum", "…": "…" },
     { "name": "callsPerRequest", "type": "number", "role": "measure", "agg": { "ratio": ["toolCalls", "requests"] }, "…": "…" }
@@ -612,14 +634,14 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 }
 ```
 
-- 1 行は「アクター × 1 時間（UTC の時）」で、時刻の順（同じ時はアクターの id の順）。出来事のアクターは、会話の id（`session_id`）を結び付き `claude.session` の値に初めに持ったアクター（出し手は問わない。鍵の結び付きだけを見る）。窓の初めと終わりの 1 時間は、`from`・`to` が時の境に無ければ、窓に入った分だけを数える（`time` はその時の始めのまま）。列は次の順:
+- 1 行は「セッション × 1 時間（UTC の時）」で、時刻の順（同じ時はセッションの id の順）。出来事のセッションは、会話の id（`session_id`）を結び付き `claude.session` の値に初めに持ったセッション（出し手は問わない。鍵の結び付きだけを見る）。窓の初めと終わりの 1 時間は、`from`・`to` が時の境に無ければ、窓に入った分だけを数える（`time` はその時の始めのまま）。列は次の順:
 
   | 列 | 型・役 | 中身 |
   |---|---|---|
   | `time` | `datetime`・time | 1 時間の始め（UTC。例 `2026-11-24T10:00:00.000Z`）。`bucket` は `PT1H` |
-  | `actorId` | `string`・dimension | アクターの id。`key`（束ねる鍵）・`entity` は `actor`（`hints.joined` の結びの鍵）・`hidden`（画面の項目の選び・絞り・表には出さない） |
-  | `actor` | `string`・dimension | アクターの名（`agg` は `latest`） |
-  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のアクターのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。アクターに無い鍵は null（`agg` は `latest`） |
+  | `sessionId` | `string`・dimension | セッションの id。`key`（束ねる鍵）・`entity` は `session`（`hints.joined` の結びの鍵）・`hidden`（画面の項目の選び・絞り・表には出さない） |
+  | `session` | `string`・dimension | セッションの名（`agg` は `latest`） |
+  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。セッションに無い鍵は null（`agg` は `latest`） |
   | `requests` | `integer`・measure | 本会話と subagent の model へのリクエストの数（`query_source` が `main`・`subagent`） |
   | `otherRequests` | `integer`・measure | ほかのリクエスト（圧縮・補いなど）の数 |
   | `toolCalls` | `integer`・measure | 終えた道具の呼びの数（JavaScript の中の呼びも含む） |
@@ -632,17 +654,17 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `fromCodeShare` | `number`・measure | 道具の呼びのうち JavaScript の中から出た割合（`agg` は `{"ratio": ["callsFromCode", "toolCalls"]}`。値はいつも null） |
 
   数の列（`requests`〜`resultBytes`）の `agg` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
-- 当たるアクターの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
-- `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `actor`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
+- 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
+- `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
 - 頁に分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
 - 答えの形は、`GetRequestIntervalFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
 
 ## 図と画面
 
-- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: 画面（callboard）の相関図が使う、アクターの点と線。ラベルと、登録を受けた時刻の窓（両端を含む）でアクターの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のアクター（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のアクター。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
-- `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のアクターの出来事の全部（`events`。受けた順。欄は `actorId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetActor` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のアクターの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
-- 点（`GraphNode`）は登録の欄と、`state`（`GetActor` の `state` と同じ形）と、`currentSettings`（`GetActor` の物と同じ形。無ければ無い）。線は `GetActor` の線と同じ形。
+- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: 画面（callboard）の相関図が使う、セッションの点と線。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
+- `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
+- 点（`GraphNode`）は登録の欄と、`state`（`GetSession` の `state` と同じ形）と、`currentSettings`（`GetSession` の物と同じ形。無ければ無い）。線は `GetSession` の線と同じ形。
 
 ```json
 {
@@ -671,7 +693,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB](db.md)）。決まり（足すだけの trigger・seq・外のキー）は表が持つ。
 - 台帳は足すだけで、書き替えも消しもしない。同じ id は 2 度足さない。
-- id の値（アクターの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache の送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
+- id の値（セッションの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache の送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
 - 「最新」は seq で決める。`receivedAt` は戻らない（書く transaction の中で、今と、どの表の最新の `receivedAt` の遅い方にする）。
 - 0.4.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済み）」）。0.4.x から移した行の送り手の時刻は送られた字のまま残り（時差の付いた字もある）、読む所が UTC に直して返す。
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
@@ -690,6 +712,6 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## 後で決める物（候補）
 
-- 鍵でない付随する id に、鍵と同じ種類の物を入れられる（例 `[claude.session:s-1, claude.session:s-2]`。s-2 は鍵でない行で残り、後で s-2 を鍵にした登録は別のアクターを作る）。
+- 鍵でない付随する id に、鍵と同じ種類の物を入れられる（例 `[claude.session:s-1, claude.session:s-2]`。s-2 は鍵でない行で残り、後で s-2 を鍵にした登録は別のセッションを作る）。
 - `asOf` は壁の時計から取るが、書く時の `receivedAt` は 10 の表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
 - `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 10 の表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。

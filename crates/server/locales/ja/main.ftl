@@ -1,5 +1,5 @@
 # castlist が外に出す文（日本語）。鍵は `<所>-<中身>`。英語は ../en/main.ftl（同じ鍵と、同じ値の名を持つ。試験が見る）。
-# 日本語の字は、roster と担当が読む。字を替える時は、CHANGELOG に書く（roster は、いつも日本語を頼む）。
+# 日本語の字は、roster とメンバーが読む。字を替える時は、CHANGELOG に書く（roster は、いつも日本語を頼む）。
 
 ## 守りの層（src/guard.rs）
 
@@ -15,9 +15,9 @@ guard-unreadable-body = 本文を読めない
 internal = castlist の中で失敗した（記録を見る）
 busy = 混んでいる。少し待ってから送り直す
 
-## アクター（src/actor.rs・lineage.rs・actor_settings.rs・register.rs）
+## セッション（src/actor.rs・lineage.rs・actor_settings.rs・register.rs）
 
-session-not-found = アクター { $id } は無い
+session-not-found = セッション { $id } は無い
 register-needs-binding = bindings に 1 つ以上（初めの物が鍵）
 setting-time-range = time は 0001 年から 9999 年までの時刻
 
@@ -28,7 +28,7 @@ only-true = { $name } は true だけ（絞らないなら付けない）
 query-names-differ = { $old } と { $new } は同じ物を指す（両方を付けるなら同じ値にする）
 sent-at-out-of-range = sentAt が扱える時刻の外
 
-## アクターの検索（src/list_actors.rs）
+## セッションの検索（src/list_actors.rs）
 
 sessions-need-filter = 絞る条件を 1 つ以上付ける（label・binding・activeFrom・activeTo・active=true・model・effort・launchedBy・skewed のどれか）
 sessions-at-needs-binding = at は binding と一緒に付ける（稼働した期間で探すなら activeFrom・activeTo）
@@ -37,7 +37,7 @@ sessions-token-other-order = nextToken は、同じ sort と order の答えの�
 ## 頁の印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
 
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
-token-other-sessions = nextToken が読めない（アクターの検索の nextToken ではない）
+token-other-sessions = nextToken が読めない（セッションの検索の nextToken ではない）
 token-other-events = nextToken が読めない（出来事の検索の nextToken ではない）
 token-other-settings = nextToken が読めない（model と effort の検索の nextToken ではない）
 token-other-usage = nextToken が読めない（使用量の検索の nextToken ではない）
@@ -46,13 +46,13 @@ token-other-work = nextToken が読めない（仕事の出来事の検索の ne
 ## 出来事・線・model と effort・使用量・仕事の出来事を足す（src/event.rs・db.rs・usage.rs・list_usage.rs・work.rs・list_work.rs）
 
 event-detail-object = detail は JSON の物（{"{"}…{"}"}）
-ref-not-found = { $field } のアクター（{ $ref }）が、出し手 { $issuer } の鍵の付随する id に無い
+ref-not-found = { $field } のセッション（{ $ref }）が、出し手 { $issuer } の鍵の付随する id に無い
 conflict-event = 同じ id（{ $id }）の出来事が、違う中身で既にある
 conflict-link = 同じ id（{ $id }）の線が、違う中身で既にある
 conflict-setting = 同じ id（{ $id }）の model と effort が、違う中身で既にある
 conflict-usage = 同じ id（{ $id }）のトークンの使用量が、違う中身で既にある
 conflict-work = 同じ id（{ $id }）の仕事の出来事が、違う中身で既にある
-link-same-session = from と to が同じアクター（{ $session }）
+link-same-session = from と to が同じセッション（{ $session }）
 link-already-launched = { $session } は、もう別の線で起こされている
 usage-span-too-long = from から to までは 31 日まで
 usage-from-after-to = fromAt（{ $fromAt }）は、toAt（{ $toAt }）より後にしない

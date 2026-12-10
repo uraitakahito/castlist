@@ -7,7 +7,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-/// 登録の答えの、アクターの id。
+/// 登録の答えの、セッションの id。
 fn id(answer: &Value) -> String {
     answer["actor"]["id"].as_str().expect("id").to_owned()
 }
@@ -18,7 +18,7 @@ fn t(v: &Value) -> OffsetDateTime {
 }
 
 impl App {
-    /// アクターを引き、200 であることを見て本文を返す。
+    /// セッションを引き、200 であることを見て本文を返す。
     async fn actor(&self, id: &str) -> Value {
         let (status, _, answer) = self.get(&format!("/api/actors/{id}")).await;
         assert_eq!(status, StatusCode::OK, "{answer}");
@@ -416,7 +416,7 @@ async fn inferred_is_decided_by_the_first_exit_after_the_last_enter() {
     let s = app.actor(&se2).await["state"].clone();
     assert_eq!(s["presence"], "closed", "{s}");
     assert_eq!(s["inferred"], false, "{s}");
-    // 一度も居なかったアクターの推しの幕引きは、推し。
+    // 一度も居なかったセッションの推しの幕引きは、推し。
     let se3 = id(&app.register(&ai("se", "s-3")).await);
     app.event("k-7", &se3, "closed", lost).await;
     let s = app.actor(&se3).await["state"].clone();
@@ -484,7 +484,7 @@ async fn waiting_too_long_for_a_read_connection_is_503_unavailable() {
 }
 
 /// 0.4.x の DB から移した行には、時差の付いた送り手の時刻（`+09:00`）が残る。読む所は UTC に直して返す（docs/src/api.md の「データ」）。
-/// 読めずに 500 になると、そのアクターの GetActor が全部読めなくなるので、ここで止める。
+/// 読めずに 500 になると、そのセッションの GetActor が全部読めなくなるので、ここで止める。
 #[tokio::test]
 async fn a_stored_time_with_an_offset_is_read_as_utc() {
     let app = App::start().await;

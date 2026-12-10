@@ -1,4 +1,4 @@
-//! RegisterActor: アクターを登録する。形は定義（model/）が見てあるので、ここでは DB に渡して、答えの形に直す。
+//! RegisterActor: セッションを登録する。形は定義（model/）が見てあるので、ここでは DB に渡して、答えの形に直す。
 use std::sync::Arc;
 
 use castlist_sdk::error::{RegisterActorError, ValidationException};
@@ -42,7 +42,7 @@ pub async fn register(
         .map_err(|e| match e {
             WriteError::Busy => busy().into(),
             WriteError::Invalid(message) => invalid(message),
-            // 登録は同じ鍵なら前のアクターを返すので、409 にはならない（なれば中の失敗）。
+            // 登録は同じ鍵なら前のセッションを返すので、409 にはならない（なれば中の失敗）。
             WriteError::Conflict(message) => internal("RegisterActor", &message).into(),
             WriteError::Db(e) => internal("RegisterActor", &e).into(),
         })?;

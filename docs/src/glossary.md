@@ -98,7 +98,7 @@ castlist の API とデータに出る語の意味。
 
 {{#include glossary/castlist.agent-type.md}}
 
-{{#include glossary/castlist.actor.md}}
+{{#include glossary/castlist.session.md}}
 
 {{#include glossary/castlist.context-window.md}}
 

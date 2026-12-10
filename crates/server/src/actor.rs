@@ -1,4 +1,4 @@
-//! GetActor: 1 つのアクターの全部。DB の行を、答えの形に直す。
+//! GetActor: 1 つのセッションの全部。DB の行を、答えの形に直す。
 use std::sync::Arc;
 
 use castlist_sdk::error::{GetActorError, NotFound};

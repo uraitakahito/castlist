@@ -351,7 +351,7 @@ impl ResolveSessionsInput {
 pub struct RegisterActorInput {
     /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
     pub issuer: ::std::string::String,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::string::String,
     /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
     pub name_prefix: ::std::string::String,
@@ -359,7 +359,7 @@ pub struct RegisterActorInput {
     pub labels: ::std::option::Option<
         ::std::collections::HashMap<::std::string::String, ::std::string::String>,
     >,
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub bindings: ::std::vec::Vec<crate::model::Binding>,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
@@ -372,7 +372,7 @@ impl RegisterActorInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -390,7 +390,7 @@ impl RegisterActorInput {
     > {
         self.labels.as_ref()
     }
-    /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
     pub fn bindings(&self) -> &[crate::model::Binding] {
         use std::ops::Deref;
         self.bindings.deref()
@@ -419,11 +419,11 @@ impl RegisterActorInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetActorInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
 }
 impl GetActorInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -444,7 +444,7 @@ impl GetActorInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ListActorsInput {
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// 付随する id（`種類:値`）。
     pub binding: ::std::option::Option<::std::string::String>,
@@ -454,7 +454,7 @@ pub struct ListActorsInput {
     pub active_from: ::std::option::Option<::aws_smithy_types::DateTime>,
     /// 稼働した期間の窓の終わり（両端を含む）。
     pub active_to: ::std::option::Option<::aws_smithy_types::DateTime>,
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub kind: ::std::option::Option<::std::string::String>,
     /// その名の model の行を 1 つでも持つ。
     pub model: ::std::option::Option<::std::string::String>,
@@ -462,7 +462,7 @@ pub struct ListActorsInput {
     pub effort: ::std::option::Option<::std::string::String>,
     /// 今稼働中か。
     pub active: ::std::option::Option<bool>,
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub launched_by: ::std::option::Option<::std::string::String>,
     /// 時刻ずれの行を持つ（true だけ）。
     pub skewed: ::std::option::Option<bool>,
@@ -476,7 +476,7 @@ pub struct ListActorsInput {
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListActorsInput {
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
     pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.label.as_deref()
     }
@@ -496,7 +496,7 @@ impl ListActorsInput {
     pub fn active_to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.active_to.as_ref()
     }
-    /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
     pub fn kind(&self) -> ::std::option::Option<&str> {
         self.kind.as_deref()
     }
@@ -512,7 +512,7 @@ impl ListActorsInput {
     pub fn active(&self) -> ::std::option::Option<bool> {
         self.active
     }
-    /// このアクターが起こした（launched）。
+    /// このセッションが起こした（launched）。
     pub fn launched_by(&self) -> ::std::option::Option<&str> {
         self.launched_by.as_deref()
     }
@@ -552,7 +552,7 @@ impl ListActorsInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetLineageInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// `up`・`down`・`both`（既定）。
     pub direction: ::std::option::Option<::std::string::String>,
@@ -562,7 +562,7 @@ pub struct GetLineageInput {
     pub r#type: ::std::option::Option<::std::string::String>,
 }
 impl GetLineageInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -595,11 +595,11 @@ impl GetLineageInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct ListActorSettingsInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
 }
 impl ListActorSettingsInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -620,13 +620,13 @@ impl ListActorSettingsInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetActorSettingAtInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub actor_id: ::std::string::String,
     /// 効いていた物を引く時刻。
     pub time: ::aws_smithy_types::DateTime,
 }
 impl GetActorSettingAtInput {
-    /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
     pub fn actor_id(&self) -> &str {
         use std::ops::Deref;
         self.actor_id.deref()
@@ -685,7 +685,7 @@ pub struct PutEventInput {
     pub event_id: ::std::string::String,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::string::String,
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub by: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -705,7 +705,7 @@ impl PutEventInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// 出来事のアクター（鍵の付随する id）。
+    /// 出来事のセッション（鍵の付随する id）。
     pub fn by(&self) -> &str {
         use std::ops::Deref;
         self.by.deref()
@@ -741,7 +741,7 @@ impl PutEventInput {
 pub struct ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
     pub r#type: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// このアクターの出来事。
+    /// このセッションの出来事。
     #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor: ::std::option::Option<::std::string::String>,
     /// 受けた時刻の窓の始め（含む）。
@@ -766,7 +766,7 @@ impl ListEventsInput {
     pub fn r#type(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.r#type.as_deref()
     }
-    /// このアクターの出来事。
+    /// このセッションの出来事。
     #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&str> {
         self.actor.as_deref()
@@ -825,9 +825,9 @@ pub struct PutLinkInput {
     pub issuer: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub from: ::std::string::String,
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub to: ::std::string::String,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
@@ -848,12 +848,12 @@ impl PutLinkInput {
         use std::ops::Deref;
         self.r#type.deref()
     }
-    /// 起こした・前のアクター（鍵の付随する id）。
+    /// 起こした・前のセッション（鍵の付随する id）。
     pub fn from(&self) -> &str {
         use std::ops::Deref;
         self.from.deref()
     }
-    /// 起こされた・後を継いだアクター（鍵の付随する id）。
+    /// 起こされた・後を継いだセッション（鍵の付随する id）。
     pub fn to(&self) -> &str {
         use std::ops::Deref;
         self.to.deref()
@@ -882,7 +882,7 @@ pub struct PutSettingInput {
     pub setting_id: ::std::string::String,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::string::String,
-    /// model と effort のアクター（鍵の付随する id）。
+    /// model と effort のセッション（鍵の付随する id）。
     pub by: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -904,7 +904,7 @@ impl PutSettingInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// model と effort のアクター（鍵の付随する id）。
+    /// model と effort のセッション（鍵の付随する id）。
     pub fn by(&self) -> &str {
         use std::ops::Deref;
         self.by.deref()
@@ -1016,7 +1016,7 @@ impl ListSettingsInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetGraphInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub label: ::std::option::Option<::std::string::String>,
     /// 登録を受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -1024,7 +1024,7 @@ pub struct GetGraphInput {
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl GetGraphInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn label(&self) -> ::std::option::Option<&str> {
         self.label.as_deref()
     }
@@ -1052,7 +1052,7 @@ impl GetGraphInput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct GetTimelineInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub label: ::std::option::Option<::std::string::String>,
     /// 登録を受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -1060,7 +1060,7 @@ pub struct GetTimelineInput {
     pub to: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl GetTimelineInput {
-    /// このラベル（`鍵:値`）を持つアクター。
+    /// このラベル（`鍵:値`）を持つセッション。
     pub fn label(&self) -> ::std::option::Option<&str> {
         self.label.as_deref()
     }
@@ -1092,7 +1092,7 @@ pub struct PutUsageInput {
     pub usage_id: ::std::string::String,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::string::String,
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub by: ::std::string::String,
     /// 出し手・付随する id の種類・ラベルの鍵・model・effort の名: 英小文字・数字・`-`・`.` で 64 字まで。
     pub model: ::std::string::String,
@@ -1152,7 +1152,7 @@ impl PutUsageInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// トークンを使ったアクター（鍵の付随する id）。
+    /// トークンを使ったセッション（鍵の付随する id）。
     pub fn by(&self) -> &str {
         use std::ops::Deref;
         self.by.deref()
@@ -1273,9 +1273,9 @@ pub struct ListUsageInput {
     pub from: ::aws_smithy_types::DateTime,
     /// 区間の終わりの時刻（`toAt`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub to: ::aws_smithy_types::DateTime,
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// そのアクターの行。
+    /// そのセッションの行。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
@@ -1294,11 +1294,11 @@ impl ListUsageInput {
     pub fn to(&self) -> &::aws_smithy_types::DateTime {
         &self.to
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.label.as_deref()
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> ::std::option::Option<&str> {
         self.actor_id.as_deref()
@@ -1335,7 +1335,7 @@ pub struct PutWorkInput {
     pub work_id: ::std::string::String,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::string::String,
-    /// 仕事をしたアクター（鍵の付随する id）。
+    /// 仕事をしたセッション（鍵の付随する id）。
     pub by: ::std::string::String,
     /// 出来事の種類（`review`・`done`・`merged`・`incident`）。
     pub kind: ::std::string::String,
@@ -1371,7 +1371,7 @@ impl PutWorkInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// 仕事をしたアクター（鍵の付随する id）。
+    /// 仕事をしたセッション（鍵の付随する id）。
     pub fn by(&self) -> &str {
         use std::ops::Deref;
         self.by.deref()
@@ -1442,9 +1442,9 @@ pub struct ListWorkInput {
     pub from: ::aws_smithy_types::DateTime,
     /// 起きた時刻（`occurredAt`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub to: ::aws_smithy_types::DateTime,
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// そのアクターの行。
+    /// そのセッションの行。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::option::Option<::std::string::String>,
     /// その種類の行。
@@ -1465,11 +1465,11 @@ impl ListWorkInput {
     pub fn to(&self) -> &::aws_smithy_types::DateTime {
         &self.to
     }
-    /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.label.as_deref()
     }
-    /// そのアクターの行。
+    /// そのセッションの行。
     #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> ::std::option::Option<&str> {
         self.actor_id.as_deref()
@@ -1510,7 +1510,7 @@ pub struct PutRequestIntervalInput {
     pub interval_id: ::std::string::String,
     /// 出し手。`by` は出し手の中で引く。
     pub issuer: ::std::string::String,
-    /// リクエストを送ったアクター（鍵の付随する id）。
+    /// リクエストを送ったセッション（鍵の付随する id）。
     pub by: ::std::string::String,
     /// リクエストの時刻（送り手の時計）。castlist の受けた時刻より 5 分を越えて後にしない。
     pub at: ::aws_smithy_types::DateTime,
@@ -1548,7 +1548,7 @@ impl PutRequestIntervalInput {
         use std::ops::Deref;
         self.issuer.deref()
     }
-    /// リクエストを送ったアクター（鍵の付随する id）。
+    /// リクエストを送ったセッション（鍵の付随する id）。
     pub fn by(&self) -> &str {
         use std::ops::Deref;
         self.by.deref()
@@ -3836,7 +3836,7 @@ pub(crate) mod register_actor_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub(crate) fn set_kind(
             mut self,
             input: impl ::std::convert::Into<
@@ -3870,7 +3870,7 @@ pub(crate) mod register_actor_input_internal {
             self.labels = input.map(|v| v.into());
             self
         }
-        /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+        /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
         pub(crate) fn set_bindings(
             mut self,
             input: impl ::std::convert::Into<
@@ -4029,7 +4029,7 @@ pub mod register_actor_input {
             self.issuer = Some(input);
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -4049,7 +4049,7 @@ pub mod register_actor_input {
             self.labels = input;
             self
         }
-        /// 付随する id。初めの物が鍵（1 つのアクターにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+        /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
         pub fn bindings(mut self, input: ::std::vec::Vec<crate::model::Binding>) -> Self {
             self.bindings = Some(input);
             self
@@ -4168,7 +4168,7 @@ pub(crate) mod get_actor_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub(crate) fn set_actor_id(
             mut self,
             input: impl ::std::convert::Into<
@@ -4238,7 +4238,7 @@ pub mod get_actor_input {
         pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -4420,7 +4420,7 @@ pub(crate) mod list_actors_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
     }
     impl Builder {
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
         pub(crate) fn set_label(
             mut self,
             input: Option<
@@ -4468,7 +4468,7 @@ pub(crate) mod list_actors_input_internal {
             self.active_to = input.map(|v| v.into());
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub(crate) fn set_kind(
             mut self,
             input: Option<
@@ -4503,7 +4503,7 @@ pub(crate) mod list_actors_input_internal {
             self.active = input.map(|v| v.into());
             self
         }
-        /// このアクターが起こした（launched）。
+        /// このセッションが起こした（launched）。
         pub(crate) fn set_launched_by(
             mut self,
             input: Option<
@@ -4698,7 +4698,7 @@ pub mod list_actors_input {
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクター。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
         pub fn label(
             mut self,
             input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -4732,7 +4732,7 @@ pub mod list_actors_input {
             self.active_to = input;
             self
         }
-        /// アクターの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
         pub fn kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.kind = input;
             self
@@ -4752,7 +4752,7 @@ pub mod list_actors_input {
             self.active = input;
             self
         }
-        /// このアクターが起こした（launched）。
+        /// このセッションが起こした（launched）。
         pub fn launched_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.launched_by = input;
             self
@@ -4906,7 +4906,7 @@ pub(crate) mod get_lineage_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::LinkType>>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub(crate) fn set_actor_id(
             mut self,
             input: impl ::std::convert::Into<
@@ -5037,7 +5037,7 @@ pub mod get_lineage_input {
         pub(crate) r#type: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -5153,7 +5153,7 @@ pub(crate) mod list_actor_settings_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ActorId>>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub(crate) fn set_actor_id(
             mut self,
             input: impl ::std::convert::Into<
@@ -5220,7 +5220,7 @@ pub mod list_actor_settings_input {
         pub(crate) actor_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -5326,7 +5326,7 @@ pub(crate) mod get_actor_setting_at_input_internal {
         pub(crate) time: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub(crate) fn set_actor_id(
             mut self,
             input: impl ::std::convert::Into<
@@ -5406,7 +5406,7 @@ pub mod get_actor_setting_at_input {
         pub(crate) time: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// アクターの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
         pub fn actor_id(mut self, input: ::std::string::String) -> Self {
             self.actor_id = Some(input);
             self
@@ -5786,7 +5786,7 @@ pub(crate) mod put_event_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// 出来事のアクター（鍵の付随する id）。
+        /// 出来事のセッション（鍵の付随する id）。
         pub(crate) fn set_by(
             mut self,
             input: impl ::std::convert::Into<
@@ -5953,7 +5953,7 @@ pub mod put_event_input {
             self.issuer = Some(input);
             self
         }
-        /// 出来事のアクター（鍵の付随する id）。
+        /// 出来事のセッション（鍵の付随する id）。
         pub fn by(mut self, input: ::std::string::String) -> Self {
             self.by = Some(input);
             self
@@ -6143,7 +6143,7 @@ pub(crate) mod list_events_input_internal {
             self.r#type = input.map(|v| v.into());
             self
         }
-        /// このアクターの出来事。
+        /// このセッションの出来事。
         pub(crate) fn set_actor(
             mut self,
             input: Option<
@@ -6338,7 +6338,7 @@ pub mod list_events_input {
             self.r#type = input;
             self
         }
-        /// このアクターの出来事。
+        /// このセッションの出来事。
         #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor = input;
@@ -6573,7 +6573,7 @@ pub(crate) mod put_link_input_internal {
             self.r#type = Some(input.into());
             self
         }
-        /// 起こした・前のアクター（鍵の付随する id）。
+        /// 起こした・前のセッション（鍵の付随する id）。
         pub(crate) fn set_from(
             mut self,
             input: impl ::std::convert::Into<
@@ -6583,7 +6583,7 @@ pub(crate) mod put_link_input_internal {
             self.from = Some(input.into());
             self
         }
-        /// 起こされた・後を継いだアクター（鍵の付随する id）。
+        /// 起こされた・後を継いだセッション（鍵の付随する id）。
         pub(crate) fn set_to(
             mut self,
             input: impl ::std::convert::Into<
@@ -6752,12 +6752,12 @@ pub mod put_link_input {
             self.r#type = Some(input);
             self
         }
-        /// 起こした・前のアクター（鍵の付随する id）。
+        /// 起こした・前のセッション（鍵の付随する id）。
         pub fn from(mut self, input: ::std::string::String) -> Self {
             self.from = Some(input);
             self
         }
-        /// 起こされた・後を継いだアクター（鍵の付随する id）。
+        /// 起こされた・後を継いだセッション（鍵の付随する id）。
         pub fn to(mut self, input: ::std::string::String) -> Self {
             self.to = Some(input);
             self
@@ -6962,7 +6962,7 @@ pub(crate) mod put_setting_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// model と effort のアクター（鍵の付随する id）。
+        /// model と effort のセッション（鍵の付随する id）。
         pub(crate) fn set_by(
             mut self,
             input: impl ::std::convert::Into<
@@ -7148,7 +7148,7 @@ pub mod put_setting_input {
             self.issuer = Some(input);
             self
         }
-        /// model と effort のアクター（鍵の付随する id）。
+        /// model と effort のセッション（鍵の付随する id）。
         pub fn by(mut self, input: ::std::string::String) -> Self {
             self.by = Some(input);
             self
@@ -7618,7 +7618,7 @@ pub(crate) mod get_graph_input_internal {
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         pub(crate) fn set_label(
             mut self,
             input: Option<
@@ -7688,7 +7688,7 @@ pub mod get_graph_input {
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         pub fn label(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.label = input;
             self
@@ -7790,7 +7790,7 @@ pub(crate) mod get_timeline_input_internal {
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         pub(crate) fn set_label(
             mut self,
             input: Option<
@@ -7860,7 +7860,7 @@ pub mod get_timeline_input {
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
-        /// このラベル（`鍵:値`）を持つアクター。
+        /// このラベル（`鍵:値`）を持つセッション。
         pub fn label(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.label = input;
             self
@@ -8274,7 +8274,7 @@ pub(crate) mod put_usage_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// トークンを使ったアクター（鍵の付随する id）。
+        /// トークンを使ったセッション（鍵の付随する id）。
         pub(crate) fn set_by(
             mut self,
             input: impl ::std::convert::Into<
@@ -8850,7 +8850,7 @@ pub mod put_usage_input {
             self.issuer = Some(input);
             self
         }
-        /// トークンを使ったアクター（鍵の付随する id）。
+        /// トークンを使ったセッション（鍵の付随する id）。
         pub fn by(mut self, input: ::std::string::String) -> Self {
             self.by = Some(input);
             self
@@ -9182,7 +9182,7 @@ pub(crate) mod list_usage_input_internal {
             self.to = Some(input.into());
             self
         }
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         pub(crate) fn set_label(
             mut self,
             input: Option<
@@ -9196,7 +9196,7 @@ pub(crate) mod list_usage_input_internal {
             self.label = input.map(|v| v.into());
             self
         }
-        /// そのアクターの行。
+        /// そのセッションの行。
         pub(crate) fn set_actor_id(
             mut self,
             input: Option<
@@ -9356,7 +9356,7 @@ pub mod list_usage_input {
             self.to = Some(input);
             self
         }
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         pub fn label(
             mut self,
             input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -9364,7 +9364,7 @@ pub mod list_usage_input {
             self.label = input;
             self
         }
-        /// そのアクターの行。
+        /// そのセッションの行。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_id = input;
@@ -9619,7 +9619,7 @@ pub(crate) mod put_work_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// 仕事をしたアクター（鍵の付随する id）。
+        /// 仕事をしたセッション（鍵の付随する id）。
         pub(crate) fn set_by(
             mut self,
             input: impl ::std::convert::Into<
@@ -9931,7 +9931,7 @@ pub mod put_work_input {
             self.issuer = Some(input);
             self
         }
-        /// 仕事をしたアクター（鍵の付随する id）。
+        /// 仕事をしたセッション（鍵の付随する id）。
         pub fn by(mut self, input: ::std::string::String) -> Self {
             self.by = Some(input);
             self
@@ -10186,7 +10186,7 @@ pub(crate) mod list_work_input_internal {
             self.to = Some(input.into());
             self
         }
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         pub(crate) fn set_label(
             mut self,
             input: Option<
@@ -10200,7 +10200,7 @@ pub(crate) mod list_work_input_internal {
             self.label = input.map(|v| v.into());
             self
         }
-        /// そのアクターの行。
+        /// そのセッションの行。
         pub(crate) fn set_actor_id(
             mut self,
             input: Option<
@@ -10380,7 +10380,7 @@ pub mod list_work_input {
             self.to = Some(input);
             self
         }
-        /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
         pub fn label(
             mut self,
             input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
@@ -10388,7 +10388,7 @@ pub mod list_work_input {
             self.label = input;
             self
         }
-        /// そのアクターの行。
+        /// そのセッションの行。
         #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_id = input;
@@ -10704,7 +10704,7 @@ pub(crate) mod put_request_interval_input_internal {
             self.issuer = Some(input.into());
             self
         }
-        /// リクエストを送ったアクター（鍵の付随する id）。
+        /// リクエストを送ったセッション（鍵の付随する id）。
         pub(crate) fn set_by(
             mut self,
             input: impl ::std::convert::Into<
@@ -11048,7 +11048,7 @@ pub mod put_request_interval_input {
             self.issuer = Some(input);
             self
         }
-        /// リクエストを送ったアクター（鍵の付随する id）。
+        /// リクエストを送ったセッション（鍵の付随する id）。
         pub fn by(mut self, input: ::std::string::String) -> Self {
             self.by = Some(input);
             self

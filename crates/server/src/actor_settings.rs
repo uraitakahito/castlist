@@ -1,4 +1,4 @@
-//! ListActorSettings と GetActorSettingAt: あるアクターの model と effort の全部と、ある時刻に効いていた物。値の形は定義（model/）が見てある。
+//! ListActorSettings と GetActorSettingAt: あるセッションの model と effort の全部と、ある時刻に効いていた物。値の形は定義（model/）が見てある。
 use std::sync::Arc;
 
 use aws_smithy_types::date_time::Format;

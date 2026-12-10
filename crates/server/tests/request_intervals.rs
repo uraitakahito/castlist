@@ -389,7 +389,7 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
 // --- GetRequestIntervalFrame ---
 
 /// 見本: ラベルの違う 2 人の行（本会話の外れ・subagent の当たり・圧縮の後）と、窓の外の 1 行。
-/// 窓の 3 行と窓の外の 1 行。アクター a・b の名と id を返す。
+/// 窓の 3 行と窓の外の 1 行。セッション a・b の名と id を返す。
 async fn sample() -> (App, [String; 2], [String; 2]) {
     let app = App::start().await;
     let mut a = ai("se", "s-1");
@@ -458,7 +458,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "intervalMinutes", "y": "contextTokens", "color": "result" })
     );
-    // 列の並び: 時刻・アクター（名と id）・ラベルの鍵ごと（窓に出たアクターの鍵の和。鍵の順）・model・agent・結果・数の列。
+    // 列の並び: 時刻・セッション（名と id）・ラベルの鍵ごと（窓に出たセッションの鍵の和。鍵の順）・model・agent・結果・数の列。
     let names: Vec<&str> = frame["fields"]
         .as_array()
         .unwrap()

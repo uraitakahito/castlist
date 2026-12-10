@@ -653,7 +653,7 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     }
 }
 
-/// 見本: 3 つのアクター（a と b は software-engineer、c は auditor）の行。受けた順は a・b・a・c で、種類は review・done・merged・incident。
+/// 見本: 3 つのセッション（a と b は software-engineer、c は auditor）の行。受けた順は a・b・a・c で、種類は review・done・merged・incident。
 async fn seats() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app
@@ -687,7 +687,7 @@ async fn rows_are_narrowed_by_labels_the_actor_and_the_kind() {
     let (app, [a, b, c]) = seats().await;
     let all = ok(&app, &format!("/api/work?{DAY}")).await;
     assert_eq!(ids(&all), ["w-a1", "w-b1", "w-a2", "w-c1"], "{all}");
-    // ラベルは ListActors の label と同じ書き方（鍵:値）で、重ねれば、どれも持つアクターの行。
+    // ラベルは ListActors の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
     let answer = ok(
         &app,
         &format!("/api/work?{DAY}&label=tpm.role:software-engineer"),
@@ -703,7 +703,7 @@ async fn rows_are_narrowed_by_labels_the_actor_and_the_kind() {
     assert_eq!(answer["work"][0]["actorId"], c.as_str());
     let answer = ok(&app, &format!("/api/work?{DAY}&label=tpm.role:devops")).await;
     assert!(ids(&answer).is_empty(), "{answer}");
-    // アクターの id。
+    // セッションの id。
     let answer = ok(&app, &format!("/api/work?{DAY}&actorId={a}")).await;
     assert_eq!(ids(&answer), ["w-a1", "w-a2"], "{answer}");
     // 種類。
@@ -731,7 +731,7 @@ async fn rows_are_narrowed_by_labels_the_actor_and_the_kind() {
     )
     .await;
     assert!(ids(&answer).is_empty(), "{answer}");
-    // 形は正しいが、どのアクターでもない id は、空の答え。
+    // 形は正しいが、どのセッションでもない id は、空の答え。
     let answer = ok(
         &app,
         &format!("/api/work?{DAY}&actorId=019abcde-0000-7000-8000-00000000ffff"),
@@ -740,7 +740,7 @@ async fn rows_are_narrowed_by_labels_the_actor_and_the_kind() {
     assert!(ids(&answer).is_empty(), "{answer}");
 }
 
-/// 答えの actors は、その頁に出てきたアクターを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
+/// 答えの actors は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
 async fn the_answer_has_each_actor_of_the_page_once() {
     let (app, [a, b, c]) = seats().await;
@@ -756,7 +756,7 @@ async fn the_answer_has_each_actor_of_the_page_once() {
         ]),
         "{all}"
     );
-    // 頁に出てこないアクターは入らない。
+    // 頁に出てこないセッションは入らない。
     let page = ok(&app, &format!("/api/work?{DAY}&maxResults=1")).await;
     assert_eq!(ids(&page), ["w-a1"]);
     assert_eq!(
@@ -1014,7 +1014,7 @@ async fn the_work_sql_uses_an_index_and_does_not_scan_a_big_table() {
         ("work_window", Some("work_occurred")),
         ("work_actor", None),
         ("work_kind", Some("work_occurred")),
-        // ラベルで絞る時も、窓の索引で引く（広いラベルのアクターの行を、初めから全部辿らない）。
+        // ラベルで絞る時も、窓の索引で引く（広いラベルのセッションの行を、初めから全部辿らない）。
         ("work_labels", Some("work_occurred")),
         ("work_all", None),
     ];

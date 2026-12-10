@@ -1,4 +1,4 @@
-//! 並べて来る書き込みの試験: 同じ鍵は 1 つのアクターにまとめ、名の番号に穴も重なりも無い。
+//! 並べて来る書き込みの試験: 同じ鍵は 1 つのセッションにまとめ、名の番号に穴も重なりも無い。
 //! 同じ id・同じ model と effort・同じ知らない名は、並べて来ても 1 行にまとめる。
 //! 書く鍵を握られている間も、読む操作は待たずに答える。
 //! 重い読み（図の点と線・タイムライン）は重い読みの接続だけを使い、引き当てを待たせない。
@@ -253,7 +253,7 @@ async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds()
 }
 
 /// タイムラインの元の値（GetTimeline）の重い読みは、DB の重い読みの接続だけを使う（並べる計算は、画面を持つ callboard がする）。
-/// 500 のアクター（登場と model の替わり目つき）のタイムラインの元の値を並べて引かせている間も、引き当て（ResolveActors）は 100 ms で答える。
+/// 500 のセッション（登場と model の替わり目つき）のタイムラインの元の値を並べて引かせている間も、引き当て（ResolveActors）は 100 ms で答える。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn resolving_answers_in_100_ms_while_timelines_of_500_actors_are_read() {
     let app = App::start().await;
