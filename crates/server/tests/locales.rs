@@ -136,20 +136,20 @@ const JA: &[Copied] = &[
     ("guard-unreadable-body", &[], "本文を読めない"),
     ("internal", &[], "castlist の中で失敗した（記録を見る）"),
     ("busy", &[], "混んでいる。少し待ってから送り直す"),
-    ("actor-not-found", &[("id", "a-1")], "アクター a-1 は無い"),
+    ("session-not-found", &[("id", "a-1")], "アクター a-1 は無い"),
     ("event-detail-object", &[], "detail は JSON の物（{…}）"),
     (
-        "actors-need-filter",
+        "sessions-need-filter",
         &[],
         "絞る条件を 1 つ以上付ける（label・binding・activeFrom・activeTo・active=true・model・effort・launchedBy・skewed のどれか）",
     ),
     (
-        "actors-at-needs-binding",
+        "sessions-at-needs-binding",
         &[],
         "at は binding と一緒に付ける（稼働した期間で探すなら activeFrom・activeTo）",
     ),
     (
-        "actors-token-other-order",
+        "sessions-token-other-order",
         &[],
         "nextToken は、同じ sort と order の答えの物を渡す",
     ),
@@ -160,7 +160,7 @@ const JA: &[Copied] = &[
         "nextToken が読めない（前の答えの nextToken を、そのまま渡す）",
     ),
     (
-        "token-other-actors",
+        "token-other-sessions",
         &[],
         "nextToken が読めない（アクターの検索の nextToken ではない）",
     ),
@@ -303,13 +303,13 @@ const JA: &[Copied] = &[
         "by のアクター（session:s-9）が、出し手 roster の鍵の付随する id に無い",
     ),
     (
-        "link-same-actor",
-        &[("actor", "se.1")],
+        "link-same-session",
+        &[("session", "se.1")],
         "from と to が同じアクター（se.1）",
     ),
     (
         "link-already-launched",
-        &[("actor", "se.1")],
+        &[("session", "se.1")],
         "se.1 は、もう別の線で起こされている",
     ),
     (

@@ -231,7 +231,7 @@ pub struct UsageQuery {
 
 /// 頁の行（トークンの使用量・仕事の出来事）に出てきたアクター。
 #[derive(Clone, Debug)]
-pub struct PageActor {
+pub struct PageSession {
     pub id: String,
     pub name: String,
     pub labels: BTreeMap<String, String>,
@@ -240,7 +240,7 @@ pub struct PageActor {
 /// トークンの使用量の 1 頁と、その頁に出てきたアクター（行に初めて出た順に 1 度ずつ）。
 pub struct UsagePage {
     pub page: Page<Usage>,
-    pub actors: Vec<PageActor>,
+    pub actors: Vec<PageSession>,
 }
 
 /// 仕事の出来事の行を探す条件（どれも AND）。時刻は DB に残す字。
@@ -261,7 +261,7 @@ pub struct WorkQuery {
 /// 仕事の出来事の 1 頁と、その頁に出てきたアクター（行に初めて出た順に 1 度ずつ）。
 pub struct WorkPage {
     pub page: Page<Work>,
-    pub actors: Vec<PageActor>,
+    pub actors: Vec<PageSession>,
 }
 
 /// 探した model と effort の 1 行（アクターの名と、受けた順も）。
@@ -938,7 +938,7 @@ impl Db {
 async fn page_actors<'a>(
     tx: &mut Transaction<'_, Sqlite>,
     actor_ids: impl Iterator<Item = &'a str>,
-) -> Result<Vec<PageActor>, sqlx::Error> {
+) -> Result<Vec<PageSession>, sqlx::Error> {
     let mut seen = HashSet::new();
     let order: Vec<&str> = actor_ids.filter(|id| seen.insert(*id)).collect();
     let ids = Value::from(order.clone()).to_string();
@@ -960,7 +960,7 @@ async fn page_actors<'a>(
     Ok(order
         .into_iter()
         .filter_map(|id| {
-            Some(PageActor {
+            Some(PageSession {
                 name: names.remove(id)?,
                 labels: by_actor.remove(id).unwrap_or_default(),
                 id: id.to_owned(),

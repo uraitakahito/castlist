@@ -115,7 +115,7 @@ fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
 }
 
 /// トークンの使用量の行に出てきたアクターを、答えの形にする。
-pub fn usage_actor(a: search::PageActor) -> UsageActor {
+pub fn usage_actor(a: search::PageSession) -> UsageActor {
     UsageActor {
         id: a.id,
         name: a.name,
@@ -124,7 +124,7 @@ pub fn usage_actor(a: search::PageActor) -> UsageActor {
 }
 
 /// トークンの使用量の行に出てきたセッションを、答えの形にする（usage_actor と同じ物）。
-pub fn usage_session(a: search::PageActor) -> UsageSession {
+pub fn usage_session(a: search::PageSession) -> UsageSession {
     UsageSession {
         id: a.id,
         name: a.name,
@@ -168,7 +168,7 @@ pub fn work(w: db::Work) -> Result<Work, String> {
 }
 
 /// 仕事の出来事の行に出てきたアクターを、答えの形にする。
-pub fn work_actor(a: search::PageActor) -> WorkActor {
+pub fn work_actor(a: search::PageSession) -> WorkActor {
     WorkActor {
         id: a.id,
         name: a.name,
@@ -177,7 +177,7 @@ pub fn work_actor(a: search::PageActor) -> WorkActor {
 }
 
 /// 仕事の出来事の行に出てきたセッションを、答えの形にする（work_actor と同じ物）。
-pub fn work_session(a: search::PageActor) -> WorkSession {
+pub fn work_session(a: search::PageSession) -> WorkSession {
     WorkSession {
         id: a.id,
         name: a.name,
