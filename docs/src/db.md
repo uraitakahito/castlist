@@ -183,7 +183,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql`・`0008_request_intervals.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `actors`
 
@@ -357,10 +357,10 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `model` | `TEXT` | 不可 |  | model の名（送られた字のまま）。`CHECK`: 1 字以上 |
 | `agent` | `TEXT` | 可 |  | subagent の種類の名。本会話は NULL。`CHECK`: NULL か、1 字以上 |
 | `interval_ms` | `INTEGER` | 不可 |  | 前のリクエストからの間隔（ミリ秒）。`CHECK`: 0 以上 |
-| `context_tokens` | `INTEGER` | 不可 |  | 文脈の大きさ: 同じ model の 1 つ前のリクエストがcache から読んだ token と書いた token（5 分・1 時間）の和。`CHECK`: 0 以上 |
+| `context_tokens` | `INTEGER` | 不可 |  | 文脈の大きさ: 同じ model の 1 つ前のリクエストが cache から読んだ token と書いた token（5 分・1 時間）の和。`CHECK`: 0 以上 |
 | `cache_read_tokens` | `INTEGER` | 不可 |  | cache から読んだ token の数。`CHECK`: 0 以上 |
-| `cache_write_5m_tokens` | `INTEGER` | 不可 |  | 5 分の cacheに書いた token の数。`CHECK`: 0 以上 |
-| `cache_write_1h_tokens` | `INTEGER` | 不可 |  | 1 時間の cacheに書いた token の数。`CHECK`: 0 以上 |
+| `cache_write_5m_tokens` | `INTEGER` | 不可 |  | 5 分の cache に書いた token の数。`CHECK`: 0 以上 |
+| `cache_write_1h_tokens` | `INTEGER` | 不可 |  | 1 時間の cache に書いた token の数。`CHECK`: 0 以上 |
 | `result` | `TEXT` | 不可 |  | `CHECK`: `hit`（cache を読めた）・`miss`（書き直した）のどちらか |
 | `after_compaction` | `INTEGER` | 不可 |  | 圧縮の直後のリクエストか（真偽）。`CHECK`: 0・1 |
 | `write_cost_micro_usd` | `INTEGER` | 不可 |  | cache を書いた額（100 万分の 1 USD）。`CHECK`: 0 以上 |
@@ -445,7 +445,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ほかの検索の条件は、上の索引で引く: ラベル（`labels(key, value, actor_id)`）・時刻での付随する id（`bindings(type, value, received_at)`）・稼働した期間の窓（`events(type, received_at)`）・アクターごとの最初の登場と最後の退場（`events(actor_id, type, seq)`）・起動したアクターと線の上下（`links(from_actor, type, seq)`・`links(to_actor, type)`）・model と effort の名（`settings(model_id, received_at)`・`settings(effort_id, received_at)`）・その時の model と effort（`settings(actor_id, seq)`）。
 
-引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`・`work.rs`・`cache_gaps.rs`・`tool_events.rs`）。
+引き当てと見る SQL（`crates/server/src/db.rs` の `LOOKUPS`）と、図の SQL（`crates/server/src/graph.rs` の `LOOKUPS`）と、検索の SQL（`crates/server/src/search.rs` の `plans()`。条件ごとと、全部を重ねた物）は、試験が `EXPLAIN QUERY PLAN` で、大きな表を端から読まないことを見る（`crates/server/tests/` の `db.rs`・`graph.rs`・`search_actors.rs`・`search_rows.rs`・`usage.rs`・`work.rs`・`request_intervals.rs`・`tool_events.rs`）。
 
 ## バックアップ
 

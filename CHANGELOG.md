@@ -11,7 +11,7 @@ prompt の cache の「取り置きの間」の操作・道・欄・データソ
 - **本文の写し**: 前の名の鍵 `gapMs` で組むまま（値は `intervalMs` の値。3.0.0 の使用量と同じ置き方）。3.3.x までに受けた行を新しい名で送り直しても、同じ写しで 200。
 - **DB の移行 0008（`0008_request_intervals.sql`）**: 表 `cache_gaps` を `request_intervals` に、列 `gap_ms` を `interval_ms` にし、索引と足すだけの trigger を新しい名で付け直す。行・数・本文の写しは替わらない。**この版を当てた volume は、前の版（3.3.0）の image では開けない**（3.3.0 は後の版の移行を当てた DB を断る）。戻す時は、上げる前に取ったバックアップからリストアする（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」）。
 - **読む側**: 替える要がある。roster（新しい道で送る client。送れなかった行は控えに積み、新しい道で送り直す）と hexascope 0.29.0（設定のデータソースの名を `request-intervals` にし、別名の設定 `HEXASCOPE_SOURCE_ALIASES=castlist-cache=request-intervals` で前の名の URL も開く）。前の版の読み手は 404 を受ける（データは失わない。roster は控えに積む）。
-- **上げる順**: castlist を 4.0.0 にした直後に hexascope を 0.29.0 と新しい設定にする（その間、hexascope の「リクエストの間隔と cache」だけが読めない）。roster は、その後に新しい版にする。
+- **上げる順**: roster は castlist の前でも後でもよい（どちらの順でも、404 を受けた行は控えに積み、上がった後に送る）。castlist を上げる 1 行は、新しい roster の `roster setup --check` が出す。castlist を 4.0.0 にした直後に hexascope を 0.29.0 と新しい設定にする（その間、hexascope の「リクエストの間隔と cache」だけが読めない）。
 - **docs**: README.md・はじめに・API・DB・動かす・開発のしかたの名を替えた。[動かす](docs/src/run.md) に、hexascope が `request-intervals` を読む行を足した（前は無かった）。公開する字の見張り（`ci/check-wording.sh`）が、前の呼び方「取り置き」も見る（用語集の断片は、正本を直して引き直す後の PR で替える）。
 - **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
 
