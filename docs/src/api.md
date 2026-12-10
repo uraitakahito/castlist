@@ -22,7 +22,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
 | 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
 | 時間 | 1 つの問い合わせは 5 秒まで。過ぎれば 503。書く接続を 2 秒・読む接続を 3 秒待っても空かなければ 503「混んでいる」。どちらも、少し待ってから送り直す |
-| 前の名 | 4.1.0 で「アクター」（`actor`）の名を「セッション」（`session`）に替えた。前の名の操作・欄・引数は 5.0.0 まで残す（下の「前の名の操作と欄（4.1.0 から非推奨・5.0.0 で消す）」） |
+| 前の名 | 4.1.0 で「アクター」の名を「セッション」（`session`）に替え、5.0.0 で前の名の操作・欄・引数を消した（下の「前の名の操作と欄（5.0.0 で消した）」） |
 
 名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。セッションの id は小文字の UUID（`SessionId`）。
 
@@ -53,26 +53,16 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 | `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 
-### 前の名の操作と欄（4.1.0 から非推奨・5.0.0 で消す）
+### 前の名の操作と欄（5.0.0 で消した）
 
-4.1.0 で、セッションを「アクター」（`actor`）と呼んでいた名を「セッション」（`session`）に替えた。前の名の操作・欄・引数は、定義で `@deprecated(since: "4.1.0")` にして 5.0.0 まで残す。呼ぶ側は 5.0.0 までに新しい名へ移す。
+4.1.0 で、セッションの前の名（「アクター」）を「セッション」（`session`）に替え、前の名の操作・欄・引数を非推奨にした。5.0.0 で、それらを消した。消した物の一覧は CHANGELOG.md の 5.0.0 の節に在る。
 
-| 前の名の操作（非推奨） | 前の道 | 新しい名の操作 |
-|---|---|---|
-| `RegisterActor` | `POST /api/actors` | `RegisterSession`（`POST /api/sessions`） |
-| `GetActor` | `GET /api/actors/{actorId}` | `GetSession`（`GET /api/sessions/{sessionId}`） |
-| `ListActors` | `GET /api/actors` | `ListSessions`（`GET /api/sessions`） |
-| `GetLineage` | `GET /api/actors/{actorId}/lineage` | `GetSessionLineage`（`GET /api/sessions/{sessionId}/lineage`） |
-| `ListActorSettings` | `GET /api/actors/{actorId}/settings` | `ListSessionSettings`（`GET /api/sessions/{sessionId}/settings`） |
-| `GetActorSettingAt` | `GET /api/actors/{actorId}/settings/at` | `GetSessionSettingAt`（`GET /api/sessions/{sessionId}/settings/at`） |
-| `ResolveActors` | `POST /api/resolve` | `ResolveSessions`（`POST /api/sessions/resolve`） |
-
-- 前の名の操作は、新しい名の操作と同じ中身で、答えの欄の名だけが前の物（`actor`・`actors`・`actorId`）。決まり・誤り・頁の印（`nextToken`）は同じで、前の名の操作の `nextToken` を新しい名の操作に渡してよい。
-- 新しい名の操作の答えの頭の欄は、新しい名だけ（`session`・`sessions`・`sessionId`）。`GetSession` などの中の出来事・model と effort の行は、下のほかの操作の行と同じく、前の名の欄も並べて持つ。
-- ほかの操作の答えは、前の名の欄と新しい名の欄を、同じ値で並べて持つ: 出来事・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache の行と、`GetTimeline` の出来事の `actorId` と `sessionId`、`ListEvents`・`ListSettings` の行の `actorName` と `sessionName`、`ListUsage`・`ListWork` の `actors` と `sessions`。前の名の欄は 5.0.0 で消す。
-- 引数は、`ListEvents` の `actor`（新しい名は `session`）と、`ListUsage`・`ListWork` の `actorId`（新しい名は `sessionId`）を 5.0.0 まで受ける。前の名と新しい名を両方付けるなら同じ値にする（値が違えば 400 `ValidationException`）。
-- `GetRequestIntervalFrame`・`GetToolUseFrame` の列は、4.1.0 で `actor`・`actorId` を `session`・`sessionId`（`entity` は `session`）に替えた。frame の列は並べない（hexascope の受け渡しの形では、列の名が表の項目になるため）。
-- 4.1.0 で替えない名: セッションの一覧の 1 行の `url` の引数 `?actor=`（画面は callboard の物）・DB の表と列の名（`actors`・`actor_id` など。5.0.0 の移行で替える。[DB](db.md)）。
+- 前の名の操作の道は 404（`UnknownOperationException`）。答えに、前の名の欄は無い。
+- 前の名の引数は、知らない引数として読み飛ばす（400 にならず、その引数では絞らない）。
+- 頁の印（`nextToken`）の中身は替えていない。4.1.x で受けた印も、そのまま使える。
+- `GetRequestIntervalFrame`・`GetToolUseFrame` の列は、4.1.0 から `session`・`sessionId`（`entity` は `session`）。
+- 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。
+- DB の表と列の名も、5.0.0 の移行 0009 でセッションの名にした（[DB](db.md) の「表」）。
 
 手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
@@ -356,7 +346,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
   "lastExitedAt": "2026-11-22T03:00:00Z", "lastExitType": "exited",
   "present": false, "inferred": false, "presence": "exited", "skewed": false,
   "model": "claude-opus-5-5", "effort": "high",
-  "url": "/graph/network?actor=019a…"
+  "url": "/graph/network?session=019a…"
 }
 ```
 
@@ -367,7 +357,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetSession` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?actor={id}`）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
 ### `ListSessions` セッションを探す
