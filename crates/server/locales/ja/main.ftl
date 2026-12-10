@@ -25,6 +25,7 @@ setting-time-range = time は 0001 年から 9999 年までの時刻
 
 time-range = { $name } は 0000 年から 9999 年までの時刻
 only-true = { $name } は true だけ（絞らないなら付けない）
+query-names-differ = { $old } と { $new } は同じ物を指す（両方を付けるなら同じ値にする）
 sent-at-out-of-range = sentAt が扱える時刻の外
 
 ## アクターの検索（src/list_actors.rs）

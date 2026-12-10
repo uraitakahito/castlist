@@ -9,6 +9,9 @@ mod actor_settings;
 mod body;
 pub mod db;
 mod errors;
+// 下の #[allow(deprecated)] の module は、4.1.0 で古い名の欄（actorId など。@deprecated）も新しい名の欄と並べて答える。
+// 5.0.0 で古い名の欄を消す時に、allow もみな外す。
+#[allow(deprecated)]
 mod event;
 mod generated;
 mod get_graph;
@@ -20,22 +23,31 @@ pub mod i18n;
 mod lineage;
 mod link;
 mod list_actors;
+#[allow(deprecated)]
 mod list_events;
 mod list_settings;
+#[allow(deprecated)]
 mod list_usage;
+#[allow(deprecated)]
 mod list_work;
 mod otlp;
 mod register;
+#[allow(deprecated)]
 mod request_interval;
 mod request_interval_frame;
 mod resolve;
+#[allow(deprecated)]
 mod rows;
 pub mod runlog;
 pub mod search;
+mod sessions;
+#[allow(deprecated)]
 mod setting;
 mod token;
 mod tool_use_frame;
+#[allow(deprecated)]
 mod usage;
+#[allow(deprecated)]
 mod work;
 
 use std::sync::Arc;
@@ -85,6 +97,34 @@ pub fn app(db: Arc<Db>) -> Router {
 pub fn app_with(db: Arc<Db>, config: Config) -> Router {
     let generated = Castlist::builder(CastlistConfig::builder().build())
         .get_health(get_health)
+        .register_session({
+            let db = db.clone();
+            move |input| sessions::register_session(db.clone(), input)
+        })
+        .get_session({
+            let db = db.clone();
+            move |input| sessions::get_session(db.clone(), input)
+        })
+        .list_sessions({
+            let db = db.clone();
+            move |input| sessions::list_sessions(db.clone(), input)
+        })
+        .get_session_lineage({
+            let db = db.clone();
+            move |input| sessions::get_session_lineage(db.clone(), input)
+        })
+        .list_session_settings({
+            let db = db.clone();
+            move |input| sessions::list_session_settings(db.clone(), input)
+        })
+        .get_session_setting_at({
+            let db = db.clone();
+            move |input| sessions::get_session_setting_at(db.clone(), input)
+        })
+        .resolve_sessions({
+            let db = db.clone();
+            move |input| sessions::resolve_sessions(db.clone(), input)
+        })
         .register_actor({
             let db = db.clone();
             move |input| register::register(db.clone(), input)
@@ -231,6 +271,23 @@ fn only_true(name: &str, value: Option<bool>) -> Result<bool, String> {
         None => Ok(false),
         Some(true) => Ok(true),
         Some(false) => Err(i18n::text_with("only-true", &[("name", &name)])),
+    }
+}
+
+/// 同じ物を指す古い名と新しい名の問い（4.1.0 の `actorId` と `sessionId` など）を 1 つにする。両方あって値が違えば断る（その訳）。
+/// 5.0.0 で古い名を消す時に、これも消す。
+fn same_query(
+    old_name: &str,
+    old: Option<String>,
+    new_name: &str,
+    new: Option<String>,
+) -> Result<Option<String>, String> {
+    match (old, new) {
+        (Some(o), Some(n)) if o != n => Err(i18n::text_with(
+            "query-names-differ",
+            &[("old", &old_name), ("new", &new_name)],
+        )),
+        (o, n) => Ok(n.or(o)),
     }
 }
 

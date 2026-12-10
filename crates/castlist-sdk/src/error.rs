@@ -66,6 +66,741 @@ impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetHealth
     }
 }
 
+/// Error type for the `RegisterSession` operation.
+/// Each variant represents an error that can occur for the `RegisterSession` operation.
+#[derive(::std::fmt::Debug)]
+pub enum RegisterSessionError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for RegisterSessionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            RegisterSessionError::ValidationException(_inner) => _inner.fmt(f),
+            RegisterSessionError::Unavailable(_inner) => _inner.fmt(f),
+            RegisterSessionError::InternalError(_inner) => _inner.fmt(f),
+            RegisterSessionError::Forbidden(_inner) => _inner.fmt(f),
+            RegisterSessionError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl RegisterSessionError {
+    /// Returns `true` if the error kind is `RegisterSessionError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, RegisterSessionError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `RegisterSessionError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, RegisterSessionError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `RegisterSessionError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, RegisterSessionError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `RegisterSessionError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, RegisterSessionError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `RegisterSessionError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, RegisterSessionError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            RegisterSessionError::ValidationException(_inner) => _inner.name(),
+            RegisterSessionError::Unavailable(_inner) => _inner.name(),
+            RegisterSessionError::InternalError(_inner) => _inner.name(),
+            RegisterSessionError::Forbidden(_inner) => _inner.name(),
+            RegisterSessionError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for RegisterSessionError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            RegisterSessionError::ValidationException(_inner) => Some(_inner),
+            RegisterSessionError::Unavailable(_inner) => Some(_inner),
+            RegisterSessionError::InternalError(_inner) => Some(_inner),
+            RegisterSessionError::Forbidden(_inner) => Some(_inner),
+            RegisterSessionError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::RegisterSessionError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::RegisterSessionError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::RegisterSessionError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::RegisterSessionError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::RegisterSessionError {
+    fn from(variant: crate::error::InternalError) -> crate::error::RegisterSessionError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::RegisterSessionError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::RegisterSessionError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::RegisterSessionError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::RegisterSessionError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `GetSession` operation.
+/// Each variant represents an error that can occur for the `GetSession` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetSessionError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for GetSessionError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetSessionError::NotFound(_inner) => _inner.fmt(f),
+            GetSessionError::ValidationException(_inner) => _inner.fmt(f),
+            GetSessionError::Unavailable(_inner) => _inner.fmt(f),
+            GetSessionError::InternalError(_inner) => _inner.fmt(f),
+            GetSessionError::Forbidden(_inner) => _inner.fmt(f),
+            GetSessionError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetSessionError {
+    /// Returns `true` if the error kind is `GetSessionError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetSessionError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetSessionError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetSessionError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetSessionError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetSessionError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetSessionError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetSessionError::NotFound(_inner) => _inner.name(),
+            GetSessionError::ValidationException(_inner) => _inner.name(),
+            GetSessionError::Unavailable(_inner) => _inner.name(),
+            GetSessionError::InternalError(_inner) => _inner.name(),
+            GetSessionError::Forbidden(_inner) => _inner.name(),
+            GetSessionError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetSessionError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetSessionError::NotFound(_inner) => Some(_inner),
+            GetSessionError::ValidationException(_inner) => Some(_inner),
+            GetSessionError::Unavailable(_inner) => Some(_inner),
+            GetSessionError::InternalError(_inner) => Some(_inner),
+            GetSessionError::Forbidden(_inner) => Some(_inner),
+            GetSessionError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetSessionError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetSessionError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::GetSessionError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetSessionError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetSessionError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetSessionError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetSessionError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetSessionError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetSessionError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetSessionError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetSessionError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetSessionError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `ListSessions` operation.
+/// Each variant represents an error that can occur for the `ListSessions` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListSessionsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for ListSessionsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListSessionsError::ValidationException(_inner) => _inner.fmt(f),
+            ListSessionsError::Unavailable(_inner) => _inner.fmt(f),
+            ListSessionsError::InternalError(_inner) => _inner.fmt(f),
+            ListSessionsError::Forbidden(_inner) => _inner.fmt(f),
+            ListSessionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListSessionsError {
+    /// Returns `true` if the error kind is `ListSessionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListSessionsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListSessionsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListSessionsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListSessionsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListSessionsError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListSessionsError::ValidationException(_inner) => _inner.name(),
+            ListSessionsError::Unavailable(_inner) => _inner.name(),
+            ListSessionsError::InternalError(_inner) => _inner.name(),
+            ListSessionsError::Forbidden(_inner) => _inner.name(),
+            ListSessionsError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListSessionsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListSessionsError::ValidationException(_inner) => Some(_inner),
+            ListSessionsError::Unavailable(_inner) => Some(_inner),
+            ListSessionsError::InternalError(_inner) => Some(_inner),
+            ListSessionsError::Forbidden(_inner) => Some(_inner),
+            ListSessionsError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException> for crate::error::ListSessionsError {
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListSessionsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListSessionsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListSessionsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListSessionsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListSessionsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListSessionsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListSessionsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ListSessionsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListSessionsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `GetSessionLineage` operation.
+/// Each variant represents an error that can occur for the `GetSessionLineage` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetSessionLineageError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for GetSessionLineageError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetSessionLineageError::NotFound(_inner) => _inner.fmt(f),
+            GetSessionLineageError::ValidationException(_inner) => _inner.fmt(f),
+            GetSessionLineageError::Unavailable(_inner) => _inner.fmt(f),
+            GetSessionLineageError::InternalError(_inner) => _inner.fmt(f),
+            GetSessionLineageError::Forbidden(_inner) => _inner.fmt(f),
+            GetSessionLineageError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetSessionLineageError {
+    /// Returns `true` if the error kind is `GetSessionLineageError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetSessionLineageError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionLineageError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetSessionLineageError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionLineageError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetSessionLineageError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionLineageError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetSessionLineageError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionLineageError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetSessionLineageError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionLineageError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetSessionLineageError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetSessionLineageError::NotFound(_inner) => _inner.name(),
+            GetSessionLineageError::ValidationException(_inner) => _inner.name(),
+            GetSessionLineageError::Unavailable(_inner) => _inner.name(),
+            GetSessionLineageError::InternalError(_inner) => _inner.name(),
+            GetSessionLineageError::Forbidden(_inner) => _inner.name(),
+            GetSessionLineageError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetSessionLineageError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetSessionLineageError::NotFound(_inner) => Some(_inner),
+            GetSessionLineageError::ValidationException(_inner) => Some(_inner),
+            GetSessionLineageError::Unavailable(_inner) => Some(_inner),
+            GetSessionLineageError::InternalError(_inner) => Some(_inner),
+            GetSessionLineageError::Forbidden(_inner) => Some(_inner),
+            GetSessionLineageError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetSessionLineageError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetSessionLineageError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::GetSessionLineageError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetSessionLineageError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetSessionLineageError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetSessionLineageError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetSessionLineageError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetSessionLineageError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetSessionLineageError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetSessionLineageError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::GetSessionLineageError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetSessionLineageError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `ListSessionSettings` operation.
+/// Each variant represents an error that can occur for the `ListSessionSettings` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ListSessionSettingsError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for ListSessionSettingsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ListSessionSettingsError::NotFound(_inner) => _inner.fmt(f),
+            ListSessionSettingsError::ValidationException(_inner) => _inner.fmt(f),
+            ListSessionSettingsError::Unavailable(_inner) => _inner.fmt(f),
+            ListSessionSettingsError::InternalError(_inner) => _inner.fmt(f),
+            ListSessionSettingsError::Forbidden(_inner) => _inner.fmt(f),
+            ListSessionSettingsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ListSessionSettingsError {
+    /// Returns `true` if the error kind is `ListSessionSettingsError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionSettingsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionSettingsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionSettingsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionSettingsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ListSessionSettingsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ListSessionSettingsError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ListSessionSettingsError::NotFound(_inner) => _inner.name(),
+            ListSessionSettingsError::ValidationException(_inner) => _inner.name(),
+            ListSessionSettingsError::Unavailable(_inner) => _inner.name(),
+            ListSessionSettingsError::InternalError(_inner) => _inner.name(),
+            ListSessionSettingsError::Forbidden(_inner) => _inner.name(),
+            ListSessionSettingsError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ListSessionSettingsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ListSessionSettingsError::NotFound(_inner) => Some(_inner),
+            ListSessionSettingsError::ValidationException(_inner) => Some(_inner),
+            ListSessionSettingsError::Unavailable(_inner) => Some(_inner),
+            ListSessionSettingsError::InternalError(_inner) => Some(_inner),
+            ListSessionSettingsError::Forbidden(_inner) => Some(_inner),
+            ListSessionSettingsError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::ListSessionSettingsError {
+    fn from(variant: crate::error::NotFound) -> crate::error::ListSessionSettingsError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ListSessionSettingsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::ListSessionSettingsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ListSessionSettingsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ListSessionSettingsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ListSessionSettingsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ListSessionSettingsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ListSessionSettingsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ListSessionSettingsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge>
+    for crate::error::ListSessionSettingsError
+{
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ListSessionSettingsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `GetSessionSettingAt` operation.
+/// Each variant represents an error that can occur for the `GetSessionSettingAt` operation.
+#[derive(::std::fmt::Debug)]
+pub enum GetSessionSettingAtError {
+    /// 名指した物が無い。
+    NotFound(crate::error::NotFound),
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for GetSessionSettingAtError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            GetSessionSettingAtError::NotFound(_inner) => _inner.fmt(f),
+            GetSessionSettingAtError::ValidationException(_inner) => _inner.fmt(f),
+            GetSessionSettingAtError::Unavailable(_inner) => _inner.fmt(f),
+            GetSessionSettingAtError::InternalError(_inner) => _inner.fmt(f),
+            GetSessionSettingAtError::Forbidden(_inner) => _inner.fmt(f),
+            GetSessionSettingAtError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl GetSessionSettingAtError {
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::NotFound`.
+    pub fn is_not_found(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::NotFound(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `GetSessionSettingAtError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, GetSessionSettingAtError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            GetSessionSettingAtError::NotFound(_inner) => _inner.name(),
+            GetSessionSettingAtError::ValidationException(_inner) => _inner.name(),
+            GetSessionSettingAtError::Unavailable(_inner) => _inner.name(),
+            GetSessionSettingAtError::InternalError(_inner) => _inner.name(),
+            GetSessionSettingAtError::Forbidden(_inner) => _inner.name(),
+            GetSessionSettingAtError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for GetSessionSettingAtError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            GetSessionSettingAtError::NotFound(_inner) => Some(_inner),
+            GetSessionSettingAtError::ValidationException(_inner) => Some(_inner),
+            GetSessionSettingAtError::Unavailable(_inner) => Some(_inner),
+            GetSessionSettingAtError::InternalError(_inner) => Some(_inner),
+            GetSessionSettingAtError::Forbidden(_inner) => Some(_inner),
+            GetSessionSettingAtError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::NotFound> for crate::error::GetSessionSettingAtError {
+    fn from(variant: crate::error::NotFound) -> crate::error::GetSessionSettingAtError {
+        Self::NotFound(variant)
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::GetSessionSettingAtError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::GetSessionSettingAtError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::GetSessionSettingAtError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::GetSessionSettingAtError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::GetSessionSettingAtError {
+    fn from(variant: crate::error::InternalError) -> crate::error::GetSessionSettingAtError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::GetSessionSettingAtError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::GetSessionSettingAtError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge>
+    for crate::error::GetSessionSettingAtError
+{
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::GetSessionSettingAtError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
+/// Error type for the `ResolveSessions` operation.
+/// Each variant represents an error that can occur for the `ResolveSessions` operation.
+#[derive(::std::fmt::Debug)]
+pub enum ResolveSessionsError {
+    /// A standard error for input validation failures. This should be thrown by services when a member of the input structure falls outside of the modeled or documented constraints.
+    ValidationException(crate::error::ValidationException),
+    /// 混んでいる・時間がかかりすぎた・呼ぶ先が答えない。少し待って送り直す。 時間切れは、どの操作の前でも効く（server の守りの層）。
+    Unavailable(crate::error::Unavailable),
+    /// server の中で失敗した（DB の誤りなど）。送り直しても直らない見込みなので、@retryable は付けない。 訳は server の記録に書き、答えの `message` は決まった字にする（中の誤りの字を外に出さない）。
+    InternalError(crate::error::InternalError),
+    /// 受けない要求。castlist を動かす機械の外からの名（`Host`）と、browser の中のページからの書く要求（`Origin` の付いた `GET`・`HEAD` のほか）を断る。どの操作の前でも効く（server の守りの層）。
+    Forbidden(crate::error::Forbidden),
+    /// 本文が上限より大きい。どの操作の前でも効く（server の守りの層。上限は server が決める）。
+    PayloadTooLarge(crate::error::PayloadTooLarge),
+}
+impl ::std::fmt::Display for ResolveSessionsError {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self {
+            ResolveSessionsError::ValidationException(_inner) => _inner.fmt(f),
+            ResolveSessionsError::Unavailable(_inner) => _inner.fmt(f),
+            ResolveSessionsError::InternalError(_inner) => _inner.fmt(f),
+            ResolveSessionsError::Forbidden(_inner) => _inner.fmt(f),
+            ResolveSessionsError::PayloadTooLarge(_inner) => _inner.fmt(f),
+        }
+    }
+}
+impl ResolveSessionsError {
+    /// Returns `true` if the error kind is `ResolveSessionsError::ValidationException`.
+    pub fn is_validation_exception(&self) -> bool {
+        matches!(&self, ResolveSessionsError::ValidationException(_))
+    }
+    /// Returns `true` if the error kind is `ResolveSessionsError::Unavailable`.
+    pub fn is_unavailable(&self) -> bool {
+        matches!(&self, ResolveSessionsError::Unavailable(_))
+    }
+    /// Returns `true` if the error kind is `ResolveSessionsError::InternalError`.
+    pub fn is_internal_error(&self) -> bool {
+        matches!(&self, ResolveSessionsError::InternalError(_))
+    }
+    /// Returns `true` if the error kind is `ResolveSessionsError::Forbidden`.
+    pub fn is_forbidden(&self) -> bool {
+        matches!(&self, ResolveSessionsError::Forbidden(_))
+    }
+    /// Returns `true` if the error kind is `ResolveSessionsError::PayloadTooLarge`.
+    pub fn is_payload_too_large(&self) -> bool {
+        matches!(&self, ResolveSessionsError::PayloadTooLarge(_))
+    }
+    /// Returns the error name string by matching the correct variant.
+    pub fn name(&self) -> &'static str {
+        match &self {
+            ResolveSessionsError::ValidationException(_inner) => _inner.name(),
+            ResolveSessionsError::Unavailable(_inner) => _inner.name(),
+            ResolveSessionsError::InternalError(_inner) => _inner.name(),
+            ResolveSessionsError::Forbidden(_inner) => _inner.name(),
+            ResolveSessionsError::PayloadTooLarge(_inner) => _inner.name(),
+        }
+    }
+}
+impl ::std::error::Error for ResolveSessionsError {
+    fn source(&self) -> std::option::Option<&(dyn ::std::error::Error + 'static)> {
+        match &self {
+            ResolveSessionsError::ValidationException(_inner) => Some(_inner),
+            ResolveSessionsError::Unavailable(_inner) => Some(_inner),
+            ResolveSessionsError::InternalError(_inner) => Some(_inner),
+            ResolveSessionsError::Forbidden(_inner) => Some(_inner),
+            ResolveSessionsError::PayloadTooLarge(_inner) => Some(_inner),
+        }
+    }
+}
+impl ::std::convert::From<crate::error::ValidationException>
+    for crate::error::ResolveSessionsError
+{
+    fn from(variant: crate::error::ValidationException) -> crate::error::ResolveSessionsError {
+        Self::ValidationException(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Unavailable> for crate::error::ResolveSessionsError {
+    fn from(variant: crate::error::Unavailable) -> crate::error::ResolveSessionsError {
+        Self::Unavailable(variant)
+    }
+}
+impl ::std::convert::From<crate::error::InternalError> for crate::error::ResolveSessionsError {
+    fn from(variant: crate::error::InternalError) -> crate::error::ResolveSessionsError {
+        Self::InternalError(variant)
+    }
+}
+impl ::std::convert::From<crate::error::Forbidden> for crate::error::ResolveSessionsError {
+    fn from(variant: crate::error::Forbidden) -> crate::error::ResolveSessionsError {
+        Self::Forbidden(variant)
+    }
+}
+impl ::std::convert::From<crate::error::PayloadTooLarge> for crate::error::ResolveSessionsError {
+    fn from(variant: crate::error::PayloadTooLarge) -> crate::error::ResolveSessionsError {
+        Self::PayloadTooLarge(variant)
+    }
+}
+
 /// Error type for the `RegisterActor` operation.
 /// Each variant represents an error that can occur for the `RegisterActor` operation.
 #[derive(::std::fmt::Debug)]

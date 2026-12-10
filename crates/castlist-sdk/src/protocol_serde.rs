@@ -11,6 +11,12 @@ pub(crate) mod shape_get_lineage;
 
 pub(crate) mod shape_get_request_interval_frame;
 
+pub(crate) mod shape_get_session;
+
+pub(crate) mod shape_get_session_lineage;
+
+pub(crate) mod shape_get_session_setting_at;
+
 pub(crate) mod shape_get_timeline;
 
 pub(crate) mod shape_get_tool_use_frame;
@@ -20,6 +26,10 @@ pub(crate) mod shape_list_actor_settings;
 pub(crate) mod shape_list_actors;
 
 pub(crate) mod shape_list_events;
+
+pub(crate) mod shape_list_session_settings;
+
+pub(crate) mod shape_list_sessions;
 
 pub(crate) mod shape_list_settings;
 
@@ -41,7 +51,11 @@ pub(crate) mod shape_put_work;
 
 pub(crate) mod shape_register_actor;
 
+pub(crate) mod shape_register_session;
+
 pub(crate) mod shape_resolve_actors;
+
+pub(crate) mod shape_resolve_sessions;
 
 pub(crate) mod shape_conflict;
 
@@ -69,6 +83,18 @@ pub(crate) mod shape_get_request_interval_frame_input;
 
 pub(crate) mod shape_get_request_interval_frame_output;
 
+pub(crate) mod shape_get_session_input;
+
+pub(crate) mod shape_get_session_lineage_input;
+
+pub(crate) mod shape_get_session_lineage_output;
+
+pub(crate) mod shape_get_session_output;
+
+pub(crate) mod shape_get_session_setting_at_input;
+
+pub(crate) mod shape_get_session_setting_at_output;
+
 pub(crate) mod shape_get_timeline_input;
 
 pub(crate) mod shape_get_timeline_output;
@@ -90,6 +116,14 @@ pub(crate) mod shape_list_actors_output;
 pub(crate) mod shape_list_events_input;
 
 pub(crate) mod shape_list_events_output;
+
+pub(crate) mod shape_list_session_settings_input;
+
+pub(crate) mod shape_list_session_settings_output;
+
+pub(crate) mod shape_list_sessions_input;
+
+pub(crate) mod shape_list_sessions_output;
 
 pub(crate) mod shape_list_settings_input;
 
@@ -141,7 +175,11 @@ pub(crate) mod shape_put_work_output;
 
 pub(crate) mod shape_register_actor_output;
 
+pub(crate) mod shape_register_session_output;
+
 pub(crate) mod shape_resolve_actors_output;
+
+pub(crate) mod shape_resolve_sessions_output;
 
 pub(crate) mod shape_unavailable;
 
@@ -154,6 +192,8 @@ pub(crate) mod shape_bindings;
 pub(crate) mod shape_labels;
 
 pub(crate) mod shape_requested_settings;
+
+pub(crate) mod shape_session_refs;
 
 pub(crate) mod shape_usage_buckets;
 
@@ -183,6 +223,16 @@ pub(crate) mod shape_link;
 
 pub(crate) mod shape_resolution;
 
+pub(crate) mod shape_session_binding;
+
+pub(crate) mod shape_session_resolution;
+
+pub(crate) mod shape_session_row;
+
+pub(crate) mod shape_session_state;
+
+pub(crate) mod shape_session_summary;
+
 pub(crate) mod shape_setting;
 
 pub(crate) mod shape_setting_row;
@@ -197,10 +247,14 @@ pub(crate) mod shape_usage_actor;
 
 pub(crate) mod shape_usage_bucket;
 
+pub(crate) mod shape_usage_session;
+
 pub(crate) mod shape_validation_exception_field;
 
 pub(crate) mod shape_work;
 
 pub(crate) mod shape_work_actor;
+
+pub(crate) mod shape_work_session;
 
 pub(crate) mod shape_frame_text;

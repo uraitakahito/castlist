@@ -142,6 +142,9 @@ pub fn ser_put_usage_output_output(
             .string(input.service_tier.as_str());
     }
     {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
+    {
         object.key("speed").string(input.speed.as_str());
     }
     {

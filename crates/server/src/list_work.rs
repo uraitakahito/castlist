@@ -51,6 +51,12 @@ pub async fn list_work(db: Arc<Db>, input: ListWorkInput) -> Result<ListWorkOutp
             .into_iter()
             .map(|w| rows::work(w).map_err(data))
             .collect::<Result<_, _>>()?,
+        sessions: found
+            .actors
+            .iter()
+            .cloned()
+            .map(rows::work_session)
+            .collect(),
         actors: found.actors.into_iter().map(rows::work_actor).collect(),
         next_token,
     })
@@ -73,7 +79,8 @@ fn query(input: ListWorkInput) -> Result<WorkQuery, ListWorkError> {
                 (r.kind, r.value)
             })
             .collect(),
-        actor: input.actor_id,
+        actor: crate::same_query("actorId", input.actor_id, "sessionId", input.session_id)
+            .map_err(invalid)?,
         kind: input.kind,
         after: input
             .next_token

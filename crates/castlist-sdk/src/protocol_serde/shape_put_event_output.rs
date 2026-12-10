@@ -38,6 +38,9 @@ pub fn ser_put_event_output_output(
         )?;
     }
     {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
+    {
         object.key("type").string(input.r#type.as_str());
     }
     Ok(())

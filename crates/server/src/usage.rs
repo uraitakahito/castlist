@@ -64,6 +64,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
     let u = rows::usage(row).map_err(|e| Failure::data(OPERATION, &e))?;
     Ok(PutUsageOutput {
         id: u.id,
+        session_id: u.actor_id.clone(),
         actor_id: u.actor_id,
         model: u.model,
         agent: u.agent,

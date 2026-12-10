@@ -15,6 +15,7 @@ use ai.common#MaxResults
 use ai.common#NextToken
 use ai.common#NotFound
 use ai.common#PayloadTooLarge
+use ai.common#SessionId
 use ai.common#Unavailable
 use aws.protocols#restJson1
 use smithy.framework#ValidationException
@@ -27,6 +28,13 @@ service Castlist {
     version: "1.0"
     operations: [
         GetHealth
+        RegisterSession
+        GetSession
+        ListSessions
+        GetSessionLineage
+        ListSessionSettings
+        GetSessionSettingAt
+        ResolveSessions
         RegisterActor
         GetActor
         ListActors
@@ -104,6 +112,7 @@ operation GetHealth {
 /// アクターを登録する。鍵（`bindings` の初めの物）が出し手（`issuer`）の中に既にあれば、そのアクターを返す（200・`created` は false）。
 /// 無ければ新しく作る（201）。id は castlist が出す（UUID v7）。名は `<namePrefix>.<番号>`（番号は出し手と接頭辞ごとに 1 から）。
 /// 既にあった時は、`kind`・`namePrefix`・`labels` を見ず、変わった鍵でない付随する id と、変わった頼んだ model と effort だけを足す。
+@deprecated(message: "RegisterSession を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "POST", uri: "/api/actors")
 @httpRequestTests([
     {
@@ -275,6 +284,7 @@ structure RequestedSettings {
 /// 1 つのアクターの全部（ラベル・付随する id・出来事・model と effort・線・今の状態）。1 つの読む transaction の中で、揃った写しを読む。
 /// ラベルは map（JSON の鍵の順は決まらない。並べる時は client の側で）、ほかの並びは受けた順（seq）。`currentBindings` は種類ごとの最新を種類の順に、`currentSettings` は最新の 1 つ（無ければ無い）。
 @readonly
+@deprecated(message: "GetSession を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors/{actorId}")
 @httpRequestTests([
     {
@@ -294,7 +304,7 @@ structure RequestedSettings {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"bindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"currentBindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"events":[{"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},"linksIn":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"linksOut":[],"state":{"presence":"closed","present":false,"inferred":true,"exitedAt":"2026-11-24T00:00:01Z"},"asOf":"2026-11-24T00:00:02Z"}"""
+            {"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"bindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"currentBindings":[{"issuer":"tpm","type":"claude.session","value":"s-1","isKey":true,"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z"}],"events":[{"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},"linksIn":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}],"linksOut":[],"state":{"presence":"closed","present":false,"inferred":true,"exitedAt":"2026-11-24T00:00:01Z"},"asOf":"2026-11-24T00:00:02Z"}"""
         bodyMediaType: "application/json"
         params: {
             id: "019abcde-0000-7000-8000-000000000001"
@@ -315,6 +325,7 @@ structure RequestedSettings {
                 {
                     id: "e-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     type: "closed"
                     detail: { inferred: true, reason: "workspace_gone" }
                     sentAt: 1795478400
@@ -325,6 +336,7 @@ structure RequestedSettings {
             settings: [
                 {
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     effort: "high"
                     source: "requested"
@@ -335,6 +347,7 @@ structure RequestedSettings {
             ]
             currentSettings: {
                 actorId: "019abcde-0000-7000-8000-000000000001"
+                sessionId: "019abcde-0000-7000-8000-000000000001"
                 model: "claude-opus-5-5"
                 effort: "high"
                 source: "requested"
@@ -456,6 +469,7 @@ operation GetActor {
 ///   `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "actors")
+@deprecated(message: "ListSessions を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors")
 @httpRequestTests([
     {
@@ -717,6 +731,7 @@ list ActorRows {
 /// 既定の深さは上 20 段・下 1 段で、`depth` を付ければ両方にそれを使う。`type` は上りと下りの両方の線を絞る。
 /// `nodes` は一覧の形を初めの登場の順（同じなら受けた順）に、`edges` は線を受けた順に、重ならずに返す。
 @readonly
+@deprecated(message: "GetSessionLineage を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors/{actorId}/lineage")
 @httpRequestTests([
     {
@@ -831,6 +846,7 @@ integer LineageDepth
 
 /// あるアクターの model と effort の行の全部（受けた順）。頁は分けない（1 つのアクターの行は少ない）。
 @readonly
+@deprecated(message: "ListSessionSettings を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors/{actorId}/settings")
 @httpRequestTests([
     {
@@ -850,7 +866,7 @@ integer LineageDepth
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},{"id":"t-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false},{"id":"t-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -858,6 +874,7 @@ integer LineageDepth
             settings: [
                 {
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     effort: "high"
                     source: "requested"
@@ -868,6 +885,7 @@ integer LineageDepth
                 {
                     id: "t-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-sonnet-5"
                     effort: "high"
                     source: "observed"
@@ -910,6 +928,7 @@ operation ListActorSettings {
 /// ある時刻に効いていた model と effort: 受けた時刻（`receivedAt`）がその時刻まで（含む）の行のうち、最新（受けた順で）の 1 つ。
 /// 無ければ `setting` が無い。`time` は DB に残す字（UTC・ミリ秒まで。ミリ秒より下は切る）に直して比べ、直した物を `at` で返す。
 @readonly
+@deprecated(message: "GetSessionSettingAt を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "GET", uri: "/api/actors/{actorId}/settings/at")
 @httpRequestTests([
     {
@@ -930,7 +949,7 @@ operation ListActorSettings {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","at":"2026-11-24T00:00:01Z","setting":{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}"""
+            {"asOf":"2026-11-24T00:00:02Z","actorId":"019abcde-0000-7000-8000-000000000001","at":"2026-11-24T00:00:01Z","setting":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -938,6 +957,7 @@ operation ListActorSettings {
             at: 1795478401
             setting: {
                 actorId: "019abcde-0000-7000-8000-000000000001"
+                sessionId: "019abcde-0000-7000-8000-000000000001"
                 model: "claude-opus-5-5"
                 effort: "high"
                 source: "requested"
@@ -1047,7 +1067,7 @@ operation GetActorSettingAt {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","settings":[{"id":"t-1","actorId":"019abcde-0000-7000-8000-000000000001","actorName":"se.1","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}],"nextToken":"abc"}"""
+            {"asOf":"2026-11-24T00:00:02Z","settings":[{"id":"t-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","actorName":"se.1","sessionName":"se.1","model":"claude-sonnet-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:01Z","receivedAt":"2026-11-24T00:00:02Z","clockSkew":false}],"nextToken":"abc"}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -1055,7 +1075,9 @@ operation GetActorSettingAt {
                 {
                     id: "t-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     actorName: "se.1"
+                    sessionName: "se.1"
                     model: "claude-sonnet-5"
                     effort: "high"
                     source: "observed"
@@ -1173,7 +1195,7 @@ operation ListSettings {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","events":[{"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","actorName":"se.1","type":"model_unreadable","detail":{"reason":"timeout"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","events":[{"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","actorName":"se.1","sessionName":"se.1","type":"model_unreadable","detail":{"reason":"timeout"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -1181,7 +1203,9 @@ operation ListSettings {
                 {
                     id: "e-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     actorName: "se.1"
+                    sessionName: "se.1"
                     type: "model_unreadable"
                     detail: { reason: "timeout" }
                     sentAt: 1795478400
@@ -1200,6 +1224,7 @@ operation ListEvents {
 
         /// このアクターの出来事。
         @httpQuery("actor")
+        @deprecated(message: "session を使う。5.0.0 で消す", since: "4.1.0")
         actor: ActorId
 
         /// 受けた時刻の窓の始め（含む）。
@@ -1229,6 +1254,10 @@ operation ListEvents {
         /// 前の答えの `nextToken`。
         @httpQuery("nextToken")
         nextToken: NextToken
+
+        /// このセッションの出来事。actor と両方あって値が違えば 400。
+        @httpQuery("session")
+        session: SessionId
     }
 
     output := {
@@ -1288,7 +1317,7 @@ list EventTypes {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"presence":"entered","present":true,"inferred":false,"enteredAt":"2026-11-24T00:00:01Z"},"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}},{"id":"019abcde-0000-7000-8000-000000000002","name":"pm.1","kind":"human","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"present":false,"inferred":false}}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"presence":"entered","present":true,"inferred":false,"enteredAt":"2026-11-24T00:00:01Z"},"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}},{"id":"019abcde-0000-7000-8000-000000000002","name":"pm.1","kind":"human","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"present":false,"inferred":false}}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -1304,6 +1333,7 @@ list EventTypes {
                     state: { presence: "entered", present: true, inferred: false, enteredAt: 1795478401 }
                     currentSettings: {
                         actorId: "019abcde-0000-7000-8000-000000000001"
+                        sessionId: "019abcde-0000-7000-8000-000000000001"
                         model: "claude-opus-5-5"
                         effort: "high"
                         source: "requested"
@@ -1406,7 +1436,7 @@ operation GetGraph {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:05Z","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"presence":"closed","present":false,"inferred":true,"enteredAt":"2026-11-24T00:00:02Z","exitedAt":"2026-11-24T00:00:04Z"},"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}],"edges":[],"events":[{"actorId":"019abcde-0000-7000-8000-000000000001","type":"entered","receivedAt":"2026-11-24T00:00:02Z","inferred":false},{"actorId":"019abcde-0000-7000-8000-000000000001","type":"closed","receivedAt":"2026-11-24T00:00:04Z","inferred":true,"reason":"workspace_gone"}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:05Z","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"state":{"presence":"closed","present":false,"inferred":true,"enteredAt":"2026-11-24T00:00:02Z","exitedAt":"2026-11-24T00:00:04Z"},"currentSettings":{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}}],"edges":[],"events":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"entered","receivedAt":"2026-11-24T00:00:02Z","inferred":false},{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"closed","receivedAt":"2026-11-24T00:00:04Z","inferred":true,"reason":"workspace_gone"}],"settings":[{"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478405
@@ -1422,6 +1452,7 @@ operation GetGraph {
                     state: { presence: "closed", present: false, inferred: true, enteredAt: 1795478402, exitedAt: 1795478404 }
                     currentSettings: {
                         actorId: "019abcde-0000-7000-8000-000000000001"
+                        sessionId: "019abcde-0000-7000-8000-000000000001"
                         model: "claude-opus-5-5"
                         effort: "high"
                         source: "requested"
@@ -1433,9 +1464,10 @@ operation GetGraph {
             ]
             edges: []
             events: [
-                { actorId: "019abcde-0000-7000-8000-000000000001", type: "entered", receivedAt: 1795478402, inferred: false }
+                { actorId: "019abcde-0000-7000-8000-000000000001", sessionId: "019abcde-0000-7000-8000-000000000001", type: "entered", receivedAt: 1795478402, inferred: false }
                 {
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     type: "closed"
                     receivedAt: 1795478404
                     inferred: true
@@ -1445,6 +1477,7 @@ operation GetGraph {
             settings: [
                 {
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     effort: "high"
                     source: "requested"
@@ -1503,6 +1536,7 @@ operation GetTimeline {
 /// タイムラインの出来事 1 つ（帯と印に要る欄だけ。`detail` の全部は GetActor・ListEvents で読む）。
 structure TimelineEvent {
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     @required
@@ -1518,6 +1552,11 @@ structure TimelineEvent {
 
     /// `detail.reason`（字の時だけ）。
     reason: String
+
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
 }
 
 list TimelineEvents {
@@ -1566,6 +1605,7 @@ list GraphNodes {
 
 /// 鍵の付随する id（`種類:値`）から、出し手の中のアクターを引く。答えは問いと同じ順で、引けない物（知らない・鍵でない・出し手が違う）は `actor` が無い。
 /// 1 つでも形の違う参照があれば、全体を 400 で断る。
+@deprecated(message: "ResolveSessions を使う。5.0.0 で消す", since: "4.1.0")
 @http(method: "POST", uri: "/api/resolve")
 @httpRequestTests([
     {
@@ -1665,11 +1705,12 @@ operation ResolveActors {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
+            {"id":"e-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"closed","detail":{"inferred":true,"reason":"workspace_gone"},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "e-1"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             type: "closed"
             detail: { inferred: true, reason: "workspace_gone" }
             sentAt: 1795478400
@@ -1685,11 +1726,12 @@ operation ResolveActors {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"e-2","actorId":"019abcde-0000-7000-8000-000000000001","type":"entered","detail":{},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
+            {"id":"e-2","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","type":"entered","detail":{},"sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "e-2"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             type: "entered"
             detail: {}
             sentAt: 1795478400
@@ -1733,6 +1775,11 @@ operation PutEvent {
         @required
         @httpResponseCode
         status: Integer
+
+        /// 行のセッションの id。actorId と同じ物
+        @required
+        @clientOptional
+        sessionId: SessionId
     }
 
     errors: [
@@ -1869,11 +1916,12 @@ operation PutLink {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"o-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
+            {"id":"o-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"observed","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "o-1"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             model: "claude-opus-5-5"
             effort: "high"
             source: "observed"
@@ -1890,10 +1938,11 @@ operation PutLink {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
+            {"actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","effort":"high","source":"requested","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             model: "claude-opus-5-5"
             effort: "high"
             source: "requested"
@@ -1938,6 +1987,11 @@ operation PutSetting {
         @required
         @httpResponseCode
         status: Integer
+
+        /// 行のセッションの id。actorId と同じ物
+        @required
+        @clientOptional
+        sessionId: SessionId
     }
 
     errors: [
@@ -2020,11 +2074,12 @@ operation PutSetting {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"inputCostMicroUsd":150,"outputCostMicroUsd":30000,"cacheReadCostMicroUsd":45000,"cacheWrite5mCostMicroUsd":0,"cacheWrite1hCostMicroUsd":174850,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-1"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             model: "claude-opus-5-5"
             speed: "standard"
             serviceTier: "standard"
@@ -2063,11 +2118,12 @@ operation PutSetting {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","apiRequestCount":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"peakTotalInputTokens":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"apiRequestCount":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
+            {"id":"u-2","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","agent":"Explore","speed":"fast","serviceTier":"priority","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:05:00Z","apiRequestCount":1,"inputTokens":0,"outputTokens":0,"cacheReadTokens":9000000000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":0,"webSearchRequests":0,"webFetchRequests":6000000000,"costMicroUsd":0,"peakTotalInputTokens":1000000,"totalInputTokens":9000000000,"buckets":[{"bucket":40,"apiRequestCount":1,"costMicroUsd":0}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "u-2"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             model: "claude-opus-5-5"
             agent: "Explore"
             speed: "fast"
@@ -2206,6 +2262,11 @@ operation PutUsage {
         /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
         /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         totalInputTokens: Amount
+
+        /// 行のセッションの id。actorId と同じ物
+        @required
+        @clientOptional
+        sessionId: SessionId
     }
 
     errors: [
@@ -2261,7 +2322,7 @@ operation PutUsage {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+            {"asOf":"2026-11-24T12:00:00Z","usage":[{"id":"u-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","model":"claude-opus-5-5","speed":"standard","serviceTier":"standard","fromAt":"2026-11-24T10:05:00Z","toAt":"2026-11-24T10:55:00Z","apiRequestCount":3,"inputTokens":30,"outputTokens":1200,"cacheReadTokens":90000,"cacheWrite5mTokens":0,"cacheWrite1hTokens":4000,"webSearchRequests":2,"webFetchRequests":5,"costMicroUsd":250000,"peakTotalInputTokens":61000,"totalInputTokens":94030,"buckets":[{"bucket":1,"apiRequestCount":1,"costMicroUsd":50000},{"bucket":2,"apiRequestCount":2,"costMicroUsd":200000}],"sentAt":"2026-11-24T11:00:00Z","receivedAt":"2026-11-24T11:00:01Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795521600
@@ -2269,6 +2330,7 @@ operation PutUsage {
                 {
                     id: "u-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     model: "claude-opus-5-5"
                     speed: "standard"
                     serviceTier: "standard"
@@ -2301,6 +2363,13 @@ operation PutUsage {
                     labels: { project: "castlist" }
                 }
             ]
+            sessions: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    labels: { project: "castlist" }
+                }
+            ]
             nextToken: "abc"
         }
     }
@@ -2311,9 +2380,9 @@ operation PutUsage {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","usage":[],"actors":[]}"""
+            {"asOf":"2026-11-24T12:00:00Z","usage":[],"actors":[],"sessions":[]}"""
         bodyMediaType: "application/json"
-        params: { asOf: 1795521600, usage: [], actors: [] }
+        params: { asOf: 1795521600, usage: [], actors: [], sessions: [] }
     }
 ])
 operation ListUsage {
@@ -2334,6 +2403,7 @@ operation ListUsage {
 
         /// そのアクターの行。
         @httpQuery("actorId")
+        @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
         actorId: ActorId
 
         /// 1 頁の数（既定 100）。
@@ -2343,6 +2413,10 @@ operation ListUsage {
         /// 前の答えの `nextToken`。
         @httpQuery("nextToken")
         nextToken: NextToken
+
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        @httpQuery("sessionId")
+        sessionId: SessionId
     }
 
     output := {
@@ -2356,10 +2430,16 @@ operation ListUsage {
 
         /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
         @required
+        @deprecated(message: "sessions を使う。5.0.0 で消す", since: "4.1.0")
         actors: UsageActors
 
         /// 次の頁の印。終わりなら無い。
         nextToken: NextToken
+
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+        @required
+        @clientOptional
+        sessions: UsageSessions
     }
 
     errors: [
@@ -2409,6 +2489,11 @@ structure Usage with [UsageFields] {
     /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
     /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     totalInputTokens: Amount
+
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
 }
 
 /// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
@@ -2419,6 +2504,7 @@ structure UsageFields {
     id: SenderId
 
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     @required
@@ -2595,11 +2681,12 @@ list UsageActors {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"done","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+            {"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"done","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "w-1"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             issuer: "tpm"
             kind: "done"
             occurredAt: 1795514700
@@ -2617,11 +2704,12 @@ list UsageActors {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"w-2","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"review","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","verdict":"approve","round":1,"light":false,"target":"https://example.com/p","targetKind":"page","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+            {"id":"w-2","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"review","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","verdict":"approve","round":1,"light":false,"target":"https://example.com/p","targetKind":"page","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "w-2"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             issuer: "tpm"
             kind: "review"
             occurredAt: 1795514700
@@ -2696,6 +2784,11 @@ operation PutWork {
         @required
         @httpResponseCode
         status: Integer
+
+        /// 行のセッションの id。actorId と同じ物
+        @required
+        @clientOptional
+        sessionId: SessionId
     }
 
     errors: [
@@ -2752,7 +2845,7 @@ operation PutWork {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","work":[{"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"incident","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","incidentType":"safety","tags":["guard"],"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
+            {"asOf":"2026-11-24T12:00:00Z","work":[{"id":"w-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","kind":"incident","occurredAt":"2026-11-24T10:05:00Z","key":"t-ytmq","incidentType":"safety","tags":["guard"],"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}],"actors":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","labels":{"project":"castlist"}}],"nextToken":"abc"}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795521600
@@ -2760,6 +2853,7 @@ operation PutWork {
                 {
                     id: "w-1"
                     actorId: "019abcde-0000-7000-8000-000000000001"
+                    sessionId: "019abcde-0000-7000-8000-000000000001"
                     issuer: "tpm"
                     kind: "incident"
                     occurredAt: 1795514700
@@ -2778,6 +2872,13 @@ operation PutWork {
                     labels: { project: "castlist" }
                 }
             ]
+            sessions: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    labels: { project: "castlist" }
+                }
+            ]
             nextToken: "abc"
         }
     }
@@ -2788,9 +2889,9 @@ operation PutWork {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T12:00:00Z","work":[],"actors":[]}"""
+            {"asOf":"2026-11-24T12:00:00Z","work":[],"actors":[],"sessions":[]}"""
         bodyMediaType: "application/json"
-        params: { asOf: 1795521600, work: [], actors: [] }
+        params: { asOf: 1795521600, work: [], actors: [], sessions: [] }
     }
 ])
 operation ListWork {
@@ -2811,6 +2912,7 @@ operation ListWork {
 
         /// そのアクターの行。
         @httpQuery("actorId")
+        @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
         actorId: ActorId
 
         /// その種類の行。
@@ -2824,6 +2926,10 @@ operation ListWork {
         /// 前の答えの `nextToken`。
         @httpQuery("nextToken")
         nextToken: NextToken
+
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        @httpQuery("sessionId")
+        sessionId: SessionId
     }
 
     output := {
@@ -2837,10 +2943,16 @@ operation ListWork {
 
         /// この頁の行に出てきたアクターを 1 度ずつ（行に初めて出た順）。
         @required
+        @deprecated(message: "sessions を使う。5.0.0 で消す", since: "4.1.0")
         actors: WorkActors
 
         /// 次の頁の印。終わりなら無い。
         nextToken: NextToken
+
+        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。actors と同じ物
+        @required
+        @clientOptional
+        sessions: WorkSessions
     }
 
     errors: [
@@ -2877,7 +2989,12 @@ list WorkTags {
 }
 
 /// 仕事の出来事の 1 行（欄は WorkFields）。
-structure Work with [WorkFields] {}
+structure Work with [WorkFields] {
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
+}
 
 /// 仕事の出来事の欄（PutWork の答えと、ListWork の行で同じ形）。付けなかった欄は無い。
 @mixin
@@ -2887,6 +3004,7 @@ structure WorkFields {
     id: SenderId
 
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     /// 出し手。
@@ -3005,11 +3123,12 @@ list WorkActors {
         code: 201
         headers: { "Content-Type": "application/json" }
         body: """
-            {"id":"g-1","actorId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","at":"2026-11-24T10:05:00Z","model":"claude-opus-5-5","intervalMs":3900000,"contextTokens":150000,"cacheReadTokens":0,"cacheWrite5mTokens":0,"cacheWrite1hTokens":150000,"result":"miss","afterCompaction":true,"writeCostMicroUsd":1875000,"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+            {"id":"g-1","actorId":"019abcde-0000-7000-8000-000000000001","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","at":"2026-11-24T10:05:00Z","model":"claude-opus-5-5","intervalMs":3900000,"contextTokens":150000,"cacheReadTokens":0,"cacheWrite5mTokens":0,"cacheWrite1hTokens":150000,"result":"miss","afterCompaction":true,"writeCostMicroUsd":1875000,"sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
         bodyMediaType: "application/json"
         params: {
             id: "g-1"
             actorId: "019abcde-0000-7000-8000-000000000001"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
             issuer: "tpm"
             at: 1795514700
             model: "claude-opus-5-5"
@@ -3096,6 +3215,11 @@ operation PutRequestInterval {
         @required
         @httpResponseCode
         status: Integer
+
+        /// 行のセッションの id。actorId と同じ物
+        @required
+        @clientOptional
+        sessionId: SessionId
     }
 
     errors: [
@@ -3118,6 +3242,7 @@ structure RequestIntervalFields {
     id: SenderId
 
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     /// 出し手。
@@ -3325,7 +3450,7 @@ operation GetRequestIntervalFrame {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"actor","type":"string","role":"dimension","label":{"ja":"アクター","en":"Actor"},"agg":"latest"}],"values":[["t-x7k2-swe.1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"session","type":"string","role":"dimension","label":{"ja":"セッション","en":"Session"},"agg":"latest"}],"values":[["t-x7k2-swe.1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "hexascope/1"
@@ -3338,10 +3463,10 @@ operation GetRequestIntervalFrame {
             asOf: 1795521600
             fields: [
                 {
-                    name: "actor"
+                    name: "session"
                     type: "string"
                     role: "dimension"
-                    label: { ja: "アクター", en: "Actor" }
+                    label: { ja: "セッション", en: "Session" }
                     agg: "latest"
                 }
             ]
@@ -3543,7 +3668,12 @@ list ActorBindings {
 }
 
 /// 出来事 1 つ（欄は EventFields）。
-structure Event with [EventFields] {}
+structure Event with [EventFields] {
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
+}
 
 /// 出来事の欄（GetActor の出来事と、PutEvent の答えで同じ形）。
 @mixin
@@ -3552,6 +3682,7 @@ structure EventFields {
     id: SenderId
 
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     @required
@@ -3579,7 +3710,18 @@ list Events {
 structure EventRow with [EventFields] {
     /// アクターの名（`<接頭辞>.<番号>`）。
     @required
+    @deprecated(message: "sessionName を使う。5.0.0 で消す", since: "4.1.0")
     actorName: String
+
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
+
+    /// セッションの名（`<接頭辞>.<番号>`）。actorName と同じ物
+    @required
+    @clientOptional
+    sessionName: String
 }
 
 list EventRows {
@@ -3587,7 +3729,12 @@ list EventRows {
 }
 
 /// model と effort 1 つ（欄は SettingFields）。
-structure Setting with [SettingFields] {}
+structure Setting with [SettingFields] {
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
+}
 
 /// model と effort の欄（GetActor の model と effort と、PutSetting の答えで同じ形）。
 @mixin
@@ -3596,6 +3743,7 @@ structure SettingFields {
     id: SenderId
 
     @required
+    @deprecated(message: "sessionId を使う。5.0.0 で消す", since: "4.1.0")
     actorId: ActorId
 
     @required
@@ -3625,7 +3773,18 @@ list Settings {
 structure SettingRow with [SettingFields] {
     /// アクターの名（`<接頭辞>.<番号>`）。
     @required
+    @deprecated(message: "sessionName を使う。5.0.0 で消す", since: "4.1.0")
     actorName: String
+
+    /// 行のセッションの id。actorId と同じ物
+    @required
+    @clientOptional
+    sessionId: SessionId
+
+    /// セッションの名（`<接頭辞>.<番号>`）。actorName と同じ物
+    @required
+    @clientOptional
+    sessionName: String
 }
 
 list SettingRows {

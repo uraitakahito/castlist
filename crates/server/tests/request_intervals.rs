@@ -469,8 +469,8 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         names,
         [
             "time",
-            "actor",
-            "actorId",
+            "session",
+            "sessionId",
             "label_project",
             "label_tpm_compact_window",
             "label_tpm_key",
@@ -495,16 +495,16 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "intervalMinutes")["unit"], "min");
     // log の軸の下の端は 0.01 分（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
     assert_eq!(field(&frame, "intervalMinutes")["floor"], 0.01);
-    // アクターの id の列は、hexascope の組み込みの castlist の表と同じ名と印（隠した、actor の鍵の列）。束ねの鍵にはしない。
-    let actor_id = field(&frame, "actorId");
-    assert_eq!(actor_id["type"], "string");
-    assert_eq!(actor_id["role"], "dimension");
-    assert_eq!(actor_id["entity"], "actor");
-    assert_eq!(actor_id["hidden"], true);
-    assert!(actor_id.get("key").is_none(), "{actor_id}");
+    // セッションの id の列は、hexascope の組み込みの castlist の表と同じ名と印（隠した、session の鍵の列。4.1.0 で actorId から替えた）。束ねの鍵にはしない。
+    let session_id = field(&frame, "sessionId");
+    assert_eq!(session_id["type"], "string");
+    assert_eq!(session_id["role"], "dimension");
+    assert_eq!(session_id["entity"], "session");
+    assert_eq!(session_id["hidden"], true);
+    assert!(session_id.get("key").is_none(), "{session_id}");
     // ほかの列には、floor・entity・hidden を書かない。
     for f in frame["fields"].as_array().unwrap() {
-        if f["name"] != "actorId" {
+        if f["name"] != "sessionId" {
             assert!(
                 f.get("entity").is_none() && f.get("hidden").is_none(),
                 "{f}"
@@ -534,9 +534,12 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
             json!("2026-11-24T12:00:00.000Z"),
         ]
     );
-    assert_eq!(column(&frame, "actor"), &vec![json!(a), json!(b), json!(a)]);
     assert_eq!(
-        column(&frame, "actorId"),
+        column(&frame, "session"),
+        &vec![json!(a), json!(b), json!(a)]
+    );
+    assert_eq!(
+        column(&frame, "sessionId"),
         &vec![json!(a_id), json!(b_id), json!(a_id)]
     );
     assert_eq!(

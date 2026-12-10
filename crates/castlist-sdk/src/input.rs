@@ -16,6 +16,338 @@ impl GetHealthInput {
 
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct RegisterSessionInput {
+    /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
+    pub issuer: ::std::string::String,
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub kind: ::std::string::String,
+    /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    pub name_prefix: ::std::string::String,
+    /// ラベル（project など）。新しく作った時だけ書く。
+    pub labels: ::std::option::Option<
+        ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    >,
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    pub bindings: ::std::vec::Vec<crate::model::Binding>,
+    /// 送り手の時刻。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 頼んだ model と effort。最新と違う時だけ足す。
+    pub settings: ::std::option::Option<crate::model::RequestedSettings>,
+}
+impl RegisterSessionInput {
+    /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
+    pub fn name_prefix(&self) -> &str {
+        use std::ops::Deref;
+        self.name_prefix.deref()
+    }
+    /// ラベル（project など）。新しく作った時だけ書く。
+    pub fn labels(
+        &self,
+    ) -> ::std::option::Option<
+        &::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    > {
+        self.labels.as_ref()
+    }
+    /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+    pub fn bindings(&self) -> &[crate::model::Binding] {
+        use std::ops::Deref;
+        self.bindings.deref()
+    }
+    /// 送り手の時刻。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 頼んだ model と effort。最新と違う時だけ足す。
+    pub fn settings(&self) -> ::std::option::Option<&crate::model::RequestedSettings> {
+        self.settings.as_ref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::RegisterSessionInput {
+    type Unconstrained = crate::input::register_session_input_internal::Builder;
+}
+impl RegisterSessionInput {
+    /// Creates a new builder-style object to manufacture [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+    pub fn builder() -> crate::input::register_session_input::Builder {
+        crate::input::register_session_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSessionInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+}
+impl GetSessionInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetSessionInput {
+    type Unconstrained = crate::input::get_session_input_internal::Builder;
+}
+impl GetSessionInput {
+    /// Creates a new builder-style object to manufacture [`GetSessionInput`](crate::input::GetSessionInput).
+    pub fn builder() -> crate::input::get_session_input::Builder {
+        crate::input::get_session_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListSessionsInput {
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
+    pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    /// 付随する id（`種類:値`）。
+    pub binding: ::std::option::Option<::std::string::String>,
+    /// `binding` を引く時刻（既定は `asOf`）。`binding` と一緒にだけ付ける。
+    pub at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 稼働した期間の窓の始め（両端を含む）。
+    pub active_from: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 稼働した期間の窓の終わり（両端を含む）。
+    pub active_to: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub kind: ::std::option::Option<::std::string::String>,
+    /// その名の model の行を 1 つでも持つ。
+    pub model: ::std::option::Option<::std::string::String>,
+    /// その名の effort の行を 1 つでも持つ。
+    pub effort: ::std::option::Option<::std::string::String>,
+    /// 今稼働中か。
+    pub active: ::std::option::Option<bool>,
+    /// このセッションが起こした（launched）。
+    pub launched_by: ::std::option::Option<::std::string::String>,
+    /// 時刻ずれの行を持つ（true だけ）。
+    pub skewed: ::std::option::Option<bool>,
+    /// `entered`（初めの登場。既定）か `exited`（最後の退場）。
+    pub sort: ::std::option::Option<::std::string::String>,
+    /// `asc`（既定）か `desc`。
+    pub order: ::std::option::Option<::std::string::String>,
+    /// 1 頁の数（既定 100）。
+    pub max_results: ::std::option::Option<i32>,
+    /// 前の答えの `nextToken`。
+    pub next_token: ::std::option::Option<::std::string::String>,
+}
+impl ListSessionsInput {
+    /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
+    pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.label.as_deref()
+    }
+    /// 付随する id（`種類:値`）。
+    pub fn binding(&self) -> ::std::option::Option<&str> {
+        self.binding.as_deref()
+    }
+    /// `binding` を引く時刻（既定は `asOf`）。`binding` と一緒にだけ付ける。
+    pub fn at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.at.as_ref()
+    }
+    /// 稼働した期間の窓の始め（両端を含む）。
+    pub fn active_from(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.active_from.as_ref()
+    }
+    /// 稼働した期間の窓の終わり（両端を含む）。
+    pub fn active_to(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.active_to.as_ref()
+    }
+    /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+    pub fn kind(&self) -> ::std::option::Option<&str> {
+        self.kind.as_deref()
+    }
+    /// その名の model の行を 1 つでも持つ。
+    pub fn model(&self) -> ::std::option::Option<&str> {
+        self.model.as_deref()
+    }
+    /// その名の effort の行を 1 つでも持つ。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
+    }
+    /// 今稼働中か。
+    pub fn active(&self) -> ::std::option::Option<bool> {
+        self.active
+    }
+    /// このセッションが起こした（launched）。
+    pub fn launched_by(&self) -> ::std::option::Option<&str> {
+        self.launched_by.as_deref()
+    }
+    /// 時刻ずれの行を持つ（true だけ）。
+    pub fn skewed(&self) -> ::std::option::Option<bool> {
+        self.skewed
+    }
+    /// `entered`（初めの登場。既定）か `exited`（最後の退場）。
+    pub fn sort(&self) -> ::std::option::Option<&str> {
+        self.sort.as_deref()
+    }
+    /// `asc`（既定）か `desc`。
+    pub fn order(&self) -> ::std::option::Option<&str> {
+        self.order.as_deref()
+    }
+    /// 1 頁の数（既定 100）。
+    pub fn max_results(&self) -> ::std::option::Option<i32> {
+        self.max_results
+    }
+    /// 前の答えの `nextToken`。
+    pub fn next_token(&self) -> ::std::option::Option<&str> {
+        self.next_token.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListSessionsInput {
+    type Unconstrained = crate::input::list_sessions_input_internal::Builder;
+}
+impl ListSessionsInput {
+    /// Creates a new builder-style object to manufacture [`ListSessionsInput`](crate::input::ListSessionsInput).
+    pub fn builder() -> crate::input::list_sessions_input::Builder {
+        crate::input::list_sessions_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSessionLineageInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+    /// `up`・`down`・`both`（既定）。
+    pub direction: ::std::option::Option<::std::string::String>,
+    /// 辿る段の数（1 から 20）。無ければ上 20 段・下 1 段。
+    pub depth: ::std::option::Option<i32>,
+    /// 線の種類で絞る（上りと下りの両方）。
+    pub r#type: ::std::option::Option<::std::string::String>,
+}
+impl GetSessionLineageInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// `up`・`down`・`both`（既定）。
+    pub fn direction(&self) -> ::std::option::Option<&str> {
+        self.direction.as_deref()
+    }
+    /// 辿る段の数（1 から 20）。無ければ上 20 段・下 1 段。
+    pub fn depth(&self) -> ::std::option::Option<i32> {
+        self.depth
+    }
+    /// 線の種類で絞る（上りと下りの両方）。
+    pub fn r#type(&self) -> ::std::option::Option<&str> {
+        self.r#type.as_deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetSessionLineageInput {
+    type Unconstrained = crate::input::get_session_lineage_input_internal::Builder;
+}
+impl GetSessionLineageInput {
+    /// Creates a new builder-style object to manufacture [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+    pub fn builder() -> crate::input::get_session_lineage_input::Builder {
+        crate::input::get_session_lineage_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ListSessionSettingsInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+}
+impl ListSessionSettingsInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ListSessionSettingsInput {
+    type Unconstrained = crate::input::list_session_settings_input_internal::Builder;
+}
+impl ListSessionSettingsInput {
+    /// Creates a new builder-style object to manufacture [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+    pub fn builder() -> crate::input::list_session_settings_input::Builder {
+        crate::input::list_session_settings_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct GetSessionSettingAtInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub session_id: ::std::string::String,
+    /// 効いていた物を引く時刻。
+    pub time: ::aws_smithy_types::DateTime,
+}
+impl GetSessionSettingAtInput {
+    /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+    /// 効いていた物を引く時刻。
+    pub fn time(&self) -> &::aws_smithy_types::DateTime {
+        &self.time
+    }
+}
+impl crate::constrained::Constrained for crate::input::GetSessionSettingAtInput {
+    type Unconstrained = crate::input::get_session_setting_at_input_internal::Builder;
+}
+impl GetSessionSettingAtInput {
+    /// Creates a new builder-style object to manufacture [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+    pub fn builder() -> crate::input::get_session_setting_at_input::Builder {
+        crate::input::get_session_setting_at_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct ResolveSessionsInput {
+    /// 出し手。鍵は出し手の中で引く。
+    pub issuer: ::std::string::String,
+    /// 引く参照（1 から 100 個）。
+    pub refs: ::std::vec::Vec<::std::string::String>,
+}
+impl ResolveSessionsInput {
+    /// 出し手。鍵は出し手の中で引く。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 引く参照（1 から 100 個）。
+    pub fn refs(&self) -> &[::std::string::String] {
+        use std::ops::Deref;
+        self.refs.deref()
+    }
+}
+impl crate::constrained::Constrained for crate::input::ResolveSessionsInput {
+    type Unconstrained = crate::input::resolve_sessions_input_internal::Builder;
+}
+impl ResolveSessionsInput {
+    /// Creates a new builder-style object to manufacture [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+    pub fn builder() -> crate::input::resolve_sessions_input::Builder {
+        crate::input::resolve_sessions_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct RegisterActorInput {
     /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
     pub issuer: ::std::string::String,
@@ -410,6 +742,7 @@ pub struct ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
     pub r#type: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// このアクターの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor: ::std::option::Option<::std::string::String>,
     /// 受けた時刻の窓の始め（含む）。
     pub from: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -425,6 +758,8 @@ pub struct ListEventsInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub session: ::std::option::Option<::std::string::String>,
 }
 impl ListEventsInput {
     /// 出来事の種類。重ねれば、どれか。
@@ -432,6 +767,7 @@ impl ListEventsInput {
         self.r#type.as_deref()
     }
     /// このアクターの出来事。
+    #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor(&self) -> ::std::option::Option<&str> {
         self.actor.as_deref()
     }
@@ -462,6 +798,10 @@ impl ListEventsInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// このセッションの出来事。actor と両方あって値が違えば 400。
+    pub fn session(&self) -> ::std::option::Option<&str> {
+        self.session.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListEventsInput {
@@ -936,11 +1276,14 @@ pub struct ListUsageInput {
     /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// そのアクターの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::option::Option<::std::string::String>,
     /// 1 頁の数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl ListUsageInput {
     /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
@@ -956,6 +1299,7 @@ impl ListUsageInput {
         self.label.as_deref()
     }
     /// そのアクターの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> ::std::option::Option<&str> {
         self.actor_id.as_deref()
     }
@@ -966,6 +1310,10 @@ impl ListUsageInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn session_id(&self) -> ::std::option::Option<&str> {
+        self.session_id.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListUsageInput {
@@ -1097,6 +1445,7 @@ pub struct ListWorkInput {
     /// ラベル（`鍵:値`）。重ねれば、どれも持つアクターの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// そのアクターの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub actor_id: ::std::option::Option<::std::string::String>,
     /// その種類の行。
     pub kind: ::std::option::Option<::std::string::String>,
@@ -1104,6 +1453,8 @@ pub struct ListWorkInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub session_id: ::std::option::Option<::std::string::String>,
 }
 impl ListWorkInput {
     /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
@@ -1119,6 +1470,7 @@ impl ListWorkInput {
         self.label.as_deref()
     }
     /// そのアクターの行。
+    #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
     pub fn actor_id(&self) -> ::std::option::Option<&str> {
         self.actor_id.as_deref()
     }
@@ -1133,6 +1485,10 @@ impl ListWorkInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// そのセッションの行。actorId と両方あって値が違えば 400。
+    pub fn session_id(&self) -> ::std::option::Option<&str> {
+        self.session_id.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListWorkInput {
@@ -1356,6 +1712,1974 @@ pub mod get_health_input {
         }
         fn build_enforcing_required_and_enum_traits(self) -> crate::input::GetHealthInput {
             crate::input::GetHealthInput {}
+        }
+    }
+}
+/// See [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+pub(crate) mod register_session_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `issuer` was not provided but it is required when building `RegisterSessionInput`.
+        MissingIssuer,
+        /// Constraint violation occurred building member `issuer` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Issuer(crate::model::name_internal::ConstraintViolation),
+        /// `kind` was not provided but it is required when building `RegisterSessionInput`.
+        MissingKind,
+        /// Constraint violation occurred building member `kind` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Kind(crate::model::session_kind_internal::ConstraintViolation),
+        /// `name_prefix` was not provided but it is required when building `RegisterSessionInput`.
+        MissingNamePrefix,
+        /// Constraint violation occurred building member `name_prefix` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        NamePrefix(crate::model::name_prefix_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `labels` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Labels(crate::model::labels_internal::ConstraintViolation),
+        /// `bindings` was not provided but it is required when building `RegisterSessionInput`.
+        MissingBindings,
+        /// Constraint violation occurred building member `bindings` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Bindings(crate::model::bindings_internal::ConstraintViolation),
+        /// `sent_at` was not provided but it is required when building `RegisterSessionInput`.
+        MissingSentAt,
+        /// Constraint violation occurred building member `settings` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Settings(crate::model::requested_settings_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::Issuer(_) => write!(f, "constraint violation occurred building member `issuer` when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingNamePrefix => write!(f, "`name_prefix` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::NamePrefix(_) => write!(f, "constraint violation occurred building member `name_prefix` when building `RegisterSessionInput`"),
+                ConstraintViolation::Labels(_) => write!(f, "constraint violation occurred building member `labels` when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingBindings => write!(f, "`bindings` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::Bindings(_) => write!(f, "constraint violation occurred building member `bindings` when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::Settings(_) => write!(f, "constraint violation occurred building member `settings` when building `RegisterSessionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingIssuer => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/issuer' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/issuer",
+                                            },
+            ConstraintViolation::Issuer(inner) => inner.as_validation_exception_field(path + "/issuer"),
+            ConstraintViolation::MissingKind => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/kind' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/kind",
+                                            },
+            ConstraintViolation::Kind(inner) => inner.as_validation_exception_field(path + "/kind"),
+            ConstraintViolation::MissingNamePrefix => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/namePrefix' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/namePrefix",
+                                            },
+            ConstraintViolation::NamePrefix(inner) => inner.as_validation_exception_field(path + "/namePrefix"),
+            ConstraintViolation::Labels(inner) => inner.as_validation_exception_field(path + "/labels"),
+            ConstraintViolation::MissingBindings => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/bindings' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/bindings",
+                                            },
+            ConstraintViolation::Bindings(inner) => inner.as_validation_exception_field(path + "/bindings"),
+            ConstraintViolation::MissingSentAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sentAt",
+                                            },
+            ConstraintViolation::Settings(inner) => inner.as_validation_exception_field(path + "/settings"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::RegisterSessionInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::RegisterSessionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionKind>>,
+        pub(crate) name_prefix:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NamePrefix>>,
+        pub(crate) labels: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::constrained::labels_constrained::LabelsConstrained,
+            >,
+        >,
+        pub(crate) bindings:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Bindings>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) settings: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::RequestedSettings>,
+        >,
+    }
+    impl Builder {
+        /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
+        pub(crate) fn set_issuer(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.issuer = Some(input.into());
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub(crate) fn set_kind(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionKind>,
+            >,
+        ) -> Self {
+            self.kind = Some(input.into());
+            self
+        }
+        /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        pub(crate) fn set_name_prefix(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::NamePrefix>,
+            >,
+        ) -> Self {
+            self.name_prefix = Some(input.into());
+            self
+        }
+        /// ラベル（project など）。新しく作った時だけ書く。
+        pub(crate) fn set_labels(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<
+                        crate::constrained::labels_constrained::LabelsConstrained,
+                    >,
+                >,
+            >,
+        ) -> Self {
+            self.labels = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+        pub(crate) fn set_bindings(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::Bindings>,
+            >,
+        ) -> Self {
+            self.bindings = Some(input.into());
+            self
+        }
+        /// 送り手の時刻。
+        pub(crate) fn set_sent_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.sent_at = Some(input.into());
+            self
+        }
+        /// 頼んだ model と effort。最新と違う時だけ足す。
+        pub(crate) fn set_settings(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::RequestedSettings>,
+                >,
+            >,
+        ) -> Self {
+            self.settings = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+        ///
+        /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::RegisterSessionInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::RegisterSessionInput, ConstraintViolation> {
+            Ok(crate::input::RegisterSessionInput {
+                issuer: self
+                    .issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Issuer))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingIssuer)?,
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::SessionKind| v.into())
+                    .ok_or(ConstraintViolation::MissingKind)?,
+                name_prefix: self
+                    .name_prefix
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NamePrefix))
+                    .transpose()?
+                    .map(|v: crate::model::NamePrefix| v.into())
+                    .ok_or(ConstraintViolation::MissingNamePrefix)?,
+                labels: self
+                    .labels
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map(|v| v.into()).map_err(ConstraintViolation::Labels))
+                    .transpose()?,
+                bindings: self
+                    .bindings
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Bindings))
+                    .transpose()?
+                    .map(|v: crate::model::Bindings| v.into())
+                    .ok_or(ConstraintViolation::MissingBindings)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                settings: self
+                    .settings
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Settings))
+                    .transpose()?,
+            })
+        }
+    }
+}
+/// See [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+pub mod register_session_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `issuer` was not provided but it is required when building `RegisterSessionInput`.
+        MissingIssuer,
+        /// `kind` was not provided but it is required when building `RegisterSessionInput`.
+        MissingKind,
+        /// `name_prefix` was not provided but it is required when building `RegisterSessionInput`.
+        MissingNamePrefix,
+        /// `bindings` was not provided but it is required when building `RegisterSessionInput`.
+        MissingBindings,
+        /// `sent_at` was not provided but it is required when building `RegisterSessionInput`.
+        MissingSentAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingNamePrefix => write!(f, "`name_prefix` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingBindings => write!(f, "`bindings` was not provided but it is required when building `RegisterSessionInput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `RegisterSessionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::RegisterSessionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) name_prefix: ::std::option::Option<::std::string::String>,
+        pub(crate) labels: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+        >,
+        pub(crate) bindings: ::std::option::Option<::std::vec::Vec<crate::model::Binding>>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) settings: ::std::option::Option<crate::model::RequestedSettings>,
+    }
+    impl Builder {
+        /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 名の接頭辞（名は `&lt;接頭辞&gt;.&lt;番号&gt;`）。
+        pub fn name_prefix(mut self, input: ::std::string::String) -> Self {
+            self.name_prefix = Some(input);
+            self
+        }
+        /// ラベル（project など）。新しく作った時だけ書く。
+        pub fn labels(
+            mut self,
+            input: ::std::option::Option<
+                ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+            >,
+        ) -> Self {
+            self.labels = input;
+            self
+        }
+        /// 付随する id。初めの物が鍵（1 つのセッションにだけ付く）。鍵でない物は、同じ種類の最新と違う時だけ足す。
+        pub fn bindings(mut self, input: ::std::vec::Vec<crate::model::Binding>) -> Self {
+            self.bindings = Some(input);
+            self
+        }
+        /// 送り手の時刻。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 頼んだ model と effort。最新と違う時だけ足す。
+        pub fn settings(
+            mut self,
+            input: ::std::option::Option<crate::model::RequestedSettings>,
+        ) -> Self {
+            self.settings = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
+        ///
+        /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::RegisterSessionInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::RegisterSessionInput, ConstraintViolation> {
+            Ok(crate::input::RegisterSessionInput {
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                name_prefix: self
+                    .name_prefix
+                    .ok_or(ConstraintViolation::MissingNamePrefix)?,
+                labels: self.labels,
+                bindings: self.bindings.ok_or(ConstraintViolation::MissingBindings)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                settings: self.settings,
+            })
+        }
+    }
+}
+/// See [`GetSessionInput`](crate::input::GetSessionInput).
+pub(crate) mod get_session_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionInput`.
+        MissingSessionId,
+        /// Constraint violation occurred building member `session_id` when building `GetSessionInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `GetSessionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingSessionId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sessionId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sessionId",
+                                            },
+            ConstraintViolation::SessionId(inner) => inner.as_validation_exception_field(path + "/sessionId"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetSessionInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionInput`](crate::input::GetSessionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionId>,
+            >,
+        ) -> Self {
+            self.session_id = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionInput`](crate::input::GetSessionInput).
+        ///
+        /// The builder fails to construct a [`GetSessionInput`](crate::input::GetSessionInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetSessionInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetSessionInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionInput {
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into())
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+            })
+        }
+    }
+}
+/// See [`GetSessionInput`](crate::input::GetSessionInput).
+pub mod get_session_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionInput`.
+        MissingSessionId,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionInput`](crate::input::GetSessionInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionInput`](crate::input::GetSessionInput).
+        ///
+        /// The builder fails to construct a [`GetSessionInput`](crate::input::GetSessionInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetSessionInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetSessionInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionInput {
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+            })
+        }
+    }
+}
+/// See [`ListSessionsInput`](crate::input::ListSessionsInput).
+pub(crate) mod list_sessions_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation occurred building member `label` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Label(crate::model::label_filters_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `binding` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Binding(crate::model::session_ref_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `kind` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Kind(crate::model::session_kind_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `model` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Model(crate::model::name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `effort` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Effort(crate::model::name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `launched_by` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        LaunchedBy(crate::model::session_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `sort` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Sort(crate::model::session_sort_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `order` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Order(crate::model::sort_order_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `max_results` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        MaxResults(crate::model::max_results_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `next_token` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        NextToken(crate::model::next_token_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::Label(_) => write!(f, "constraint violation occurred building member `label` when building `ListSessionsInput`"),
+                ConstraintViolation::Binding(_) => write!(f, "constraint violation occurred building member `binding` when building `ListSessionsInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `ListSessionsInput`"),
+                ConstraintViolation::Model(_) => write!(f, "constraint violation occurred building member `model` when building `ListSessionsInput`"),
+                ConstraintViolation::Effort(_) => write!(f, "constraint violation occurred building member `effort` when building `ListSessionsInput`"),
+                ConstraintViolation::LaunchedBy(_) => write!(f, "constraint violation occurred building member `launched_by` when building `ListSessionsInput`"),
+                ConstraintViolation::Sort(_) => write!(f, "constraint violation occurred building member `sort` when building `ListSessionsInput`"),
+                ConstraintViolation::Order(_) => write!(f, "constraint violation occurred building member `order` when building `ListSessionsInput`"),
+                ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListSessionsInput`"),
+                ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListSessionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                ConstraintViolation::Label(inner) => {
+                    inner.as_validation_exception_field(path + "/label")
+                }
+                ConstraintViolation::Binding(inner) => {
+                    inner.as_validation_exception_field(path + "/binding")
+                }
+                ConstraintViolation::Kind(inner) => {
+                    inner.as_validation_exception_field(path + "/kind")
+                }
+                ConstraintViolation::Model(inner) => {
+                    inner.as_validation_exception_field(path + "/model")
+                }
+                ConstraintViolation::Effort(inner) => {
+                    inner.as_validation_exception_field(path + "/effort")
+                }
+                ConstraintViolation::LaunchedBy(inner) => {
+                    inner.as_validation_exception_field(path + "/launchedBy")
+                }
+                ConstraintViolation::Sort(inner) => {
+                    inner.as_validation_exception_field(path + "/sort")
+                }
+                ConstraintViolation::Order(inner) => {
+                    inner.as_validation_exception_field(path + "/order")
+                }
+                ConstraintViolation::MaxResults(inner) => {
+                    inner.as_validation_exception_field(path + "/maxResults")
+                }
+                ConstraintViolation::NextToken(inner) => {
+                    inner.as_validation_exception_field(path + "/nextToken")
+                }
+            }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListSessionsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListSessionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionsInput`](crate::input::ListSessionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) label: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::constrained::label_filters_constrained::LabelFiltersConstrained,
+            >,
+        >,
+        pub(crate) binding:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
+        pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) active_from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) active_to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionKind>>,
+        pub(crate) model:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) effort:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) active: ::std::option::Option<bool>,
+        pub(crate) launched_by:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+        pub(crate) skewed: ::std::option::Option<bool>,
+        pub(crate) sort:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionSort>>,
+        pub(crate) order:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SortOrder>>,
+        pub(crate) max_results:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
+        pub(crate) next_token:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+    }
+    impl Builder {
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
+        pub(crate) fn set_label(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<
+                        crate::constrained::label_filters_constrained::LabelFiltersConstrained,
+                    >,
+                >,
+            >,
+        ) -> Self {
+            self.label = input.map(|v| v.into());
+            self
+        }
+        /// 付随する id（`種類:値`）。
+        pub(crate) fn set_binding(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+                >,
+            >,
+        ) -> Self {
+            self.binding = input.map(|v| v.into());
+            self
+        }
+        /// `binding` を引く時刻（既定は `asOf`）。`binding` と一緒にだけ付ける。
+        pub(crate) fn set_at(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.at = input.map(|v| v.into());
+            self
+        }
+        /// 稼働した期間の窓の始め（両端を含む）。
+        pub(crate) fn set_active_from(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.active_from = input.map(|v| v.into());
+            self
+        }
+        /// 稼働した期間の窓の終わり（両端を含む）。
+        pub(crate) fn set_active_to(
+            mut self,
+            input: Option<impl ::std::convert::Into<::aws_smithy_types::DateTime>>,
+        ) -> Self {
+            self.active_to = input.map(|v| v.into());
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub(crate) fn set_kind(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionKind>,
+                >,
+            >,
+        ) -> Self {
+            self.kind = input.map(|v| v.into());
+            self
+        }
+        /// その名の model の行を 1 つでも持つ。
+        pub(crate) fn set_model(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.model = input.map(|v| v.into());
+            self
+        }
+        /// その名の effort の行を 1 つでも持つ。
+        pub(crate) fn set_effort(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.effort = input.map(|v| v.into());
+            self
+        }
+        /// 今稼働中か。
+        pub(crate) fn set_active(mut self, input: Option<impl ::std::convert::Into<bool>>) -> Self {
+            self.active = input.map(|v| v.into());
+            self
+        }
+        /// このセッションが起こした（launched）。
+        pub(crate) fn set_launched_by(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.launched_by = input.map(|v| v.into());
+            self
+        }
+        /// 時刻ずれの行を持つ（true だけ）。
+        pub(crate) fn set_skewed(mut self, input: Option<impl ::std::convert::Into<bool>>) -> Self {
+            self.skewed = input.map(|v| v.into());
+            self
+        }
+        /// `entered`（初めの登場。既定）か `exited`（最後の退場）。
+        pub(crate) fn set_sort(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::SessionSort>,
+                >,
+            >,
+        ) -> Self {
+            self.sort = input.map(|v| v.into());
+            self
+        }
+        /// `asc`（既定）か `desc`。
+        pub(crate) fn set_order(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SortOrder>>,
+            >,
+        ) -> Self {
+            self.order = input.map(|v| v.into());
+            self
+        }
+        /// 1 頁の数（既定 100）。
+        pub(crate) fn set_max_results(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::MaxResults>,
+                >,
+            >,
+        ) -> Self {
+            self.max_results = input.map(|v| v.into());
+            self
+        }
+        /// 前の答えの `nextToken`。
+        pub(crate) fn set_next_token(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+            >,
+        ) -> Self {
+            self.next_token = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionsInput`](crate::input::ListSessionsInput).
+        ///
+        /// The builder fails to construct a [`ListSessionsInput`](crate::input::ListSessionsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListSessionsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListSessionsInput, ConstraintViolation> {
+            Ok(crate::input::ListSessionsInput {
+                label: self
+                    .label
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map(|v| v.into()).map_err(ConstraintViolation::Label))
+                    .transpose()?,
+                binding: self
+                    .binding
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Binding))
+                    .transpose()?
+                    .map(|v: crate::model::SessionRef| v.into()),
+                at: self.at,
+                active_from: self.active_from,
+                active_to: self.active_to,
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::SessionKind| v.into()),
+                model: self
+                    .model
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Model))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
+                effort: self
+                    .effort
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Effort))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
+                active: self.active,
+                launched_by: self
+                    .launched_by
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::LaunchedBy))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
+                skewed: self.skewed,
+                sort: self
+                    .sort
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Sort))
+                    .transpose()?
+                    .map(|v: crate::model::SessionSort| v.into()),
+                order: self
+                    .order
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Order))
+                    .transpose()?
+                    .map(|v: crate::model::SortOrder| v.into()),
+                max_results: self
+                    .max_results
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::MaxResults))
+                    .transpose()?
+                    .map(|v: crate::model::MaxResults| v.into()),
+                next_token: self
+                    .next_token
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::NextToken))
+                    .transpose()?
+                    .map(|v: crate::model::NextToken| v.into()),
+            })
+        }
+    }
+}
+/// See [`ListSessionsInput`](crate::input::ListSessionsInput).
+pub mod list_sessions_input {
+
+    impl ::std::convert::From<Builder> for crate::input::ListSessionsInput {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionsInput`](crate::input::ListSessionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        pub(crate) binding: ::std::option::Option<::std::string::String>,
+        pub(crate) at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) active_from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) active_to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) model: ::std::option::Option<::std::string::String>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
+        pub(crate) active: ::std::option::Option<bool>,
+        pub(crate) launched_by: ::std::option::Option<::std::string::String>,
+        pub(crate) skewed: ::std::option::Option<bool>,
+        pub(crate) sort: ::std::option::Option<::std::string::String>,
+        pub(crate) order: ::std::option::Option<::std::string::String>,
+        pub(crate) max_results: ::std::option::Option<i32>,
+        pub(crate) next_token: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
+        pub fn label(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.label = input;
+            self
+        }
+        /// 付随する id（`種類:値`）。
+        pub fn binding(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.binding = input;
+            self
+        }
+        /// `binding` を引く時刻（既定は `asOf`）。`binding` と一緒にだけ付ける。
+        pub fn at(mut self, input: ::std::option::Option<::aws_smithy_types::DateTime>) -> Self {
+            self.at = input;
+            self
+        }
+        /// 稼働した期間の窓の始め（両端を含む）。
+        pub fn active_from(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.active_from = input;
+            self
+        }
+        /// 稼働した期間の窓の終わり（両端を含む）。
+        pub fn active_to(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.active_to = input;
+            self
+        }
+        /// セッションの種類: `ai` か `human`。 enum にしないのは、smithy-rs（codegen-server 0.1.40）が、答えに要る enum のある操作の要求の例（`@httpRequestTests`）から、 空の字の enum を作って落ちる試験を作るため。wire の形は enum と同じ字。ただし smithy diff は、string から enum への型の替えを 壊す変わり（ERROR。ChangedShapeType）とする（2026-11-24 に確かめた）ので、enum に替えるなら v1.0.0 を出す前にする。
+        pub fn kind(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.kind = input;
+            self
+        }
+        /// その名の model の行を 1 つでも持つ。
+        pub fn model(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.model = input;
+            self
+        }
+        /// その名の effort の行を 1 つでも持つ。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
+        /// 今稼働中か。
+        pub fn active(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.active = input;
+            self
+        }
+        /// このセッションが起こした（launched）。
+        pub fn launched_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.launched_by = input;
+            self
+        }
+        /// 時刻ずれの行を持つ（true だけ）。
+        pub fn skewed(mut self, input: ::std::option::Option<bool>) -> Self {
+            self.skewed = input;
+            self
+        }
+        /// `entered`（初めの登場。既定）か `exited`（最後の退場）。
+        pub fn sort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.sort = input;
+            self
+        }
+        /// `asc`（既定）か `desc`。
+        pub fn order(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.order = input;
+            self
+        }
+        /// 1 頁の数（既定 100）。
+        pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.max_results = input;
+            self
+        }
+        /// 前の答えの `nextToken`。
+        pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next_token = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionsInput`](crate::input::ListSessionsInput).
+        pub fn build(self) -> crate::input::ListSessionsInput {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::input::ListSessionsInput {
+            crate::input::ListSessionsInput {
+                label: self.label,
+                binding: self.binding,
+                at: self.at,
+                active_from: self.active_from,
+                active_to: self.active_to,
+                kind: self.kind,
+                model: self.model,
+                effort: self.effort,
+                active: self.active,
+                launched_by: self.launched_by,
+                skewed: self.skewed,
+                sort: self.sort,
+                order: self.order,
+                max_results: self.max_results,
+                next_token: self.next_token,
+            }
+        }
+    }
+}
+/// See [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+pub(crate) mod get_session_lineage_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionLineageInput`.
+        MissingSessionId,
+        /// Constraint violation occurred building member `session_id` when building `GetSessionLineageInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `direction` when building `GetSessionLineageInput`.
+        #[doc(hidden)]
+        Direction(crate::model::lineage_direction_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `depth` when building `GetSessionLineageInput`.
+        #[doc(hidden)]
+        Depth(crate::model::lineage_depth_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `r#type` when building `GetSessionLineageInput`.
+        #[doc(hidden)]
+        Type(crate::model::link_type_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionLineageInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `GetSessionLineageInput`"),
+                ConstraintViolation::Direction(_) => write!(f, "constraint violation occurred building member `direction` when building `GetSessionLineageInput`"),
+                ConstraintViolation::Depth(_) => write!(f, "constraint violation occurred building member `depth` when building `GetSessionLineageInput`"),
+                ConstraintViolation::Type(_) => write!(f, "constraint violation occurred building member `r#type` when building `GetSessionLineageInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingSessionId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sessionId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sessionId",
+                                            },
+            ConstraintViolation::SessionId(inner) => inner.as_validation_exception_field(path + "/sessionId"),
+            ConstraintViolation::Direction(inner) => inner.as_validation_exception_field(path + "/direction"),
+            ConstraintViolation::Depth(inner) => inner.as_validation_exception_field(path + "/depth"),
+            ConstraintViolation::Type(inner) => inner.as_validation_exception_field(path + "/type"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetSessionLineageInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionLineageInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+        pub(crate) direction: ::std::option::Option<
+            crate::constrained::MaybeConstrained<crate::model::LineageDirection>,
+        >,
+        pub(crate) depth:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::LineageDepth>>,
+        pub(crate) r#type:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::LinkType>>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionId>,
+            >,
+        ) -> Self {
+            self.session_id = Some(input.into());
+            self
+        }
+        /// `up`・`down`・`both`（既定）。
+        pub(crate) fn set_direction(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::LineageDirection>,
+                >,
+            >,
+        ) -> Self {
+            self.direction = input.map(|v| v.into());
+            self
+        }
+        /// 辿る段の数（1 から 20）。無ければ上 20 段・下 1 段。
+        pub(crate) fn set_depth(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::LineageDepth>,
+                >,
+            >,
+        ) -> Self {
+            self.depth = input.map(|v| v.into());
+            self
+        }
+        /// 線の種類で絞る（上りと下りの両方）。
+        pub(crate) fn set_type(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::LinkType>>,
+            >,
+        ) -> Self {
+            self.r#type = input.map(|v| v.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+        ///
+        /// The builder fails to construct a [`GetSessionLineageInput`](crate::input::GetSessionLineageInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetSessionLineageInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetSessionLineageInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionLineageInput {
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into())
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                direction: self
+                    .direction
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Direction))
+                    .transpose()?
+                    .map(|v: crate::model::LineageDirection| v.into()),
+                depth: self
+                    .depth
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Depth))
+                    .transpose()?
+                    .map(|v: crate::model::LineageDepth| v.into()),
+                r#type: self
+                    .r#type
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Type))
+                    .transpose()?
+                    .map(|v: crate::model::LinkType| v.into()),
+            })
+        }
+    }
+}
+/// See [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+pub mod get_session_lineage_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionLineageInput`.
+        MissingSessionId,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionLineageInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionLineageInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) direction: ::std::option::Option<::std::string::String>,
+        pub(crate) depth: ::std::option::Option<i32>,
+        pub(crate) r#type: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// `up`・`down`・`both`（既定）。
+        pub fn direction(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.direction = input;
+            self
+        }
+        /// 辿る段の数（1 から 20）。無ければ上 20 段・下 1 段。
+        pub fn depth(mut self, input: ::std::option::Option<i32>) -> Self {
+            self.depth = input;
+            self
+        }
+        /// 線の種類で絞る（上りと下りの両方）。
+        pub fn r#type(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.r#type = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionLineageInput`](crate::input::GetSessionLineageInput).
+        ///
+        /// The builder fails to construct a [`GetSessionLineageInput`](crate::input::GetSessionLineageInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetSessionLineageInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetSessionLineageInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionLineageInput {
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                direction: self.direction,
+                depth: self.depth,
+                r#type: self.r#type,
+            })
+        }
+    }
+}
+/// See [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+pub(crate) mod list_session_settings_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `ListSessionSettingsInput`.
+        MissingSessionId,
+        /// Constraint violation occurred building member `session_id` when building `ListSessionSettingsInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `ListSessionSettingsInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `ListSessionSettingsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingSessionId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sessionId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sessionId",
+                                            },
+            ConstraintViolation::SessionId(inner) => inner.as_validation_exception_field(path + "/sessionId"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ListSessionSettingsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListSessionSettingsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionId>,
+            >,
+        ) -> Self {
+            self.session_id = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+        ///
+        /// The builder fails to construct a [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ListSessionSettingsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ListSessionSettingsInput, ConstraintViolation> {
+            Ok(crate::input::ListSessionSettingsInput {
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into())
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+            })
+        }
+    }
+}
+/// See [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+pub mod list_session_settings_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `ListSessionSettingsInput`.
+        MissingSessionId,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `ListSessionSettingsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ListSessionSettingsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput).
+        ///
+        /// The builder fails to construct a [`ListSessionSettingsInput`](crate::input::ListSessionSettingsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::ListSessionSettingsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ListSessionSettingsInput, ConstraintViolation> {
+            Ok(crate::input::ListSessionSettingsInput {
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+            })
+        }
+    }
+}
+/// See [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+pub(crate) mod get_session_setting_at_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionSettingAtInput`.
+        MissingSessionId,
+        /// Constraint violation occurred building member `session_id` when building `GetSessionSettingAtInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
+        /// `time` was not provided but it is required when building `GetSessionSettingAtInput`.
+        MissingTime,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionSettingAtInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `GetSessionSettingAtInput`"),
+                ConstraintViolation::MissingTime => write!(f, "`time` was not provided but it is required when building `GetSessionSettingAtInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingSessionId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sessionId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sessionId",
+                                            },
+            ConstraintViolation::SessionId(inner) => inner.as_validation_exception_field(path + "/sessionId"),
+            ConstraintViolation::MissingTime => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/time' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/time",
+                                            },
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::GetSessionSettingAtInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionSettingAtInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+        pub(crate) time: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionId>,
+            >,
+        ) -> Self {
+            self.session_id = Some(input.into());
+            self
+        }
+        /// 効いていた物を引く時刻。
+        pub(crate) fn set_time(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.time = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+        ///
+        /// The builder fails to construct a [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::GetSessionSettingAtInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::GetSessionSettingAtInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionSettingAtInput {
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into())
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                time: self.time.ok_or(ConstraintViolation::MissingTime)?,
+            })
+        }
+    }
+}
+/// See [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+pub mod get_session_setting_at_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `session_id` was not provided but it is required when building `GetSessionSettingAtInput`.
+        MissingSessionId,
+        /// `time` was not provided but it is required when building `GetSessionSettingAtInput`.
+        MissingTime,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `GetSessionSettingAtInput`"),
+                ConstraintViolation::MissingTime => write!(f, "`time` was not provided but it is required when building `GetSessionSettingAtInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::GetSessionSettingAtInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) time: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// 効いていた物を引く時刻。
+        pub fn time(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.time = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput).
+        ///
+        /// The builder fails to construct a [`GetSessionSettingAtInput`](crate::input::GetSessionSettingAtInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::GetSessionSettingAtInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::GetSessionSettingAtInput, ConstraintViolation> {
+            Ok(crate::input::GetSessionSettingAtInput {
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
+                time: self.time.ok_or(ConstraintViolation::MissingTime)?,
+            })
+        }
+    }
+}
+/// See [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+pub(crate) mod resolve_sessions_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `issuer` was not provided but it is required when building `ResolveSessionsInput`.
+        MissingIssuer,
+        /// Constraint violation occurred building member `issuer` when building `ResolveSessionsInput`.
+        #[doc(hidden)]
+        Issuer(crate::model::name_internal::ConstraintViolation),
+        /// `refs` was not provided but it is required when building `ResolveSessionsInput`.
+        MissingRefs,
+        /// Constraint violation occurred building member `refs` when building `ResolveSessionsInput`.
+        #[doc(hidden)]
+        Refs(crate::model::session_refs_internal::ConstraintViolation),
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `ResolveSessionsInput`"),
+                ConstraintViolation::Issuer(_) => write!(f, "constraint violation occurred building member `issuer` when building `ResolveSessionsInput`"),
+                ConstraintViolation::MissingRefs => write!(f, "`refs` was not provided but it is required when building `ResolveSessionsInput`"),
+                ConstraintViolation::Refs(_) => write!(f, "constraint violation occurred building member `refs` when building `ResolveSessionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingIssuer => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/issuer' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/issuer",
+                                            },
+            ConstraintViolation::Issuer(inner) => inner.as_validation_exception_field(path + "/issuer"),
+            ConstraintViolation::MissingRefs => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/refs' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/refs",
+                                            },
+            ConstraintViolation::Refs(inner) => inner.as_validation_exception_field(path + "/refs"),
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::ResolveSessionsInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::ResolveSessionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) refs:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRefs>>,
+    }
+    impl Builder {
+        /// 出し手。鍵は出し手の中で引く。
+        pub(crate) fn set_issuer(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.issuer = Some(input.into());
+            self
+        }
+        /// 引く参照（1 から 100 個）。
+        pub(crate) fn set_refs(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionRefs>,
+            >,
+        ) -> Self {
+            self.refs = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+        ///
+        /// The builder fails to construct a [`ResolveSessionsInput`](crate::input::ResolveSessionsInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::ResolveSessionsInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::ResolveSessionsInput, ConstraintViolation> {
+            Ok(crate::input::ResolveSessionsInput {
+                issuer: self
+                    .issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Issuer))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingIssuer)?,
+                refs: self
+                    .refs
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Refs))
+                    .transpose()?
+                    .map(|v: crate::model::SessionRefs| v.into())
+                    .ok_or(ConstraintViolation::MissingRefs)?,
+            })
+        }
+    }
+}
+/// See [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+pub mod resolve_sessions_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `issuer` was not provided but it is required when building `ResolveSessionsInput`.
+        MissingIssuer,
+        /// `refs` was not provided but it is required when building `ResolveSessionsInput`.
+        MissingRefs,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `ResolveSessionsInput`"),
+                ConstraintViolation::MissingRefs => write!(f, "`refs` was not provided but it is required when building `ResolveSessionsInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::ResolveSessionsInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) refs: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    }
+    impl Builder {
+        /// 出し手。鍵は出し手の中で引く。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 引く参照（1 から 100 個）。
+        pub fn refs(mut self, input: ::std::vec::Vec<::std::string::String>) -> Self {
+            self.refs = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`ResolveSessionsInput`](crate::input::ResolveSessionsInput).
+        ///
+        /// The builder fails to construct a [`ResolveSessionsInput`](crate::input::ResolveSessionsInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::ResolveSessionsInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::ResolveSessionsInput, ConstraintViolation> {
+            Ok(crate::input::ResolveSessionsInput {
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                refs: self.refs.ok_or(ConstraintViolation::MissingRefs)?,
+            })
         }
     }
 }
@@ -3699,6 +6023,9 @@ pub(crate) mod list_events_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListEventsInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session` when building `ListEventsInput`.
+        #[doc(hidden)]
+        Session(crate::model::session_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -3709,6 +6036,7 @@ pub(crate) mod list_events_input_internal {
                 ConstraintViolation::Source(_) => write!(f, "constraint violation occurred building member `source` when building `ListEventsInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListEventsInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListEventsInput`"),
+                ConstraintViolation::Session(_) => write!(f, "constraint violation occurred building member `session` when building `ListEventsInput`"),
             }
         }
     }
@@ -3736,6 +6064,9 @@ pub(crate) mod list_events_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::Session(inner) => {
+                    inner.as_validation_exception_field(path + "/session")
                 }
             }
         }
@@ -3794,6 +6125,8 @@ pub(crate) mod list_events_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) session:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
     }
     impl Builder {
         /// 出来事の種類。重ねれば、どれか。
@@ -3883,6 +6216,16 @@ pub(crate) mod list_events_input_internal {
             self.next_token = input.map(|v| v.into());
             self
         }
+        /// このセッションの出来事。actor と両方あって値が違えば 400。
+        pub(crate) fn set_session(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.session = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`ListEventsInput`](crate::input::ListEventsInput).
         ///
         /// The builder fails to construct a [`ListEventsInput`](crate::input::ListEventsInput) if a [`ConstraintViolation`] occurs.
@@ -3951,6 +6294,15 @@ pub(crate) mod list_events_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                session: self
+                    .session
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Session))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
             })
         }
     }
@@ -3975,6 +6327,7 @@ pub mod list_events_input {
         pub(crate) skewed: ::std::option::Option<bool>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) session: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出来事の種類。重ねれば、どれか。
@@ -3986,6 +6339,7 @@ pub mod list_events_input {
             self
         }
         /// このアクターの出来事。
+        #[deprecated(note = "session を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor = input;
             self
@@ -4025,6 +6379,11 @@ pub mod list_events_input {
             self.next_token = input;
             self
         }
+        /// このセッションの出来事。actor と両方あって値が違えば 400。
+        pub fn session(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListEventsInput`](crate::input::ListEventsInput).
         pub fn build(self) -> crate::input::ListEventsInput {
             self.build_enforcing_required_and_enum_traits()
@@ -4040,6 +6399,7 @@ pub mod list_events_input {
                 skewed: self.skewed,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                session: self.session,
             }
         }
     }
@@ -6697,6 +9057,9 @@ pub(crate) mod list_usage_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListUsageInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_id` when building `ListUsageInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -6707,6 +9070,7 @@ pub(crate) mod list_usage_input_internal {
                 ConstraintViolation::ActorId(_) => write!(f, "constraint violation occurred building member `actor_id` when building `ListUsageInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListUsageInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListUsageInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `ListUsageInput`"),
             }
         }
     }
@@ -6742,6 +9106,9 @@ pub(crate) mod list_usage_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::SessionId(inner) => {
+                    inner.as_validation_exception_field(path + "/sessionId")
                 }
             }
         }
@@ -6795,6 +9162,8 @@ pub(crate) mod list_usage_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
     }
     impl Builder {
         /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
@@ -6859,6 +9228,16 @@ pub(crate) mod list_usage_input_internal {
             self.next_token = input.map(|v| v.into());
             self
         }
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.session_id = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`ListUsageInput`](crate::input::ListUsageInput).
         ///
         /// The builder fails to construct a [`ListUsageInput`](crate::input::ListUsageInput) if a [`ConstraintViolation`] occurs.
@@ -6908,6 +9287,15 @@ pub(crate) mod list_usage_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
             })
         }
     }
@@ -6955,6 +9343,7 @@ pub mod list_usage_input {
         pub(crate) actor_id: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 区間の終わりの時刻（`toAt`）の窓の始め（含む）。
@@ -6976,6 +9365,7 @@ pub mod list_usage_input {
             self
         }
         /// そのアクターの行。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_id = input;
             self
@@ -6988,6 +9378,11 @@ pub mod list_usage_input {
         /// 前の答えの `nextToken`。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
+            self
+        }
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        pub fn session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session_id = input;
             self
         }
         /// Consumes the builder and constructs a [`ListUsageInput`](crate::input::ListUsageInput).
@@ -7007,6 +9402,7 @@ pub mod list_usage_input {
                 actor_id: self.actor_id,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                session_id: self.session_id,
             })
         }
     }
@@ -7659,6 +10055,9 @@ pub(crate) mod list_work_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListWorkInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `session_id` when building `ListWorkInput`.
+        #[doc(hidden)]
+        SessionId(crate::model::session_id_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -7670,6 +10069,7 @@ pub(crate) mod list_work_input_internal {
                 ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `ListWorkInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListWorkInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListWorkInput`"),
+                ConstraintViolation::SessionId(_) => write!(f, "constraint violation occurred building member `session_id` when building `ListWorkInput`"),
             }
         }
     }
@@ -7708,6 +10108,9 @@ pub(crate) mod list_work_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::SessionId(inner) => {
+                    inner.as_validation_exception_field(path + "/sessionId")
                 }
             }
         }
@@ -7763,6 +10166,8 @@ pub(crate) mod list_work_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) session_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
     }
     impl Builder {
         /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
@@ -7837,6 +10242,16 @@ pub(crate) mod list_work_input_internal {
             self.next_token = input.map(|v| v.into());
             self
         }
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        pub(crate) fn set_session_id(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::SessionId>>,
+            >,
+        ) -> Self {
+            self.session_id = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`ListWorkInput`](crate::input::ListWorkInput).
         ///
         /// The builder fails to construct a [`ListWorkInput`](crate::input::ListWorkInput) if a [`ConstraintViolation`] occurs.
@@ -7895,6 +10310,15 @@ pub(crate) mod list_work_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                session_id: self
+                    .session_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::SessionId))
+                    .transpose()?
+                    .map(|v: crate::model::SessionId| v.into()),
             })
         }
     }
@@ -7943,6 +10367,7 @@ pub mod list_work_input {
         pub(crate) kind: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 起きた時刻（`occurredAt`）の窓の始め（含む）。
@@ -7964,6 +10389,7 @@ pub mod list_work_input {
             self
         }
         /// そのアクターの行。
+        #[deprecated(note = "sessionId を使う。5.0.0 で消す", since = "4.1.0")]
         pub fn actor_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.actor_id = input;
             self
@@ -7981,6 +10407,11 @@ pub mod list_work_input {
         /// 前の答えの `nextToken`。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
+            self
+        }
+        /// そのセッションの行。actorId と両方あって値が違えば 400。
+        pub fn session_id(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.session_id = input;
             self
         }
         /// Consumes the builder and constructs a [`ListWorkInput`](crate::input::ListWorkInput).
@@ -8001,6 +10432,7 @@ pub mod list_work_input {
                 kind: self.kind,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                session_id: self.session_id,
             })
         }
     }

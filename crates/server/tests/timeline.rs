@@ -97,7 +97,7 @@ async fn the_events_of_the_nodes_come_in_the_order_received_with_only_the_fields
         })
         .collect();
     assert!(received.is_sorted(), "{received:?}");
-    // 欄は、帯と印に要る物だけ（detail の全部は出さない）。
+    // 欄は、帯と印に要る物だけ（detail の全部は出さない）。4.1.0 は actorId と sessionId を同じ値で並べる。
     for event in events {
         let mut keys: Vec<&str> = event
             .as_object()
@@ -109,9 +109,10 @@ async fn the_events_of_the_nodes_come_in_the_order_received_with_only_the_fields
         keys.sort_unstable();
         assert_eq!(
             keys,
-            ["actorId", "inferred", "receivedAt", "type"],
+            ["actorId", "inferred", "receivedAt", "sessionId", "type"],
             "{event}"
         );
+        assert_eq!(event["sessionId"], event["actorId"], "{event}");
     }
     // 出来事の数は、点のアクターの出来事の全部（ListEvents で数える）。
     let all = ok(&s.app, "/api/events?label=project:castlist&maxResults=1000").await;

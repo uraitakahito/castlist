@@ -21,5 +21,8 @@ pub fn ser_timeline_event(
     if let Some(var_1) = &input.reason {
         object.key("reason").string(var_1.as_str());
     }
+    {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
     Ok(())
 }

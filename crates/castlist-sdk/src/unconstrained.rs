@@ -118,6 +118,43 @@ pub(crate) mod label_filters_unconstrained {
         }
     }
 }
+pub(crate) mod session_refs_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct SessionRefsUnconstrained(pub(crate) std::vec::Vec<::std::string::String>);
+
+    impl From<SessionRefsUnconstrained>
+        for crate::constrained::MaybeConstrained<crate::model::SessionRefs>
+    {
+        fn from(value: SessionRefsUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<SessionRefsUnconstrained> for crate::model::SessionRefs {
+        type Error = crate::model::session_refs_internal::ConstraintViolation;
+        fn try_from(value: SessionRefsUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::SessionRef>,
+                (
+                    usize,
+                    crate::model::session_ref_internal::ConstraintViolation,
+                ),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Self::try_from(inner)
+        }
+    }
+}
 pub(crate) mod actor_refs_unconstrained {
 
     #[derive(Debug, Clone)]

@@ -61,6 +61,9 @@ pub fn ser_put_work_output_output(
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
+    {
+        object.key("sessionId").string(input.session_id.as_str());
+    }
     if let Some(var_4) = &input.tags {
         let mut array_5 = object.key("tags").start_array();
         for item_6 in var_4 {

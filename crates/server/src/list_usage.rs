@@ -54,6 +54,12 @@ pub async fn list_usage(
             .into_iter()
             .map(|u| rows::usage(u).map_err(data))
             .collect::<Result<_, _>>()?,
+        sessions: found
+            .actors
+            .iter()
+            .cloned()
+            .map(rows::usage_session)
+            .collect(),
         actors: found.actors.into_iter().map(rows::usage_actor).collect(),
         next_token,
     })
@@ -76,7 +82,8 @@ fn query(input: ListUsageInput) -> Result<UsageQuery, ListUsageError> {
                 (r.kind, r.value)
             })
             .collect(),
-        actor: input.actor_id,
+        actor: crate::same_query("actorId", input.actor_id, "sessionId", input.session_id)
+            .map_err(invalid)?,
         after: input
             .next_token
             .as_deref()

@@ -224,6 +224,11 @@ const JA: &[Copied] = &[
         &[("name", "skewed")],
         "skewed は true だけ（絞らないなら付けない）",
     ),
+    (
+        "query-names-differ",
+        &[("old", "actorId"), ("new", "sessionId")],
+        "actorId と sessionId は同じ物を指す（両方を付けるなら同じ値にする）",
+    ),
     ("sent-at-out-of-range", &[], "sentAt が扱える時刻の外"),
     (
         "register-needs-binding",

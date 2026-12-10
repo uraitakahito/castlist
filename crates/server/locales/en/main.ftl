@@ -25,6 +25,7 @@ setting-time-range = time must be a time between year 0001 and year 9999
 
 time-range = { $name } must be a time between year 0000 and year 9999
 only-true = { $name } accepts only true (omit it to not filter)
+query-names-differ = { $old } and { $new } name the same thing (if both are given, they must be equal)
 sent-at-out-of-range = sentAt is outside the supported time range
 
 ## Actor search (src/list_actors.rs)
