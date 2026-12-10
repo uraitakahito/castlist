@@ -2,6 +2,16 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 3.3.0
+
+アクターの行の `url` を、callboard の相関図の盤（`/graph/network?actor={id}`）にした版（t-v4ps）。callboard 5.0.0 でプロフィールの頁（`/actors/{id}`）を消し、盤へ 308 で送るようにした（t-q7bu）ので、転送を通らない行き先を返す。欄の名と形（`String`・必ず在る）は変えず、値だけを替えた。
+
+- **API（値だけ）**: `ListActors`・`GetLineage` などの行の `url` が `/actors/{id}` から `/graph/network?actor={id}` になった。前の値も callboard 5.0.0 から同じ盤へ送られるので、前の値を覚えた物も開く。この欄を読む呼ぶ側（callboard・roster・pagetray・hexascope）は無い。定義（`castlist.smithy`）は、欄の説明と例の値が替わった（`common.smithy` は変えていない）。
+- **DB の移行**: 無い。3.2.0 の image へ同じ volume で戻せる。
+- **読む側**: 替えなくてよい（値だけ。前の値も callboard 5.0.0 から同じ盤に着く）。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
+- **docs**: README.md・はじめに・API の「画面は castlist に無い」の文が、5.0.0 で消えたアクターの一覧・プロフィールと、4.0.0 で消えたタイムラインを callboard の画面に挙げていたので、相関図（アクターの表と盤）に直した。release の手順 7 が roster に無い `CASTLIST_VERSION` を挙げていたので、roster の今の手順（`.castlist-version` と試験・定義の留め）に直した。
+
 ## 3.2.0
 
 prompt の cache（取り置き）の間と、当たったか外れたかを残し（AI-75）、Claude Code が OTLP で送る道具の呼びとリクエストを残し（AI-60）、どちらも hexascope の受け渡しの形（`hexascope/1`）の frame で返す版。足しただけで、前からある操作と欄は変えていない（`common.smithy` は変えていない）。

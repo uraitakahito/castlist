@@ -1019,7 +1019,7 @@ mod list_actors_test {
         );
     }
 
-    /// 行は一覧の形（url はプロフィールの頁）。次の頁が無ければ nextToken が無い
+    /// 行は一覧の形（url はアクターの盤）。次の頁が無ければ nextToken が無い
     /// Test ID: ListActorsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -1050,7 +1050,7 @@ mod list_actors_test {
                 inferred: true,
                 model: ::std::option::Option::Some("claude-opus-5-5".to_owned()),
                 effort: ::std::option::Option::Some("high".to_owned()),
-                url: "/actors/019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
                 presence: ::std::option::Option::None,
                 skewed: ::std::option::Option::None,
             }],
@@ -1075,7 +1075,7 @@ mod list_actors_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/actors/019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actors\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -1296,7 +1296,7 @@ mod get_lineage_test {
                 labels: ::std::collections::HashMap::new(),
                 present: false,
                 inferred: false,
-                url: "/actors/019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/graph/network?actor=019abcde-0000-7000-8000-000000000001".to_owned(),
                 first_entered_at: ::std::option::Option::None,
                 last_exited_at: ::std::option::Option::None,
                 last_exit_type: ::std::option::Option::None,
@@ -1334,7 +1334,7 @@ mod get_lineage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/actors/019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"actorId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?actor=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
