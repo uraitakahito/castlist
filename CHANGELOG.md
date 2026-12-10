@@ -8,6 +8,8 @@
 
 - **API（値だけ）**: `ListActors`・`GetLineage` などの行の `url` が `/actors/{id}` から `/graph/network?actor={id}` になった。前の値も callboard 5.0.0 から同じ盤へ送られるので、前の値を覚えた物も開く。この欄を読む呼ぶ側（callboard・roster・pagetray・hexascope）は無い。定義（`castlist.smithy`）は、欄の説明と例の値が替わった（`common.smithy` は変えていない）。
 - **DB の移行**: 無い。3.2.0 の image へ同じ volume で戻せる。
+- **読む側**: 替えなくてよい（値だけ。前の値も callboard 5.0.0 から同じ盤に着く）。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
 - **docs**: README.md・はじめに・API の「画面は castlist に無い」の文が、5.0.0 で消えたアクターの一覧・プロフィールと、4.0.0 で消えたタイムラインを callboard の画面に挙げていたので、相関図（アクターの表と盤）に直した。release の手順 7 が roster に無い `CASTLIST_VERSION` を挙げていたので、roster の今の手順（`.castlist-version` と試験・定義の留め）に直した。
 
 ## 3.2.0

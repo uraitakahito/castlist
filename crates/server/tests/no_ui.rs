@@ -44,7 +44,7 @@ async fn the_former_screen_paths_are_404_and_no_answer_is_html() {
 }
 
 #[tokio::test]
-async fn the_api_still_answers_and_the_row_still_carries_the_profile_path() {
+async fn the_api_still_answers_and_the_row_carries_the_actor_panel_path() {
     let app = App::start().await;
     let answer = app.register(&ai("se", "s-1")).await;
     let id = answer["actor"]["id"].as_str().unwrap().to_owned();
