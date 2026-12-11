@@ -7,7 +7,7 @@ use std::collections::BTreeSet;
 
 use axum::http::StatusCode;
 use castlist::search::plans;
-use common::sample::{OPUS, SONNET, ev, field, observed, ok, put, sample, seat, tick};
+use common::sample::{OPUS, SONNET, ev, field, member, observed, ok, put, sample, tick};
 use common::{App, ai, at, error_type};
 use serde_json::{Value, json};
 
@@ -410,7 +410,7 @@ async fn walking_the_pages_of_events_and_settings_has_no_holes_or_overlaps() {
             if page < 3 {
                 let session = format!("s-new-{n}-{page}");
                 s.app
-                    .register(&seat("new", &session, "software-engineer", "workspace:9"))
+                    .register(&member("new", &session, "software-engineer", "workspace:9"))
                     .await;
                 put(
                     &s.app,

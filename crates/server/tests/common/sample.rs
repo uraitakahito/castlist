@@ -27,7 +27,7 @@ pub async fn tick() {
 }
 
 /// メンバーのセッションの登録の本文（鍵は claude.session、workspace も付ける。頼んだ model と effort は opus と high）。
-pub fn seat(prefix: &str, session: &str, role: &str, workspace: &str) -> Value {
+pub fn member(prefix: &str, session: &str, role: &str, workspace: &str) -> Value {
     json!({
         "issuer": "tpm",
         "kind": "ai",
@@ -124,7 +124,7 @@ pub async fn sample() -> Sample {
     reg("owner.1", person("owner", "owner")).await;
     reg("pm.1", person("pm", "pm")).await;
     put(&app, "/api/links/l-owner-pm", &line("launched", OWNER, PM)).await;
-    reg("tpm.1", seat("tpm", "s-tpm", "tpm", "workspace:1")).await;
+    reg("tpm.1", member("tpm", "s-tpm", "tpm", "workspace:1")).await;
     put(&app, "/api/links/l-pm-tpm", &line("launched", PM, TPM)).await;
     put(
         &app,
@@ -136,7 +136,7 @@ pub async fn sample() -> Sample {
 
     reg(
         "se.1",
-        seat("se", "s-se1", "software-engineer", "workspace:3"),
+        member("se", "s-se1", "software-engineer", "workspace:3"),
     )
     .await;
     put(&app, "/api/links/l-tpm-se1", &line("launched", TPM, SE1)).await;
@@ -149,7 +149,7 @@ pub async fn sample() -> Sample {
     tick().await;
     reg(
         "se.2",
-        seat("se", "s-se2", "software-engineer", "workspace:4"),
+        member("se", "s-se2", "software-engineer", "workspace:4"),
     )
     .await;
     put(&app, "/api/links/l-tpm-se2", &line("launched", TPM, SE2)).await;
@@ -162,7 +162,7 @@ pub async fn sample() -> Sample {
     tick().await;
     reg(
         "devops.1",
-        seat("devops", "s-devops", "devops", "workspace:5"),
+        member("devops", "s-devops", "devops", "workspace:5"),
     )
     .await;
     put(
@@ -180,7 +180,7 @@ pub async fn sample() -> Sample {
     tick().await;
     reg(
         "auditor.1",
-        seat("auditor", "s-auditor", "auditor", "workspace:6"),
+        member("auditor", "s-auditor", "auditor", "workspace:6"),
     )
     .await;
     put(
@@ -253,7 +253,7 @@ pub async fn sample() -> Sample {
     tick().await;
     reg(
         "se.3",
-        seat("se", "s-se3", "software-engineer", "workspace:3"),
+        member("se", "s-se3", "software-engineer", "workspace:3"),
     )
     .await;
     put(&app, "/api/links/l-se1-se3", &line("continued", SE1, SE3)).await;

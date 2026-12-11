@@ -5,7 +5,7 @@ mod common;
 use axum::http::StatusCode;
 use castlist::db::LOOKUPS;
 use castlist::search::plans;
-use common::sample::{ok, seat};
+use common::sample::{member, ok};
 use common::{App, SE1, SE2, ai, at, error_type, event, scalar};
 use serde_json::{Value, json};
 
@@ -654,16 +654,16 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 }
 
 /// 見本: 3 つのセッション（a と b は software-engineer、c は auditor）の行。受けた順は a・b・a・c で、種類は review・done・merged・incident。
-async fn seats() -> (App, [String; 3]) {
+async fn members() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app
-        .register(&seat("se", "s-a", "software-engineer", "workspace:1"))
+        .register(&member("se", "s-a", "software-engineer", "workspace:1"))
         .await);
     let b = id(&app
-        .register(&seat("se", "s-b", "software-engineer", "workspace:2"))
+        .register(&member("se", "s-b", "software-engineer", "workspace:2"))
         .await);
     let c = id(&app
-        .register(&seat("auditor", "s-c", "auditor", "workspace:3"))
+        .register(&member("auditor", "s-c", "auditor", "workspace:3"))
         .await);
     for (wid, session, kind) in [
         ("w-a1", "s-a", "review"),
@@ -684,7 +684,7 @@ async fn seats() -> (App, [String; 3]) {
 
 #[tokio::test]
 async fn rows_are_narrowed_by_labels_the_session_and_the_kind() {
-    let (app, [a, b, c]) = seats().await;
+    let (app, [a, b, c]) = members().await;
     let all = ok(&app, &format!("/api/work?{DAY}")).await;
     assert_eq!(ids(&all), ["w-a1", "w-b1", "w-a2", "w-c1"], "{all}");
     // ラベルは ListSessions の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
@@ -743,7 +743,7 @@ async fn rows_are_narrowed_by_labels_the_session_and_the_kind() {
 /// 答えの sessions は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
 async fn the_answer_has_each_session_of_the_page_once() {
-    let (app, [a, b, c]) = seats().await;
+    let (app, [a, b, c]) = members().await;
     let all = ok(&app, &format!("/api/work?{DAY}")).await;
     let labels =
         |role: &str| json!({ "project": "castlist", "tpm.key": "t-23zs", "tpm.role": role });
@@ -774,7 +774,7 @@ async fn the_answer_has_each_session_of_the_page_once() {
 
 #[tokio::test]
 async fn max_results_and_next_token_walk_the_pages_in_the_order_received() {
-    let (app, [a, ..]) = seats().await;
+    let (app, [a, ..]) = members().await;
     let path = format!("/api/work?{DAY}&maxResults=3");
     let first = ok(&app, &path).await;
     assert_eq!(ids(&first), ["w-a1", "w-b1", "w-a2"], "{first}");
@@ -811,7 +811,7 @@ async fn max_results_and_next_token_walk_the_pages_in_the_order_received() {
 
 #[tokio::test]
 async fn the_next_token_of_work_names_the_work_search() {
-    let (app, [a, ..]) = seats().await;
+    let (app, [a, ..]) = members().await;
     let first = ok(&app, &format!("/api/work?{DAY}&maxResults=1")).await;
     let token = first["nextToken"].as_str().expect("nextToken");
     let message = invalid_query(&app, &format!("/api/usage?{DAY}&nextToken={token}")).await;
@@ -995,7 +995,7 @@ async fn the_table_refuses_values_and_fields_that_do_not_fit_the_kind() {
 /// 書く口と読む口の SQL は、索引で引く（大きな表を端から読まない）。
 #[tokio::test]
 async fn the_work_sql_uses_an_index_and_does_not_scan_a_big_table() {
-    let (app, _) = seats().await;
+    let (app, _) = members().await;
     let mut sqls: Vec<(&str, String)> = LOOKUPS
         .iter()
         .filter(|(name, _)| name.starts_with("work"))

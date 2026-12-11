@@ -25,7 +25,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use axum::http::Method;
 use castlist::db::now;
 use common::App;
-use common::sample::{AUDITOR, OPUS, SE2, ev, line, observed, sample, seat};
+use common::sample::{AUDITOR, OPUS, SE2, ev, line, member, observed, sample};
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
@@ -331,7 +331,7 @@ async fn requests_shaped_by_4_1_1_get_answers_shaped_by_4_1_1() {
             "RegisterSession",
             Method::POST,
             "/api/sessions",
-            seat("se", "s-se4", "software-engineer", "workspace:7"),
+            member("se", "s-se4", "software-engineer", "workspace:7"),
         ),
         with_body(
             "PutEvent",

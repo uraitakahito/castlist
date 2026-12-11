@@ -3,7 +3,7 @@
 mod common;
 
 use axum::http::StatusCode;
-use common::sample::{SE2, ok, sample, seat};
+use common::sample::{SE2, member, ok, sample};
 use common::{App, at};
 use serde_json::{Value, json};
 
@@ -72,7 +72,7 @@ async fn session_operations_answer_with_new_names_only() {
 #[tokio::test]
 async fn register_session_answers_a_session() {
     let app = App::start().await;
-    let body = seat("se", "s-new", "software-engineer", "workspace:9");
+    let body = member("se", "s-new", "software-engineer", "workspace:9");
     let (status, _, created) = app.post("/api/sessions", &body).await;
     assert_eq!(status, StatusCode::CREATED, "{created}");
     assert_eq!(created["created"], true, "{created}");
@@ -101,7 +101,7 @@ async fn old_routes_are_gone() {
         assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
     }
     let refs = json!({ "issuer": "tpm", "refs": [SE2] });
-    let body = seat("se", "s-new", "software-engineer", "workspace:9");
+    let body = member("se", "s-new", "software-engineer", "workspace:9");
     for (uri, body) in [("/api/resolve", &refs), ("/api/actors", &body)] {
         let (status, _, answer) = s.app.post(uri, body).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
