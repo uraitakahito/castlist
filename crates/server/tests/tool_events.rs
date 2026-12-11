@@ -156,7 +156,7 @@ async fn accepted(app: &App, body: &Value) {
 /// 表の行を、列の名と値の JSON にして、seq の順に返す。
 async fn rows(app: &App) -> Vec<Value> {
     app.column::<String>(
-        "select json_object('session', session_id, 'seq', event_seq, 'at', at, 'kind', kind, 'tool', tool,
+        "select json_object('session', claude_session_id, 'seq', event_seq, 'at', at, 'kind', kind, 'tool', tool,
                             'fromCode', from_code, 'success', success, 'durationMs', duration_ms,
                             'inputBytes', input_bytes, 'resultBytes', result_bytes, 'model', model,
                             'querySource', query_source, 'effort', effort, 'speed', speed)
@@ -204,7 +204,7 @@ async fn tool_result_and_api_request_are_stored_with_the_allowed_attributes_only
         columns,
         [
             "seq",
-            "session_id",
+            "claude_session_id",
             "event_seq",
             "at",
             "kind",
@@ -224,7 +224,7 @@ async fn tool_result_and_api_request_are_stored_with_the_allowed_attributes_only
     // 残してはいけない字は、どの列にも無い。
     let dump: String = scalar(
         &app,
-        "select group_concat(coalesce(session_id, '') || '|' || coalesce(tool, '') || '|' || coalesce(model, '')
+        "select group_concat(coalesce(claude_session_id, '') || '|' || coalesce(tool, '') || '|' || coalesce(model, '')
                              || '|' || coalesce(query_source, '') || '|' || coalesce(effort, '') || '|'
                              || coalesce(speed, '') || '|' || at || '|' || received_at, '\n')
          from tool_events",
@@ -596,8 +596,8 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
     .await;
     let insert = |kind: &str, tool: &str, source: &str| {
         format!(
-            "insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
-                                     result_bytes, model, query_source, effort, speed, received_at)
+            "insert into tool_events(claude_session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
+                                            result_bytes, model, query_source, effort, speed, received_at)
              values('s-9', 1, '{T10}', '{kind}', {tool}, 0, 1, 1, 1, 1, null, {source}, null, null, '{T10}')"
         )
     };
@@ -610,7 +610,7 @@ async fn the_table_is_append_only_and_refuses_values_out_of_the_rules() {
         ("request に tool", insert("request", "'Bash'", "'main'")),
         ("query_source の語", insert("request", "null", "'secret'")),
         (
-            "session_id の字",
+            "claude_session_id の字",
             insert("tool", "'Bash'", "null").replace("'s-9'", "'s 9'"),
         ),
     ] {
@@ -796,7 +796,7 @@ async fn sample() -> (App, Value, Value) {
         ]),
     )
     .await;
-    (app, a["actor"].clone(), b["actor"].clone())
+    (app, a["session"].clone(), b["session"].clone())
 }
 
 #[tokio::test]
@@ -872,7 +872,7 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     );
     assert_eq!(field(&frame, "time")["role"], "time");
     assert_eq!(field(&frame, "time")["bucket"], "PT1H");
-    // 4.1.0 で actorId・actor（entity "actor"）から替えた（frame だけは新旧を並べない）。
+    // 4.1.0 で actorId・actor（entity "actor"）から替えた（frame だけは新旧を並べなかった）。
     let id = field(&frame, "sessionId");
     assert_eq!(id["type"], "string");
     assert_eq!(id["role"], "dimension");
@@ -996,18 +996,18 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 #[tokio::test]
 async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     let app = App::start().await;
-    let actors = 50;
-    for n in 1..=actors {
+    let sessions = 50;
+    for n in 1..=sessions {
         app.register(&ai("se", &format!("s-{n}"))).await;
     }
     // 31 日の毎時に、50 の会話が 1 つずつ（50 × 744 = 37,200 行。1 行 110 byte ほどなので、合わせて 3.9 MiB ほどで 3.5 MiB を越える）。
-    let total = actors * 744;
+    let total = sessions * 744;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
-         insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
-                                 result_bytes, model, query_source, effort, speed, received_at)
-         select 's-' || (i % {actors} + 1), i,
-                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:00:00Z', '+' || (i / {actors}) || ' hours'),
+         insert into tool_events(claude_session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
+                                        result_bytes, model, query_source, effort, speed, received_at)
+         select 's-' || (i % {sessions} + 1), i,
+                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:00:00Z', '+' || (i / {sessions}) || ' hours'),
                 'tool', 'Bash', 0, 1, 5, 10, 20, null, null, null, null, '2026-11-01T00:00:00.000Z'
          from n",
         last = total - 1
@@ -1030,7 +1030,7 @@ async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
     // 窓を狭めれば切らずに読める。
     let (_, frame) = read_frame(&app, "from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00Z").await;
     assert_eq!(frame["truncated"], false);
-    assert_eq!(conforms(&frame), 24 * actors as usize);
+    assert_eq!(conforms(&frame), 24 * sessions as usize);
 }
 
 // --- 索引 ---
@@ -1050,11 +1050,11 @@ async fn the_tool_use_sql_uses_an_index_and_does_not_scan_a_big_table() {
             .await
             .unwrap_or_else(|e| panic!("tool_use_window: {e}"));
     let details: Vec<&str> = plan.iter().map(|row| row.3.as_str()).collect();
-    // 束ねた途中の行（hour_session・hour_session_actor。会話 × 1 時間）を読むのはよい。表を端から読まない。
+    // 束ねた途中の行（hour_session・hour_session_owner。会話 × 1 時間）を読むのはよい。表を端から読まない。
     assert!(
         !details.iter().any(|d| d.starts_with("SCAN ")
             && !d.starts_with("SCAN CONSTANT")
-            && !matches!(*d, "SCAN hour_session" | "SCAN hour_session_actor")
+            && !matches!(*d, "SCAN hour_session" | "SCAN hour_session_owner")
             && !d.contains("USING")),
         "端から読む: {details:?}"
     );

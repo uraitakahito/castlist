@@ -11,7 +11,7 @@ pub fn broken() -> String {
 /// 印を使う検索（ほかの検索の印を渡された時の文を、検索ごとに引く。言語で語順が違うので、文を分ける）。
 #[derive(Clone, Copy)]
 pub enum Search {
-    Actors,
+    Sessions,
     Events,
     Settings,
     Usage,
@@ -22,7 +22,7 @@ impl Search {
     /// ほかの検索の印の訳（今の検索が self）。
     fn other(self) -> String {
         match self {
-            Search::Actors => text("token-other-sessions"),
+            Search::Sessions => text("token-other-sessions"),
             Search::Events => text("token-other-events"),
             Search::Settings => text("token-other-settings"),
             Search::Usage => text("token-other-usage"),

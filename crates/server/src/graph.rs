@@ -9,50 +9,50 @@ use std::collections::{HashMap, HashSet};
 use serde_json::Value;
 use sqlx::{FromRow, Sqlite, Transaction};
 
-use crate::db::{Actor, Db, Link, Setting, State, inferred_sql};
+use crate::db::{Db, Link, Session, Setting, State, inferred_sql};
 
 /// ラベルと時刻の窓で絞ったセッション（受けた順）。
-const GRAPH_LABEL: &str = "select a.id from labels l join actors a on a.id = l.actor_id
+const GRAPH_LABEL: &str = "select a.id from labels l join sessions a on a.id = l.session_id
      where l.key = ?1 and l.value = ?2 and a.received_at >= ?3 and a.received_at <= ?4 order by a.seq";
 /// 時刻の窓だけで絞ったセッション（受けた順。窓が無ければ全部なので、LOOKUPS には入れない）。
 const GRAPH_WINDOW: &str =
-    "select id from actors where received_at >= ?1 and received_at <= ?2 order by seq";
+    "select id from sessions where received_at >= ?1 and received_at <= ?2 order by seq";
 /// セッションの組（JSON の配列）に触れる線（受けた順）。
 const GRAPH_LINKS: &str =
-    "select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
-     where from_actor in (select value from json_each(?1))
+    "select seq, id, type, from_session, to_session, sent_at, received_at, clock_skew from links
+     where from_session in (select value from json_each(?1))
      union
-     select seq, id, type, from_actor, to_actor, sent_at, received_at, clock_skew from links
-     where to_actor in (select value from json_each(?1))
+     select seq, id, type, from_session, to_session, sent_at, received_at, clock_skew from links
+     where to_session in (select value from json_each(?1))
      order by seq";
 /// 点のセッション（受けた順）と、今の状態と、model と effort の最新（seq で）。
-const GRAPH_ACTORS: &str =
-    "select id, name, kind, issuer, sent_at, received_at, clock_skew from actors
+const GRAPH_SESSIONS: &str =
+    "select id, name, kind, issuer, sent_at, received_at, clock_skew from sessions
      where id in (select value from json_each(?1)) order by seq";
 const GRAPH_STATE: &str = concat!(
-    "select actor_id, presence, present, ",
-    inferred_sql!("actor_state.actor_id"),
-    " as inferred, entered_at, exited_at from actor_state
-     where actor_id in (select value from json_each(?1))"
+    "select session_id, presence, present, ",
+    inferred_sql!("session_state.session_id"),
+    " as inferred, entered_at, exited_at from session_state
+     where session_id in (select value from json_each(?1))"
 );
-const GRAPH_SETTINGS: &str = "select s.id, s.actor_id, m.name as model, f.name as effort, s.source, s.sent_at, s.received_at, s.clock_skew
+const GRAPH_SETTINGS: &str = "select s.id, s.session_id, m.name as model, f.name as effort, s.source, s.sent_at, s.received_at, s.clock_skew
      from json_each(?1)
-     join settings s on s.seq = (select s2.seq from settings s2 where s2.actor_id = json_each.value order by s2.seq desc limit 1)
+     join settings s on s.seq = (select s2.seq from settings s2 where s2.session_id = json_each.value order by s2.seq desc limit 1)
      join models m on m.id = s.model_id join efforts f on f.id = s.effort_id";
 /// タイムライン: 点の出来事（帯と印に要る物だけ）と、model と effort の全部（どれも受けた順）。
-const TIMELINE_EVENTS: &str = "select actor_id, type, received_at,
+const TIMELINE_EVENTS: &str = "select session_id, type, received_at,
        coalesce(type = 'closed' and json_type(detail, '$.inferred') = 'true', 0) as inferred,
        case when json_type(detail, '$.reason') = 'text' then json_extract(detail, '$.reason') end as reason from events
-     where actor_id in (select value from json_each(?1)) order by seq";
-const TIMELINE_SETTINGS: &str = "select s.id, s.actor_id, m.name as model, f.name as effort, s.source, s.sent_at, s.received_at, s.clock_skew
+     where session_id in (select value from json_each(?1)) order by seq";
+const TIMELINE_SETTINGS: &str = "select s.id, s.session_id, m.name as model, f.name as effort, s.source, s.sent_at, s.received_at, s.clock_skew
      from settings s join models m on m.id = s.model_id join efforts f on f.id = s.effort_id
-     where s.actor_id in (select value from json_each(?1)) order by s.seq";
+     where s.session_id in (select value from json_each(?1)) order by s.seq";
 
 /// 図の SQL（名と SQL）。試験が `explain query plan` で、大きな表を端から読まないかを見る。
 pub const LOOKUPS: &[(&str, &str)] = &[
     ("graph_label", GRAPH_LABEL),
     ("graph_links", GRAPH_LINKS),
-    ("graph_actors", GRAPH_ACTORS),
+    ("graph_sessions", GRAPH_SESSIONS),
     ("graph_state", GRAPH_STATE),
     ("graph_settings", GRAPH_SETTINGS),
     ("timeline_events", TIMELINE_EVENTS),
@@ -71,7 +71,7 @@ pub struct GraphQuery {
 /// 図の点: 登録の欄と、今の状態と、最新の model と effort。
 #[derive(Clone, Debug)]
 pub struct Node {
-    pub actor: Actor,
+    pub session: Session,
     pub state: State,
     pub current_settings: Option<Setting>,
 }
@@ -86,7 +86,7 @@ pub struct Graph {
 /// タイムラインの出来事（帯と印に要る物だけ）。
 #[derive(Clone, Debug, FromRow)]
 pub struct Moment {
-    pub actor_id: String,
+    pub session_id: String,
     #[sqlx(rename = "type")]
     pub kind: String,
     pub received_at: String,
@@ -107,7 +107,7 @@ pub struct Timeline {
 /// 点の今の状態と、そのセッションの id。
 #[derive(FromRow)]
 struct NodeState {
-    actor_id: String,
+    session_id: String,
     #[sqlx(flatten)]
     state: State,
 }
@@ -143,14 +143,14 @@ async fn graph_in(
     let mut all = ids.clone();
     let mut seen: HashSet<String> = ids.into_iter().collect();
     for edge in &edges {
-        for end in [&edge.from_actor, &edge.to_actor] {
+        for end in [&edge.from_session, &edge.to_session] {
             if seen.insert(end.clone()) {
                 all.push(end.clone());
             }
         }
     }
     let all = Value::from(all).to_string();
-    let actors: Vec<Actor> = sqlx::query_as(GRAPH_ACTORS)
+    let sessions: Vec<Session> = sqlx::query_as(GRAPH_SESSIONS)
         .bind(&all)
         .fetch_all(&mut **tx)
         .await?;
@@ -159,22 +159,22 @@ async fn graph_in(
         .fetch_all(&mut **tx)
         .await?
         .into_iter()
-        .map(|s| (s.actor_id, s.state))
+        .map(|s| (s.session_id, s.state))
         .collect();
     let mut settings: HashMap<String, Setting> = sqlx::query_as::<_, Setting>(GRAPH_SETTINGS)
         .bind(&all)
         .fetch_all(&mut **tx)
         .await?
         .into_iter()
-        .map(|s| (s.actor_id.clone(), s))
+        .map(|s| (s.session_id.clone(), s))
         .collect();
-    let nodes = actors
+    let nodes = sessions
         .into_iter()
-        .map(|actor| Node {
-            // actor_state は actors のどの行にもある。
-            state: states.remove(&actor.id).unwrap_or_default(),
-            current_settings: settings.remove(&actor.id),
-            actor,
+        .map(|session| Node {
+            // session_state（view）は sessions（表）のどの行にもある。
+            state: states.remove(&session.id).unwrap_or_default(),
+            current_settings: settings.remove(&session.id),
+            session,
         })
         .collect();
     Ok((Graph { nodes, edges }, all))

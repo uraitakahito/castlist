@@ -7,9 +7,6 @@ pub fn ser_usage(
         object.key("id").string(input.id.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("model").string(input.model.as_str());
     }
     if let Some(var_1) = &input.agent {

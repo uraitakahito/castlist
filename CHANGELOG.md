@@ -2,6 +2,21 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 5.0.0
+
+4.1.0 で非推奨にした前の名（「アクター」）の操作・欄・引数を消し、DB の表と列の名もセッションの名にする版（t-2gjz。4.1.0 で新しい名を並べ、呼ぶ側が新しい名へ移った後）。**API を壊す版**。行の中身・数・形は替えていない。
+
+- **API（壊す。消した）**: 前の名の操作 7 本 `RegisterActor`（`POST /api/actors`）・`GetActor`（`GET /api/actors/{actorId}`）・`ListActors`（`GET /api/actors`）・`GetLineage`・`ListActorSettings`・`GetActorSettingAt`（`/api/actors/{actorId}/…`）・`ResolveActors`（`POST /api/resolve`）を消した。**前の道は 404**（残さない）。答えの欄 `actorId`・`actorName`・`actors`・`actor` と、引数 `ListEvents` の `actor`・`ListUsage`・`ListWork` の `actorId` も消した。4.1.0 で足したセッションの名の操作・欄・引数（`/api/sessions…`・`sessionId`・`session` など）だけが残る。前の名の引数は 400 `ValidationException` で断る（誤りの文の鍵 `query-name-removed`。訳に新しい名を書く。読み飛ばすと、前の名で絞ったつもりの呼び手が絞らない全件を誤りなく受け取るため）。2 つを両方付けた時の 400（`query-names-differ`）は、要らなくなったので外した。
+- **API（壊す。名を替えた）**: 定義の型 `ActorState` を `SessionState` に替えた。`common.smithy` から前の名の型 `ActorId`・`ActorKind`・`ActorSummary`・`ActorRef` を消した。セッションの一覧の 1 行の `url` を `/graph/network?actor={id}` から `/graph/network?session={id}` に替えた（欄の名と形は替えていない）。
+- **頁の印**: `nextToken` の中の頭の字（`actors`）は替えていない。4.1.x で受けた印も、そのまま使える。
+- **DB の移行 0009（`0009_sessions.sql`）**: 表 `actors` を `sessions` に、列 `actor_id` を `session_id` に、`from_actor`・`to_actor` を `from_session`・`to_session` に、view `actor_state`・`actor_current_settings`・`actor_current_bindings` を `session_state`・`session_current_settings`・`session_current_bindings` にする。`tool_events` の会話の id（Claude Code の session id）の列 `session_id` は、`claude_session_id` にする。名に前の名の付く索引と足すだけの trigger と view は、新しい名で付け直す。行・数・本文の写しは替わらない。**この版を当てた volume は、前の版（4.1.1）の image では開けない**（4.1.1 は後の版の移行を当てた DB を断る）。0009 に戻す移行は無い。
+- **戻し方**: 上げる前に取ったバックアップからリストアし、前の版の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
+- **読む側**: 替える要がある。前の名を使う呼ぶ側は、5.0.0 で 404 を受けるか、欄が欠ける。roster・callboard・pagetray・artifact-shelf・hexascope は、4.1.x の新しい名（`/api/sessions`・`sessionId`）に移った版にし、定義の留め（`common.smithy` の digest も）を 5.0.0 の物に替える。
+- **上げる順**: 呼ぶ側（roster・hexascope・callboard など、castlist を呼ぶ側）がみな 4.1.x の新しい名に移ってから、castlist を 5.0.0 にする。上げる前に「DB のバックアップを取る」をし、その写しで 5.0.0 を先に試す（移行が流れる）。
+- **試験**: 4.0.0 の client の試験（4.0.0 の定義の写し `crates/server/tests/v4.0.0-model.json` で作った要求）は、前の名の道が無いので成り立たず、消した。代わりに、4.1.x の client の試験（`crates/server/tests/v4_clients.rs`）を置く。`actor.rs`・`search_actors.rs` を `session.rs`・`search_sessions.rs` にした。公開する字の見張り（`ci/check-wording.sh`）が、定義（`*.smithy`）の英語の名 actor も見る（3.3.0 より前の盤の path `` `/actors/{id}` `` は通す）。
+- **docs**: README.md・はじめに・API・DB・動かす・開発のしかたから、前の名の操作・欄・引数の記述を消し、DB の表と列の名を新しい名にした。[動かす](docs/src/run.md) の「DB のバックアップを取る」の数える表を、どの版でも同じ名の `events` にした。
+- **動かし方**: image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 4.1.1
 
 リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）の手がかりに、使用量・仕事の表とセッションで結ぶ `joined` を足した版（t-8m4z）。4.0.0 で frame を足した時から、列 `sessionId`（`entity` は `session`）を持つのに結びが無く、hexascope で使用量と結べなかった。**API の形・定義（`model/`）は替えていない**（`hints` は `Document`）。答えに語を足したが patch にしたのは、4.0.0 で frame を足した時の宣言の抜けを埋める直しで、定義と wire の形が同じだから（t-2gjz の 5.0.0 の前に出す順も確かめた）。

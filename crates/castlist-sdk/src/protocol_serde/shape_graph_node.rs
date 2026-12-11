@@ -33,7 +33,7 @@ pub fn ser_graph_node(
     {
         #[allow(unused_mut)]
         let mut object_1 = object.key("state").start_object();
-        crate::protocol_serde::shape_actor_state::ser_actor_state(&mut object_1, &input.state)?;
+        crate::protocol_serde::shape_session_state::ser_session_state(&mut object_1, &input.state)?;
         object_1.finish();
     }
     if let Some(var_2) = &input.current_settings {

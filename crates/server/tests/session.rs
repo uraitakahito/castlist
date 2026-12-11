@@ -1,4 +1,4 @@
-//! GetActor の振る舞い（処理より先に書く）。出来事・線・見た model と effort の道はまだ無いので、その行は書く接続で直に置く。
+//! GetSession の振る舞い（処理より先に書く）。出来事・線・見た model と effort の道はまだ無いので、その行は書く接続で直に置く。
 mod common;
 
 use axum::http::StatusCode;
@@ -9,7 +9,7 @@ use time::format_description::well_known::Rfc3339;
 
 /// 登録の答えの、セッションの id。
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 fn t(v: &Value) -> OffsetDateTime {
@@ -19,15 +19,15 @@ fn t(v: &Value) -> OffsetDateTime {
 
 impl App {
     /// セッションを引き、200 であることを見て本文を返す。
-    async fn actor(&self, id: &str) -> Value {
-        let (status, _, answer) = self.get(&format!("/api/actors/{id}")).await;
+    async fn session(&self, id: &str) -> Value {
+        let (status, _, answer) = self.get(&format!("/api/sessions/{id}")).await;
         assert_eq!(status, StatusCode::OK, "{answer}");
         answer
     }
 }
 
 #[tokio::test]
-async fn an_actor_comes_with_everything_attached_in_camel_case() {
+async fn an_session_comes_with_everything_attached_in_camel_case() {
     let app = App::start().await;
     let mut body = ai("se", "s-1");
     body["bindings"]
@@ -45,98 +45,105 @@ async fn an_actor_comes_with_everything_attached_in_camel_case() {
     app.observed("o-1", &se1, "claude-sonnet-5", "medium").await;
 
     let before = OffsetDateTime::now_utc();
-    let actor = app.actor(&se1).await;
-    assert_eq!(actor["id"], se1.as_str());
-    assert_eq!(actor["name"], "se.1");
-    assert_eq!(actor["kind"], "ai");
-    assert_eq!(actor["issuer"], "tpm");
-    assert_eq!(actor["clockSkew"], false);
-    assert!(actor["sentAt"].as_str().unwrap().ends_with('Z'), "{actor}");
+    let session = app.session(&se1).await;
+    assert_eq!(session["id"], se1.as_str());
+    assert_eq!(session["name"], "se.1");
+    assert_eq!(session["kind"], "ai");
+    assert_eq!(session["issuer"], "tpm");
+    assert_eq!(session["clockSkew"], false);
     assert!(
-        actor["receivedAt"].as_str().unwrap().ends_with('Z'),
-        "{actor}"
+        session["sentAt"].as_str().unwrap().ends_with('Z'),
+        "{session}"
+    );
+    assert!(
+        session["receivedAt"].as_str().unwrap().ends_with('Z'),
+        "{session}"
     );
     // asOf は読み始める前の castlist の時刻。
-    let as_of = t(&actor["asOf"]);
-    assert!(as_of >= t(&actor["receivedAt"]), "{actor}");
-    assert!(as_of <= before + time::Duration::seconds(1), "{actor}");
-    assert_eq!(actor["labels"], json!({ "project": "castlist" }));
+    let as_of = t(&session["asOf"]);
+    assert!(as_of >= t(&session["receivedAt"]), "{session}");
+    assert!(as_of <= before + time::Duration::seconds(1), "{session}");
+    assert_eq!(session["labels"], json!({ "project": "castlist" }));
 
-    assert_eq!(actor["bindings"].as_array().unwrap().len(), 2, "{actor}");
-    let key = &actor["bindings"][0];
+    assert_eq!(
+        session["bindings"].as_array().unwrap().len(),
+        2,
+        "{session}"
+    );
+    let key = &session["bindings"][0];
     assert_eq!(key["issuer"], "tpm");
     assert_eq!(key["type"], "claude.session");
     assert_eq!(key["value"], "s-1");
     assert_eq!(key["isKey"], true);
     assert!(key["sentAt"].is_string() && key["receivedAt"].is_string());
-    assert_eq!(actor["bindings"][1]["type"], "cmux.workspace.ref");
-    assert_eq!(actor["bindings"][1]["isKey"], false);
+    assert_eq!(session["bindings"][1]["type"], "cmux.workspace.ref");
+    assert_eq!(session["bindings"][1]["isKey"], false);
 
-    let event = &actor["events"][0];
+    let event = &session["events"][0];
     assert_eq!(event["id"], "e-1");
-    assert_eq!(event["actorId"], se1.as_str());
+    assert_eq!(event["sessionId"], se1.as_str());
     assert_eq!(event["type"], "entered");
     assert_eq!(event["detail"], json!({ "source": "startup" }));
     assert_eq!(event["clockSkew"], false);
     assert!(event["sentAt"].is_string() && event["receivedAt"].is_string());
 
     // 登録の時に頼んだ物には id が無い。見た物には送り手の id がある。
-    let settings = actor["settings"].as_array().unwrap();
-    assert_eq!(settings.len(), 2, "{actor}");
-    assert!(settings[0].get("id").is_none(), "{actor}");
-    assert_eq!(settings[0]["actorId"], se1.as_str());
+    let settings = session["settings"].as_array().unwrap();
+    assert_eq!(settings.len(), 2, "{session}");
+    assert!(settings[0].get("id").is_none(), "{session}");
+    assert_eq!(settings[0]["sessionId"], se1.as_str());
     assert_eq!(settings[0]["model"], "claude-opus-5-5");
     assert_eq!(settings[0]["effort"], "high");
     assert_eq!(settings[0]["source"], "requested");
     assert_eq!(settings[0]["clockSkew"], false);
     assert_eq!(settings[1]["id"], "o-1");
     assert_eq!(settings[1]["source"], "observed");
-    assert_eq!(actor["currentSettings"], settings[1], "{actor}");
+    assert_eq!(session["currentSettings"], settings[1], "{session}");
 
-    let link_in = &actor["linksIn"][0];
+    let link_in = &session["linksIn"][0];
     assert_eq!(link_in["id"], "l-1");
     assert_eq!(link_in["type"], "launched");
     assert_eq!(link_in["from"], pm.as_str());
     assert_eq!(link_in["to"], se1.as_str());
     assert_eq!(link_in["clockSkew"], false);
     assert!(link_in["sentAt"].is_string() && link_in["receivedAt"].is_string());
-    assert_eq!(actor["linksIn"].as_array().unwrap().len(), 1);
-    assert_eq!(actor["linksOut"][0]["id"], "l-2");
-    assert_eq!(actor["linksOut"][0]["type"], "continued");
-    assert_eq!(actor["linksOut"][0]["to"], se2.as_str());
-    assert_eq!(actor["linksOut"].as_array().unwrap().len(), 1);
+    assert_eq!(session["linksIn"].as_array().unwrap().len(), 1);
+    assert_eq!(session["linksOut"][0]["id"], "l-2");
+    assert_eq!(session["linksOut"][0]["type"], "continued");
+    assert_eq!(session["linksOut"][0]["to"], se2.as_str());
+    assert_eq!(session["linksOut"].as_array().unwrap().len(), 1);
 
-    assert_eq!(actor["state"]["presence"], "entered");
-    assert_eq!(actor["state"]["present"], true);
-    assert_eq!(actor["state"]["inferred"], false);
-    assert!(actor["state"]["enteredAt"].is_string(), "{actor}");
-    assert!(actor["state"].get("exitedAt").is_none(), "{actor}");
+    assert_eq!(session["state"]["presence"], "entered");
+    assert_eq!(session["state"]["present"], true);
+    assert_eq!(session["state"]["inferred"], false);
+    assert!(session["state"]["enteredAt"].is_string(), "{session}");
+    assert!(session["state"].get("exitedAt").is_none(), "{session}");
 }
 
 #[tokio::test]
-async fn an_actor_without_anything_attached_has_empty_lists_and_no_current_settings() {
+async fn an_session_without_anything_attached_has_empty_lists_and_no_current_settings() {
     let app = App::start().await;
     let pm = id(&app.register(&human("pm")).await);
-    let actor = app.actor(&pm).await;
-    assert_eq!(actor["kind"], "human");
-    assert_eq!(actor["events"], json!([]));
-    assert_eq!(actor["settings"], json!([]));
-    assert_eq!(actor["linksIn"], json!([]));
-    assert_eq!(actor["linksOut"], json!([]));
-    assert!(actor.get("currentSettings").is_none(), "{actor}");
+    let session = app.session(&pm).await;
+    assert_eq!(session["kind"], "human");
+    assert_eq!(session["events"], json!([]));
+    assert_eq!(session["settings"], json!([]));
+    assert_eq!(session["linksIn"], json!([]));
+    assert_eq!(session["linksOut"], json!([]));
+    assert!(session.get("currentSettings").is_none(), "{session}");
     assert_eq!(
-        actor["state"],
+        session["state"],
         json!({ "present": false, "inferred": false }),
-        "{actor}"
+        "{session}"
     );
 }
 
 #[tokio::test]
-async fn an_unknown_actor_is_404_not_found() {
+async fn an_unknown_session_is_404_not_found() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
     let (status, headers, answer) = app
-        .get("/api/actors/019abcde-0000-7000-8000-000000000001")
+        .get("/api/sessions/019abcde-0000-7000-8000-000000000001")
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{answer}");
     assert_eq!(error_type(&headers), "NotFound");
@@ -144,9 +151,9 @@ async fn an_unknown_actor_is_404_not_found() {
 }
 
 #[tokio::test]
-async fn an_actor_id_of_the_wrong_form_is_400() {
+async fn an_session_id_of_the_wrong_form_is_400() {
     let app = App::start().await;
-    let (status, headers, answer) = app.get("/api/actors/no-such-actor").await;
+    let (status, headers, answer) = app.get("/api/sessions/no-such-session").await;
     assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
     assert_eq!(error_type(&headers), "ValidationException");
 }
@@ -157,11 +164,11 @@ async fn a_skewed_registration_shows_clock_skew() {
     let mut body = ai("se", "s-1");
     body["sentAt"] = json!(at(-600));
     let se1 = id(&app.register(&body).await);
-    let actor = app.actor(&se1).await;
-    assert_eq!(actor["clockSkew"], true, "{actor}");
+    let session = app.session(&se1).await;
+    assert_eq!(session["clockSkew"], true, "{session}");
     // 送り手の時刻は、送った時刻のまま（UTC に直してある）。
-    let off = t(&actor["sentAt"]) - t(&body["sentAt"]);
-    assert!(off.abs() < time::Duration::milliseconds(1), "{actor}");
+    let off = t(&session["sentAt"]) - t(&body["sentAt"]);
+    assert!(off.abs() < time::Duration::milliseconds(1), "{session}");
 }
 
 #[tokio::test]
@@ -198,10 +205,10 @@ async fn labels_are_by_key_and_the_rest_are_in_the_order_received() {
     app.observed("o-b", &se1, "claude-sonnet-5", "low").await;
     app.observed("o-a", &se1, "claude-haiku-5", "medium").await;
 
-    let actor = app.actor(&se1).await;
+    let session = app.session(&se1).await;
     // JSON の物の鍵の並びは意味を持たないので、中身を見る。
-    assert_eq!(actor["labels"], json!({ "a": "2", "m": "3", "z": "1" }));
-    let bindings: Vec<String> = actor["bindings"]
+    assert_eq!(session["labels"], json!({ "a": "2", "m": "3", "z": "1" }));
+    let bindings: Vec<String> = session["bindings"]
         .as_array()
         .unwrap()
         .iter()
@@ -218,7 +225,7 @@ async fn labels_are_by_key_and_the_rest_are_in_the_order_received() {
         vec!["claude.session=s-1", "z.ref=z-1", "a.ref=a-1", "z.ref=z-2"]
     );
     // 今の付随する id は、種類ごとの最新を種類の順に。
-    let current: Vec<String> = actor["currentBindings"]
+    let current: Vec<String> = session["currentBindings"]
         .as_array()
         .unwrap()
         .iter()
@@ -234,14 +241,14 @@ async fn labels_are_by_key_and_the_rest_are_in_the_order_received() {
         current,
         vec!["a.ref=a-1", "claude.session=s-1", "z.ref=z-2"]
     );
-    let events: Vec<&str> = actor["events"]
+    let events: Vec<&str> = session["events"]
         .as_array()
         .unwrap()
         .iter()
         .map(|e| e["id"].as_str().unwrap())
         .collect();
     assert_eq!(events, vec!["e-0", "e-1", "e-2"]);
-    let settings: Vec<String> = actor["settings"]
+    let settings: Vec<String> = session["settings"]
         .as_array()
         .unwrap()
         .iter()
@@ -262,8 +269,8 @@ async fn labels_are_by_key_and_the_rest_are_in_the_order_received() {
             "claude-haiku-5/medium",
         ]
     );
-    assert_eq!(actor["currentSettings"]["id"], "o-a");
-    let links: Vec<&str> = actor["linksOut"]
+    assert_eq!(session["currentSettings"]["id"], "o-a");
+    let links: Vec<&str> = session["linksOut"]
         .as_array()
         .unwrap()
         .iter()
@@ -288,9 +295,9 @@ async fn the_detail_of_an_event_comes_back_as_the_json_that_was_sent() {
     app.event("e-1", &se1, "reported_in", &detail.to_string())
         .await;
     app.event("e-2", &se1, "compacted", "{}").await;
-    let actor = app.actor(&se1).await;
-    assert_eq!(actor["events"][0]["detail"], detail, "{actor}");
-    assert_eq!(actor["events"][1]["detail"], json!({}), "{actor}");
+    let session = app.session(&se1).await;
+    assert_eq!(session["events"][0]["detail"], detail, "{session}");
+    assert_eq!(session["events"][1]["detail"], json!({}), "{session}");
 }
 
 #[tokio::test]
@@ -299,7 +306,7 @@ async fn entering_makes_present_and_exiting_makes_absent() {
     let se1 = id(&app.register(&ai("se", "s-1")).await);
     let state = async |n: &str, kind: &str, received: &str| {
         app.event_at(n, &se1, kind, "{}", received).await;
-        app.actor(&se1).await["state"].clone()
+        app.session(&se1).await["state"].clone()
     };
     let s = state("e-1", "entered", "2099-01-01T00:00:01.000Z").await;
     assert_eq!(s["presence"], "entered");
@@ -345,7 +352,7 @@ async fn entered_at_counts_only_entered_not_forked_or_reentered() {
     let se1 = id(&app.register(&ai("se", "s-1")).await);
     app.event("e-1", &se1, "forked", "{}").await;
     app.event("e-2", &se1, "reentered", "{}").await;
-    let s = app.actor(&se1).await["state"].clone();
+    let s = app.session(&se1).await["state"].clone();
     assert_eq!(s["present"], true, "{s}");
     assert_eq!(s["presence"], "reentered", "{s}");
     assert!(s.get("enteredAt").is_none(), "{s}");
@@ -355,7 +362,7 @@ async fn entered_at_counts_only_entered_not_forked_or_reentered() {
 async fn an_inferred_close_is_inferred_and_reentering_clears_it() {
     let app = App::start().await;
     let se1 = id(&app.register(&ai("se", "s-1")).await);
-    let inferred = async || app.actor(&se1).await["state"].clone();
+    let inferred = async || app.session(&se1).await["state"].clone();
     assert_eq!(inferred().await["inferred"], false);
     app.event("i-1", &se1, "entered", "{}").await;
     assert_eq!(inferred().await["inferred"], false);
@@ -404,7 +411,7 @@ async fn inferred_is_decided_by_the_first_exit_after_the_last_enter() {
     app.event("k-1", &se1, "entered", "{}").await;
     app.event("k-2", &se1, "closed", lost).await;
     app.event("k-3", &se1, "exited", "{}").await;
-    let s = app.actor(&se1).await["state"].clone();
+    let s = app.session(&se1).await["state"].clone();
     assert_eq!(s["presence"], "exited", "{s}");
     assert_eq!(s["present"], false, "{s}");
     assert_eq!(s["inferred"], true, "{s}");
@@ -413,25 +420,25 @@ async fn inferred_is_decided_by_the_first_exit_after_the_last_enter() {
     app.event("k-4", &se2, "entered", "{}").await;
     app.event("k-5", &se2, "exited", "{}").await;
     app.event("k-6", &se2, "closed", lost).await;
-    let s = app.actor(&se2).await["state"].clone();
+    let s = app.session(&se2).await["state"].clone();
     assert_eq!(s["presence"], "closed", "{s}");
     assert_eq!(s["inferred"], false, "{s}");
     // 一度も居なかったセッションの推しの幕引きは、推し。
     let se3 = id(&app.register(&ai("se", "s-3")).await);
     app.event("k-7", &se3, "closed", lost).await;
-    let s = app.actor(&se3).await["state"].clone();
+    let s = app.session(&se3).await["state"].clone();
     assert_eq!(s["inferred"], true, "{s}");
     // 居る間は、前の帯の推しを持ち越さない。
     app.event("k-8", &se3, "forked", "{}").await;
     app.event("k-9", &se3, "compacted", "{}").await;
-    let s = app.actor(&se3).await["state"].clone();
+    let s = app.session(&se3).await["state"].clone();
     assert_eq!(s["present"], true, "{s}");
     assert_eq!(s["inferred"], false, "{s}");
 }
 
 /// 500 の InternalError で、中の誤りの字（`leak` を含む物）を出さないことを見る。
 async fn internal_error(app: &App, id: &str, leak: &str) {
-    let (status, headers, answer) = app.get(&format!("/api/actors/{id}")).await;
+    let (status, headers, answer) = app.get(&format!("/api/sessions/{id}")).await;
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{answer}");
     assert_eq!(error_type(&headers), "InternalError");
     let message = answer["message"].as_str().unwrap_or_default();
@@ -470,7 +477,7 @@ async fn waiting_too_long_for_a_read_connection_is_503_unavailable() {
     for _ in 0..castlist::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
     }
-    let (status, headers, answer) = app.get(&format!("/api/actors/{se1}")).await;
+    let (status, headers, answer) = app.get(&format!("/api/sessions/{se1}")).await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
     assert_eq!(error_type(&headers), "Unavailable");
     assert!(
@@ -480,16 +487,16 @@ async fn waiting_too_long_for_a_read_connection_is_503_unavailable() {
         "{answer}"
     );
     drop(held);
-    app.actor(&se1).await;
+    app.session(&se1).await;
 }
 
 /// 0.4.x の DB から移した行には、時差の付いた送り手の時刻（`+09:00`）が残る。読む所は UTC に直して返す（docs/src/api.md の「データ」）。
-/// 読めずに 500 になると、そのセッションの GetActor が全部読めなくなるので、ここで止める。
+/// 読めずに 500 になると、そのセッションの GetSession が全部読めなくなるので、ここで止める。
 #[tokio::test]
 async fn a_stored_time_with_an_offset_is_read_as_utc() {
     let app = App::start().await;
-    let actor = app.register(&ai("se", "s-1")).await;
-    let id = actor["actor"]["id"].as_str().unwrap().to_owned();
+    let session = app.register(&ai("se", "s-1")).await;
+    let id = session["session"]["id"].as_str().unwrap().to_owned();
     app.event_at(
         "e-offset",
         &id,
@@ -498,7 +505,7 @@ async fn a_stored_time_with_an_offset_is_read_as_utc() {
         "2026-01-02T03:04:05.678+09:00",
     )
     .await;
-    let (status, _, detail) = app.get(&format!("/api/actors/{id}")).await;
+    let (status, _, detail) = app.get(&format!("/api/sessions/{id}")).await;
     assert_eq!(status, StatusCode::OK, "{detail}");
     let event = &detail["events"][0];
     assert_eq!(event["sentAt"], "2026-01-01T18:04:05.678Z", "{event}");

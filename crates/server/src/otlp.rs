@@ -25,7 +25,7 @@ use crate::i18n::{text, text_with};
 const OPERATION: &str = "PostLogs";
 
 /// 会話の id の長さの上限（字）。
-const SESSION_MAX: usize = 128;
+const CLAUDE_SESSION_MAX: usize = 128;
 /// 道具の名と model の名の長さの上限（字）。
 const NAME_MAX: usize = 64;
 
@@ -155,9 +155,9 @@ fn event(record: &Value) -> Option<Result<NewToolEvent, ()>> {
 fn fields(kind: &'static str, attrs: &HashMap<&str, &Value>) -> Option<NewToolEvent> {
     let get = |key: &str| attrs.get(key).copied();
     // 会話の id は英数字と `-` の 128 字まで（UUID の形を含む）。表の check と同じ形（SQLite の length は NUL の前で止まるので、字の種類で縛る）。
-    let session_id = string(get("session.id"))?;
-    if !(1..=SESSION_MAX).contains(&session_id.len())
-        || !session_id
+    let claude_session_id = string(get("session.id"))?;
+    if !(1..=CLAUDE_SESSION_MAX).contains(&claude_session_id.len())
+        || !claude_session_id
             .bytes()
             .all(|b| b.is_ascii_alphanumeric() || b == b'-')
     {
@@ -167,7 +167,7 @@ fn fields(kind: &'static str, attrs: &HashMap<&str, &Value>) -> Option<NewToolEv
     let event_seq = integer(get("event.sequence")?).filter(|n| *n >= 0)?;
     let duration_ms = optional_count(get("duration_ms"));
     let mut event = NewToolEvent {
-        session_id: session_id.to_owned(),
+        claude_session_id: claude_session_id.to_owned(),
         event_seq,
         at: db::stamp(at),
         kind,

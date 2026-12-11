@@ -7,9 +7,6 @@ pub fn ser_event_row(
         object.key("id").string(input.id.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("type").string(input.r#type.as_str());
     }
     {
@@ -29,9 +26,6 @@ pub fn ser_event_row(
     }
     {
         object.key("clockSkew").boolean(input.clock_skew);
-    }
-    {
-        object.key("actorName").string(input.actor_name.as_str());
     }
     {
         object.key("sessionId").string(input.session_id.as_str());

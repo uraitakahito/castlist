@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 8] = [
+const RELEASED: [(&str, &str); 9] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -44,6 +44,10 @@ const RELEASED: [(&str, &str); 8] = [
     (
         "0008_request_intervals.sql",
         "79dab568f4f0e3581603f7d31d7403858fa54c9b7466618b58e6a1e28159e78f",
+    ),
+    (
+        "0009_sessions.sql",
+        "b983c45a819cd48134bef90df7c16514f10328521b4f857c083765074b9c98a3",
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
@@ -171,22 +175,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜8 を当てていない DB に、後の版 9 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜9 を当てていない DB に、後の版 10 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(9, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(10, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 9 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 10 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![9])
+        (vec!["_sqlx_migrations".to_owned()], vec![10])
     );
     common::remove_db(&path);
 }
@@ -323,7 +327,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -644,7 +648,7 @@ async fn migration_0008_renames_the_cache_gaps_table_and_keeps_rows_and_hashes()
             .await
             .unwrap();
     assert_eq!(after, before);
-    // 索引と trigger は新しい名だけ（前の名の物も、前の表も残らない）。
+    // 索引と trigger は新しい名だけ（前の名の物も、前の表も残らない）。索引 request_intervals_actor の名は、0009 で request_intervals_session になる。
     let names: Vec<String> = sqlx::query_scalar(
         "select type || ' ' || name from sqlite_master
          where name like 'cache_gaps%' or name like 'request_intervals%' order by type, name",
@@ -655,8 +659,8 @@ async fn migration_0008_renames_the_cache_gaps_table_and_keeps_rows_and_hashes()
     assert_eq!(
         names,
         [
-            "index request_intervals_actor",
             "index request_intervals_at",
+            "index request_intervals_session",
             "table request_intervals",
             "trigger request_intervals_no_delete",
             "trigger request_intervals_no_update",
@@ -711,6 +715,385 @@ async fn migration_0008_renames_the_cache_gaps_table_and_keeps_rows_and_hashes()
         if want == axum::http::StatusCode::OK {
             let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
             assert_eq!(answer["intervalMs"], 3_900_000);
+        }
+    }
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0009（t-2gjz）: 0008 までの DB の表と列の名を、前の名（「アクター」）からセッションにする。先に tool_events の列 session_id
+/// （Claude Code の session id）を claude_session_id にし、次に表 actors を sessions に、列 actor_id・from_actor・to_actor を
+/// session_id・from_session・to_session にする。どの表も行の数と中身（名を替えた列の値も）が替わらず、view は新しい名で引け、
+/// 同じ出来事の鍵（claude_session_id から始まる unique）と足すだけの trigger は効き、前の名の表・view・索引・trigger は残らない。
+#[tokio::test]
+async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
+    let path = temp_db("sessions");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..8] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0008 まで当てる");
+    // 4.1.x の server が書いた形の行（どの表にも。efforts は 0001 が入れた行）。
+    let setup = [
+        "insert into actors(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('0193a000-0000-7000-8000-000000000001', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0),
+               ('0193a000-0000-7000-8000-000000000002', 'tpm', 'ai', 'se', 2, 'se.2', '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z', 1)",
+        "insert into labels(actor_id, key, value, received_at)
+         values('0193a000-0000-7000-8000-000000000001', 'project', 'castlist', '2026-11-24T10:00:00.000Z')",
+        "insert into bindings(actor_id, issuer, type, value, is_key, sent_at, received_at)
+         values('0193a000-0000-7000-8000-000000000001', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z'),
+               ('0193a000-0000-7000-8000-000000000002', 'tpm', 'claude.session', 's-2', 1, '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z'),
+               ('0193a000-0000-7000-8000-000000000001', 'tpm', 'cmux.workspace.ref', 'w-1', 0, '2026-11-24T10:02:00Z', '2026-11-24T10:02:00.000Z')",
+        "insert into links(id, type, from_actor, to_actor, sent_at, received_at, clock_skew, body_hash)
+         values('l-1', 'launched', '0193a000-0000-7000-8000-000000000001', '0193a000-0000-7000-8000-000000000002', '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z', 0, 'h-l')",
+        "insert into events(id, actor_id, type, detail, sent_at, received_at, clock_skew, body_hash)
+         values('e-1', '0193a000-0000-7000-8000-000000000001', 'entered', '{}', '2026-11-24T10:00:00Z', '2026-11-24T10:00:01.000Z', 0, 'h-e1'),
+               ('e-2', '0193a000-0000-7000-8000-000000000002', 'entered', '{}', '2026-11-24T10:01:00Z', '2026-11-24T10:01:01.000Z', 0, 'h-e2'),
+               ('e-3', '0193a000-0000-7000-8000-000000000002', 'closed', '{\"inferred\":true}', '2026-11-24T10:09:00Z', '2026-11-24T10:09:00.000Z', 0, 'h-e3')",
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '2026-11-24T10:00:00.000Z')",
+        "insert into settings(id, actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
+         values(null, '0193a000-0000-7000-8000-000000000001', 1, (select id from efforts where name = 'high'), 'requested',
+                '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0, null),
+               ('s-o', '0193a000-0000-7000-8000-000000000001', 1, (select id from efforts where name = 'max'), 'observed',
+                '2026-11-24T10:03:00Z', '2026-11-24T10:03:00.000Z', 0, 'h-s')",
+        "insert into usage(id, actor_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
+                           input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+                           web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets,
+                           sent_at, received_at, clock_skew, body_hash)
+         values('u-1', '0193a000-0000-7000-8000-000000000001', 1, 'standard', 'standard', '2026-11-24T10:05:00.000Z', '2026-11-24T10:55:00.000Z', 3,
+                30, 1200, 90000, 0, 4000, 2, 5, 250000, 61000, '[]',
+                '2026-11-24T11:00:00Z', '2026-11-24T11:00:01.000Z', 0, 'h-u')",
+        "insert into work(id, issuer, actor_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash)
+         values('w-1', 'tpm', '0193a000-0000-7000-8000-000000000002', 'done', '2026-11-24T10:08:00.000Z', 't-1',
+                '2026-11-24T10:08:00Z', '2026-11-24T10:08:01.000Z', 0, 'h-w')",
+        "insert into request_intervals(id, issuer, actor_id, at, model, agent, interval_ms, context_tokens,
+                                       cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, result,
+                                       after_compaction, write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
+         values('r-1', 'tpm', '0193a000-0000-7000-8000-000000000001', '2026-11-24T10:05:00.000Z', 'claude-opus-5-5', null, 3900000, 150000, 0, 0, 150000,
+                'miss', 0, 1875000, '2026-11-24T10:05:01Z', '2026-11-24T10:05:02.000Z', 0, 'h-r')",
+        "insert into tool_events(session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
+                                 result_bytes, received_at)
+         values('s-1', 1, '2026-11-24T10:04:00.000Z', 'tool', 'Bash', 0, 1, 12, 40, 300, '2026-11-24T10:04:01.000Z'),
+               ('s-2', 1, '2026-11-24T10:04:00.000Z', 'tool', 'Read', 1, 0, null, null, null, '2026-11-24T10:04:01.000Z')",
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    // 表ごとの行（受けた順）の、みなの列の字。列は 0008 の表から引き、名を替える列は新しい名に読み替えて、0009 の後の表の列
+    // （順も）と比べる。
+    let tables = [
+        ("actors", "sessions", 2),
+        ("labels", "labels", 1),
+        ("bindings", "bindings", 3),
+        ("links", "links", 1),
+        ("events", "events", 3),
+        ("models", "models", 1),
+        ("efforts", "efforts", 5),
+        ("settings", "settings", 2),
+        ("usage", "usage", 1),
+        ("work", "work", 1),
+        ("request_intervals", "request_intervals", 1),
+        ("tool_events", "tool_events", 2),
+    ];
+    let renamed_column = |table: &str, column: String| match (table, column.as_str()) {
+        ("tool_events", "session_id") => "claude_session_id".to_owned(),
+        (_, "actor_id") => "session_id".to_owned(),
+        (_, "from_actor") => "from_session".to_owned(),
+        (_, "to_actor") => "to_session".to_owned(),
+        _ => column,
+    };
+    let rows = |table: &str, columns: &[String]| {
+        let order = if matches!(table, "models" | "efforts") {
+            "id"
+        } else {
+            "seq"
+        };
+        let columns = columns.join(", ");
+        format!(
+            "select count(*), coalesce(json_group_array(json_array({columns})), '[]')
+             from (select * from {table} order by {order})"
+        )
+    };
+    let column_names =
+        |table: &str| format!("select name from pragma_table_info('{table}') order by cid");
+    let mut before = Vec::new();
+    for (table, _, count) in &tables {
+        let columns: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+        let (n, json): (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, &columns)))
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+        assert_eq!(n, *count, "{table}: 前の行の数");
+        let columns: Vec<String> = columns
+            .into_iter()
+            .map(|c| renamed_column(table, c))
+            .collect();
+        before.push((columns, n, json));
+    }
+    let actors_seq: i64 =
+        sqlx::query_scalar("select seq from sqlite_sequence where name = 'actors'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(actors_seq, 2);
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0009 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
+        let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+        assert_eq!(&got, columns, "{table}: 列");
+        let got: (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, columns)))
+            .fetch_one(db.read())
+            .await
+            .unwrap();
+        assert_eq!(got, (*n, json.clone()), "{table}");
+    }
+    // view は新しい名で引ける（中身も前の view と同じ決まり）。
+    let state: Vec<(String, Option<String>, i64, Option<String>)> = sqlx::query_as(
+        "select session_id, presence, present, exited_at from session_state order by session_id",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        state,
+        [
+            (
+                "0193a000-0000-7000-8000-000000000001".to_owned(),
+                Some("entered".to_owned()),
+                1,
+                None
+            ),
+            (
+                "0193a000-0000-7000-8000-000000000002".to_owned(),
+                Some("closed".to_owned()),
+                0,
+                Some("2026-11-24T10:09:00.000Z".to_owned())
+            ),
+        ]
+    );
+    let settings: Vec<(String, String, String, String)> = sqlx::query_as(
+        "select session_id, model, effort, source from session_current_settings order by session_id",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        settings,
+        [(
+            "0193a000-0000-7000-8000-000000000001".to_owned(),
+            "claude-opus-5-5".to_owned(),
+            "max".to_owned(),
+            "observed".to_owned()
+        )]
+    );
+    let bindings: Vec<String> = sqlx::query_scalar(
+        "select session_id || ' ' || type || ' ' || value from session_current_bindings
+         order by session_id, type",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        bindings,
+        [
+            "0193a000-0000-7000-8000-000000000001 claude.session s-1",
+            "0193a000-0000-7000-8000-000000000001 cmux.workspace.ref w-1",
+            "0193a000-0000-7000-8000-000000000002 claude.session s-2"
+        ]
+    );
+    // 前の名の物（表・view・索引・trigger）は無く、残った物の定義（外のキー・CHECK・unique）にも前の名は無い。
+    let old: Vec<String> = sqlx::query_scalar(
+        "select type || ' ' || name from sqlite_master
+         where name like '%actor%' or tbl_name like '%actor%' or sql like '%actor%' order by type, name",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert!(old.is_empty(), "{old:?}");
+    let renamed: Vec<String> = sqlx::query_scalar(
+        "select type || ' ' || name from sqlite_master
+         where name like '%session%' and name not like 'sqlite_%' order by type, name",
+    )
+    .fetch_all(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        renamed,
+        [
+            "index bindings_session_type",
+            "index events_session_type",
+            "index request_intervals_session",
+            "index sessions_received",
+            "index sessions_skew",
+            "index settings_session",
+            "index usage_session",
+            "index work_session",
+            "table sessions",
+            "trigger sessions_no_delete",
+            "trigger sessions_no_update",
+            "view session_current_bindings",
+            "view session_current_settings",
+            "view session_state",
+        ]
+    );
+    let broken: Vec<(String,)> = sqlx::query_as("select \"table\" from pragma_foreign_key_check")
+        .fetch_all(db.read())
+        .await
+        .unwrap();
+    assert!(broken.is_empty(), "{broken:?}");
+    // 同じ出来事の鍵は、名を替えた列 claude_session_id から始まる unique のまま（同じ値の 2 行目は断る）。
+    let duplicate = sqlx::query(
+        "insert into tool_events(claude_session_id, event_seq, at, kind, tool, from_code, success, received_at)
+         values('s-1', 1, '2026-11-24T10:04:00.000Z', 'tool', 'Bash', 0, 1, '2026-11-24T10:04:02.000Z')",
+    )
+    .execute(db.write())
+    .await;
+    assert!(
+        duplicate.is_err_and(|e| e
+            .to_string()
+            .contains("UNIQUE constraint failed: tool_events.claude_session_id")),
+        "同じ出来事の 2 行目を断らない"
+    );
+    // 名を替えた表と列の unique も効く（sessions の id・(issuer, name)・(issuer, prefix, n) と、links_launched）。
+    for (sql, want) in [
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000001', 'tpm', 'ai', 'se', 9, 'se.9', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.id",
+        ),
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000009', 'tpm', 'ai', 'se', 9, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.issuer, sessions.name",
+        ),
+        (
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('0193a000-0000-7000-8000-000000000009', 'tpm', 'ai', 'se', 1, 'se.9', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0)",
+            "UNIQUE constraint failed: sessions.issuer, sessions.prefix, sessions.n",
+        ),
+        (
+            "insert into links(id, type, from_session, to_session, sent_at, received_at, clock_skew, body_hash)
+             values('l-2', 'launched', '0193a000-0000-7000-8000-000000000001', '0193a000-0000-7000-8000-000000000002', '2026-11-24T10:02:00Z', '2026-11-24T10:02:00.000Z', 0, 'h-l2')",
+            "UNIQUE constraint failed: links.to_session",
+        ),
+    ] {
+        let refused = sqlx::query(sqlx::AssertSqlSafe(sql)).execute(db.write()).await;
+        assert!(
+            refused.as_ref().is_err_and(|e| e.to_string().contains(want)),
+            "{want}: {refused:?}"
+        );
+    }
+    // 番号の続き（sqlite_sequence）も sessions に移り、0009 の後に足した行は前の最大より大きい seq を受ける。
+    let sequences: Vec<String> =
+        sqlx::query_scalar("select name from sqlite_sequence where name in ('actors', 'sessions')")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(sequences, ["sessions"]);
+    sqlx::query(
+        "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+         values('0193a000-0000-7000-8000-000000000003', 'tpm', 'ai', 'se', 3, 'se.3', '2026-11-24T10:10:00Z', '2026-11-24T10:10:00.000Z', 0)",
+    )
+    .execute(db.write())
+    .await
+    .unwrap();
+    let seq: i64 = sqlx::query_scalar(
+        "select seq from sessions where id = '0193a000-0000-7000-8000-000000000003'",
+    )
+    .fetch_one(db.read())
+    .await
+    .unwrap();
+    assert!(seq > actors_seq, "{seq}");
+    // 足すだけの trigger は、どの表にも効く（sessions は新しい名で付け直した物）。
+    for (table, column) in [
+        ("sessions", "name"),
+        ("labels", "value"),
+        ("bindings", "value"),
+        ("links", "sent_at"),
+        ("events", "sent_at"),
+        ("settings", "sent_at"),
+        ("usage", "sent_at"),
+        ("work", "sent_at"),
+        ("request_intervals", "sent_at"),
+        ("tool_events", "tool"),
+        ("models", "name"),
+        ("efforts", "name"),
+    ] {
+        for sql in [
+            format!("update {table} set {column} = {column} || 'x'"),
+            format!("delete from {table}"),
+        ] {
+            let refused = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))
+                .execute(db.write())
+                .await;
+            assert!(
+                refused.is_err_and(|e| e.to_string().contains(&format!("append-only: {table}"))),
+                "{sql}"
+            );
+        }
+    }
+    // server は新しい名で読む（セッション・状態・結び付き・ラベル・線）。
+    let app = castlist::app(db.clone());
+    for (uri, check) in [
+        ("/api/sessions/0193a000-0000-7000-8000-000000000001", "se.1"),
+        ("/api/sessions/0193a000-0000-7000-8000-000000000002", "se.2"),
+    ] {
+        let response = tower::ServiceExt::oneshot(app.clone(), common::get(uri))
+            .await
+            .unwrap();
+        let status = response.status();
+        let bytes = http_body_util::BodyExt::collect(response.into_body())
+            .await
+            .unwrap()
+            .to_bytes();
+        let answer: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(status, axum::http::StatusCode::OK, "{uri}: {answer}");
+        assert_eq!(answer["name"], check, "{answer}");
+        if check == "se.1" {
+            assert_eq!(answer["labels"]["project"], "castlist", "{answer}");
+            assert_eq!(answer["state"]["presence"], "entered", "{answer}");
+            assert_eq!(
+                answer["bindings"].as_array().map(Vec::len),
+                Some(2),
+                "{answer}"
+            );
+        } else {
+            assert_eq!(answer["state"]["presence"], "closed", "{answer}");
+            assert_eq!(answer["state"]["inferred"], true, "{answer}");
         }
     }
     db.close().await;

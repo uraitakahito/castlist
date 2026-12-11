@@ -17,9 +17,6 @@ pub fn ser_put_setting_output_output(
     input: &crate::output::PutSettingOutput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("clockSkew").boolean(input.clock_skew);
     }
     {

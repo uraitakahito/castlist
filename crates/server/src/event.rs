@@ -45,8 +45,7 @@ async fn put(db: &Db, input: PutEventInput) -> Result<PutEventOutput, PutFailure
     let e = rows::event(row).map_err(|e| Failure::data(OPERATION, &e))?;
     Ok(PutEventOutput {
         id: e.id,
-        session_id: e.actor_id.clone(),
-        actor_id: e.actor_id,
+        session_id: e.session_id,
         r#type: e.r#type,
         detail: e.detail,
         sent_at: e.sent_at,

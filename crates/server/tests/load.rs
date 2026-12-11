@@ -20,7 +20,7 @@ use tokio::net::TcpStream;
 
 const CLIENTS: usize = 50;
 const SECONDS: u64 = 10;
-const ACTORS: usize = 200;
+const SESSIONS: usize = 200;
 const GROUPS: usize = 20;
 
 /// 接続を使い回す、小さな HTTP/1.1 の客。
@@ -120,11 +120,11 @@ async fn 五十の客が_10_秒叩いても_誤りが無く_p99_が_1_秒未満(
     // 下ごしらえ: 200 のセッションを 20 の組に分けて登録し、登場させ、起こした線を張る。
     let mut setup = Client::connect(port).await;
     let mut ids = Vec::new();
-    for i in 0..ACTORS {
+    for i in 0..SESSIONS {
         let (status, answer) = setup
             .send(
                 "POST",
-                "/api/actors",
+                "/api/sessions",
                 Some(&register(
                     &format!("s-{i}"),
                     &format!("g-{}", i % GROUPS),
@@ -133,7 +133,7 @@ async fn 五十の客が_10_秒叩いても_誤りが無く_p99_が_1_秒未満(
             )
             .await;
         assert_eq!(status, 201, "{answer}");
-        ids.push(answer["actor"]["id"].as_str().expect("id").to_owned());
+        ids.push(answer["session"]["id"].as_str().expect("id").to_owned());
         let event = json!({ "issuer": "tpm", "by": format!("claude.session:s-{i}"), "type": "entered", "sentAt": now() });
         let (status, _) = setup
             .send("PUT", &format!("/api/events/setup-{i}"), Some(&event))
@@ -161,26 +161,26 @@ async fn 五十の客が_10_秒叩いても_誤りが無く_p99_が_1_秒未満(
                 let mut n = 0;
                 while Instant::now() < deadline {
                     n += 1;
-                    let actor = rng.below(ACTORS);
-                    let by = format!("claude.session:s-{actor}");
+                    let session = rng.below(SESSIONS);
+                    let by = format!("claude.session:s-{session}");
                     let (method, path, body) = match rng.below(100) {
                         0..16 => (
                             "POST",
-                            "/api/resolve".to_owned(),
-                            Some(json!({ "issuer": "tpm", "refs": [by, format!("claude.session:s-{}", rng.below(ACTORS)), "claude.session:none"] })),
+                            "/api/sessions/resolve".to_owned(),
+                            Some(json!({ "issuer": "tpm", "refs": [by, format!("claude.session:s-{}", rng.below(SESSIONS)), "claude.session:none"] })),
                         ),
                         16..30 => ("GET", format!("/api/graph?label=group:g-{}", rng.below(GROUPS)), None),
-                        30..42 => ("GET", format!("/api/actors/{}", ids[actor]), None),
-                        42..48 => ("GET", format!("/api/actors?binding=cmux.workspace.ref:workspace:{actor}"), None),
+                        30..42 => ("GET", format!("/api/sessions/{}", ids[session]), None),
+                        42..48 => ("GET", format!("/api/sessions?binding=cmux.workspace.ref:workspace:{session}"), None),
                         48..56 => ("GET", "/healthz".to_owned(), None),
                         // 監査の検索（読む物の 2 割）。
                         56..70 => {
                             let path = match rng.below(6) {
-                                0 => format!("/api/actors?label=group:g-{}&maxResults=20", rng.below(GROUPS)),
-                                1 => format!("/api/actors?label=group:g-{}&activeFrom={}", rng.below(GROUPS), now()),
-                                2 => format!("/api/actors/{}/lineage", ids[actor]),
-                                3 => format!("/api/actors/{}/settings/at?time={}", ids[actor], now()),
-                                4 => format!("/api/events?actor={}&type=reported_in&maxResults=20", ids[actor]),
+                                0 => format!("/api/sessions?label=group:g-{}&maxResults=20", rng.below(GROUPS)),
+                                1 => format!("/api/sessions?label=group:g-{}&activeFrom={}", rng.below(GROUPS), now()),
+                                2 => format!("/api/sessions/{}/lineage", ids[session]),
+                                3 => format!("/api/sessions/{}/settings/at?time={}", ids[session], now()),
+                                4 => format!("/api/events?session={}&type=reported_in&maxResults=20", ids[session]),
                                 _ => "/api/settings?mismatch=true&maxResults=20".to_owned(),
                             };
                             ("GET", path, None)
@@ -200,8 +200,8 @@ async fn 五十の客が_10_秒叩いても_誤りが無く_p99_が_1_秒未満(
                         }
                         _ => (
                             "POST",
-                            "/api/actors".to_owned(),
-                            Some(register(&format!("load-{c}-{n}"), "new", actor)),
+                            "/api/sessions".to_owned(),
+                            Some(register(&format!("load-{c}-{n}"), "new", session)),
                         ),
                     };
                     let started = Instant::now();

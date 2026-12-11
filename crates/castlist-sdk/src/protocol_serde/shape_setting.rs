@@ -7,9 +7,6 @@ pub fn ser_setting(
         object.key("id").string(var_1.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("model").string(input.model.as_str());
     }
     {

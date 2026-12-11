@@ -8,12 +8,12 @@ use common::{App, ai, error_type};
 use serde_json::{Value, json};
 
 /// あるセッションの出来事の種類（受けた順）。
-fn kinds<'a>(timeline: &'a Value, actor: &str) -> Vec<&'a str> {
+fn kinds<'a>(timeline: &'a Value, session: &str) -> Vec<&'a str> {
     timeline["events"]
         .as_array()
         .unwrap_or_else(|| panic!("events が無い: {timeline}"))
         .iter()
-        .filter(|e| e["actorId"] == actor)
+        .filter(|e| e["sessionId"] == session)
         .map(|e| e["type"].as_str().unwrap())
         .collect()
 }
@@ -61,7 +61,7 @@ async fn a_window_cuts_the_same_part_of_the_set_as_the_graph() {
         for key in ["events", "settings"] {
             for row in timeline[key].as_array().unwrap() {
                 assert!(
-                    ids.contains(&row["actorId"].as_str().unwrap()),
+                    ids.contains(&row["sessionId"].as_str().unwrap()),
                     "{query}: {key}"
                 );
             }
@@ -97,7 +97,7 @@ async fn the_events_of_the_nodes_come_in_the_order_received_with_only_the_fields
         })
         .collect();
     assert!(received.is_sorted(), "{received:?}");
-    // 欄は、帯と印に要る物だけ（detail の全部は出さない）。4.1.0 は actorId と sessionId を同じ値で並べる。
+    // 欄は、帯と印に要る物だけ（detail の全部は出さない）。
     for event in events {
         let mut keys: Vec<&str> = event
             .as_object()
@@ -109,10 +109,9 @@ async fn the_events_of_the_nodes_come_in_the_order_received_with_only_the_fields
         keys.sort_unstable();
         assert_eq!(
             keys,
-            ["actorId", "inferred", "receivedAt", "sessionId", "type"],
+            ["inferred", "receivedAt", "sessionId", "type"],
             "{event}"
         );
-        assert_eq!(event["sessionId"], event["actorId"], "{event}");
     }
     // 出来事の数は、点のセッションの出来事の全部（ListEvents で数える）。
     let all = ok(&s.app, "/api/events?label=project:castlist&maxResults=1000").await;
@@ -134,7 +133,7 @@ async fn a_label_narrows_the_events_and_settings_to_the_nodes() {
     for key in ["events", "settings"] {
         for row in timeline[key].as_array().unwrap() {
             assert!(
-                nodes.contains(&row["actorId"].as_str().unwrap()),
+                nodes.contains(&row["sessionId"].as_str().unwrap()),
                 "{key}: {row}"
             );
         }
@@ -145,10 +144,10 @@ async fn a_label_narrows_the_events_and_settings_to_the_nodes() {
 }
 
 #[tokio::test]
-async fn the_settings_are_every_row_in_the_order_received_in_the_shape_of_get_actor() {
+async fn the_settings_are_every_row_in_the_order_received_in_the_shape_of_get_session() {
     let s = sample().await;
     let timeline = ok(&s.app, &format!("/api/timeline?label=tpm.key:{KEY}")).await;
-    // どの点のセッションも、GetActor の settings と同じ行（同じ欄・同じ順）。
+    // どの点のセッションも、GetSession の settings と同じ行（同じ欄・同じ順）。
     let mut seen = 0;
     for node in timeline["nodes"].as_array().unwrap() {
         let id = node["id"].as_str().unwrap();
@@ -156,10 +155,10 @@ async fn the_settings_are_every_row_in_the_order_received_in_the_shape_of_get_ac
             .as_array()
             .unwrap()
             .iter()
-            .filter(|r| r["actorId"] == id)
+            .filter(|r| r["sessionId"] == id)
             .collect();
-        let actor = ok(&s.app, &format!("/api/actors/{id}")).await;
-        let want: Vec<&Value> = actor["settings"].as_array().unwrap().iter().collect();
+        let session = ok(&s.app, &format!("/api/sessions/{id}")).await;
+        let want: Vec<&Value> = session["settings"].as_array().unwrap().iter().collect();
         assert_eq!(rows, want, "{}", node["name"]);
         seen += rows.len();
     }
@@ -186,7 +185,7 @@ async fn the_settings_are_every_row_in_the_order_received_in_the_shape_of_get_ac
 async fn an_inferred_close_carries_the_mark_and_the_reason() {
     let app = App::start().await;
     let answer = app.register(&ai("se", "s-1")).await;
-    let id = answer["actor"]["id"].as_str().unwrap().to_owned();
+    let id = answer["session"]["id"].as_str().unwrap().to_owned();
     let by = "claude.session:s-1";
     let put = |uri: &'static str, body: Value| {
         let app = &app;
@@ -210,7 +209,7 @@ async fn an_inferred_close_carries_the_mark_and_the_reason() {
 }
 
 #[tokio::test]
-async fn with_no_actor_every_list_is_empty() {
+async fn with_no_session_every_list_is_empty() {
     let app = App::start().await;
     let timeline = ok(&app, "/api/timeline").await;
     for key in ["nodes", "edges", "events", "settings"] {

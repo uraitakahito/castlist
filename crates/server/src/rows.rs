@@ -1,9 +1,9 @@
-//! DB の行を、答えの形に直す（GetActor の中の物と、Put… の答えと、図の点で同じ形。一覧の行は ListActors と GetLineage で同じ形。
+//! DB の行を、答えの形に直す（GetSession の中の物と、Put… の答えと、図の点で同じ形。一覧の行は ListSessions と GetSessionLineage で同じ形。
 //! 探した出来事と model と effort の行は、その形にセッションの名を足した物）。直せなければ、その訳の字を返す（呼ぶ側が中の失敗にする）。
 use aws_smithy_types::{Document, Number};
 use castlist_sdk::model::{
-    ActorRow, ActorState, Event, EventRow, GraphNode, Link, Setting, SettingRow, TimelineEvent,
-    Usage, UsageActor, UsageBucket, UsageSession, Work, WorkActor, WorkSession,
+    Event, EventRow, GraphNode, Link, SessionRow, SessionState, Setting, SettingRow, TimelineEvent,
+    Usage, UsageBucket, UsageSession, Work, WorkSession,
 };
 
 use crate::datetime;
@@ -16,8 +16,7 @@ pub fn event(e: db::Event) -> Result<Event, String> {
         sent_at: datetime(&e.sent_at)?,
         received_at: datetime(&e.received_at)?,
         id: e.id,
-        session_id: e.actor_id.clone(),
-        actor_id: e.actor_id,
+        session_id: e.session_id,
         r#type: e.kind,
         detail: document(detail),
         clock_skew: e.clock_skew,
@@ -29,8 +28,7 @@ pub fn setting(s: db::Setting) -> Result<Setting, String> {
         sent_at: datetime(&s.sent_at)?,
         received_at: datetime(&s.received_at)?,
         id: s.id,
-        session_id: s.actor_id.clone(),
-        actor_id: s.actor_id,
+        session_id: s.session_id,
         model: s.model,
         effort: s.effort,
         source: s.source,
@@ -44,8 +42,8 @@ pub fn link(l: db::Link) -> Result<Link, String> {
         received_at: datetime(&l.received_at)?,
         id: l.id,
         r#type: l.kind,
-        from: l.from_actor,
-        to: l.to_actor,
+        from: l.from_session,
+        to: l.to_session,
         clock_skew: l.clock_skew,
     })
 }
@@ -74,8 +72,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         sent_at: datetime(&u.sent_at)?,
         received_at: datetime(&u.received_at)?,
         id: u.id,
-        session_id: u.actor_id.clone(),
-        actor_id: u.actor_id,
+        session_id: u.session_id,
         model: u.model,
         agent: u.agent,
         speed: u.speed,
@@ -115,15 +112,6 @@ fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
 }
 
 /// トークンの使用量の行に出てきたセッションを、答えの形にする。
-pub fn usage_actor(a: search::PageSession) -> UsageActor {
-    UsageActor {
-        id: a.id,
-        name: a.name,
-        labels: a.labels.into_iter().collect(),
-    }
-}
-
-/// トークンの使用量の行に出てきたセッションを、答えの形にする（usage_actor と同じ物）。
 pub fn usage_session(a: search::PageSession) -> UsageSession {
     UsageSession {
         id: a.id,
@@ -151,8 +139,7 @@ pub fn work(w: db::Work) -> Result<Work, String> {
         sent_at: datetime(&w.sent_at)?,
         received_at: datetime(&w.received_at)?,
         id: w.id,
-        session_id: w.actor_id.clone(),
-        actor_id: w.actor_id,
+        session_id: w.session_id,
         issuer: w.issuer,
         kind: w.kind,
         key: w.key,
@@ -168,15 +155,6 @@ pub fn work(w: db::Work) -> Result<Work, String> {
 }
 
 /// 仕事の出来事の行に出てきたセッションを、答えの形にする。
-pub fn work_actor(a: search::PageSession) -> WorkActor {
-    WorkActor {
-        id: a.id,
-        name: a.name,
-        labels: a.labels.into_iter().collect(),
-    }
-}
-
-/// 仕事の出来事の行に出てきたセッションを、答えの形にする（work_actor と同じ物）。
 pub fn work_session(a: search::PageSession) -> WorkSession {
     WorkSession {
         id: a.id,
@@ -185,9 +163,9 @@ pub fn work_session(a: search::PageSession) -> WorkSession {
     }
 }
 
-/// 今の状態を、答えの形にする（GetActor の state と、図の点で同じ形）。
-pub fn state(s: db::State) -> Result<ActorState, String> {
-    Ok(ActorState {
+/// 今の状態を、答えの形にする（GetSession の state と、図の点で同じ形）。
+pub fn state(s: db::State) -> Result<SessionState, String> {
+    Ok(SessionState {
         presence: s.presence,
         present: s.present,
         inferred: s.inferred,
@@ -199,13 +177,13 @@ pub fn state(s: db::State) -> Result<ActorState, String> {
 /// 図の点を、答えの形にする。
 pub fn graph_node(n: graph::Node) -> Result<GraphNode, String> {
     Ok(GraphNode {
-        sent_at: datetime(&n.actor.sent_at)?,
-        received_at: datetime(&n.actor.received_at)?,
-        id: n.actor.id,
-        name: n.actor.name,
-        kind: n.actor.kind,
-        issuer: n.actor.issuer,
-        clock_skew: n.actor.clock_skew,
+        sent_at: datetime(&n.session.sent_at)?,
+        received_at: datetime(&n.session.received_at)?,
+        id: n.session.id,
+        name: n.session.name,
+        kind: n.session.kind,
+        issuer: n.session.issuer,
+        clock_skew: n.session.clock_skew,
         state: state(n.state)?,
         current_settings: n.current_settings.map(setting).transpose()?,
     })
@@ -215,8 +193,7 @@ pub fn graph_node(n: graph::Node) -> Result<GraphNode, String> {
 pub fn timeline_event(m: graph::Moment) -> Result<TimelineEvent, String> {
     Ok(TimelineEvent {
         received_at: datetime(&m.received_at)?,
-        session_id: m.actor_id.clone(),
-        actor_id: m.actor_id,
+        session_id: m.session_id,
         r#type: m.kind,
         inferred: m.inferred,
         reason: m.reason,
@@ -242,14 +219,14 @@ pub(crate) fn document(value: serde_json::Value) -> Document {
     }
 }
 
-/// 一覧の 1 行を、答えの形にする（ListActors の行と、GetLineage の点で同じ形）。
-pub fn actor_row(a: search::ActorItem) -> Result<ActorRow, String> {
-    Ok(ActorRow {
+/// 一覧の 1 行を、答えの形にする（ListSessions の行と、GetSessionLineage の点で同じ形）。
+pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
+    Ok(SessionRow {
         sent_at: datetime(&a.sent_at)?,
         received_at: datetime(&a.received_at)?,
         first_entered_at: a.first_entered_at.as_deref().map(datetime).transpose()?,
         last_exited_at: a.last_exited_at.as_deref().map(datetime).transpose()?,
-        url: format!("/graph/network?actor={}", a.id),
+        url: format!("/graph/network?session={}", a.id),
         id: a.id,
         name: a.name,
         kind: a.kind,
@@ -271,10 +248,8 @@ pub fn setting_row(item: search::SettingItem) -> Result<SettingRow, String> {
     let s = setting(item.setting)?;
     Ok(SettingRow {
         id: s.id,
-        session_id: s.actor_id.clone(),
-        actor_id: s.actor_id,
-        session_name: item.actor_name.clone(),
-        actor_name: item.actor_name,
+        session_id: s.session_id,
+        session_name: item.session_name,
         model: s.model,
         effort: s.effort,
         source: s.source,
@@ -289,10 +264,8 @@ pub fn event_row(item: search::EventItem) -> Result<EventRow, String> {
     let e = event(item.event)?;
     Ok(EventRow {
         id: e.id,
-        session_id: e.actor_id.clone(),
-        actor_id: e.actor_id,
-        session_name: item.actor_name.clone(),
-        actor_name: item.actor_name,
+        session_id: e.session_id,
+        session_name: item.session_name,
         r#type: e.r#type,
         detail: e.detail,
         sent_at: e.sent_at,

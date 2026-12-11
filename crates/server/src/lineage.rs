@@ -1,9 +1,9 @@
-//! GetLineage: 起こした・継いだ線を上り下りする。値の形は定義（model/）が見てある。
+//! GetSessionLineage: 起こした・継いだ線を上り下りする。値の形は定義（model/）が見てある。
 use std::sync::Arc;
 
-use castlist_sdk::error::{GetLineageError, NotFound};
-use castlist_sdk::input::GetLineageInput;
-use castlist_sdk::output::GetLineageOutput;
+use castlist_sdk::error::{GetSessionLineageError, NotFound};
+use castlist_sdk::input::GetSessionLineageInput;
+use castlist_sdk::output::GetSessionLineageOutput;
 
 use crate::db::{self, Db};
 use crate::errors::Failure;
@@ -11,12 +11,12 @@ use crate::i18n::text_with;
 use crate::search::MAX_DEPTH;
 use crate::{datetime, rows};
 
-const OPERATION: &str = "GetLineage";
+const OPERATION: &str = "GetSessionLineage";
 
-pub async fn get_lineage(
+pub async fn get_session_lineage(
     db: Arc<Db>,
-    input: GetLineageInput,
-) -> Result<GetLineageOutput, GetLineageError> {
+    input: GetSessionLineageInput,
+) -> Result<GetSessionLineageOutput, GetSessionLineageError> {
     let direction = input.direction.as_deref().unwrap_or("both");
     // 深さは定義が 1〜20 に収めてある。無ければ上は根まで（20 段まで）、下は 1 段。
     let depth = input.depth.and_then(|d| u32::try_from(d).ok());
@@ -32,23 +32,23 @@ pub async fn get_lineage(
     };
     let as_of = db::now();
     let Some(lineage) = db
-        .lineage(&input.actor_id, up, down, input.r#type.as_deref())
+        .lineage(&input.session_id, up, down, input.r#type.as_deref())
         .await
         .map_err(|e| Failure::db(OPERATION, e))?
     else {
         return Err(NotFound {
-            message: text_with("session-not-found", &[("id", &input.actor_id)]),
+            message: text_with("session-not-found", &[("id", &input.session_id)]),
         }
         .into());
     };
     let data = |e: String| Failure::data(OPERATION, &e);
-    Ok(GetLineageOutput {
+    Ok(GetSessionLineageOutput {
         as_of: datetime(&as_of).map_err(data)?,
-        actor_id: input.actor_id,
+        session_id: input.session_id,
         nodes: lineage
             .nodes
             .into_iter()
-            .map(|a| rows::actor_row(a).map_err(data))
+            .map(|a| rows::session_row(a).map_err(data))
             .collect::<Result<_, _>>()?,
         edges: lineage
             .edges

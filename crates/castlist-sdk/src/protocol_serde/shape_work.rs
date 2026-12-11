@@ -7,9 +7,6 @@ pub fn ser_work(
         object.key("id").string(input.id.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("issuer").string(input.issuer.as_str());
     }
     {

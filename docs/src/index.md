@@ -7,7 +7,7 @@ AI と人の「セッション」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v4.1.1 を出した（image は `ghcr.io/uraitakahito/castlist:v4.1.1`。リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）の手がかりに、使用量・仕事の表とセッションで結ぶ `joined` を足した版。API の形・定義・DB の移行は 4.1.0 と同じ）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v5.0.0 を出した（image は `ghcr.io/uraitakahito/castlist:v5.0.0`。4.1.0 で非推奨にした前の名（「アクター」）の操作・欄・引数を消し、セッションの名（`/api/sessions`・`sessionId` など）だけにした版。前の名の道は 404。DB の移行 0009 で表・列・view の名もセッションの名に替わる（戻す時はバックアップから）。API を壊す版なので、呼ぶ側を先に新しい名へ移してから上げる）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 

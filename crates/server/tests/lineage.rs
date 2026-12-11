@@ -1,4 +1,4 @@
-//! GetLineage（起こした・継いだ線の上り下り）の振る舞い（処理より先に書く）。 0.4.x の server（v0.4.0 の tag）の tests/search.rs の問いを、新しい道と欄の名で引く。
+//! GetSessionLineage（起こした・継いだ線の上り下り）の振る舞い（処理より先に書く）。 0.4.x の server（v0.4.0 の tag）の tests/search.rs の問いを、新しい道と欄の名で引く。
 mod common;
 
 use axum::http::StatusCode;
@@ -7,15 +7,15 @@ use common::{App, ai, error_type, human};
 use serde_json::{Value, json};
 
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 #[tokio::test]
 async fn who_launched_whom_up_to_the_human_root() {
     let s = sample().await;
-    let lineage = |name: &str, q: &str| format!("/api/actors/{}/lineage?{q}", s.id(name));
+    let lineage = |name: &str, q: &str| format!("/api/sessions/{}/lineage?{q}", s.id(name));
     let answer = ok(&s.app, &lineage("se.3", "direction=up")).await;
-    assert_eq!(answer["actorId"], s.id("se.3"));
+    assert_eq!(answer["sessionId"], s.id("se.3"));
     // 人の pm.1 で止まる（owner.1 へは上らない）。点は初めの登場の順（登場していない人が先）。
     assert_eq!(
         names(&answer["nodes"]),
@@ -44,7 +44,7 @@ async fn who_launched_whom_up_to_the_human_root() {
         .unwrap();
     assert_eq!(
         node["url"],
-        format!("/graph/network?actor={}", s.id("se.3"))
+        format!("/graph/network?session={}", s.id("se.3"))
     );
     assert_eq!(node["labels"]["tpm.key"], KEY);
     assert_eq!(node["present"], false);
@@ -54,7 +54,7 @@ async fn who_launched_whom_up_to_the_human_root() {
 #[tokio::test]
 async fn down_is_one_step_by_default_and_depth_applies() {
     let s = sample().await;
-    let lineage = |name: &str, q: &str| format!("/api/actors/{}/lineage?{q}", s.id(name));
+    let lineage = |name: &str, q: &str| format!("/api/sessions/{}/lineage?{q}", s.id(name));
     let answer = ok(&s.app, &lineage("tpm.1", "direction=down")).await;
     assert_eq!(
         names(&answer["nodes"]),
@@ -83,7 +83,7 @@ async fn down_is_one_step_by_default_and_depth_applies() {
 #[tokio::test]
 async fn both_directions_by_default() {
     let s = sample().await;
-    let answer = ok(&s.app, &format!("/api/actors/{}/lineage", s.id("se.1"))).await;
+    let answer = ok(&s.app, &format!("/api/sessions/{}/lineage", s.id("se.1"))).await;
     assert_eq!(
         names(&answer["nodes"]),
         ["pm.1", "tpm.1", "se.1", "se.3"],
@@ -97,7 +97,7 @@ async fn both_directions_by_default() {
     // 上 20 段・下 1 段: tpm.1 からは、上の pm.1 と、下の 1 段だけ。
     let answer = ok(
         &s.app,
-        &format!("/api/actors/{}/lineage?direction=both", s.id("tpm.1")),
+        &format!("/api/sessions/{}/lineage?direction=both", s.id("tpm.1")),
     )
     .await;
     assert_eq!(
@@ -110,7 +110,7 @@ async fn both_directions_by_default() {
 #[tokio::test]
 async fn a_human_does_not_go_up_and_type_narrows_up() {
     let s = sample().await;
-    let lineage = |name: &str, q: &str| format!("/api/actors/{}/lineage?{q}", s.id(name));
+    let lineage = |name: &str, q: &str| format!("/api/sessions/{}/lineage?{q}", s.id(name));
     // 人からは上らない。
     let answer = ok(&s.app, &lineage("pm.1", "direction=up")).await;
     assert_eq!(names(&answer["nodes"]), ["pm.1"], "{answer}");
@@ -148,7 +148,7 @@ async fn a_cycle_has_no_duplicate_nodes_or_edges() {
         &line("continued", "claude.session:s-2", "claude.session:s-1"),
     )
     .await;
-    let answer = ok(&app, &format!("/api/actors/{a}/lineage?depth=20")).await;
+    let answer = ok(&app, &format!("/api/sessions/{a}/lineage?depth=20")).await;
     assert_eq!(
         names(&answer["nodes"]),
         ["pm.1", "se.1", "se.2"],
@@ -162,19 +162,19 @@ async fn a_cycle_has_no_duplicate_nodes_or_edges() {
 }
 
 #[tokio::test]
-async fn an_actor_without_links_is_only_itself() {
+async fn an_session_without_links_is_only_itself() {
     let app = App::start().await;
     let a = id(&app.register(&ai("se", "s-1")).await);
-    let answer = ok(&app, &format!("/api/actors/{a}/lineage")).await;
+    let answer = ok(&app, &format!("/api/sessions/{a}/lineage")).await;
     assert_eq!(names(&answer["nodes"]), ["se.1"], "{answer}");
     assert_eq!(answer["edges"], json!([]));
 }
 
 #[tokio::test]
-async fn an_unknown_actor_is_404_not_found() {
+async fn an_unknown_session_is_404_not_found() {
     let app = App::start().await;
     let (status, headers, answer) = app
-        .get("/api/actors/019abcde-0000-7000-8000-000000000009/lineage")
+        .get("/api/sessions/019abcde-0000-7000-8000-000000000009/lineage")
         .await;
     assert_eq!(status, StatusCode::NOT_FOUND, "{answer}");
     assert_eq!(error_type(&headers), "NotFound");
@@ -185,11 +185,11 @@ async fn parameters_of_the_wrong_form_are_400() {
     let app = App::start().await;
     let a = id(&app.register(&ai("se", "s-1")).await);
     for uri in [
-        "/api/actors/no-such/lineage".to_owned(),
-        format!("/api/actors/{a}/lineage?depth=21"),
-        format!("/api/actors/{a}/lineage?depth=0"),
-        format!("/api/actors/{a}/lineage?direction=sideways"),
-        format!("/api/actors/{a}/lineage?type=married"),
+        "/api/sessions/no-such/lineage".to_owned(),
+        format!("/api/sessions/{a}/lineage?depth=21"),
+        format!("/api/sessions/{a}/lineage?depth=0"),
+        format!("/api/sessions/{a}/lineage?direction=sideways"),
+        format!("/api/sessions/{a}/lineage?type=married"),
     ] {
         let (status, _, answer) = app.get(&uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
@@ -201,7 +201,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
     let app = App::start().await;
     let a = id(&app.register(&ai("se", "s-1")).await);
     app.execute("alter table links rename to links_gone").await;
-    let (status, headers, answer) = app.get(&format!("/api/actors/{a}/lineage")).await;
+    let (status, headers, answer) = app.get(&format!("/api/sessions/{a}/lineage")).await;
     assert_eq!(status, StatusCode::INTERNAL_SERVER_ERROR, "{answer}");
     assert_eq!(error_type(&headers), "InternalError");
     let message = answer["message"].as_str().unwrap_or_default();

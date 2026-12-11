@@ -4,14 +4,9 @@
 //! 手の道（Smithy の定義の外）の backup・logs と OTLP の受け口（[`hand`]）は、同じ Router に並べる。画面は持たない（2.0.0 で外した。
 //! 画面は、API を通して callboard が出す）。
 //! 起こす binary（src/main.rs）は、 0.4.x の server と同じく記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
-mod actor;
-mod actor_settings;
 mod body;
 pub mod db;
 mod errors;
-// 下の #[allow(deprecated)] の module は、4.1.0 で古い名の欄（actorId など。@deprecated）も新しい名の欄と並べて答える。
-// 5.0.0 で古い名の欄を消す時に、allow もみな外す。
-#[allow(deprecated)]
 mod event;
 mod generated;
 mod get_graph;
@@ -22,32 +17,26 @@ mod hand;
 pub mod i18n;
 mod lineage;
 mod link;
-mod list_actors;
-#[allow(deprecated)]
 mod list_events;
+mod list_sessions;
 mod list_settings;
-#[allow(deprecated)]
 mod list_usage;
-#[allow(deprecated)]
 mod list_work;
 mod otlp;
 mod register;
-#[allow(deprecated)]
+mod removed_query;
 mod request_interval;
 mod request_interval_frame;
 mod resolve;
-#[allow(deprecated)]
 mod rows;
 pub mod runlog;
 pub mod search;
-mod sessions;
-#[allow(deprecated)]
+mod session;
+mod session_settings;
 mod setting;
 mod token;
 mod tool_use_frame;
-#[allow(deprecated)]
 mod usage;
-#[allow(deprecated)]
 mod work;
 
 use std::sync::Arc;
@@ -99,55 +88,31 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .get_health(get_health)
         .register_session({
             let db = db.clone();
-            move |input| sessions::register_session(db.clone(), input)
+            move |input| register::register_session(db.clone(), input)
         })
         .get_session({
             let db = db.clone();
-            move |input| sessions::get_session(db.clone(), input)
+            move |input| session::get_session(db.clone(), input)
         })
         .list_sessions({
             let db = db.clone();
-            move |input| sessions::list_sessions(db.clone(), input)
+            move |input| list_sessions::list_sessions(db.clone(), input)
         })
         .get_session_lineage({
             let db = db.clone();
-            move |input| sessions::get_session_lineage(db.clone(), input)
+            move |input| lineage::get_session_lineage(db.clone(), input)
         })
         .list_session_settings({
             let db = db.clone();
-            move |input| sessions::list_session_settings(db.clone(), input)
+            move |input| session_settings::list_session_settings(db.clone(), input)
         })
         .get_session_setting_at({
             let db = db.clone();
-            move |input| sessions::get_session_setting_at(db.clone(), input)
+            move |input| session_settings::get_session_setting_at(db.clone(), input)
         })
         .resolve_sessions({
             let db = db.clone();
-            move |input| sessions::resolve_sessions(db.clone(), input)
-        })
-        .register_actor({
-            let db = db.clone();
-            move |input| register::register(db.clone(), input)
-        })
-        .get_actor({
-            let db = db.clone();
-            move |input| actor::get_actor(db.clone(), input)
-        })
-        .list_actors({
-            let db = db.clone();
-            move |input| list_actors::list_actors(db.clone(), input)
-        })
-        .get_lineage({
-            let db = db.clone();
-            move |input| lineage::get_lineage(db.clone(), input)
-        })
-        .list_actor_settings({
-            let db = db.clone();
-            move |input| actor_settings::list_actor_settings(db.clone(), input)
-        })
-        .get_actor_setting_at({
-            let db = db.clone();
-            move |input| actor_settings::get_actor_setting_at(db.clone(), input)
+            move |input| resolve::resolve_sessions(db.clone(), input)
         })
         .list_settings({
             let db = db.clone();
@@ -156,10 +121,6 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .list_events({
             let db = db.clone();
             move |input| list_events::list_events(db.clone(), input)
-        })
-        .resolve_actors({
-            let db = db.clone();
-            move |input| resolve::resolve(db.clone(), input)
         })
         .put_event({
             let db = db.clone();
@@ -213,6 +174,8 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .expect("どの操作にも handler がある");
     hand::routes(db, config.runlog)
         .fallback_service(Generated::new(generated))
+        // 5.0.0 で消した前の名の引数を、生成した層が読み飛ばす前に断る（src/removed_query.rs）。言語の層より内に置く。
+        .layer(middleware::from_fn(removed_query::refuse))
         .layer(middleware::from_fn(guard::limit))
         .layer(middleware::from_fn_with_state(
             config.timeout,
@@ -271,23 +234,6 @@ fn only_true(name: &str, value: Option<bool>) -> Result<bool, String> {
         None => Ok(false),
         Some(true) => Ok(true),
         Some(false) => Err(i18n::text_with("only-true", &[("name", &name)])),
-    }
-}
-
-/// 同じ物を指す古い名と新しい名の問い（4.1.0 の `actorId` と `sessionId` など）を 1 つにする。両方あって値が違えば断る（その訳）。
-/// 5.0.0 で古い名を消す時に、これも消す。
-fn same_query(
-    old_name: &str,
-    old: Option<String>,
-    new_name: &str,
-    new: Option<String>,
-) -> Result<Option<String>, String> {
-    match (old, new) {
-        (Some(o), Some(n)) if o != n => Err(i18n::text_with(
-            "query-names-differ",
-            &[("old", &old_name), ("new", &new_name)],
-        )),
-        (o, n) => Ok(n.or(o)),
     }
 }
 

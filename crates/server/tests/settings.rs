@@ -28,17 +28,17 @@ async fn conflict(app: &App, id: &str, body: &Value) {
 }
 
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 #[tokio::test]
-async fn a_new_setting_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_actor() {
+async fn a_new_setting_is_201_and_returns_the_stored_row_in_the_same_shape_as_get_session() {
     let app = App::start().await;
     let se1 = id(&app.register(&ai("se", "s-1")).await);
     let (status, answer) = put(&app, "o-1", &setting(SE1, "claude-opus-5-5", "high")).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(answer["id"], "o-1");
-    assert_eq!(answer["actorId"], se1.as_str());
+    assert_eq!(answer["sessionId"], se1.as_str());
     assert_eq!(answer["model"], "claude-opus-5-5");
     assert_eq!(answer["effort"], "high");
     assert_eq!(answer["source"], "observed");
@@ -51,9 +51,9 @@ async fn a_new_setting_is_201_and_returns_the_stored_row_in_the_same_shape_as_ge
         answer["receivedAt"].as_str().unwrap().ends_with('Z'),
         "{answer}"
     );
-    let (_, _, actor) = app.get(&format!("/api/actors/{se1}")).await;
-    assert_eq!(actor["settings"], json!([answer]), "{actor}");
-    assert_eq!(actor["currentSettings"], answer, "{actor}");
+    let (_, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
+    assert_eq!(session["settings"], json!([answer]), "{session}");
+    assert_eq!(session["currentSettings"], answer, "{session}");
 }
 
 #[tokio::test]
@@ -134,7 +134,7 @@ async fn the_same_model_and_effort_as_the_latest_is_200_with_the_latest_row_and_
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert!(answer.get("id").is_none(), "{answer}");
     assert_eq!(answer["source"], "requested");
-    assert_eq!(answer["actorId"], se1.as_str());
+    assert_eq!(answer["sessionId"], se1.as_str());
     assert_eq!(app.count("settings").await, 1);
     // 違えば足す。
     let (status, added) = put(&app, "o-2", &setting(SE1, "claude-opus-5-5", "max")).await;
@@ -250,8 +250,11 @@ async fn the_latest_is_decided_by_the_order_received_not_by_sent_at() {
         let (status, _) = put(&app, sid, &body).await;
         assert_eq!(status, StatusCode::CREATED);
     }
-    let (_, _, actor) = app.get(&format!("/api/actors/{se1}")).await;
-    assert_eq!(actor["currentSettings"]["model"], "model-now", "{actor}");
+    let (_, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
+    assert_eq!(
+        session["currentSettings"]["model"], "model-now",
+        "{session}"
+    );
     let skews: Vec<i64> = app
         .column("select clock_skew from settings order by seq")
         .await;

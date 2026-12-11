@@ -13,9 +13,6 @@ pub fn ser_put_usage_output_output(
     object: &mut ::aws_smithy_json::serialize::JsonObjectWriter,
     input: &crate::output::PutUsageOutput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
-    {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
     if let Some(var_1) = &input.agent {
         object.key("agent").string(var_1.as_str());
     }

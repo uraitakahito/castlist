@@ -1,5 +1,5 @@
-//! セッションの名の操作（4.1.0。t-2gjz）が、古い名の操作と同じ答えを、新しい名の欄で返すこと。
-//! 路の替わらない操作の query の新旧（actor と session・actorId と sessionId）が、同じに絞ること。
+//! セッションの操作（5.0.0 で、前の名「アクター」の操作と欄と query を消した。t-2gjz）の答えの形。
+//! 答えの欄は新しい名だけで、前の名の路は無く、路の替わらない操作は前の名の query を 400 で断る。
 mod common;
 
 use axum::http::StatusCode;
@@ -7,27 +7,26 @@ use common::sample::{SE2, ok, sample, seat};
 use common::{App, at};
 use serde_json::{Value, json};
 
-/// 古い名の欄を新しい名にし、時刻で変わる asOf を落とす。
-fn renamed(value: &Value) -> Value {
+/// 前の名（actor で始まる鍵）の欄を、入れ子まで含めて集める。
+fn old_keys(value: &Value, found: &mut Vec<String>) {
     match value {
-        Value::Object(fields) => fields
-            .iter()
-            .filter(|(k, _)| k.as_str() != "asOf")
-            .map(|(k, v)| {
-                let k = match k.as_str() {
-                    "actorId" => "sessionId",
-                    "actorName" => "sessionName",
-                    "actors" => "sessions",
-                    "actor" => "session",
-                    other => other,
-                };
-                (k.to_owned(), renamed(v))
-            })
-            .collect::<serde_json::Map<_, _>>()
-            .into(),
-        Value::Array(items) => items.iter().map(renamed).collect(),
-        _ => value.clone(),
+        Value::Object(fields) => {
+            for (k, v) in fields {
+                if k.to_ascii_lowercase().starts_with("actor") {
+                    found.push(k.clone());
+                }
+                old_keys(v, found);
+            }
+        }
+        Value::Array(items) => items.iter().for_each(|v| old_keys(v, found)),
+        _ => {}
     }
+}
+
+fn assert_new_names_only(uri: &str, answer: &Value) {
+    let mut found = Vec::new();
+    old_keys(answer, &mut found);
+    assert!(found.is_empty(), "{uri}: 前の名の欄 {found:?}: {answer}");
 }
 
 fn without_as_of(value: &Value) -> Value {
@@ -37,46 +36,37 @@ fn without_as_of(value: &Value) -> Value {
 }
 
 #[tokio::test]
-async fn session_operations_answer_what_actor_operations_answer() {
+async fn session_operations_answer_with_new_names_only() {
     let s = sample().await;
     let (se2, se3) = (s.id("se.2"), s.id("se.3"));
-    // 新旧の路に同じ時刻を渡す（答えの at はこの時刻を返すので、別々に今を取ると、ミリ秒がずれて食い違う）。
-    let now = at(0);
-    let pairs = [
-        (format!("/api/actors/{se2}"), format!("/api/sessions/{se2}")),
-        (
-            "/api/actors?label=project:castlist&sort=entered".to_owned(),
-            "/api/sessions?label=project:castlist&sort=entered".to_owned(),
-        ),
-        (
-            format!("/api/actors/{se3}/lineage?direction=both"),
-            format!("/api/sessions/{se3}/lineage?direction=both"),
-        ),
-        (
-            format!("/api/actors/{se2}/settings"),
-            format!("/api/sessions/{se2}/settings"),
-        ),
-        (
-            format!("/api/actors/{se2}/settings/at?time={now}"),
-            format!("/api/sessions/{se2}/settings/at?time={now}"),
-        ),
+    let window = format!("from={}&to={}", at(-86_400), at(86_400));
+    s.app.usage_at("u-1", se2, &at(0), &at(0)).await;
+    s.app.work_at("w-1", se2, &at(0), &at(0)).await;
+    let uris = [
+        format!("/api/sessions/{se2}"),
+        "/api/sessions?label=project:castlist&sort=entered".to_owned(),
+        format!("/api/sessions/{se3}/lineage?direction=both"),
+        format!("/api/sessions/{se2}/settings"),
+        format!("/api/sessions/{se2}/settings/at?time={}", at(0)),
+        "/api/events".to_owned(),
+        "/api/settings".to_owned(),
+        format!("/api/usage?{window}"),
+        format!("/api/work?{window}"),
     ];
-    for (old, new) in &pairs {
-        let (old_answer, new_answer) = (ok(&s.app, old).await, ok(&s.app, new).await);
-        assert_eq!(renamed(&old_answer), renamed(&new_answer), "{new}");
-        // 答えの頭の欄は新しい名だけ（入れ子の Event・Setting は、路の替わらない操作と同じ型で、新旧の欄を並べる）。
-        let top = new_answer.as_object().expect("構造");
-        assert!(
-            top.keys().all(|k| !k.starts_with("actor")),
-            "{new}: {new_answer:?}"
-        );
+    for uri in &uris {
+        let answer = ok(&s.app, uri).await;
+        assert_new_names_only(uri, &answer);
     }
+    let list = ok(&s.app, "/api/sessions?label=project:castlist").await;
+    let row = &list["sessions"][0];
+    let id = row["id"].as_str().expect("id");
+    assert_eq!(row["url"], format!("/graph/network?session={id}"), "{row}");
 
     let refs = json!({ "issuer": "tpm", "refs": [SE2, "claude.session:s-none"] });
-    let (_, _, old_answer) = s.app.post("/api/resolve", &refs).await;
-    let (status, _, new_answer) = s.app.post("/api/sessions/resolve", &refs).await;
-    assert_eq!(status, StatusCode::OK, "{new_answer}");
-    assert_eq!(renamed(&old_answer), renamed(&new_answer));
+    let (status, _, answer) = s.app.post("/api/sessions/resolve", &refs).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_new_names_only("/api/sessions/resolve", &answer);
+    assert_eq!(answer["results"][0]["session"]["id"], se2, "{answer}");
 }
 
 #[tokio::test]
@@ -87,31 +77,51 @@ async fn register_session_answers_a_session() {
     assert_eq!(status, StatusCode::CREATED, "{created}");
     assert_eq!(created["created"], true, "{created}");
     assert_eq!(created["session"]["name"], "se.1", "{created}");
-    assert!(created.get("actor").is_none(), "{created}");
-    // 同じ問いを古い操作で送ると、同じセッションを返す（作らない）。
-    let (_, _, again) = app.post("/api/actors", &body).await;
+    assert_new_names_only("/api/sessions", &created);
+    // 同じ問いをもう 1 度送ると、同じセッションを返す（作らない）。
+    let (status, _, again) = app.post("/api/sessions", &body).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
     assert_eq!(again["created"], false, "{again}");
-    assert_eq!(again["actor"], created["session"]);
+    assert_eq!(again["session"], created["session"]);
 }
 
+/// 前の名の路（5.0.0 で消した操作）は、もう無い。
 #[tokio::test]
-async fn missing_session_is_404_on_both_names() {
-    let app = App::start().await;
-    let none = "00000000-0000-7000-8000-000000000000";
+async fn old_routes_are_gone() {
+    let s = sample().await;
+    let se2 = s.id("se.2");
     for uri in [
-        format!("/api/actors/{none}"),
-        format!("/api/sessions/{none}"),
+        "/api/actors".to_owned(),
+        format!("/api/actors/{se2}"),
+        format!("/api/actors/{se2}/lineage"),
+        format!("/api/actors/{se2}/settings"),
+        format!("/api/actors/{se2}/settings/at?time={}", at(0)),
     ] {
-        let (status, _, answer) = app.get(&uri).await;
+        let (status, _, answer) = s.app.get(&uri).await;
+        assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
+    }
+    let refs = json!({ "issuer": "tpm", "refs": [SE2] });
+    let body = seat("se", "s-new", "software-engineer", "workspace:9");
+    for (uri, body) in [("/api/resolve", &refs), ("/api/actors", &body)] {
+        let (status, _, answer) = s.app.post(uri, body).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
     }
 }
 
-/// 路の替わらない操作の query は、古い名でも新しい名でも同じに絞る。両方あって値が違えば 400、同じなら通る。
 #[tokio::test]
-async fn old_and_new_query_names_filter_alike() {
+async fn missing_session_is_404() {
+    let app = App::start().await;
+    let uri = "/api/sessions/00000000-0000-7000-8000-000000000000";
+    let (status, _, answer) = app.get(uri).await;
+    assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
+}
+
+/// 路の替わらない操作は、新しい名の query（session・sessionId）で絞り、前の名（actor・actorId）は 400 で断る
+/// （読み飛ばすと、前の名で絞ったつもりの呼び手が、絞らない全件を誤りなく受け取るため）。
+#[tokio::test]
+async fn new_query_names_filter_and_old_names_are_refused() {
     let s = sample().await;
-    let (tpm, se2) = (s.id("tpm.1"), s.id("se.2"));
+    let tpm = s.id("tpm.1");
     let window = format!("from={}&to={}", at(-86_400), at(86_400));
     let auditor = s.id("auditor.1");
     for (n, who) in [(1, tpm), (2, auditor)] {
@@ -124,32 +134,17 @@ async fn old_and_new_query_names_filter_alike() {
         (format!("/api/work?{window}&"), "actorId", "sessionId"),
     ];
     for (base, old, new) in &cases {
-        let by_old = ok(&s.app, &format!("{base}{old}={tpm}")).await;
-        let by_new = ok(&s.app, &format!("{base}{new}={tpm}")).await;
-        assert_eq!(
-            without_as_of(&by_old),
-            without_as_of(&by_new),
-            "{base}{new}"
-        );
-        let both = ok(&s.app, &format!("{base}{old}={tpm}&{new}={tpm}")).await;
-        assert_eq!(
-            without_as_of(&both),
-            without_as_of(&by_new),
-            "{base}: 同じ値"
-        );
-        let all = ok(&s.app, base.trim_end_matches(['&', '?'])).await;
-        assert_ne!(
-            without_as_of(&all),
-            without_as_of(&by_new),
-            "{base}: 絞っていない"
-        );
-
-        let uri = format!("{base}{old}={tpm}&{new}={se2}");
-        let (status, _, answer) = s.app.get(&uri).await;
+        let all = without_as_of(&ok(&s.app, base.trim_end_matches(['&', '?'])).await);
+        let by_new = without_as_of(&ok(&s.app, &format!("{base}{new}={tpm}")).await);
+        assert_ne!(all, by_new, "{base}{new}: 絞っていない");
+        let uri = format!("{base}{old}={tpm}");
+        let (status, headers, answer) = s.app.get(&uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
+        assert_eq!(headers["x-amzn-errortype"], "ValidationException", "{uri}");
+        let message = answer["message"].as_str().expect("message");
         assert!(
-            answer.to_string().contains(old) && answer.to_string().contains(new),
-            "{uri}: 2 つの名を言わない {answer}"
+            message.contains(old) && message.contains(new),
+            "{uri}: {message}"
         );
     }
 }

@@ -2,11 +2,12 @@
 use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use castlist_sdk::error::{
-    Conflict, GetActorError, GetActorSettingAtError, GetGraphError, GetLineageError,
-    GetRequestIntervalFrameError, GetTimelineError, GetToolUseFrameError, InternalError,
-    ListActorSettingsError, ListActorsError, ListEventsError, ListSettingsError, ListUsageError,
-    ListWorkError, PutEventError, PutLinkError, PutRequestIntervalError, PutSettingError,
-    PutUsageError, PutWorkError, ResolveActorsError, Unavailable, ValidationException,
+    Conflict, GetGraphError, GetRequestIntervalFrameError, GetSessionError, GetSessionLineageError,
+    GetSessionSettingAtError, GetTimelineError, GetToolUseFrameError, InternalError,
+    ListEventsError, ListSessionSettingsError, ListSessionsError, ListSettingsError,
+    ListUsageError, ListWorkError, PutEventError, PutLinkError, PutRequestIntervalError,
+    PutSettingError, PutUsageError, PutWorkError, ResolveSessionsError, Unavailable,
+    ValidationException,
 };
 
 use crate::db::WriteError;
@@ -92,12 +93,12 @@ macro_rules! from_failure {
 }
 
 from_failure!(
-    GetActorError,
-    ResolveActorsError,
-    ListActorsError,
-    GetLineageError,
-    ListActorSettingsError,
-    GetActorSettingAtError,
+    GetSessionError,
+    ResolveSessionsError,
+    ListSessionsError,
+    GetSessionLineageError,
+    ListSessionSettingsError,
+    GetSessionSettingAtError,
     ListSettingsError,
     ListEventsError,
     GetGraphError,

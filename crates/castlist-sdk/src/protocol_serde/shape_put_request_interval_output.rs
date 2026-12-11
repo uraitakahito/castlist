@@ -14,9 +14,6 @@ pub fn ser_put_request_interval_output_output(
     input: &crate::output::PutRequestIntervalOutput,
 ) -> ::std::result::Result<(), ::aws_smithy_types::error::operation::SerializationError> {
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object
             .key("afterCompaction")
             .boolean(input.after_compaction);

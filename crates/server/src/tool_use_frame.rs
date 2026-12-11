@@ -19,7 +19,7 @@ use crate::request_interval_frame::{
     FRAME_MAX, both, field, field_json, json_len, label_names, measure,
 };
 use crate::rows::document;
-use crate::search::ACTOR_LABELS;
+use crate::search::SESSION_LABELS;
 use crate::{datetime, stored_time};
 
 const OPERATION: &str = "GetToolUseFrame";
@@ -116,8 +116,8 @@ fn invalid(message: impl Into<String>) -> GetToolUseFrameError {
 #[derive(FromRow)]
 struct ToolRow {
     hour: String,
-    actor_id: Option<String>,
-    actor_name: Option<String>,
+    session_id: Option<String>,
+    session_name: Option<String>,
     requests: i64,
     other_requests: i64,
     tool_calls: i64,
@@ -131,8 +131,8 @@ struct ToolRow {
 /// セッションの在る行。
 struct Row {
     hour: String,
-    actor_id: String,
-    actor_name: String,
+    session_id: String,
+    session_name: String,
     counts: [i64; 8],
 }
 
@@ -157,8 +157,8 @@ impl Row {
         (
             [
                 json!(self.hour),
-                json!(self.actor_id),
-                json!(self.actor_name),
+                json!(self.session_id),
+                json!(self.session_name),
             ],
             self.counts
                 .into_iter()
@@ -231,25 +231,25 @@ async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), 
     let mut rows = Vec::with_capacity(found.len());
     for row in found {
         let counts = row.counts();
-        match row.actor_id {
-            Some(actor_id) => rows.push(Row {
+        match row.session_id {
+            Some(session_id) => rows.push(Row {
                 hour: row.hour,
-                actor_name: row.actor_name.unwrap_or_else(|| actor_id.clone()),
-                actor_id,
+                session_name: row.session_name.unwrap_or_else(|| session_id.clone()),
+                session_id,
                 counts,
             }),
             None => unbound += row.events,
         }
     }
-    let ids: BTreeSet<&str> = rows.iter().map(|r| r.actor_id.as_str()).collect();
-    let found: Vec<(String, String, String)> = sqlx::query_as(ACTOR_LABELS)
+    let ids: BTreeSet<&str> = rows.iter().map(|r| r.session_id.as_str()).collect();
+    let found: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
         .bind(Value::from(ids.into_iter().collect::<Vec<_>>()).to_string())
         .fetch_all(&mut *tx)
         .await?;
     tx.commit().await?;
     let mut labels = Labels::new();
-    for (actor, key, value) in found {
-        labels.entry(actor).or_default().insert(key, value);
+    for (session, key, value) in found {
+        labels.entry(session).or_default().insert(key, value);
     }
     Ok((rows, unbound, labels))
 }
@@ -258,7 +258,7 @@ async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), 
 fn label_keys<'a>(rows: impl IntoIterator<Item = &'a Row>, labels: &Labels) -> Vec<String> {
     let mut keys = BTreeSet::new();
     for row in rows {
-        if let Some(own) = labels.get(&row.actor_id) {
+        if let Some(own) = labels.get(&row.session_id) {
             keys.extend(own.keys().cloned());
         }
     }
@@ -271,7 +271,7 @@ fn label_cells<'a>(
     labels: &'a Labels,
     keys: &'a [String],
 ) -> impl Iterator<Item = Value> + 'a {
-    let own = labels.get(&row.actor_id);
+    let own = labels.get(&row.session_id);
     keys.iter().map(move |key| {
         own.and_then(|o| o.get(key))
             .map_or(Value::Null, |v| json!(v))
@@ -410,7 +410,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             agg: latest(),
             description: Some(both(
                 &format!("セッションのラベル {key} の値"),
-                &format!("Value of the actor label {key}"),
+                &format!("Value of the session label {key}"),
             )),
             ..field(name, "string", "dimension", both(key, key))
         });

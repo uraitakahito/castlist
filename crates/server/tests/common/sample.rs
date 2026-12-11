@@ -1,5 +1,5 @@
 //! 監査の検索の見本（探す操作の試験で共に使う）。Auditor が台帳の件から持てる物（project・Key・役・workspace・時刻）で
-//! 引けるよう、 0.4.x の server（v0.4.0 の tag）の tests/search.rs と同じ記録を、書く操作（RegisterActor・PutEvent・PutLink・PutSetting）だけで作る。
+//! 引けるよう、 0.4.x の server（v0.4.0 の tag）の tests/search.rs と同じ記録を、書く操作（RegisterSession・PutEvent・PutLink・PutSetting）だけで作る。
 use std::collections::BTreeMap;
 use std::time::Duration;
 
@@ -117,8 +117,8 @@ pub async fn sample() -> Sample {
     let mut ids = BTreeMap::new();
     let mut reg = async |name: &'static str, body: Value| {
         let answer = app.register(&body).await;
-        assert_eq!(answer["actor"]["name"], name, "{answer}");
-        ids.insert(name, answer["actor"]["id"].as_str().unwrap().to_owned());
+        assert_eq!(answer["session"]["name"], name, "{answer}");
+        ids.insert(name, answer["session"]["id"].as_str().unwrap().to_owned());
         tick().await;
     };
     reg("owner.1", person("owner", "owner")).await;
@@ -286,7 +286,7 @@ pub async fn sample() -> Sample {
     )
     .await;
     tick().await;
-    let (_, _, answer) = app.get("/api/actors?label=project:castlist").await;
+    let (_, _, answer) = app.get("/api/sessions?label=project:castlist").await;
     let as_of_before_last = answer["asOf"].as_str().unwrap_or_default().to_owned();
     tick().await;
 

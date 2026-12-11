@@ -15,7 +15,7 @@ use crate::db::{self, Db, REQUEST_INTERVAL_WINDOW};
 use crate::errors::Failure;
 use crate::i18n::text;
 use crate::rows::document;
-use crate::search::ACTOR_LABELS;
+use crate::search::SESSION_LABELS;
 use crate::{datetime, stored_time};
 
 const OPERATION: &str = "GetRequestIntervalFrame";
@@ -53,8 +53,8 @@ fn invalid(message: impl Into<String>) -> GetRequestIntervalFrameError {
 #[derive(FromRow)]
 struct GapRow {
     at: String,
-    actor_id: String,
-    actor_name: String,
+    session_id: String,
+    session_name: String,
     model: String,
     agent: Option<String>,
     interval_ms: i64,
@@ -81,7 +81,11 @@ impl GapRow {
             0.0
         };
         (
-            [json!(self.at), json!(self.actor_name), json!(self.actor_id)],
+            [
+                json!(self.at),
+                json!(self.session_name),
+                json!(self.session_id),
+            ],
             [
                 json!(self.model),
                 json!(self.agent.as_deref().unwrap_or("main")),
@@ -163,17 +167,17 @@ async fn read(
     let mut seen = HashSet::new();
     let ids: Vec<&str> = rows
         .iter()
-        .map(|r| r.actor_id.as_str())
+        .map(|r| r.session_id.as_str())
         .filter(|id| seen.insert(*id))
         .collect();
-    let found: Vec<(String, String, String)> = sqlx::query_as(ACTOR_LABELS)
+    let found: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
         .bind(Value::from(ids).to_string())
         .fetch_all(&mut *tx)
         .await?;
     tx.commit().await?;
     let mut labels: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for (actor, key, value) in found {
-        labels.entry(actor).or_default().insert(key, value);
+    for (session, key, value) in found {
+        labels.entry(session).or_default().insert(key, value);
     }
     Ok((rows, labels))
 }
@@ -185,7 +189,7 @@ fn label_keys<'a>(
 ) -> Vec<String> {
     let mut keys = BTreeSet::new();
     for row in rows {
-        if let Some(own) = labels.get(&row.actor_id) {
+        if let Some(own) = labels.get(&row.session_id) {
             keys.extend(own.keys().cloned());
         }
     }
@@ -198,7 +202,7 @@ fn label_cells<'a>(
     labels: &'a BTreeMap<String, BTreeMap<String, String>>,
     keys: &'a [String],
 ) -> impl Iterator<Item = Value> + 'a {
-    let own = labels.get(&row.actor_id);
+    let own = labels.get(&row.session_id);
     keys.iter().map(move |key| {
         own.and_then(|o| o.get(key))
             .map_or(Value::Null, |v| json!(v))
@@ -436,7 +440,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
         fields.push(FrameField {
             description: Some(both(
                 &format!("セッションのラベル {key} の値"),
-                &format!("Value of the actor label {key}"),
+                &format!("Value of the session label {key}"),
             )),
             ..field(name, "string", "dimension", both(key, key))
         });

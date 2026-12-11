@@ -1,18 +1,23 @@
-//! 4.0.0 の client が、4.1.0 の server と話せること（t-2gjz。古い名は 5.0.0 まで残す）。
+//! 4.1.1 の client が、5.0.0 の server と話せること（t-2gjz。5.0.0 で前の名の操作・欄・query を消した）。
 //!
-//! 4.0.0 の 22 本の操作に、4.0.0 の定義の形の要求を送り、答えが 4.0.0 の定義の形（@required の欄がみな在り、型が合う。
-//! 入れ子も）であることを見る。4.0.0 の定義は、v4.0.0 の tag の model を `ci/gen.sh` で作った JSON AST
-//! （`model/build/smithy/source/model/model.json`）の写し `tests/v4.0.0-model.json`。写す時に、ai の shape だけを残し、
-//! 説明と protocol の試験の trait を落とした:
+//! 4.1.1 にあって 5.0.0 にも残る 22 本の操作に、4.1.1 の定義の形の要求を送り、答えが 4.1.1 の定義の形（@required の欄が
+//! みな在り、型が合う。入れ子も）であることを見る。4.1.1 で @deprecated だった操作と欄（`smithy.api#deprecated` の印の
+//! 付いた物）は 5.0.0 で消したので、見る物から外す。あわせて、新しい名の欄（sessionId・sessionName・sessions・session）に
+//! 値が入ることを見る。
+//!
+//! 4.1.1 の定義は、v4.1.1 の tag の model から `ci/gen.sh` の smithy build で作った JSON AST
+//! （`model/build/smithy/source/model/model.json`）の写し `tests/v4.1.1-model.json`。ai の shape だけを残し、説明と
+//! protocol の試験の trait を落とした（`smithy.api#deprecated` の印は残す）。作り直す時は、repo の根で:
 //!
 //! ```sh
+//! tmp=$(mktemp -d) && git archive v4.1.1 | tar -x -C "$tmp" && (cd "$tmp" && ci/gen.sh)
 //! jq -S '.shapes |= with_entries(select(.key | startswith("ai."))) | walk(if type == "object" then
 //!   del(.["smithy.api#documentation"], .["smithy.api#externalDocumentation"],
-//!       .["smithy.test#httpRequestTests"], .["smithy.test#httpResponseTests"]) else . end)' model.json
+//!       .["smithy.test#httpRequestTests"], .["smithy.test#httpResponseTests"]) else . end)' \
+//!   "$tmp/model/build/smithy/source/model/model.json" > crates/server/tests/v4.1.1-model.json
 //! ```
 //!
-//! あわせて、路の替わらない操作の答えでは、古い名の欄（actorId・actorName・actors・actor）を持つ物が、どこでも
-//! 同じ値の新しい名の欄（sessionId・sessionName・sessions・session）を持つことを見る。
+//! （`ci/gen.sh` は一時の folder の中で流す。repo の中で流すと、`crates/castlist-sdk` が 4.1.1 の物に替わる。）
 mod common;
 
 use std::collections::{BTreeMap, BTreeSet};
@@ -25,26 +30,12 @@ use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 use time::format_description::well_known::Rfc3339;
 
-/// 古い名の欄と、4.1.0 で並べた新しい名の欄。
-const PAIRS: [(&str, &str); 4] = [
-    ("actorId", "sessionId"),
-    ("actorName", "sessionName"),
-    ("actors", "sessions"),
-    ("actor", "session"),
-];
+/// 4.1.0 で足した新しい名の欄（答えのどこかで、みな値を持つこと）。
+const SESSION_FIELDS: [&str; 4] = ["sessionId", "sessionName", "sessions", "session"];
 
-/// 4.1.0 で @deprecated にした操作（答えに新しい名の欄を足していない。新しい名の操作が別に在る）。
-const OLD_OPERATIONS: [&str; 7] = [
-    "RegisterActor",
-    "GetActor",
-    "ListActors",
-    "GetLineage",
-    "ListActorSettings",
-    "GetActorSettingAt",
-    "ResolveActors",
-];
+const DEPRECATED: &str = "smithy.api#deprecated";
 
-/// v4.0.0 の定義の shape（名 → shape）。
+/// v4.1.1 の定義の shape（名 → shape）。
 struct Model {
     shapes: Map<String, Value>,
 }
@@ -52,7 +43,7 @@ struct Model {
 impl Model {
     fn load() -> Self {
         let ast: Value =
-            serde_json::from_str(include_str!("v4.0.0-model.json")).expect("v4.0.0 の AST");
+            serde_json::from_str(include_str!("v4.1.1-model.json")).expect("v4.1.1 の AST");
         let shapes = ast["shapes"].as_object().expect("shapes").clone();
         Self { shapes }
     }
@@ -60,23 +51,30 @@ impl Model {
     fn shape(&self, name: &str) -> &Value {
         self.shapes
             .get(name)
-            .unwrap_or_else(|| panic!("v4.0.0 の定義に {name} が無い"))
+            .unwrap_or_else(|| panic!("v4.1.1 の定義に {name} が無い"))
     }
 
+    /// 5.0.0 にも残る操作（@deprecated の操作を外す）。
     fn operations(&self) -> BTreeSet<String> {
         self.shapes
             .iter()
-            .filter(|(_, s)| s["type"] == "operation")
+            .filter(|(_, s)| s["type"] == "operation" && s["traits"].get(DEPRECATED).is_none())
             .map(|(name, _)| short(name).to_owned())
             .collect()
     }
 
-    /// 構造の欄（mixin の欄を先に。同じ名の欄は、trait を重ねる）。
+    /// 構造の欄（mixin の欄を先に。同じ名の欄は、trait を重ねる）。@deprecated の欄は、5.0.0 で消したので外す。
     fn members(&self, name: &str) -> BTreeMap<String, Value> {
+        let mut members = self.all_members(name);
+        members.retain(|_, m| m["traits"].get(DEPRECATED).is_none());
+        members
+    }
+
+    fn all_members(&self, name: &str) -> BTreeMap<String, Value> {
         let shape = self.shape(name);
         let mut members = BTreeMap::new();
         for mixin in shape["mixins"].as_array().into_iter().flatten() {
-            members.extend(self.members(mixin["target"].as_str().expect("mixin")));
+            members.extend(self.all_members(mixin["target"].as_str().expect("mixin")));
         }
         for (member, local) in shape["members"].as_object().into_iter().flatten() {
             let merged = members.entry(member.clone()).or_insert_with(|| json!({}));
@@ -194,7 +192,7 @@ fn short(name: &str) -> &str {
     name.rsplit('#').next().unwrap_or(name)
 }
 
-/// 4.0.0 の形の要求 1 本。
+/// 4.1.1 の形の要求 1 本。
 struct Call {
     operation: &'static str,
     method: Method,
@@ -218,7 +216,7 @@ fn with_body(operation: &'static str, method: Method, uri: impl Into<String>, bo
     }
 }
 
-/// 要求が、4.0.0 の定義の http（method・路）と入力の形（query の名・本文の欄）に合うかを見る。
+/// 要求が、4.1.1 の定義の http（method・路）と入力の形（query の名・本文の欄）に合い、@deprecated の欄を使わないかを見る。
 fn request_fits(model: &Model, c: &Call) {
     let op = model.shape(&format!("ai.castlist#{}", c.operation));
     let http = &op["traits"]["smithy.api#http"];
@@ -244,7 +242,7 @@ fn request_fits(model: &Model, c: &Call) {
         let name = pair.split('=').next().unwrap_or_default();
         assert!(
             names.contains(name),
-            "{}: query {name} は 4.0.0 に無い",
+            "{}: query {name} は 4.1.1 に無いか、@deprecated",
             c.operation
         );
     }
@@ -264,33 +262,31 @@ fn request_fits(model: &Model, c: &Call) {
     for key in body.into_iter().flat_map(|b| b.keys()) {
         assert!(
             input.contains_key(key),
-            "{}: 本文の {key} は 4.0.0 に無い",
+            "{}: 本文の {key} は 4.1.1 に無いか、@deprecated",
             c.operation
         );
     }
 }
 
-/// 古い名の欄を持つ物が、同じ値の新しい名の欄も持つかを、答えの全体で見る。
-fn paired(value: &Value, path: &str, faults: &mut Vec<String>, seen: &mut BTreeSet<&'static str>) {
+/// 新しい名の欄のうち、空でない値（null・空の字・空の列・空の map でない）を持つ物を、答えの全体で集める。
+fn filled(value: &Value, seen: &mut BTreeSet<&'static str>) {
     match value {
         Value::Object(fields) => {
-            for (old, new) in PAIRS {
-                if let Some(v) = fields.get(old) {
-                    seen.insert(old);
-                    if fields.get(new) != Some(v) {
-                        faults.push(format!("{path}: {old} と {new} が同じでない: {value}"));
-                    }
+            for name in SESSION_FIELDS {
+                let full = match fields.get(name) {
+                    Some(Value::String(s)) => !s.is_empty(),
+                    Some(Value::Array(a)) => !a.is_empty(),
+                    Some(Value::Object(o)) => !o.is_empty(),
+                    Some(Value::Null) | None => false,
+                    Some(_) => true,
+                };
+                if full {
+                    seen.insert(name);
                 }
             }
-            for (k, v) in fields {
-                paired(v, &format!("{path}.{k}"), faults, seen);
-            }
+            fields.values().for_each(|v| filled(v, seen));
         }
-        Value::Array(items) => {
-            for (i, v) in items.iter().enumerate() {
-                paired(v, &format!("{path}[{i}]"), faults, seen);
-            }
-        }
+        Value::Array(items) => items.iter().for_each(|v| filled(v, seen)),
         _ => {}
     }
 }
@@ -321,44 +317,44 @@ fn hour_span() -> (String, String) {
 }
 
 #[tokio::test]
-async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
+async fn requests_shaped_by_4_1_1_get_answers_shaped_by_4_1_1() {
     let model = Model::load();
     let s = sample().await;
     let app: &App = &s.app;
     s.app.tool_event_at("s-auditor", 1, &now(), &now()).await;
-    let (se2, se3) = (s.id("se.2"), s.id("se.3"));
+    let (se2, se3, auditor) = (s.id("se.2"), s.id("se.3"), s.id("auditor.1"));
     let window = format!("from={}&to={}", second(-3600), second(3600));
     let (from_at, to_at) = hour_span();
     let calls = vec![
         // 書く操作を先に（後の読む操作の答えに載るように）。
         with_body(
-            "RegisterActor",
+            "RegisterSession",
             Method::POST,
-            "/api/actors",
+            "/api/sessions",
             seat("se", "s-se4", "software-engineer", "workspace:7"),
         ),
         with_body(
             "PutEvent",
             Method::PUT,
-            "/api/events/e-v4",
+            "/api/events/e-v41",
             ev(AUDITOR, "reported_in", json!({}), &second(0)),
         ),
         with_body(
             "PutLink",
             Method::PUT,
-            "/api/links/l-v4",
+            "/api/links/l-v41",
             line("continued", SE2, "claude.session:s-se4"),
         ),
         with_body(
             "PutSetting",
             Method::PUT,
-            "/api/settings/t-v4",
+            "/api/settings/t-v41",
             observed(AUDITOR, OPUS, "high"),
         ),
         with_body(
             "PutUsage",
             Method::PUT,
-            "/api/usage/u-v4",
+            "/api/usage/u-v41",
             json!({
                 "issuer": "tpm", "by": AUDITOR, "model": OPUS, "speed": "standard", "serviceTier": "standard",
                 "fromAt": from_at, "toAt": to_at, "apiRequestCount": 1, "inputTokens": 10,
@@ -370,13 +366,13 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
         with_body(
             "PutWork",
             Method::PUT,
-            "/api/work/w-v4",
+            "/api/work/w-v41",
             json!({ "issuer": "tpm", "by": AUDITOR, "kind": "done", "occurredAt": second(0), "key": "t-2gjz", "sentAt": second(0) }),
         ),
         with_body(
             "PutRequestInterval",
             Method::PUT,
-            "/api/request-intervals/r-v4",
+            "/api/request-intervals/r-v41",
             json!({
                 "issuer": "tpm", "by": AUDITOR, "at": second(0), "model": OPUS, "intervalMs": 3_900_000,
                 "contextTokens": 150_000, "cacheReadTokens": 0, "cacheWrite5mTokens": 0,
@@ -385,37 +381,49 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
             }),
         ),
         call("GetHealth", Method::GET, "/healthz"),
-        call("GetActor", Method::GET, format!("/api/actors/{se2}")),
+        call("GetSession", Method::GET, format!("/api/sessions/{se2}")),
         call(
-            "ListActors",
+            "ListSessions",
             Method::GET,
-            "/api/actors?label=project:castlist",
+            "/api/sessions?label=project:castlist",
         ),
         call(
-            "GetLineage",
+            "GetSessionLineage",
             Method::GET,
-            format!("/api/actors/{se3}/lineage"),
+            format!("/api/sessions/{se3}/lineage"),
         ),
         call(
-            "ListActorSettings",
+            "ListSessionSettings",
             Method::GET,
-            format!("/api/actors/{se2}/settings"),
+            format!("/api/sessions/{se2}/settings"),
         ),
         call(
-            "GetActorSettingAt",
+            "GetSessionSettingAt",
             Method::GET,
-            format!("/api/actors/{se2}/settings/at?time={}", second(0)),
+            format!("/api/sessions/{se2}/settings/at?time={}", second(0)),
         ),
         with_body(
-            "ResolveActors",
+            "ResolveSessions",
             Method::POST,
-            "/api/resolve",
+            "/api/sessions/resolve",
             json!({ "issuer": "tpm", "refs": [SE2, "claude.session:s-none"] }),
         ),
-        call("ListEvents", Method::GET, "/api/events"),
+        call(
+            "ListEvents",
+            Method::GET,
+            format!("/api/events?session={se2}"),
+        ),
         call("ListSettings", Method::GET, "/api/settings"),
-        call("ListUsage", Method::GET, format!("/api/usage?{window}")),
-        call("ListWork", Method::GET, format!("/api/work?{window}")),
+        call(
+            "ListUsage",
+            Method::GET,
+            format!("/api/usage?{window}&sessionId={auditor}"),
+        ),
+        call(
+            "ListWork",
+            Method::GET,
+            format!("/api/work?{window}&sessionId={auditor}"),
+        ),
         call("GetTimeline", Method::GET, "/api/timeline"),
         call("GetGraph", Method::GET, "/api/graph"),
         call(
@@ -430,7 +438,12 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
         ),
     ];
     let sent: BTreeSet<String> = calls.iter().map(|c| c.operation.to_owned()).collect();
-    assert_eq!(sent, model.operations(), "4.0.0 の操作をみな送る");
+    assert_eq!(
+        sent,
+        model.operations(),
+        "5.0.0 に残る 4.1.1 の操作をみな送る"
+    );
+    assert_eq!(sent.len(), 22);
 
     let mut faults = Vec::new();
     let mut seen = BTreeSet::new();
@@ -451,37 +464,35 @@ async fn requests_shaped_by_4_0_0_get_answers_shaped_by_4_0_0() {
         let op = model.shape(&format!("ai.castlist#{}", c.operation));
         let output = op["output"]["target"].as_str().expect("output");
         model.check(&answer, output, c.operation, &mut faults);
-        if !OLD_OPERATIONS.contains(&c.operation) {
-            paired(&answer, c.operation, &mut faults, &mut seen);
-        }
+        filled(&answer, &mut seen);
     }
     assert!(
         faults.is_empty(),
-        "4.0.0 の形と違う:\n{}",
+        "4.1.1 の形と違う:\n{}",
         faults.join("\n")
     );
-    // 見本が古い名の欄を通ること（通らない欄は、対を見ていない）。actor の欄は、古い操作（RegisterActor・
-    // ResolveActors）の答えにしか無い（新しい操作の答えは session）。
     assert_eq!(
         seen,
-        BTreeSet::from(["actorId", "actorName", "actors"]),
-        "見た古い名の欄"
+        BTreeSet::from(SESSION_FIELDS),
+        "値の入った新しい名の欄"
     );
 }
 
-/// 試験の要求の形を見る物が、4.0.0 に無い欄を通さないこと（見る物の試験）。
+/// 試験の形を見る物が、4.1.1 に無い物を通さず、@deprecated の操作と欄を外すこと（見る物の試験）。
 #[test]
-fn the_shape_check_refuses_what_4_0_0_lacks() {
+fn the_shape_check_refuses_what_4_1_1_lacks_and_skips_what_5_0_0_dropped() {
     let model = Model::load();
     let mut faults = Vec::new();
     model.check(
-        &json!({ "actor": { "id": "x" }, "created": true }),
-        "ai.castlist#RegisterActorOutput",
-        "RegisterActor",
+        &json!({ "session": { "id": "x" }, "created": true }),
+        "ai.castlist#RegisterSessionOutput",
+        "RegisterSession",
         &mut faults,
     );
     assert!(
-        faults.iter().any(|f| f.contains(".actor.name: @required")),
+        faults
+            .iter()
+            .any(|f| f.contains(".session.name: @required")),
         "{faults:?}"
     );
     let mut faults = Vec::new();
@@ -492,13 +503,12 @@ fn the_shape_check_refuses_what_4_0_0_lacks() {
         &mut faults,
     );
     assert!(!faults.is_empty(), "型の違いを見ない");
-    let mut faults = Vec::new();
-    let mut seen = BTreeSet::new();
-    paired(
-        &json!({ "items": [{ "actorId": "a", "sessionId": "b" }] }),
-        "ListEvents",
-        &mut faults,
-        &mut seen,
-    );
-    assert_eq!(faults.len(), 1, "{faults:?}");
+
+    // @deprecated の操作と欄は、4.1.1 の AST には在るが、見る物から外れる。
+    assert!(model.shape("ai.castlist#RegisterActor")["traits"][DEPRECATED].is_object());
+    assert!(!model.operations().contains("RegisterActor"));
+    let all = model.all_members("ai.castlist#ListUsageOutput");
+    assert!(all.contains_key("actors") && all.contains_key("sessions"));
+    let kept = model.members("ai.castlist#ListUsageOutput");
+    assert!(!kept.contains_key("actors") && kept.contains_key("sessions"));
 }

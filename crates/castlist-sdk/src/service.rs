@@ -3,19 +3,14 @@
 ///
 /// Constructed via [`Castlist::builder`].
 pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
-    get_actor: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    get_actor_setting_at: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_graph: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_health: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    get_lineage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_request_interval_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_session: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_session_lineage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_session_setting_at: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_timeline: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_tool_use_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    list_actors: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    list_actor_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_events: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_session_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -28,9 +23,7 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     put_setting: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    register_actor: Option<::aws_smithy_http_server::routing::Route<Body>>,
     register_session: Option<::aws_smithy_http_server::routing::Route<Body>>,
-    resolve_actors: Option<::aws_smithy_http_server::routing::Route<Body>>,
     resolve_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     layer: L,
     http_plugin: HttpPl,
@@ -38,354 +31,6 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
 }
 
 impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
-    /// Sets the [`GetActor`](crate::operation_shape::GetActor) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetActorInput) -> Result<output::GetActorOutput, error::GetActorError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .get_actor(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_actor<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetActor, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetActor, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetActor,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetActor::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetActor",
-                        "ai.castlist",
-                        "GetActor",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetActor",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_actor_custom(svc)
-    }
-
-    /// Sets the [`GetActor`](crate::operation_shape::GetActor) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetActorInput) -> Result<output::GetActorOutput, error::GetActorError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .get_actor_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_actor_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetActor, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetActor, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActor,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetActor,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetActor::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetActor",
-                        "ai.castlist",
-                        "GetActor",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetActor",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_actor_custom(svc)
-    }
-
-    /// Sets the [`GetActor`](crate::operation_shape::GetActor) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn get_actor_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.get_actor = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`GetActorSettingAt`](crate::operation_shape::GetActorSettingAt) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetActorSettingAtInput) -> Result<output::GetActorSettingAtOutput, error::GetActorSettingAtError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .get_actor_setting_at(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_actor_setting_at<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetActorSettingAt, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetActorSettingAt, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetActorSettingAt,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetActorSettingAt::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetActorSettingAt",
-                        "ai.castlist",
-                        "GetActorSettingAt",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetActorSettingAt",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_actor_setting_at_custom(svc)
-    }
-
-    /// Sets the [`GetActorSettingAt`](crate::operation_shape::GetActorSettingAt) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetActorSettingAtInput) -> Result<output::GetActorSettingAtOutput, error::GetActorSettingAtError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .get_actor_setting_at_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_actor_setting_at_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetActorSettingAt, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetActorSettingAt, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetActorSettingAt,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetActorSettingAt,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetActorSettingAt::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetActorSettingAt",
-                        "ai.castlist",
-                        "GetActorSettingAt",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetActorSettingAt",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_actor_setting_at_custom(svc)
-    }
-
-    /// Sets the [`GetActorSettingAt`](crate::operation_shape::GetActorSettingAt) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn get_actor_setting_at_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.get_actor_setting_at = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
     /// Sets the [`GetGraph`](crate::operation_shape::GetGraph) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -731,180 +376,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_health = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`GetLineage`](crate::operation_shape::GetLineage) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetLineageInput) -> Result<output::GetLineageOutput, error::GetLineageError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .get_lineage(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_lineage<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetLineage, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetLineage, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetLineage,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetLineage::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetLineage",
-                        "ai.castlist",
-                        "GetLineage",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetLineage",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_lineage_custom(svc)
-    }
-
-    /// Sets the [`GetLineage`](crate::operation_shape::GetLineage) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::GetLineageInput) -> Result<output::GetLineageOutput, error::GetLineageError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .get_lineage_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn get_lineage_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetLineage, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetLineage, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::GetLineage,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::GetLineage,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::GetLineage::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#GetLineage",
-                        "ai.castlist",
-                        "GetLineage",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#GetLineage",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.get_lineage_custom(svc)
-    }
-
-    /// Sets the [`GetLineage`](crate::operation_shape::GetLineage) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn get_lineage_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.get_lineage = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -1949,354 +1420,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_tool_use_frame = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`ListActors`](crate::operation_shape::ListActors) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ListActorsInput) -> Result<output::ListActorsOutput, error::ListActorsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .list_actors(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn list_actors<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListActors, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListActors, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ListActors,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ListActors::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ListActors",
-                        "ai.castlist",
-                        "ListActors",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ListActors",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.list_actors_custom(svc)
-    }
-
-    /// Sets the [`ListActors`](crate::operation_shape::ListActors) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ListActorsInput) -> Result<output::ListActorsOutput, error::ListActorsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .list_actors_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn list_actors_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListActors, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListActors, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActors,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ListActors,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ListActors::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ListActors",
-                        "ai.castlist",
-                        "ListActors",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ListActors",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.list_actors_custom(svc)
-    }
-
-    /// Sets the [`ListActors`](crate::operation_shape::ListActors) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn list_actors_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.list_actors = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`ListActorSettings`](crate::operation_shape::ListActorSettings) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ListActorSettingsInput) -> Result<output::ListActorSettingsOutput, error::ListActorSettingsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .list_actor_settings(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn list_actor_settings<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ListActorSettings, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ListActorSettings, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ListActorSettings,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ListActorSettings::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ListActorSettings",
-                        "ai.castlist",
-                        "ListActorSettings",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ListActorSettings",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.list_actor_settings_custom(svc)
-    }
-
-    /// Sets the [`ListActorSettings`](crate::operation_shape::ListActorSettings) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ListActorSettingsInput) -> Result<output::ListActorSettingsOutput, error::ListActorSettingsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .list_actor_settings_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn list_actor_settings_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ListActorSettings, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ListActorSettings, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ListActorSettings,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ListActorSettings,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ListActorSettings::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ListActorSettings",
-                        "ai.castlist",
-                        "ListActorSettings",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ListActorSettings",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.list_actor_settings_custom(svc)
-    }
-
-    /// Sets the [`ListActorSettings`](crate::operation_shape::ListActorSettings) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn list_actor_settings_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.list_actor_settings = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -4388,180 +3511,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
-    /// Sets the [`RegisterActor`](crate::operation_shape::RegisterActor) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::RegisterActorInput) -> Result<output::RegisterActorOutput, error::RegisterActorError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .register_actor(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn register_actor<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::RegisterActor, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::RegisterActor, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::RegisterActor,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::RegisterActor::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#RegisterActor",
-                        "ai.castlist",
-                        "RegisterActor",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#RegisterActor",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.register_actor_custom(svc)
-    }
-
-    /// Sets the [`RegisterActor`](crate::operation_shape::RegisterActor) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::RegisterActorInput) -> Result<output::RegisterActorOutput, error::RegisterActorError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .register_actor_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn register_actor_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::RegisterActor, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::RegisterActor, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::RegisterActor,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::RegisterActor,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::RegisterActor::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#RegisterActor",
-                        "ai.castlist",
-                        "RegisterActor",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#RegisterActor",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.register_actor_custom(svc)
-    }
-
-    /// Sets the [`RegisterActor`](crate::operation_shape::RegisterActor) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn register_actor_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.register_actor = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
     /// Sets the [`RegisterSession`](crate::operation_shape::RegisterSession) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -4733,180 +3682,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.register_session = Some(::aws_smithy_http_server::routing::Route::new(svc));
-        self
-    }
-
-    /// Sets the [`ResolveActors`](crate::operation_shape::ResolveActors) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ResolveActorsInput) -> Result<output::ResolveActorsOutput, error::ResolveActorsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let app = Castlist::builder(config)
-    ///     .resolve_actors(handler)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn resolve_actors<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
-                    where
-                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::ResolveActors, HandlerExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::ResolveActors, HandlerType>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ResolveActors,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ResolveActors::from_handler(handler);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ResolveActors",
-                        "ai.castlist",
-                        "ResolveActors",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ResolveActors",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.resolve_actors_custom(svc)
-    }
-
-    /// Sets the [`ResolveActors`](crate::operation_shape::ResolveActors) operation.
-    ///
-    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
-    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
-    ///
-    /// # Example
-    ///
-    /// ```no_run
-    /// use castlist_sdk::{Castlist, CastlistConfig};
-    ///
-    /// use castlist_sdk::{input, output, error};
-    ///
-    /// async fn handler(input: input::ResolveActorsInput) -> Result<output::ResolveActorsOutput, error::ResolveActorsError> {
-    ///     todo!()
-    /// }
-    ///
-    /// let config = CastlistConfig::builder().build();
-    /// let svc = ::tower::util::service_fn(handler);
-    /// let app = Castlist::builder(config)
-    ///     .resolve_actors_service(svc)
-    ///     /* Set other handlers */
-    ///     .build()
-    ///     .unwrap();
-    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
-    /// ```
-    ///
-                    pub fn resolve_actors_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
-                    where
-                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::ResolveActors, ServiceExtractors>,
-
-                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::ResolveActors, S>
-                        >,
-                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            ModelPl::Output
-                        >,
-                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
-                            Castlist<L>,
-                            crate::operation_shape::ResolveActors,
-                            <
-                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
-                                as ::aws_smithy_http_server::plugin::Plugin<
-                                    Castlist<L>,
-                                    crate::operation_shape::ResolveActors,
-                                    ModelPl::Output
-                                >
-                            >::Output
-                        >,
-
-                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
-                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
-
-{
-        use ::aws_smithy_http_server::operation::OperationShapeExt;
-        use ::aws_smithy_http_server::plugin::Plugin;
-        let svc = crate::operation_shape::ResolveActors::from_service(service);
-        let svc = self.model_plugin.apply(svc);
-        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
-            .with_request_body_read_timeout(
-                crate::service_config::service_config()
-                    .request_body
-                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
-                        "ai.castlist#ResolveActors",
-                        "ai.castlist",
-                        "ResolveActors",
-                    ))
-                    .read_timeout
-                    .unwrap_or_default(),
-                "ai.castlist#ResolveActors",
-            )
-            .apply(svc);
-        let svc = self.http_plugin.apply(svc);
-        self.resolve_actors_custom(svc)
-    }
-
-    /// Sets the [`ResolveActors`](crate::operation_shape::ResolveActors) to a custom [`Service`](tower::Service).
-    /// not constrained by the Smithy contract.
-    fn resolve_actors_custom<S>(mut self, svc: S) -> Self
-    where
-        S: ::tower::Service<
-                ::http_1x::Request<Body>,
-                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
-                Error = ::std::convert::Infallible,
-            > + Clone
-            + Send
-            + 'static,
-        S::Future: Send + 'static,
-    {
-        self.resolve_actors = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -5109,16 +3884,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         let router = {
             use ::aws_smithy_http_server::operation::OperationShape;
             let mut missing_operation_names = std::collections::HashMap::new();
-            if self.get_actor.is_none() {
-                missing_operation_names
-                    .insert(crate::operation_shape::GetActor::ID, ".get_actor()");
-            }
-            if self.get_actor_setting_at.is_none() {
-                missing_operation_names.insert(
-                    crate::operation_shape::GetActorSettingAt::ID,
-                    ".get_actor_setting_at()",
-                );
-            }
             if self.get_graph.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetGraph::ID, ".get_graph()");
@@ -5126,10 +3891,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             if self.get_health.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::GetHealth::ID, ".get_health()");
-            }
-            if self.get_lineage.is_none() {
-                missing_operation_names
-                    .insert(crate::operation_shape::GetLineage::ID, ".get_lineage()");
             }
             if self.get_request_interval_frame.is_none() {
                 missing_operation_names.insert(
@@ -5161,16 +3922,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 missing_operation_names.insert(
                     crate::operation_shape::GetToolUseFrame::ID,
                     ".get_tool_use_frame()",
-                );
-            }
-            if self.list_actors.is_none() {
-                missing_operation_names
-                    .insert(crate::operation_shape::ListActors::ID, ".list_actors()");
-            }
-            if self.list_actor_settings.is_none() {
-                missing_operation_names.insert(
-                    crate::operation_shape::ListActorSettings::ID,
-                    ".list_actor_settings()",
                 );
             }
             if self.list_events.is_none() {
@@ -5223,22 +3974,10 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             if self.put_work.is_none() {
                 missing_operation_names.insert(crate::operation_shape::PutWork::ID, ".put_work()");
             }
-            if self.register_actor.is_none() {
-                missing_operation_names.insert(
-                    crate::operation_shape::RegisterActor::ID,
-                    ".register_actor()",
-                );
-            }
             if self.register_session.is_none() {
                 missing_operation_names.insert(
                     crate::operation_shape::RegisterSession::ID,
                     ".register_session()",
-                );
-            }
-            if self.resolve_actors.is_none() {
-                missing_operation_names.insert(
-                    crate::operation_shape::ResolveActors::ID,
-                    ".resolve_actors()",
                 );
             }
             if self.resolve_sessions.is_none() {
@@ -5263,10 +4002,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::SortOrder::compile_regex();
             crate::model::LineageDirection::compile_regex();
             crate::model::LinkType::compile_regex();
-            crate::model::ActorKind::compile_regex();
-            crate::model::ActorId::compile_regex();
-            crate::model::ActorRef::compile_regex();
-            crate::model::ActorSort::compile_regex();
             crate::model::SenderId::compile_regex();
             crate::model::EventType::compile_regex();
             crate::model::Text::compile_regex();
@@ -5280,24 +4015,12 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (
-                    request_specs::get_actor(),
-                    self.get_actor.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::get_actor_setting_at(),
-                    self.get_actor_setting_at.expect(unexpected_error_msg),
-                ),
-                (
                     request_specs::get_graph(),
                     self.get_graph.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::get_health(),
                     self.get_health.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::get_lineage(),
-                    self.get_lineage.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::get_request_interval_frame(),
@@ -5322,14 +4045,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_tool_use_frame(),
                     self.get_tool_use_frame.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::list_actors(),
-                    self.list_actors.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::list_actor_settings(),
-                    self.list_actor_settings.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::list_events(),
@@ -5380,16 +4095,8 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     self.put_work.expect(unexpected_error_msg),
                 ),
                 (
-                    request_specs::register_actor(),
-                    self.register_actor.expect(unexpected_error_msg),
-                ),
-                (
                     request_specs::register_session(),
                     self.register_session.expect(unexpected_error_msg),
-                ),
-                (
-                    request_specs::resolve_actors(),
-                    self.resolve_actors.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::resolve_sessions(),
@@ -5421,24 +4128,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
     {
         let router = ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
             (
-                request_specs::get_actor(),
-                self.get_actor.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
-                request_specs::get_actor_setting_at(),
-                self.get_actor_setting_at.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
                 request_specs::get_graph(),
                 self.get_graph.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
@@ -5450,15 +4139,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_health(),
                 self.get_health.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
-                request_specs::get_lineage(),
-                self.get_lineage.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -5513,24 +4193,6 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_tool_use_frame(),
                 self.get_tool_use_frame.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
-                request_specs::list_actors(),
-                self.list_actors.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
-                request_specs::list_actor_settings(),
-                self.list_actor_settings.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -5646,26 +4308,8 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 }),
             ),
             (
-                request_specs::register_actor(),
-                self.register_actor.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
                 request_specs::register_session(),
                 self.register_session.unwrap_or_else(|| {
-                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
-                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
-                    >::default();
-                    ::aws_smithy_http_server::routing::Route::new(svc)
-                }),
-            ),
-            (
-                request_specs::resolve_actors(),
-                self.resolve_actors.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -5724,41 +4368,6 @@ impl std::fmt::Display for MissingOperationsError {
 impl std::error::Error for MissingOperationsError {}
 
 mod request_specs {
-    pub(super) fn get_actor() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
-    pub(super) fn get_actor_setting_at(
-    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("settings")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("at")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
     pub(super) fn get_graph() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -5781,23 +4390,6 @@ mod request_specs {
                         ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("healthz")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
-    pub(super) fn get_lineage() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("lineage")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -5900,39 +4492,6 @@ mod request_specs {
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("frames")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("tool-use")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
-    pub(super) fn list_actors() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
-    pub(super) fn list_actor_settings(
-    ) -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::GET,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("settings")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -6130,21 +4689,6 @@ mod request_specs {
                     ),
                 )
     }
-    pub(super) fn register_actor() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::POST,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("actors")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
     pub(super) fn register_session() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
     {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
@@ -6154,21 +4698,6 @@ mod request_specs {
                             ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
     ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("sessions")),
-]),
-                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
-])
-                        )
-                    ),
-                )
-    }
-    pub(super) fn resolve_actors() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
-        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
-                    ::http_1x::Method::POST,
-                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
-                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
-                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
-    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("resolve")),
 ]),
                             ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
 ])
@@ -6224,19 +4753,14 @@ impl Castlist<()> {
         config: CastlistConfig<L, HttpPl, ModelPl>,
     ) -> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         CastlistBuilder {
-            get_actor: None,
-            get_actor_setting_at: None,
             get_graph: None,
             get_health: None,
-            get_lineage: None,
             get_request_interval_frame: None,
             get_session: None,
             get_session_lineage: None,
             get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
-            list_actors: None,
-            list_actor_settings: None,
             list_events: None,
             list_sessions: None,
             list_session_settings: None,
@@ -6249,9 +4773,7 @@ impl Castlist<()> {
             put_setting: None,
             put_usage: None,
             put_work: None,
-            register_actor: None,
             register_session: None,
-            resolve_actors: None,
             resolve_sessions: None,
             layer: config.layers,
             http_plugin: config.http_plugins,
@@ -6280,19 +4802,14 @@ impl Castlist<()> {
         model_plugin: ModelPl,
     ) -> CastlistBuilder<Body, ::tower::layer::util::Identity, HttpPl, ModelPl> {
         CastlistBuilder {
-            get_actor: None,
-            get_actor_setting_at: None,
             get_graph: None,
             get_health: None,
-            get_lineage: None,
             get_request_interval_frame: None,
             get_session: None,
             get_session_lineage: None,
             get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
-            list_actors: None,
-            list_actor_settings: None,
             list_events: None,
             list_sessions: None,
             list_session_settings: None,
@@ -6305,9 +4822,7 @@ impl Castlist<()> {
             put_setting: None,
             put_usage: None,
             put_work: None,
-            register_actor: None,
             register_session: None,
-            resolve_actors: None,
             resolve_sessions: None,
             layer: ::tower::layer::util::Identity::new(),
             http_plugin,
@@ -6431,19 +4946,14 @@ where
 #[allow(clippy::enum_variant_names)]
 #[derive(Debug, PartialEq, Eq, Clone, Copy)]
 pub enum Operation {
-    GetActor,
-    GetActorSettingAt,
     GetGraph,
     GetHealth,
-    GetLineage,
     GetRequestIntervalFrame,
     GetSession,
     GetSessionLineage,
     GetSessionSettingAt,
     GetTimeline,
     GetToolUseFrame,
-    ListActors,
-    ListActorSettings,
     ListEvents,
     ListSessions,
     ListSessionSettings,
@@ -6456,9 +4966,7 @@ pub enum Operation {
     PutSetting,
     PutUsage,
     PutWork,
-    RegisterActor,
     RegisterSession,
-    ResolveActors,
     ResolveSessions,
 }
 
@@ -6466,16 +4974,6 @@ impl Operation {
     /// Returns the [operations](https://smithy.io/2.0/spec/service-types.html#operation) [`ShapeId`](::aws_smithy_http_server::shape_id::ShapeId).
     pub fn shape_id(&self) -> ::aws_smithy_http_server::shape_id::ShapeId {
         match self {
-            Operation::GetActor => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#GetActor",
-                "ai.castlist",
-                "GetActor",
-            ),
-            Operation::GetActorSettingAt => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#GetActorSettingAt",
-                "ai.castlist",
-                "GetActorSettingAt",
-            ),
             Operation::GetGraph => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#GetGraph",
                 "ai.castlist",
@@ -6485,11 +4983,6 @@ impl Operation {
                 "ai.castlist#GetHealth",
                 "ai.castlist",
                 "GetHealth",
-            ),
-            Operation::GetLineage => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#GetLineage",
-                "ai.castlist",
-                "GetLineage",
             ),
             Operation::GetRequestIntervalFrame => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#GetRequestIntervalFrame",
@@ -6520,16 +5013,6 @@ impl Operation {
                 "ai.castlist#GetToolUseFrame",
                 "ai.castlist",
                 "GetToolUseFrame",
-            ),
-            Operation::ListActors => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#ListActors",
-                "ai.castlist",
-                "ListActors",
-            ),
-            Operation::ListActorSettings => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#ListActorSettings",
-                "ai.castlist",
-                "ListActorSettings",
             ),
             Operation::ListEvents => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#ListEvents",
@@ -6591,20 +5074,10 @@ impl Operation {
                 "ai.castlist",
                 "PutWork",
             ),
-            Operation::RegisterActor => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#RegisterActor",
-                "ai.castlist",
-                "RegisterActor",
-            ),
             Operation::RegisterSession => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#RegisterSession",
                 "ai.castlist",
                 "RegisterSession",
-            ),
-            Operation::ResolveActors => ::aws_smithy_http_server::shape_id::ShapeId::new(
-                "ai.castlist#ResolveActors",
-                "ai.castlist",
-                "ResolveActors",
             ),
             Operation::ResolveSessions => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#ResolveSessions",
@@ -6613,17 +5086,6 @@ impl Operation {
             ),
         }
     }
-}
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetActor>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::GetActor;
-}
-impl<L>
-    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetActorSettingAt>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::GetActorSettingAt;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetGraph>
     for Castlist<L>
@@ -6634,11 +5096,6 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for Castlist<L>
 {
     const VALUE: Operation = Operation::GetHealth;
-}
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetLineage>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::GetLineage;
 }
 impl<L>
     ::aws_smithy_http_server::service::ContainsOperation<
@@ -6675,17 +5132,6 @@ impl<L>
     for Castlist<L>
 {
     const VALUE: Operation = Operation::GetToolUseFrame;
-}
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListActors>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::ListActors;
-}
-impl<L>
-    ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListActorSettings>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::ListActorSettings;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListEvents>
     for Castlist<L>
@@ -6750,21 +5196,11 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
 {
     const VALUE: Operation = Operation::PutWork;
 }
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::RegisterActor>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::RegisterActor;
-}
 impl<L>
     ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::RegisterSession>
     for Castlist<L>
 {
     const VALUE: Operation = Operation::RegisterSession;
-}
-impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ResolveActors>
-    for Castlist<L>
-{
-    const VALUE: Operation = Operation::ResolveActors;
 }
 impl<L>
     ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ResolveSessions>
@@ -6916,16 +5352,16 @@ impl<L, H, M> CastlistConfigBuilder<L, H, M> {
 ///
 /// ```rust
 /// scope! {
-///     /// Includes [`GetActor`], excluding all other operations.
+///     /// Includes [`GetGraph`], excluding all other operations.
 ///     struct ScopeA {
-///         includes: [GetActor]
+///         includes: [GetGraph]
 ///     }
 /// }
 ///
 /// scope! {
-///     /// Excludes [`GetActor`], excluding all other operations.
+///     /// Excludes [`GetGraph`], excluding all other operations.
 ///     struct ScopeB {
-///         excludes: [GetActor]
+///         excludes: [GetGraph]
 ///     }
 /// }
 ///
@@ -6935,8 +5371,8 @@ impl<L, H, M> CastlistConfigBuilder<L, H, M> {
 /// # impl<S, Op, T> Plugin<S, Op, T> for MockPlugin { type Output = u32; fn apply(&self, input: T) -> u32 { 3 } }
 /// # let scoped_a = Scoped::new::<ScopeA>(MockPlugin);
 /// # let scoped_b = Scoped::new::<ScopeB>(MockPlugin);
-/// # let a = Plugin::<(), castlist_sdk::operation_shape::GetActor, u64>::apply(&scoped_a, 6);
-/// # let b = Plugin::<(), castlist_sdk::operation_shape::GetActor, u64>::apply(&scoped_b, 6);
+/// # let a = Plugin::<(), castlist_sdk::operation_shape::GetGraph, u64>::apply(&scoped_a, 6);
+/// # let b = Plugin::<(), castlist_sdk::operation_shape::GetGraph, u64>::apply(&scoped_b, 6);
 /// # assert_eq!(a, 3_u32);
 /// # assert_eq!(b, 6_u64);
 /// ```
@@ -6960,24 +5396,6 @@ macro_rules! scope {
                         scope! { @ $ name, $ contains ($($ member)*) () ($($ temp)*) }
                     };
 
-                        // GetActor match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (GetActor $($ member: ident)*) ($($ temp: ident)*) (GetActor $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // GetActor match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (GetActor $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (GetActor $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
-                        // GetActorSettingAt match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (GetActorSettingAt $($ member: ident)*) ($($ temp: ident)*) (GetActorSettingAt $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // GetActorSettingAt match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (GetActorSettingAt $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (GetActorSettingAt $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
                         // GetGraph match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (GetGraph $($ member: ident)*) ($($ temp: ident)*) (GetGraph $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -6994,15 +5412,6 @@ macro_rules! scope {
                         // GetHealth match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (GetHealth $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (GetHealth $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
-                        // GetLineage match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (GetLineage $($ member: ident)*) ($($ temp: ident)*) (GetLineage $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // GetLineage match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (GetLineage $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (GetLineage $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // GetRequestIntervalFrame match found, pop from both `member` and `not_member`
@@ -7057,24 +5466,6 @@ macro_rules! scope {
                         // GetToolUseFrame match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (GetToolUseFrame $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (GetToolUseFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
-                        // ListActors match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (ListActors $($ member: ident)*) ($($ temp: ident)*) (ListActors $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // ListActors match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (ListActors $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (ListActors $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
-                        // ListActorSettings match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (ListActorSettings $($ member: ident)*) ($($ temp: ident)*) (ListActorSettings $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // ListActorSettings match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (ListActorSettings $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (ListActorSettings $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // ListEvents match found, pop from both `member` and `not_member`
@@ -7185,15 +5576,6 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (PutWork $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
-                        // RegisterActor match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (RegisterActor $($ member: ident)*) ($($ temp: ident)*) (RegisterActor $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // RegisterActor match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (RegisterActor $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (RegisterActor $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
                         // RegisterSession match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (RegisterSession $($ member: ident)*) ($($ temp: ident)*) (RegisterSession $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -7201,15 +5583,6 @@ macro_rules! scope {
                         // RegisterSession match not found, pop from `not_member` into `temp` stack
                         (@ $ name: ident, $ contains: ident (RegisterSession $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains (RegisterSession $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
-                        };
-
-                        // ResolveActors match found, pop from both `member` and `not_member`
-                        (@ $ name: ident, $ contains: ident (ResolveActors $($ member: ident)*) ($($ temp: ident)*) (ResolveActors $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
-                        };
-                        // ResolveActors match not found, pop from `not_member` into `temp` stack
-                        (@ $ name: ident, $ contains: ident (ResolveActors $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
-                            scope! { @ $ name, $ contains (ResolveActors $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
                         // ResolveSessions match found, pop from both `member` and `not_member`
@@ -7235,7 +5608,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor RegisterSession ResolveActors ResolveSessions) }
+                        scope! { @ $ name, False ($($ include)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -7252,6 +5625,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetActor GetActorSettingAt GetGraph GetHealth GetLineage GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListActors ListActorSettings ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterActor RegisterSession ResolveActors ResolveSessions) }
+                        scope! { @ $ name, True ($($ exclude)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
                     };
                 }

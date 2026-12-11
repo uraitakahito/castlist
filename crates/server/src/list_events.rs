@@ -1,4 +1,4 @@
-//! ListEvents: 出来事を、セッションをまたいで探す（監査の検索）。値の形（種類は 10 種のどれか・actor は ActorId・reason と source は
+//! ListEvents: 出来事を、セッションをまたいで探す（監査の検索）。値の形（種類は 10 種のどれか・session は SessionId・reason と source は
 //! 空でない 256 字まで）は定義（model/）が見てあるので、ここでは true だけの絞りと頁の印を見る。
 use std::sync::Arc;
 
@@ -70,8 +70,7 @@ fn query(input: ListEventsInput) -> Result<EventQuery, ListEventsError> {
             .unwrap_or(0),
         limit: input.max_results.map_or(LIMIT, i64::from),
         types: input.r#type.unwrap_or_default(),
-        actor: crate::same_query("actor", input.actor, "session", input.session)
-            .map_err(invalid)?,
+        session: input.session,
         reason: input.reason,
         source: input.source,
     })

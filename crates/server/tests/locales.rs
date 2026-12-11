@@ -229,9 +229,9 @@ const JA: &[Copied] = &[
         "skewed は true だけ（絞らないなら付けない）",
     ),
     (
-        "query-names-differ",
+        "query-name-removed",
         &[("old", "actorId"), ("new", "sessionId")],
-        "actorId と sessionId は同じ物を指す（両方を付けるなら同じ値にする）",
+        "引数 actorId は 5.0.0 で消した（前の名）。sessionId を使う",
     ),
     ("sent-at-out-of-range", &[], "sentAt が扱える時刻の外"),
     (

@@ -65,7 +65,7 @@ async fn 頼みの言語の並びを前から見て_初めに当たった言語�
 }
 
 fn write_with_origin(language: Option<&str>) -> Request<Body> {
-    let mut request = Request::post("/api/actors")
+    let mut request = Request::post("/api/sessions")
         .header(header::HOST, "127.0.0.1:8802")
         .header(header::ORIGIN, "http://127.0.0.1:8802")
         .header(header::CONTENT_TYPE, "application/json");
@@ -90,7 +90,7 @@ async fn origin_の付いた書く要求を断る文も_頼みの言語で返す
 fn too_large(language: Option<&str>) -> Request<Body> {
     let mut body = ai("se", "s-1").to_string().into_bytes();
     body.resize(castlist::BODY_LIMIT + 1, b' ');
-    let mut request = Request::post("/api/actors")
+    let mut request = Request::post("/api/sessions")
         .header(header::HOST, "127.0.0.1:8802")
         .header(header::CONTENT_TYPE, "application/json");
     if let Some(language) = language {
@@ -111,7 +111,7 @@ async fn 本文の上限を超えた時の文も_頼みの言語で返す() {
 }
 
 fn register(language: Option<&str>) -> Request<Body> {
-    let mut request = Request::post("/api/actors")
+    let mut request = Request::post("/api/sessions")
         .header(header::HOST, "127.0.0.1:8802")
         .header(header::CONTENT_TYPE, "application/json");
     if let Some(language) = language {
@@ -179,31 +179,31 @@ fn in_language(mut request: Request<Body>, language: &'static str) -> Request<Bo
     request
 }
 
-const NO_ACTOR: &str = "019abcde-0000-7000-8000-000000000001";
+const NO_SESSION: &str = "019abcde-0000-7000-8000-000000000001";
 
 #[tokio::test]
 async fn 無いセッションの文も_頼みの言語で返す() {
     let app = App::start().await;
-    let path = format!("/api/actors/{NO_ACTOR}");
+    let path = format!("/api/sessions/{NO_SESSION}");
     let (status, kind, message) = refused(&app, get(&path)).await;
     assert_eq!(status, StatusCode::NOT_FOUND);
     assert_eq!(kind, "NotFound");
-    assert_eq!(message, format!("Session {NO_ACTOR} does not exist"));
+    assert_eq!(message, format!("Session {NO_SESSION} does not exist"));
     let (_, _, message) = refused(&app, in_language(get(&path), "ja")).await;
-    assert_eq!(message, format!("セッション {NO_ACTOR} は無い"));
+    assert_eq!(message, format!("セッション {NO_SESSION} は無い"));
 }
 
 #[tokio::test]
 async fn 引数を断る文も_頼みの言語で返す() {
     let app = App::start().await;
-    let (status, kind, message) = refused(&app, get("/api/actors")).await;
+    let (status, kind, message) = refused(&app, get("/api/sessions")).await;
     assert_eq!(status, StatusCode::BAD_REQUEST);
     assert_eq!(kind, "ValidationException");
     assert_eq!(
         message,
         "Give at least one filter (one of label, binding, activeFrom, activeTo, active=true, model, effort, launchedBy, skewed)"
     );
-    let (_, _, message) = refused(&app, in_language(get("/api/actors"), "ja")).await;
+    let (_, _, message) = refused(&app, in_language(get("/api/sessions"), "ja")).await;
     assert_eq!(
         message,
         "絞る条件を 1 つ以上付ける（label・binding・activeFrom・activeTo・active=true・model・effort・launchedBy・skewed のどれか）"
@@ -214,7 +214,7 @@ async fn 引数を断る文も_頼みの言語で返す() {
 async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す() {
     let app = App::start().await;
     // 崩れた印（16 進だが、字に戻せない）。
-    let broken = "/api/actors?label=project:castlist&nextToken=ff";
+    let broken = "/api/sessions?label=project:castlist&nextToken=ff";
     let (_, kind, message) = refused(&app, get(broken)).await;
     assert_eq!(kind, "ValidationException");
     assert_eq!(
@@ -227,7 +227,7 @@ async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す
         "nextToken が読めない（前の答えの nextToken を、そのまま渡す）"
     );
     // ほかの検索の印（出来事の検索の「events\n7」を、セッションの検索に渡す）。
-    let other = "/api/actors?label=project:castlist&nextToken=6576656e74730a37";
+    let other = "/api/sessions?label=project:castlist&nextToken=6576656e74730a37";
     let (_, _, message) = refused(&app, get(other)).await;
     assert_eq!(
         message,

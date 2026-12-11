@@ -1,4 +1,4 @@
-//! ListActors（監査の検索）の振る舞い（処理より先に書く）。 0.4.x の server（v0.4.0 の tag）の tests/search.rs の問いを、新しい道と欄の名で引く。
+//! ListSessions（監査の検索）の振る舞い（処理より先に書く）。 0.4.x の server（v0.4.0 の tag）の tests/search.rs の問いを、新しい道と欄の名で引く。
 //! 見本は書く操作だけで作り（common::sample）、受けた時刻を決めたい所だけ DB に直に置く。
 mod common;
 
@@ -28,20 +28,24 @@ fn token(text: &str) -> String {
 #[tokio::test]
 async fn who_was_in_workspace_w_at_time_t() {
     let s = sample().await;
-    let uri = |at: &str| format!("/api/actors?binding=cmux.workspace.ref:workspace:3&at={at}");
+    let uri = |at: &str| format!("/api/sessions?binding=cmux.workspace.ref:workspace:3&at={at}");
     let answer = ok(&s.app, &uri(&s.se1_entered)).await;
-    assert_eq!(names(&answer["actors"]), ["se.1"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.1"], "{answer}");
     assert_eq!(
-        answer["actors"][0]["url"],
-        format!("/graph/network?actor={}", s.id("se.1"))
+        answer["sessions"][0]["url"],
+        format!("/graph/network?session={}", s.id("se.1"))
     );
     let answer = ok(&s.app, &uri(&s.marker)).await;
-    assert_eq!(names(&answer["actors"]), ["se.3"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.3"], "{answer}");
     // at が無ければ asOf の時。
-    let answer = ok(&s.app, "/api/actors?binding=cmux.workspace.ref:workspace:3").await;
-    assert_eq!(names(&answer["actors"]), ["se.3"], "{answer}");
+    let answer = ok(
+        &s.app,
+        "/api/sessions?binding=cmux.workspace.ref:workspace:3",
+    )
+    .await;
+    assert_eq!(names(&answer["sessions"]), ["se.3"], "{answer}");
     let answer = ok(&s.app, &uri("2000-01-01T00:00:00Z")).await;
-    assert_eq!(answer["actors"], json!([]), "{answer}");
+    assert_eq!(answer["sessions"], json!([]), "{answer}");
     assert_eq!(answer["nextToken"], Value::Null);
 }
 
@@ -59,30 +63,34 @@ async fn a_binding_is_the_latest_row_across_issuers_and_keys() {
             "sentAt": at(0),
         }))
         .await;
-    let answer = ok(&s.app, "/api/actors?binding=cmux.workspace.ref:workspace:3").await;
+    let answer = ok(
+        &s.app,
+        "/api/sessions?binding=cmux.workspace.ref:workspace:3",
+    )
+    .await;
     assert_eq!(
-        field(&answer["actors"], "id"),
-        [other["actor"]["id"].as_str().unwrap()]
+        field(&answer["sessions"], "id"),
+        [other["session"]["id"].as_str().unwrap()]
     );
-    assert_eq!(answer["actors"][0]["issuer"], "pagetray", "{answer}");
+    assert_eq!(answer["sessions"][0]["issuer"], "pagetray", "{answer}");
     // 前の時刻なら、前の行のセッション。
     let answer = ok(
         &s.app,
         &format!(
-            "/api/actors?binding=cmux.workspace.ref:workspace:3&at={}",
+            "/api/sessions?binding=cmux.workspace.ref:workspace:3&at={}",
             s.marker
         ),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["se.3"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.3"], "{answer}");
 }
 
 #[tokio::test]
-async fn the_actors_of_a_key_including_those_added_by_clear() {
+async fn the_sessions_of_a_key_including_those_added_by_clear() {
     let s = sample().await;
-    let answer = ok(&s.app, &format!("/api/actors?label=tpm.key:{KEY}")).await;
+    let answer = ok(&s.app, &format!("/api/sessions?label=tpm.key:{KEY}")).await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "se.1", "se.2", "devops.1", "auditor.1", "se.3"],
         "初めの登場の順: {answer}"
     );
@@ -90,11 +98,11 @@ async fn the_actors_of_a_key_including_those_added_by_clear() {
     // ラベルを 2 つ重ねれば、どちらも持つ者だけ。
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&label=tpm.role:software-engineer"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&label=tpm.role:software-engineer"),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["se.1", "se.2", "se.3"],
         "{answer}"
     );
@@ -103,8 +111,8 @@ async fn the_actors_of_a_key_including_those_added_by_clear() {
 #[tokio::test]
 async fn each_row_has_the_list_shape_in_camel_case() {
     let s = sample().await;
-    let answer = ok(&s.app, "/api/actors?label=tpm.role:auditor").await;
-    let item = &answer["actors"][0];
+    let answer = ok(&s.app, "/api/sessions?label=tpm.role:auditor").await;
+    let item = &answer["sessions"][0];
     let id = s.id("auditor.1");
     assert_eq!(item["id"], id);
     assert_eq!(item["name"], "auditor.1");
@@ -121,7 +129,7 @@ async fn each_row_has_the_list_shape_in_camel_case() {
             .is_some_and(|t| t.ends_with('Z')),
         "{item}"
     );
-    assert_eq!(item["url"], format!("/graph/network?actor={id}"));
+    assert_eq!(item["url"], format!("/graph/network?session={id}"));
     assert_eq!(
         item["labels"],
         json!({ "project": "castlist", "tpm.key": KEY, "tpm.role": "auditor" })
@@ -138,8 +146,8 @@ async fn each_row_has_the_list_shape_in_camel_case() {
     assert_eq!(item["inferred"], false);
     assert_eq!(item["model"], OPUS);
     assert_eq!(item["effort"], "high");
-    let answer = ok(&s.app, "/api/actors?label=tpm.role:devops").await;
-    let item = &answer["actors"][0];
+    let answer = ok(&s.app, "/api/sessions?label=tpm.role:devops").await;
+    let item = &answer["sessions"][0];
     assert_eq!(item["present"], false);
     assert_eq!(item["lastExitType"], "closed");
     // devops.1 は推しの幕引き（detail.inferred が true の closed）で退いた。
@@ -151,8 +159,8 @@ async fn each_row_has_the_list_shape_in_camel_case() {
         "{item}"
     );
     // 人は登場していないので、初めの登場も model も無い。
-    let answer = ok(&s.app, "/api/actors?label=tpm.role:product-manager").await;
-    let item = &answer["actors"][0];
+    let answer = ok(&s.app, "/api/sessions?label=tpm.role:product-manager").await;
+    let item = &answer["sessions"][0];
     assert_eq!(item["firstEnteredAt"], Value::Null, "{item}");
     assert_eq!(item["model"], Value::Null, "{item}");
     assert_eq!(item["effort"], Value::Null, "{item}");
@@ -160,52 +168,60 @@ async fn each_row_has_the_list_shape_in_camel_case() {
 }
 
 #[tokio::test]
-async fn the_actors_active_in_a_window() {
+async fn the_sessions_active_in_a_window() {
     let s = sample().await;
-    let window = |from: &str, to: &str| format!("/api/actors?activeFrom={from}&activeTo={to}");
+    let window = |from: &str, to: &str| format!("/api/sessions?activeFrom={from}&activeTo={to}");
     // 印の時: se.1 は /clear で、se.2 と devops.1 は退いた後。退かない auditor.1 は今まで居る。
     let answer = ok(&s.app, &window(&s.marker, &s.marker)).await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "auditor.1", "se.3"],
         "{answer}"
     );
     // /model の時: 初めの 5 セッションが居た（se.3 はまだ）。
     let answer = ok(&s.app, &window(&s.model_changed, &s.model_changed)).await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "se.1", "se.2", "devops.1", "auditor.1"],
         "{answer}"
     );
     // 窓の片方だけでもよい。
-    let answer = ok(&s.app, &format!("/api/actors?activeFrom={}", s.marker)).await;
+    let answer = ok(&s.app, &format!("/api/sessions?activeFrom={}", s.marker)).await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "auditor.1", "se.3"],
         "{answer}"
     );
-    let answer = ok(&s.app, &format!("/api/actors?activeTo={}", s.se1_entered)).await;
-    assert_eq!(names(&answer["actors"]), ["tpm.1", "se.1"], "{answer}");
+    let answer = ok(&s.app, &format!("/api/sessions?activeTo={}", s.se1_entered)).await;
+    assert_eq!(names(&answer["sessions"]), ["tpm.1", "se.1"], "{answer}");
     let answer = ok(
         &s.app,
         &window("2000-01-01T00:00:00Z", "2000-01-02T00:00:00Z"),
     )
     .await;
-    assert_eq!(answer["actors"], json!([]));
+    assert_eq!(answer["sessions"], json!([]));
 }
 
 #[tokio::test]
-async fn the_actors_launched_by_an_actor() {
+async fn the_sessions_launched_by_an_session() {
     let s = sample().await;
-    let answer = ok(&s.app, &format!("/api/actors?launchedBy={}", s.id("tpm.1"))).await;
+    let answer = ok(
+        &s.app,
+        &format!("/api/sessions?launchedBy={}", s.id("tpm.1")),
+    )
+    .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["se.1", "se.2", "devops.1", "auditor.1"],
         "{answer}"
     );
     // 継いだ（continued）線は数えない。
-    let answer = ok(&s.app, &format!("/api/actors?launchedBy={}", s.id("se.1"))).await;
-    assert_eq!(answer["actors"], json!([]), "{answer}");
+    let answer = ok(
+        &s.app,
+        &format!("/api/sessions?launchedBy={}", s.id("se.1")),
+    )
+    .await;
+    assert_eq!(answer["sessions"], json!([]), "{answer}");
 }
 
 #[tokio::test]
@@ -214,105 +230,105 @@ async fn narrowing_by_role_and_time_and_kind() {
     let role = "label=tpm.role:software-engineer";
     let answer = ok(
         &s.app,
-        &format!("/api/actors?{role}&activeFrom={0}&activeTo={0}", s.marker),
+        &format!("/api/sessions?{role}&activeFrom={0}&activeTo={0}", s.marker),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["se.3"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.3"], "{answer}");
     let answer = ok(
         &s.app,
         &format!(
-            "/api/actors?{role}&activeFrom={0}&activeTo={0}",
+            "/api/sessions?{role}&activeFrom={0}&activeTo={0}",
             s.model_changed
         ),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["se.1", "se.2"], "{answer}");
-    let answer = ok(&s.app, &format!("/api/actors?{role}&kind=human")).await;
-    assert_eq!(answer["actors"], json!([]));
-    let answer = ok(&s.app, "/api/actors?label=project:castlist&kind=human").await;
-    assert_eq!(names(&answer["actors"]), ["owner.1", "pm.1"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.1", "se.2"], "{answer}");
+    let answer = ok(&s.app, &format!("/api/sessions?{role}&kind=human")).await;
+    assert_eq!(answer["sessions"], json!([]));
+    let answer = ok(&s.app, "/api/sessions?label=project:castlist&kind=human").await;
+    assert_eq!(names(&answer["sessions"]), ["owner.1", "pm.1"], "{answer}");
 }
 
 #[tokio::test]
-async fn the_actors_that_ever_ran_with_model_m_or_effort_e() {
+async fn the_sessions_that_ever_ran_with_model_m_or_effort_e() {
     let s = sample().await;
-    let answer = ok(&s.app, &format!("/api/actors?model={SONNET}")).await;
-    assert_eq!(names(&answer["actors"]), ["se.2"], "{answer}");
+    let answer = ok(&s.app, &format!("/api/sessions?model={SONNET}")).await;
+    assert_eq!(names(&answer["sessions"]), ["se.2"], "{answer}");
     // 一覧の model は最新の物。
-    assert_eq!(answer["actors"][0]["model"], SONNET);
-    let answer = ok(&s.app, "/api/actors?effort=max").await;
+    assert_eq!(answer["sessions"][0]["model"], SONNET);
+    let answer = ok(&s.app, "/api/sessions?effort=max").await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1"],
         "今は high に戻っていても: {answer}"
     );
-    assert_eq!(answer["actors"][0]["effort"], "high");
+    assert_eq!(answer["sessions"][0]["effort"], "high");
     let answer = ok(
         &s.app,
-        &format!("/api/actors?model={OPUS}&label=tpm.key:{KEY}"),
+        &format!("/api/sessions?model={OPUS}&label=tpm.key:{KEY}"),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "se.1", "se.2", "devops.1", "auditor.1", "se.3"],
         "{answer}"
     );
-    let answer = ok(&s.app, "/api/actors?model=no-such-model").await;
-    assert_eq!(answer["actors"], json!([]));
+    let answer = ok(&s.app, "/api/sessions?model=no-such-model").await;
+    assert_eq!(answer["sessions"], json!([]));
 }
 
 #[tokio::test]
-async fn active_actors_and_how_they_exited() {
+async fn active_sessions_and_how_they_exited() {
     let s = sample().await;
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&active=true"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&active=true"),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["auditor.1"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["auditor.1"], "{answer}");
     // active=true は、それだけで絞る条件になる。
-    let answer = ok(&s.app, "/api/actors?active=true").await;
-    assert_eq!(names(&answer["actors"]), ["auditor.1"], "{answer}");
+    let answer = ok(&s.app, "/api/sessions?active=true").await;
+    assert_eq!(names(&answer["sessions"]), ["auditor.1"], "{answer}");
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&active=false"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&active=false"),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "se.1", "se.2", "devops.1", "se.3"],
         "{answer}"
     );
     // 最後の退場の順。退いていない者は先（昇順）。
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&sort=exited"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&sort=exited"),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["auditor.1", "se.1", "se.2", "devops.1", "se.3", "tpm.1"],
         "{answer}"
     );
     assert_eq!(
-        field(&answer["actors"], "lastExitType"),
+        field(&answer["sessions"], "lastExitType"),
         ["null", "cleared", "exited", "closed", "exited", "exited"]
     );
     // 降順では、退いていない者は後。
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&sort=exited&order=desc"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&sort=exited&order=desc"),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "se.3", "devops.1", "se.2", "se.1", "auditor.1"],
         "{answer}"
     );
     // 初めの登場の降順。登場していない人は後で、同じ値（''）は受けた順の降順。
-    let answer = ok(&s.app, "/api/actors?label=project:castlist&order=desc").await;
+    let answer = ok(&s.app, "/api/sessions?label=project:castlist&order=desc").await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         [
             "se.3",
             "auditor.1",
@@ -332,28 +348,28 @@ async fn what_became_active_after_time_t() {
     let s = sample().await;
     let answer = ok(
         &s.app,
-        &format!("/api/actors?activeFrom={}", s.as_of_before_last),
+        &format!("/api/sessions?activeFrom={}", s.as_of_before_last),
     )
     .await;
     assert_eq!(
-        names(&answer["actors"]),
+        names(&answer["sessions"]),
         ["tpm.1", "auditor.1", "se.3"],
         "{answer}"
     );
 }
 
 #[tokio::test]
-async fn the_actors_with_skewed_rows() {
+async fn the_sessions_with_skewed_rows() {
     let s = sample().await;
     let answer = ok(
         &s.app,
-        &format!("/api/actors?skewed=true&label=tpm.key:{KEY}"),
+        &format!("/api/sessions?skewed=true&label=tpm.key:{KEY}"),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["auditor.1"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["auditor.1"], "{answer}");
     // skewed=true は、それだけで絞る条件になる。
-    let answer = ok(&s.app, "/api/actors?skewed=true").await;
-    assert_eq!(names(&answer["actors"]), ["auditor.1"], "{answer}");
+    let answer = ok(&s.app, "/api/sessions?skewed=true").await;
+    assert_eq!(names(&answer["sessions"]), ["auditor.1"], "{answer}");
 }
 
 /// 行の `skewed` は、絞りの `skewed` と同じ意味（登録・出来事・model と effort のどれかに時刻ずれの行がある）。
@@ -361,8 +377,8 @@ async fn the_actors_with_skewed_rows() {
 #[tokio::test]
 async fn each_row_tells_whether_it_has_skewed_rows() {
     let s = sample().await;
-    let answer = ok(&s.app, &format!("/api/actors?label=tpm.key:{KEY}")).await;
-    let skewed: Vec<&str> = answer["actors"]
+    let answer = ok(&s.app, &format!("/api/sessions?label=tpm.key:{KEY}")).await;
+    let skewed: Vec<&str> = answer["sessions"]
         .as_array()
         .unwrap()
         .iter()
@@ -370,11 +386,11 @@ async fn each_row_tells_whether_it_has_skewed_rows() {
         .map(|a| a["name"].as_str().unwrap())
         .collect();
     assert_eq!(skewed, ["auditor.1"], "{answer}");
-    for actor in answer["actors"].as_array().unwrap() {
-        assert!(actor["skewed"].is_boolean(), "{actor}");
+    for session in answer["sessions"].as_array().unwrap() {
+        assert!(session["skewed"].is_boolean(), "{session}");
     }
     // 出来事だけがずれている auditor.1 は、登録の印は立たない。
-    let auditor = answer["actors"]
+    let auditor = answer["sessions"]
         .as_array()
         .unwrap()
         .iter()
@@ -383,32 +399,32 @@ async fn each_row_tells_whether_it_has_skewed_rows() {
     assert_eq!(auditor["clockSkew"], false, "{auditor}");
 }
 
-/// 行の `presence` は、稼働を替える出来事（6 種）の最新の種類（GetActor の `state.presence` と同じ）。1 つも無ければ無い。
+/// 行の `presence` は、稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。
 #[tokio::test]
 async fn each_row_carries_the_latest_presence_event() {
     let s = sample().await;
-    let answer = ok(&s.app, "/api/actors?label=project:castlist").await;
-    for row in answer["actors"].as_array().unwrap() {
+    let answer = ok(&s.app, "/api/sessions?label=project:castlist").await;
+    for row in answer["sessions"].as_array().unwrap() {
         let id = row["id"].as_str().unwrap();
-        let actor = ok(&s.app, &format!("/api/actors/{id}")).await;
+        let session = ok(&s.app, &format!("/api/sessions/{id}")).await;
         assert_eq!(
             row.get("presence"),
-            actor["state"].get("presence"),
+            session["state"].get("presence"),
             "{}",
             row["name"]
         );
     }
     // 見本には、退いた者と稼働中の者の両方がいる。
-    let kinds: std::collections::BTreeSet<&str> = answer["actors"]
+    let kinds: std::collections::BTreeSet<&str> = answer["sessions"]
         .as_array()
         .unwrap()
         .iter()
         .filter_map(|a| a["presence"].as_str())
         .collect();
     assert!(kinds.contains("entered") && kinds.len() >= 2, "{kinds:?}");
-    // GetLineage の点も同じ形。
+    // GetSessionLineage の点も同じ形。
     let se1 = s.id("se.1");
-    let lineage = ok(&s.app, &format!("/api/actors/{se1}/lineage")).await;
+    let lineage = ok(&s.app, &format!("/api/sessions/{se1}/lineage")).await;
     let me = lineage["nodes"]
         .as_array()
         .unwrap()
@@ -435,29 +451,29 @@ async fn skewed_counts_registrations_and_settings_but_not_links() {
     let mut link = common::link("continued", "claude.session:s-3", "claude.session:s-4");
     link["sentAt"] = json!(at(3600));
     put(&app, "/api/links/l-1", &link).await;
-    let answer = ok(&app, "/api/actors?skewed=true").await;
-    assert_eq!(names(&answer["actors"]), ["se.1", "se.2"], "{answer}");
+    let answer = ok(&app, "/api/sessions?skewed=true").await;
+    assert_eq!(names(&answer["sessions"]), ["se.1", "se.2"], "{answer}");
 }
 
 /// 時刻の条件は、DB に残す字（UTC・ミリ秒まで・24 字）に直して比べる（字のまま比べると `…00Z` が `…00.500Z` より後になる）。
 #[tokio::test]
 async fn query_times_are_compared_in_the_stored_form() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
     app.event_at("e-1", &se1, "entered", "{}", "2000-01-01T00:00:00.500Z")
         .await;
-    let answer = ok(&app, "/api/actors?activeTo=2000-01-01T00:00:00Z").await;
-    assert_eq!(answer["actors"], json!([]), "{answer}");
-    let answer = ok(&app, "/api/actors?activeTo=2000-01-01T00:00:00.500Z").await;
-    assert_eq!(names(&answer["actors"]), ["se.1"], "{answer}");
+    let answer = ok(&app, "/api/sessions?activeTo=2000-01-01T00:00:00Z").await;
+    assert_eq!(answer["sessions"], json!([]), "{answer}");
+    let answer = ok(&app, "/api/sessions?activeTo=2000-01-01T00:00:00.500Z").await;
+    assert_eq!(names(&answer["sessions"]), ["se.1"], "{answer}");
     // ミリ秒より下は切る。
-    let answer = ok(&app, "/api/actors?activeTo=2000-01-01T00:00:00.5009Z").await;
-    assert_eq!(names(&answer["actors"]), ["se.1"], "{answer}");
-    let answer = ok(&app, "/api/actors?activeTo=2000-01-01T00:00:00.499Z").await;
-    assert_eq!(answer["actors"], json!([]), "{answer}");
+    let answer = ok(&app, "/api/sessions?activeTo=2000-01-01T00:00:00.5009Z").await;
+    assert_eq!(names(&answer["sessions"]), ["se.1"], "{answer}");
+    let answer = ok(&app, "/api/sessions?activeTo=2000-01-01T00:00:00.499Z").await;
+    assert_eq!(answer["sessions"], json!([]), "{answer}");
 }
 
 // --- 頁を分ける ---
@@ -468,13 +484,17 @@ async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
     let mut token: Option<String> = None;
     for page in 0..100 {
         let uri = match &token {
-            Some(t) => format!("/api/actors?{query}&maxResults=1&nextToken={t}"),
-            None => format!("/api/actors?{query}&maxResults=1"),
+            Some(t) => format!("/api/sessions?{query}&maxResults=1&nextToken={t}"),
+            None => format!("/api/sessions?{query}&maxResults=1"),
         };
         let answer = ok(app, &uri).await;
-        let actors = answer["actors"].as_array().unwrap();
-        assert!(actors.len() <= 1, "{answer}");
-        seen.extend(actors.iter().map(|a| a["id"].as_str().unwrap().to_owned()));
+        let sessions = answer["sessions"].as_array().unwrap();
+        assert!(sessions.len() <= 1, "{answer}");
+        seen.extend(
+            sessions
+                .iter()
+                .map(|a| a["id"].as_str().unwrap().to_owned()),
+        );
         // 頁の間に、登場する者と、まだ登場しない者を足す。
         if page < 6 {
             let session = format!("s-new-{insert_from}-{page}");
@@ -515,8 +535,8 @@ async fn walking_the_pages_has_no_holes_or_overlaps_even_with_inserts() {
         .enumerate()
     {
         let q = format!("{query}&sort={sort}&order={order}");
-        let before = ok(&s.app, &format!("/api/actors?{q}")).await;
-        let want: Vec<String> = before["actors"]
+        let before = ok(&s.app, &format!("/api/sessions?{q}")).await;
+        let want: Vec<String> = before["sessions"]
             .as_array()
             .unwrap()
             .iter()
@@ -538,15 +558,15 @@ async fn max_results_defaults_to_100_and_cuts_the_page() {
     for i in 0..101 {
         app.register(&ai("se", &format!("s-{i}"))).await;
     }
-    let answer = ok(&app, "/api/actors?label=project:castlist").await;
-    assert_eq!(answer["actors"].as_array().unwrap().len(), 100);
+    let answer = ok(&app, "/api/sessions?label=project:castlist").await;
+    assert_eq!(answer["sessions"].as_array().unwrap().len(), 100);
     let next = answer["nextToken"].as_str().expect("nextToken").to_owned();
     let answer = ok(
         &app,
-        &format!("/api/actors?label=project:castlist&nextToken={next}"),
+        &format!("/api/sessions?label=project:castlist&nextToken={next}"),
     )
     .await;
-    assert_eq!(names(&answer["actors"]), ["se.101"], "{answer}");
+    assert_eq!(names(&answer["sessions"]), ["se.101"], "{answer}");
     assert_eq!(answer["nextToken"], Value::Null);
 }
 
@@ -554,19 +574,19 @@ async fn max_results_defaults_to_100_and_cuts_the_page() {
 #[tokio::test]
 async fn a_next_token_of_another_sort_order_or_query_is_400() {
     let s: Sample = sample().await;
-    let first = ok(&s.app, "/api/actors?label=project:castlist&maxResults=1").await;
+    let first = ok(&s.app, "/api/sessions?label=project:castlist&maxResults=1").await;
     let next = first["nextToken"].as_str().expect("nextToken").to_owned();
     for uri in [
-        format!("/api/actors?label=project:castlist&sort=exited&nextToken={next}"),
-        format!("/api/actors?label=project:castlist&order=desc&nextToken={next}"),
-        "/api/actors?label=project:castlist&nextToken=garbage".to_owned(),
-        "/api/actors?label=project:castlist&nextToken=abc".to_owned(),
+        format!("/api/sessions?label=project:castlist&sort=exited&nextToken={next}"),
+        format!("/api/sessions?label=project:castlist&order=desc&nextToken={next}"),
+        "/api/sessions?label=project:castlist&nextToken=garbage".to_owned(),
+        "/api/sessions?label=project:castlist&nextToken=abc".to_owned(),
         format!(
-            "/api/actors?label=project:castlist&nextToken={}",
+            "/api/sessions?label=project:castlist&nextToken={}",
             token("events\n5")
         ),
         format!(
-            "/api/actors?label=project:castlist&nextToken={}",
+            "/api/sessions?label=project:castlist&nextToken={}",
             token("actors\nentered\nasc\nx\nnot-a-seq")
         ),
     ] {
@@ -576,7 +596,7 @@ async fn a_next_token_of_another_sort_order_or_query_is_400() {
     // ほかの条件は印に結ばない（同じ sort と order なら通る）。
     ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&nextToken={next}"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&nextToken={next}"),
     )
     .await;
 }
@@ -588,7 +608,7 @@ async fn at_without_binding_is_400() {
     let s = sample().await;
     let message = invalid(
         &s.app,
-        "/api/actors?label=project:castlist&at=2026-11-24T00:00:00Z",
+        "/api/sessions?label=project:castlist&at=2026-11-24T00:00:00Z",
     )
     .await;
     assert!(
@@ -602,10 +622,10 @@ async fn at_without_binding_is_400() {
 async fn a_search_without_an_indexed_condition_is_400() {
     let s = sample().await;
     for uri in [
-        "/api/actors",
-        "/api/actors?kind=ai",
-        "/api/actors?active=false",
-        "/api/actors?kind=human&active=false&sort=exited&order=desc&maxResults=5",
+        "/api/sessions",
+        "/api/sessions?kind=ai",
+        "/api/sessions?active=false",
+        "/api/sessions?kind=human&active=false&sort=exited&order=desc&maxResults=5",
     ] {
         let message = invalid(&s.app, uri).await;
         assert!(message.contains("label"), "{uri}: {message}");
@@ -615,7 +635,7 @@ async fn a_search_without_an_indexed_condition_is_400() {
 #[tokio::test]
 async fn skewed_false_is_400() {
     let s = sample().await;
-    let message = invalid(&s.app, "/api/actors?label=project:castlist&skewed=false").await;
+    let message = invalid(&s.app, "/api/sessions?label=project:castlist&skewed=false").await;
     assert!(message.contains("skewed"), "{message}");
 }
 
@@ -624,21 +644,21 @@ async fn skewed_false_is_400() {
 async fn values_of_the_wrong_form_are_400() {
     let s = sample().await;
     for uri in [
-        "/api/actors?label=castlist",
-        "/api/actors?label=Project:castlist",
-        "/api/actors?binding=workspace",
-        "/api/actors?label=project:castlist&activeFrom=きのう",
-        "/api/actors?label=project:castlist&activeTo=2026-11-24T09:00:00%2B09:00",
-        "/api/actors?binding=cmux.workspace.ref:workspace:3&at=2026-13-01",
-        "/api/actors?label=project:castlist&maxResults=1001",
-        "/api/actors?label=project:castlist&maxResults=0",
-        "/api/actors?label=project:castlist&maxResults=ten",
-        "/api/actors?label=project:castlist&sort=name",
-        "/api/actors?label=project:castlist&order=up",
-        "/api/actors?label=project:castlist&active=yes",
-        "/api/actors?label=project:castlist&kind=robot",
-        "/api/actors?launchedBy=not-an-id",
-        "/api/actors?model=Opus",
+        "/api/sessions?label=castlist",
+        "/api/sessions?label=Project:castlist",
+        "/api/sessions?binding=workspace",
+        "/api/sessions?label=project:castlist&activeFrom=きのう",
+        "/api/sessions?label=project:castlist&activeTo=2026-11-24T09:00:00%2B09:00",
+        "/api/sessions?binding=cmux.workspace.ref:workspace:3&at=2026-13-01",
+        "/api/sessions?label=project:castlist&maxResults=1001",
+        "/api/sessions?label=project:castlist&maxResults=0",
+        "/api/sessions?label=project:castlist&maxResults=ten",
+        "/api/sessions?label=project:castlist&sort=name",
+        "/api/sessions?label=project:castlist&order=up",
+        "/api/sessions?label=project:castlist&active=yes",
+        "/api/sessions?label=project:castlist&kind=robot",
+        "/api/sessions?launchedBy=not-an-id",
+        "/api/sessions?model=Opus",
     ] {
         let (status, _, answer) = s.app.get(uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
@@ -649,14 +669,14 @@ async fn values_of_the_wrong_form_are_400() {
 #[tokio::test]
 async fn unknown_and_repeated_single_parameters_are_not_refused() {
     let s = sample().await;
-    let answer = ok(&s.app, "/api/actors?label=tpm.role:auditor&colour=red").await;
-    assert_eq!(names(&answer["actors"]), ["auditor.1"], "{answer}");
+    let answer = ok(&s.app, "/api/sessions?label=tpm.role:auditor&colour=red").await;
+    assert_eq!(names(&answer["sessions"]), ["auditor.1"], "{answer}");
     let answer = ok(
         &s.app,
-        &format!("/api/actors?label=tpm.key:{KEY}&sort=exited&sort=entered"),
+        &format!("/api/sessions?label=tpm.key:{KEY}&sort=exited&sort=entered"),
     )
     .await;
-    assert_eq!(names(&answer["actors"])[0], "auditor.1", "{answer}");
+    assert_eq!(names(&answer["sessions"])[0], "auditor.1", "{answer}");
 }
 
 /// 500 の InternalError で、中の誤りの字（`leak` を含む物）を出さないことを見る。
@@ -675,19 +695,19 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
     app.register(&ai("se", "s-1")).await;
     app.execute("alter table labels rename to labels_gone")
         .await;
-    internal_error(&app, "/api/actors?label=project:castlist", "labels").await;
+    internal_error(&app, "/api/sessions?label=project:castlist", "labels").await;
 }
 
 #[tokio::test]
 async fn a_stored_row_that_cannot_be_converted_is_a_500_internal_error() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
     app.event_at("e-1", &se1, "entered", "{}", "not-a-time")
         .await;
-    internal_error(&app, "/api/actors?label=project:castlist", "not-a-time").await;
+    internal_error(&app, "/api/sessions?label=project:castlist", "not-a-time").await;
 }
 
 #[tokio::test]
@@ -698,11 +718,11 @@ async fn waiting_too_long_for_a_read_connection_is_503_unavailable() {
     for _ in 0..castlist::db::READS {
         held.push(app.db.read().acquire().await.expect("読む接続"));
     }
-    let (status, headers, answer) = app.get("/api/actors?label=project:castlist").await;
+    let (status, headers, answer) = app.get("/api/sessions?label=project:castlist").await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
     assert_eq!(error_type(&headers), "Unavailable");
     drop(held);
-    ok(&app, "/api/actors?label=project:castlist").await;
+    ok(&app, "/api/sessions?label=project:castlist").await;
 }
 
 // --- 索引 ---
@@ -713,22 +733,22 @@ async fn the_search_sql_does_not_scan_a_big_table() {
     let plans = plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     for want in [
-        "actors_label",
-        "actors_labels",
-        "actors_binding",
-        "actors_window",
-        "actors_window_from",
-        "actors_model",
-        "actors_effort",
-        "actors_skewed",
-        "actors_launched_by",
-        "actors_active",
-        "actors_kind",
-        "actors_after",
-        "actors_exited_desc",
-        "actors_all",
-        "actor_items",
-        "actor_labels",
+        "sessions_label",
+        "sessions_labels",
+        "sessions_binding",
+        "sessions_window",
+        "sessions_window_from",
+        "sessions_model",
+        "sessions_effort",
+        "sessions_skewed",
+        "sessions_launched_by",
+        "sessions_active",
+        "sessions_kind",
+        "sessions_after",
+        "sessions_exited_desc",
+        "sessions_all",
+        "session_items",
+        "session_labels",
         "lineage_kind",
         "lineage_up",
         "lineage_down",

@@ -21,7 +21,6 @@ where
         } = ::aws_smithy_runtime_api::http::Request::try_from(request)?.into_parts();
         let query_string = uri.query().unwrap_or("");
         let pairs = ::form_urlencoded::parse(query_string.as_bytes());
-        let mut actor_id_seen = false;
         let mut from_seen = false;
         let mut kind_seen = false;
         let mut max_results_seen = false;
@@ -30,12 +29,6 @@ where
         let mut to_seen = false;
         let mut label = Vec::new();
         for (k, v) in pairs {
-            if !actor_id_seen && k == "actorId" {
-                input = input.set_actor_id(
-                    crate::protocol_serde::shape_list_work_input::de_actor_id(&v)?,
-                );
-                actor_id_seen = true;
-            }
             if !from_seen && k == "from" {
                 input = input.set_from(crate::protocol_serde::shape_list_work_input::de_from(&v)?);
                 from_seen = true;

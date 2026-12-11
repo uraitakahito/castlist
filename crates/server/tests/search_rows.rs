@@ -1,4 +1,4 @@
-//! ListActorSettings・GetActorSettingAt・ListSettings・ListEvents（監査の検索の残り）の振る舞い（処理より先に書く）。
+//! ListSessionSettings・GetSessionSettingAt・ListSettings・ListEvents（監査の検索の残り）の振る舞い（処理より先に書く）。
 //! 0.4.x の server（v0.4.0 の tag）の tests/search.rs の問いを、新しい道と欄の名で引く。見本は書く操作だけで作り（common::sample）、
 //! 受けた時刻を決めたい所だけ DB に直に置く。
 mod common;
@@ -27,21 +27,21 @@ fn token(text: &str) -> String {
 /// 形は正しいが、どのセッションでもない id。
 const NO_SUCH: &str = "019abcde-0000-7000-8000-00000000ffff";
 
-// --- ListActorSettings と GetActorSettingAt ---
+// --- ListSessionSettings と GetSessionSettingAt ---
 
 #[tokio::test]
 async fn the_model_and_effort_of_x_at_time_t() {
     let s = sample().await;
     let se2 = s.id("se.2").to_owned();
-    let uri = |time: &str| format!("/api/actors/{se2}/settings/at?time={time}");
+    let uri = |time: &str| format!("/api/sessions/{se2}/settings/at?time={time}");
     let answer = ok(&s.app, &uri(&s.se2_entered)).await;
-    assert_eq!(answer["actorId"], se2.as_str(), "{answer}");
+    assert_eq!(answer["sessionId"], se2.as_str(), "{answer}");
     assert_eq!(answer["at"], s.se2_entered.as_str(), "{answer}");
     let row = &answer["setting"];
     assert_eq!(row["model"], OPUS, "{answer}");
     assert_eq!(row["effort"], "high");
     assert_eq!(row["source"], "requested");
-    assert_eq!(row["actorId"], se2.as_str());
+    assert_eq!(row["sessionId"], se2.as_str());
     // 登録の時に頼んだ物には id が無い。
     assert!(row.get("id").is_none(), "{row}");
     assert!(
@@ -60,11 +60,11 @@ async fn the_model_and_effort_of_x_at_time_t() {
 }
 
 #[tokio::test]
-async fn all_the_model_and_effort_rows_of_an_actor_in_order() {
+async fn all_the_model_and_effort_rows_of_an_session_in_order() {
     let s = sample().await;
     let se2 = s.id("se.2");
-    let answer = ok(&s.app, &format!("/api/actors/{se2}/settings")).await;
-    assert_eq!(answer["actorId"], se2, "{answer}");
+    let answer = ok(&s.app, &format!("/api/sessions/{se2}/settings")).await;
+    assert_eq!(answer["sessionId"], se2, "{answer}");
     assert_eq!(
         field(&answer["settings"], "model"),
         [OPUS, SONNET],
@@ -75,10 +75,13 @@ async fn all_the_model_and_effort_rows_of_an_actor_in_order() {
         ["requested", "observed"]
     );
     assert_eq!(field(&answer["settings"], "id"), ["null", "t-model"]);
-    // 行の形は GetActor の model と effort と同じ（セッションの名は付けない）。
-    assert!(answer["settings"][0].get("actorName").is_none(), "{answer}");
+    // 行の形は GetSession の model と effort と同じ（セッションの名は付けない）。
+    assert!(
+        answer["settings"][0].get("sessionName").is_none(),
+        "{answer}"
+    );
     let tpm = s.id("tpm.1");
-    let answer = ok(&s.app, &format!("/api/actors/{tpm}/settings")).await;
+    let answer = ok(&s.app, &format!("/api/sessions/{tpm}/settings")).await;
     assert_eq!(
         field(&answer["settings"], "effort"),
         ["high", "max", "high"],
@@ -86,16 +89,16 @@ async fn all_the_model_and_effort_rows_of_an_actor_in_order() {
     );
     // 人は model と effort を持たない。
     let pm = s.id("pm.1");
-    let answer = ok(&s.app, &format!("/api/actors/{pm}/settings")).await;
+    let answer = ok(&s.app, &format!("/api/sessions/{pm}/settings")).await;
     assert_eq!(answer["settings"], json!([]), "{answer}");
 }
 
 #[tokio::test]
-async fn the_settings_of_an_unknown_actor_are_404() {
+async fn the_settings_of_an_unknown_session_are_404() {
     let s = sample().await;
     for uri in [
-        format!("/api/actors/{NO_SUCH}/settings"),
-        format!("/api/actors/{NO_SUCH}/settings/at?time=2026-11-24T00:00:00Z"),
+        format!("/api/sessions/{NO_SUCH}/settings"),
+        format!("/api/sessions/{NO_SUCH}/settings/at?time=2026-11-24T00:00:00Z"),
     ] {
         let (status, headers, answer) = s.app.get(&uri).await;
         assert_eq!(status, StatusCode::NOT_FOUND, "{uri}: {answer}");
@@ -107,7 +110,7 @@ async fn the_settings_of_an_unknown_actor_are_404() {
 #[tokio::test]
 async fn the_time_is_compared_and_returned_in_the_stored_form() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -116,12 +119,12 @@ async fn the_time_is_compared_and_returned_in_the_stored_form() {
     ))
     .await;
     app.execute(&format!(
-        "insert into settings(id, actor_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
+        "insert into settings(id, session_id, model_id, effort_id, source, sent_at, received_at, clock_skew, body_hash)
          values('t-1', '{se1}', (select id from models where name = '{OPUS}'), (select id from efforts where name = 'high'),
                 'observed', '2000-01-01T00:00:00.500Z', '2000-01-01T00:00:00.500Z', 0, 'x')"
     ))
     .await;
-    let uri = |time: &str| format!("/api/actors/{se1}/settings/at?time={time}");
+    let uri = |time: &str| format!("/api/sessions/{se1}/settings/at?time={time}");
     let answer = ok(&app, &uri("2000-01-01T00:00:00Z")).await;
     assert!(answer.get("setting").is_none(), "{answer}");
     let answer = ok(&app, &uri("2000-01-01T00:00:00.499Z")).await;
@@ -137,11 +140,11 @@ async fn a_missing_or_wrong_time_is_400() {
     let s = sample().await;
     let se1 = s.id("se.1");
     for uri in [
-        format!("/api/actors/{se1}/settings/at"),
-        format!("/api/actors/{se1}/settings/at?time=noon"),
-        format!("/api/actors/{se1}/settings/at?time=2026-11-24T09:00:00%2B09:00"),
-        "/api/actors/not-an-id/settings".to_owned(),
-        "/api/actors/not-an-id/settings/at?time=2026-11-24T00:00:00Z".to_owned(),
+        format!("/api/sessions/{se1}/settings/at"),
+        format!("/api/sessions/{se1}/settings/at?time=noon"),
+        format!("/api/sessions/{se1}/settings/at?time=2026-11-24T09:00:00%2B09:00"),
+        "/api/sessions/not-an-id/settings".to_owned(),
+        "/api/sessions/not-an-id/settings/at?time=2026-11-24T00:00:00Z".to_owned(),
     ] {
         let (status, _, answer) = s.app.get(&uri).await;
         assert_eq!(status, StatusCode::BAD_REQUEST, "{uri}: {answer}");
@@ -155,13 +158,13 @@ async fn a_time_in_year_0_is_a_400_validation_exception() {
     let se1 = s.id("se.1");
     let message = invalid(
         &s.app,
-        &format!("/api/actors/{se1}/settings/at?time=0000-01-01T00:00:00Z"),
+        &format!("/api/sessions/{se1}/settings/at?time=0000-01-01T00:00:00Z"),
     )
     .await;
     assert!(message.contains("time"), "{message}");
     let answer = ok(
         &s.app,
-        &format!("/api/actors/{se1}/settings/at?time=0001-01-01T00:00:00Z"),
+        &format!("/api/sessions/{se1}/settings/at?time=0001-01-01T00:00:00Z"),
     )
     .await;
     assert_eq!(answer["at"], "0001-01-01T00:00:00Z", "{answer}");
@@ -178,8 +181,8 @@ async fn the_rows_where_what_was_observed_differs_from_what_was_requested() {
         ["t-model", "t-max"],
         "{answer}"
     );
-    assert_eq!(field(&answer["settings"], "actorName"), ["se.2", "tpm.1"]);
-    assert_eq!(answer["settings"][0]["actorId"], s.id("se.2"));
+    assert_eq!(field(&answer["settings"], "sessionName"), ["se.2", "tpm.1"]);
+    assert_eq!(answer["settings"][0]["sessionId"], s.id("se.2"));
     assert!(answer.get("nextToken").is_none(), "{answer}");
     // ほかの絞り: model・effort・source・時刻の窓。
     let answer = ok(&s.app, "/api/settings?effort=max").await;
@@ -212,13 +215,13 @@ async fn the_rows_where_what_was_observed_differs_from_what_was_requested() {
 }
 
 #[tokio::test]
-async fn each_setting_row_has_the_setting_shape_and_the_actor_name() {
+async fn each_setting_row_has_the_setting_shape_and_the_session_name() {
     let s = sample().await;
     let answer = ok(&s.app, &format!("/api/settings?model={SONNET}")).await;
     let row = &answer["settings"][0];
     assert_eq!(row["id"], "t-model", "{row}");
-    assert_eq!(row["actorId"], s.id("se.2"));
-    assert_eq!(row["actorName"], "se.2");
+    assert_eq!(row["sessionId"], s.id("se.2"));
+    assert_eq!(row["sessionName"], "se.2");
     assert_eq!(row["model"], SONNET);
     assert_eq!(row["effort"], "high");
     assert_eq!(row["source"], "observed");
@@ -228,7 +231,7 @@ async fn each_setting_row_has_the_setting_shape_and_the_actor_name() {
     // 頼んだ行には id が無い。
     let answer = ok(&s.app, "/api/settings?source=requested&maxResults=1").await;
     assert!(answer["settings"][0].get("id").is_none(), "{answer}");
-    assert_eq!(answer["settings"][0]["actorName"], "tpm.1", "{answer}");
+    assert_eq!(answer["settings"][0]["sessionName"], "tpm.1", "{answer}");
 }
 
 /// 前に頼んだ行の無い見た行は、違いに入らない（後で頼んだ行とも比べない）。
@@ -287,7 +290,7 @@ async fn mismatch_false_and_skewed_false_are_400() {
 // --- ListEvents ---
 
 #[tokio::test]
-async fn events_by_type_and_time_across_actors() {
+async fn events_by_type_and_time_across_sessions() {
     let s = sample().await;
     let answer = ok(&s.app, "/api/events?type=model_unreadable").await;
     assert_eq!(
@@ -296,11 +299,11 @@ async fn events_by_type_and_time_across_actors() {
         "{answer}"
     );
     assert_eq!(
-        field(&answer["events"], "actorName"),
+        field(&answer["events"], "sessionName"),
         ["devops.1", "auditor.1"]
     );
     let row = &answer["events"][0];
-    assert_eq!(row["actorId"], s.id("devops.1"));
+    assert_eq!(row["sessionId"], s.id("devops.1"));
     assert_eq!(row["type"], "model_unreadable");
     assert_eq!(row["detail"], json!({ "reason": "statusline-missing" }));
     assert!(row["sentAt"].as_str().is_some_and(|t| t.ends_with('Z')));
@@ -323,13 +326,13 @@ async fn events_by_type_and_time_across_actors() {
         "{answer}"
     );
     let se3 = s.id("se.3");
-    let answer = ok(&s.app, &format!("/api/events?actor={se3}")).await;
+    let answer = ok(&s.app, &format!("/api/events?session={se3}")).await;
     assert_eq!(
         field(&answer["events"], "id"),
         ["e-se3-in", "e-se3-out"],
         "{answer}"
     );
-    let answer = ok(&s.app, &format!("/api/events?actor={se3}&source=clear")).await;
+    let answer = ok(&s.app, &format!("/api/events?session={se3}&source=clear")).await;
     assert_eq!(field(&answer["events"], "id"), ["e-se3-in"], "{answer}");
     // 窓は両端を含む。
     let answer = ok(
@@ -344,7 +347,7 @@ async fn events_by_type_and_time_across_actors() {
     );
     let answer = ok(&s.app, &format!("/api/events?from={0}&to={0}", s.marker)).await;
     assert_eq!(field(&answer["events"], "id"), ["e-marker"], "{answer}");
-    let answer = ok(&s.app, &format!("/api/events?actor={NO_SUCH}")).await;
+    let answer = ok(&s.app, &format!("/api/events?session={NO_SUCH}")).await;
     assert_eq!(answer["events"], json!([]), "{answer}");
 }
 
@@ -441,7 +444,7 @@ async fn walking_the_pages_of_events_and_settings_has_no_holes_or_overlaps() {
 #[tokio::test]
 async fn max_results_defaults_to_100_and_cuts_the_page() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -462,16 +465,16 @@ async fn max_results_defaults_to_100_and_cuts_the_page() {
 async fn a_next_token_of_another_query_is_400() {
     let s = sample().await;
     let next = |answer: Value| answer["nextToken"].as_str().expect("nextToken").to_owned();
-    let actors = next(ok(&s.app, "/api/actors?label=project:castlist&maxResults=1").await);
+    let sessions = next(ok(&s.app, "/api/sessions?label=project:castlist&maxResults=1").await);
     let events = next(ok(&s.app, "/api/events?maxResults=1").await);
     let settings = next(ok(&s.app, "/api/settings?maxResults=1").await);
     for uri in [
-        format!("/api/events?nextToken={actors}"),
+        format!("/api/events?nextToken={sessions}"),
         format!("/api/events?nextToken={settings}"),
-        format!("/api/settings?nextToken={actors}"),
+        format!("/api/settings?nextToken={sessions}"),
         format!("/api/settings?nextToken={events}"),
-        format!("/api/actors?label=project:castlist&nextToken={events}"),
-        format!("/api/actors?label=project:castlist&nextToken={settings}"),
+        format!("/api/sessions?label=project:castlist&nextToken={events}"),
+        format!("/api/sessions?label=project:castlist&nextToken={settings}"),
         "/api/events?nextToken=garbage".to_owned(),
         "/api/settings?nextToken=abc".to_owned(),
         format!("/api/events?nextToken={}", token("events\nnot-a-seq")),
@@ -513,7 +516,7 @@ async fn a_token_of_the_same_kind_with_the_wrong_parts_is_broken_not_another_que
         ),
         (
             format!(
-                "/api/actors?label=project:castlist&nextToken={}",
+                "/api/sessions?label=project:castlist&nextToken={}",
                 token("actors\nentered\nasc\n1")
             ),
             broken,
@@ -528,7 +531,7 @@ async fn a_token_of_the_same_kind_with_the_wrong_parts_is_broken_not_another_que
         ),
         (
             format!(
-                "/api/actors?label=project:castlist&nextToken={}",
+                "/api/sessions?label=project:castlist&nextToken={}",
                 token("events\n1")
             ),
             other,
@@ -549,7 +552,7 @@ async fn values_of_the_wrong_form_are_400() {
     for uri in [
         "/api/events?type=danced".to_owned(),
         "/api/events?type=entered&type=Entered".to_owned(),
-        "/api/events?actor=not-an-id".to_owned(),
+        "/api/events?session=not-an-id".to_owned(),
         "/api/events?reason=".to_owned(),
         format!("/api/events?source={long}"),
         "/api/events?to=noon".to_owned(),
@@ -582,7 +585,7 @@ async fn internal_error(app: &App, uri: &str, leak: &str) {
 #[tokio::test]
 async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -591,8 +594,8 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
     app.execute("alter table events rename to events_gone")
         .await;
     for uri in [
-        format!("/api/actors/{se1}/settings"),
-        format!("/api/actors/{se1}/settings/at?time=2026-11-24T00:00:00Z"),
+        format!("/api/sessions/{se1}/settings"),
+        format!("/api/sessions/{se1}/settings/at?time=2026-11-24T00:00:00Z"),
         "/api/settings".to_owned(),
     ] {
         internal_error(&app, &uri, "models").await;
@@ -603,7 +606,7 @@ async fn a_db_error_is_a_500_internal_error_with_a_fixed_message() {
 #[tokio::test]
 async fn a_stored_row_that_cannot_be_converted_is_a_500_internal_error() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
@@ -615,13 +618,13 @@ async fn a_stored_row_that_cannot_be_converted_is_a_500_internal_error() {
 #[tokio::test]
 async fn waiting_too_long_for_a_read_connection_is_503_unavailable() {
     let app = App::start().await;
-    let se1 = app.register(&ai("se", "s-1")).await["actor"]["id"]
+    let se1 = app.register(&ai("se", "s-1")).await["session"]["id"]
         .as_str()
         .unwrap()
         .to_owned();
     let uris = [
-        format!("/api/actors/{se1}/settings"),
-        format!("/api/actors/{se1}/settings/at?time=2026-11-24T00:00:00Z"),
+        format!("/api/sessions/{se1}/settings"),
+        format!("/api/sessions/{se1}/settings/at?time=2026-11-24T00:00:00Z"),
         "/api/settings".to_owned(),
         "/api/events".to_owned(),
     ];
@@ -653,8 +656,8 @@ async fn the_search_sql_does_not_scan_a_big_table() {
     let plans = plans();
     let names: Vec<&str> = plans.iter().map(|(name, _)| *name).collect();
     let want = [
-        "actor_settings",
-        "actor_settings_at",
+        "session_settings",
+        "session_settings_at",
         "settings",
         "settings_model",
         "settings_effort",
@@ -665,7 +668,7 @@ async fn the_search_sql_does_not_scan_a_big_table() {
         "settings_all",
         "events",
         "events_types",
-        "events_actor",
+        "events_session",
         "events_window",
         "events_detail",
         "events_skewed",

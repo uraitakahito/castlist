@@ -1,12 +1,12 @@
-//! ListActorSettings と GetActorSettingAt: あるセッションの model と effort の全部と、ある時刻に効いていた物。値の形は定義（model/）が見てある。
+//! ListSessionSettings と GetSessionSettingAt: あるセッションの model と effort の全部と、ある時刻に効いていた物。値の形は定義（model/）が見てある。
 use std::sync::Arc;
 
 use aws_smithy_types::date_time::Format;
 use castlist_sdk::error::{
-    GetActorSettingAtError, ListActorSettingsError, NotFound, ValidationException,
+    GetSessionSettingAtError, ListSessionSettingsError, NotFound, ValidationException,
 };
-use castlist_sdk::input::{GetActorSettingAtInput, ListActorSettingsInput};
-use castlist_sdk::output::{GetActorSettingAtOutput, ListActorSettingsOutput};
+use castlist_sdk::input::{GetSessionSettingAtInput, ListSessionSettingsInput};
+use castlist_sdk::output::{GetSessionSettingAtOutput, ListSessionSettingsOutput};
 
 use crate::db::{self, Db};
 use crate::errors::Failure;
@@ -19,35 +19,35 @@ fn not_found(id: &str) -> NotFound {
     }
 }
 
-pub async fn list_actor_settings(
+pub async fn list_session_settings(
     db: Arc<Db>,
-    input: ListActorSettingsInput,
-) -> Result<ListActorSettingsOutput, ListActorSettingsError> {
-    const OPERATION: &str = "ListActorSettings";
+    input: ListSessionSettingsInput,
+) -> Result<ListSessionSettingsOutput, ListSessionSettingsError> {
+    const OPERATION: &str = "ListSessionSettings";
     let as_of = db::now();
     let Some(settings) = db
-        .actor_settings(&input.actor_id)
+        .session_settings(&input.session_id)
         .await
         .map_err(|e| Failure::db(OPERATION, e))?
     else {
-        return Err(not_found(&input.actor_id).into());
+        return Err(not_found(&input.session_id).into());
     };
     let data = |e: String| Failure::data(OPERATION, &e);
-    Ok(ListActorSettingsOutput {
+    Ok(ListSessionSettingsOutput {
         as_of: datetime(&as_of).map_err(data)?,
         settings: settings
             .into_iter()
             .map(|s| rows::setting(s.setting).map_err(data))
             .collect::<Result<_, _>>()?,
-        actor_id: input.actor_id,
+        session_id: input.session_id,
     })
 }
 
-pub async fn get_actor_setting_at(
+pub async fn get_session_setting_at(
     db: Arc<Db>,
-    input: GetActorSettingAtInput,
-) -> Result<GetActorSettingAtOutput, GetActorSettingAtError> {
-    const OPERATION: &str = "GetActorSettingAt";
+    input: GetSessionSettingAtInput,
+) -> Result<GetSessionSettingAtOutput, GetSessionSettingAtError> {
+    const OPERATION: &str = "GetSessionSettingAt";
     let as_of = db::now();
     let invalid = |message: String| ValidationException {
         message,
@@ -60,19 +60,19 @@ pub async fn get_actor_setting_at(
     // 問いの時刻は DB に残す字（UTC・ミリ秒まで）に直して比べ、直した物を答えの at にする。
     let at = stored_time("time", &input.time).map_err(invalid)?;
     let Some(setting) = db
-        .actor_setting_at(&input.actor_id, &at)
+        .session_setting_at(&input.session_id, &at)
         .await
         .map_err(|e| Failure::db(OPERATION, e))?
     else {
-        return Err(not_found(&input.actor_id).into());
+        return Err(not_found(&input.session_id).into());
     };
     let data = |e: String| Failure::data(OPERATION, &e);
-    Ok(GetActorSettingAtOutput {
+    Ok(GetSessionSettingAtOutput {
         as_of: datetime(&as_of).map_err(data)?,
         at: datetime(&at).map_err(data)?,
         setting: setting
             .map(|s| rows::setting(s.setting).map_err(data))
             .transpose()?,
-        actor_id: input.actor_id,
+        session_id: input.session_id,
     })
 }

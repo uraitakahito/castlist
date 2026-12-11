@@ -42,10 +42,10 @@ async fn assert_foreign_keys(app: &App) {
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn fifty_registrations_with_the_same_key_make_one_actor() {
+async fn fifty_registrations_with_the_same_key_make_one_session() {
     let app = App::start().await;
     let tasks: Vec<_> = (0..50)
-        .map(|_| spawn(&app, post("/api/actors", &ai("se", "same"))))
+        .map(|_| spawn(&app, post("/api/sessions", &ai("se", "same"))))
         .collect();
     let mut created = 0;
     let mut seen = BTreeSet::new();
@@ -58,11 +58,11 @@ async fn fifty_registrations_with_the_same_key_make_one_actor() {
         if status == StatusCode::CREATED {
             created += 1;
         }
-        seen.insert(answer["actor"].to_string());
+        seen.insert(answer["session"].to_string());
     }
     assert_eq!(created, 1);
     assert_eq!(seen.len(), 1, "{seen:?}");
-    assert_eq!(app.count("actors").await, 1);
+    assert_eq!(app.count("sessions").await, 1);
     assert_eq!(app.count("bindings").await, 1);
     assert_eq!(app.count("labels").await, 1);
     assert_foreign_keys(&app).await;
@@ -72,25 +72,25 @@ async fn fifty_registrations_with_the_same_key_make_one_actor() {
 async fn fifty_registrations_with_different_keys_are_named_1_to_50_without_gaps_or_duplicates() {
     let app = App::start().await;
     let tasks: Vec<_> = (0..50)
-        .map(|i| spawn(&app, post("/api/actors", &ai("se", &format!("s-{i}")))))
+        .map(|i| spawn(&app, post("/api/sessions", &ai("se", &format!("s-{i}")))))
         .collect();
     let mut names = BTreeSet::new();
     let mut ids = BTreeSet::new();
     for task in tasks {
         let (status, answer) = task.await.unwrap();
         assert_eq!(status, StatusCode::CREATED, "{answer}");
-        names.insert(answer["actor"]["name"].as_str().unwrap().to_owned());
-        ids.insert(answer["actor"]["id"].as_str().unwrap().to_owned());
+        names.insert(answer["session"]["name"].as_str().unwrap().to_owned());
+        ids.insert(answer["session"]["id"].as_str().unwrap().to_owned());
     }
     let want: BTreeSet<String> = (1..=50).map(|n| format!("se.{n}")).collect();
     assert_eq!(names, want);
     assert_eq!(ids.len(), 50);
-    assert_eq!(app.count("actors").await, 50);
+    assert_eq!(app.count("sessions").await, 50);
     assert_foreign_keys(&app).await;
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn twenty_settings_with_the_same_model_and_effort_for_one_actor_make_one_row() {
+async fn twenty_settings_with_the_same_model_and_effort_for_one_session_make_one_row() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
     let body = setting(SE1, "claude-opus-5-5", "high");
@@ -118,7 +118,7 @@ async fn twenty_settings_with_the_same_model_and_effort_for_one_actor_make_one_r
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn the_same_unknown_model_from_fifty_actors_at_once_is_one_row_in_the_list() {
+async fn the_same_unknown_model_from_fifty_sessions_at_once_is_one_row_in_the_list() {
     let app = App::start().await;
     for i in 0..50 {
         app.register(&ai("se", &format!("s-{i}"))).await;
@@ -180,17 +180,17 @@ async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds()
         let resolve = json!({ "issuer": "tpm", "refs": [sample::SE2, sample::TPM] });
         vec![
             (
-                "ListActors".to_owned(),
-                get(&format!("/api/actors?label=tpm.key:{KEY}")),
+                "ListSessions".to_owned(),
+                get(&format!("/api/sessions?label=tpm.key:{KEY}")),
             ),
             (
-                "GetLineage".to_owned(),
-                get(&format!("/api/actors/{se2}/lineage")),
+                "GetSessionLineage".to_owned(),
+                get(&format!("/api/sessions/{se2}/lineage")),
             ),
             (
-                "GetActorSettingAt".to_owned(),
+                "GetSessionSettingAt".to_owned(),
                 get(&format!(
-                    "/api/actors/{se2}/settings/at?time={}",
+                    "/api/sessions/{se2}/settings/at?time={}",
                     s.model_changed
                 )),
             ),
@@ -207,11 +207,17 @@ async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds()
                 get("/api/events?type=model_unreadable"),
             ),
             (
-                "ListEvents actor".to_owned(),
-                get(&format!("/api/events?actor={tpm}")),
+                "ListEvents session".to_owned(),
+                get(&format!("/api/events?session={tpm}")),
             ),
-            ("GetActor".to_owned(), get(&format!("/api/actors/{tpm}"))),
-            ("ResolveActors".to_owned(), post("/api/resolve", &resolve)),
+            (
+                "GetSession".to_owned(),
+                get(&format!("/api/sessions/{tpm}")),
+            ),
+            (
+                "ResolveSessions".to_owned(),
+                post("/api/sessions/resolve", &resolve),
+            ),
         ]
         .into_iter()
         .map(|(name, request)| (format!("{name}（{round} 回目）"), request))
@@ -253,9 +259,9 @@ async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds()
 }
 
 /// タイムラインの元の値（GetTimeline）の重い読みは、DB の重い読みの接続だけを使う（並べる計算は、画面を持つ callboard がする）。
-/// 500 のセッション（登場と model の替わり目つき）のタイムラインの元の値を並べて引かせている間も、引き当て（ResolveActors）は 100 ms で答える。
+/// 500 のセッション（登場と model の替わり目つき）のタイムラインの元の値を並べて引かせている間も、引き当て（ResolveSessions）は 100 ms で答える。
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn resolving_answers_in_100_ms_while_timelines_of_500_actors_are_read() {
+async fn resolving_answers_in_100_ms_while_timelines_of_500_sessions_are_read() {
     let app = App::start().await;
     app.register(&human("pm")).await;
     for i in 0..500 {
@@ -306,7 +312,7 @@ async fn resolving_answers_in_100_ms_while_timelines_of_500_actors_are_read() {
         let started = Instant::now();
         let (status, _, answer) = app
             .post(
-                "/api/resolve",
+                "/api/sessions/resolve",
                 &json!({ "issuer": "tpm", "refs": ["claude.session:s-1"] }),
             )
             .await;

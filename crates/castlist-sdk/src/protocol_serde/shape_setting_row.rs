@@ -7,9 +7,6 @@ pub fn ser_setting_row(
         object.key("id").string(var_1.as_str());
     }
     {
-        object.key("actorId").string(input.actor_id.as_str());
-    }
-    {
         object.key("model").string(input.model.as_str());
     }
     {
@@ -32,9 +29,6 @@ pub fn ser_setting_row(
     }
     {
         object.key("clockSkew").boolean(input.clock_skew);
-    }
-    {
-        object.key("actorName").string(input.actor_name.as_str());
     }
     {
         object.key("sessionId").string(input.session_id.as_str());

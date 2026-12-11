@@ -98,7 +98,7 @@ async fn invalid_query(app: &App, uri: &str) -> String {
 }
 
 fn id(answer: &Value) -> String {
-    answer["actor"]["id"].as_str().expect("id").to_owned()
+    answer["session"]["id"].as_str().expect("id").to_owned()
 }
 
 /// 答えの行の id（受けた順）。
@@ -120,7 +120,7 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     let (status, answer) = put(&app, "u-1", &usage(SE1, T1, T2)).await;
     assert_eq!(status, StatusCode::CREATED, "{answer}");
     assert_eq!(answer["id"], "u-1");
-    assert_eq!(answer["actorId"], se1.as_str());
+    assert_eq!(answer["sessionId"], se1.as_str());
     assert_eq!(answer["model"], "claude-opus-5-5");
     assert!(
         answer.get("agent").is_none(),
@@ -463,7 +463,7 @@ async fn an_unknown_model_name_is_added_to_the_list_once() {
 /// 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる（送り手が、増えた分を新しい行で送る）。
 /// PutSetting の「最新と同じなら足さない」は、ここには無い。
 #[tokio::test]
-async fn two_rows_of_the_same_actor_hour_and_kind_are_both_kept_and_returned() {
+async fn two_rows_of_the_same_session_hour_and_kind_are_both_kept_and_returned() {
     let app = App::start().await;
     app.register(&ai("se", "s-1")).await;
     let mut body = usage(SE1, T1, T2);
@@ -739,7 +739,7 @@ async fn the_window_includes_from_and_excludes_to() {
     )
     .await;
     assert!(ids(&answer).is_empty(), "{answer}");
-    assert_eq!(answer["actors"], json!([]), "{answer}");
+    assert_eq!(answer["sessions"], json!([]), "{answer}");
 }
 
 #[tokio::test]
@@ -768,7 +768,7 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     for uri in [
         format!("/api/usage?{DAY}&maxResults=0"),
         format!("/api/usage?{DAY}&maxResults=1001"),
-        format!("/api/usage?{DAY}&actorId=se.1"),
+        format!("/api/usage?{DAY}&sessionId=se.1"),
         format!("/api/usage?{DAY}&label=project"),
         "/api/usage?from=noon&to=2026-11-25T00:00:00Z".to_owned(),
     ] {
@@ -806,11 +806,11 @@ async fn seats() -> (App, [String; 3]) {
 }
 
 #[tokio::test]
-async fn rows_are_narrowed_by_labels_and_by_the_actor() {
+async fn rows_are_narrowed_by_labels_and_by_the_session() {
     let (app, [a, b, c]) = seats().await;
     let all = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(ids(&all), ["u-a1", "u-b1", "u-a2", "u-c1"], "{all}");
-    // ラベルは ListActors の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
+    // ラベルは ListSessions の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
     let answer = ok(
         &app,
         &format!("/api/usage?{DAY}&label=tpm.role:software-engineer"),
@@ -823,43 +823,43 @@ async fn rows_are_narrowed_by_labels_and_by_the_actor() {
     )
     .await;
     assert_eq!(ids(&answer), ["u-c1"], "{answer}");
-    assert_eq!(answer["usage"][0]["actorId"], c.as_str());
+    assert_eq!(answer["usage"][0]["sessionId"], c.as_str());
     let answer = ok(&app, &format!("/api/usage?{DAY}&label=tpm.role:devops")).await;
     assert!(ids(&answer).is_empty(), "{answer}");
     // セッションの id。
-    let answer = ok(&app, &format!("/api/usage?{DAY}&actorId={a}")).await;
+    let answer = ok(&app, &format!("/api/usage?{DAY}&sessionId={a}")).await;
     assert_eq!(ids(&answer), ["u-a1", "u-a2"], "{answer}");
     // どちらも付ければ AND。
     let answer = ok(
         &app,
-        &format!("/api/usage?{DAY}&actorId={b}&label=tpm.role:software-engineer"),
+        &format!("/api/usage?{DAY}&sessionId={b}&label=tpm.role:software-engineer"),
     )
     .await;
     assert_eq!(ids(&answer), ["u-b1"], "{answer}");
     let answer = ok(
         &app,
-        &format!("/api/usage?{DAY}&actorId={b}&label=tpm.role:auditor"),
+        &format!("/api/usage?{DAY}&sessionId={b}&label=tpm.role:auditor"),
     )
     .await;
     assert!(ids(&answer).is_empty(), "{answer}");
     // 形は正しいが、どのセッションでもない id は、空の答え。
     let answer = ok(
         &app,
-        &format!("/api/usage?{DAY}&actorId=019abcde-0000-7000-8000-00000000ffff"),
+        &format!("/api/usage?{DAY}&sessionId=019abcde-0000-7000-8000-00000000ffff"),
     )
     .await;
     assert!(ids(&answer).is_empty(), "{answer}");
 }
 
-/// 答えの actors は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
+/// 答えの sessions は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
-async fn the_answer_has_each_actor_of_the_page_once() {
+async fn the_answer_has_each_session_of_the_page_once() {
     let (app, [a, b, c]) = seats().await;
     let all = ok(&app, &format!("/api/usage?{DAY}")).await;
     let labels =
         |role: &str| json!({ "project": "castlist", "tpm.key": "t-23zs", "tpm.role": role });
     assert_eq!(
-        all["actors"],
+        all["sessions"],
         json!([
             { "id": a, "name": "se.1", "labels": labels("software-engineer") },
             { "id": b, "name": "se.2", "labels": labels("software-engineer") },
@@ -871,13 +871,13 @@ async fn the_answer_has_each_actor_of_the_page_once() {
     let page = ok(&app, &format!("/api/usage?{DAY}&maxResults=1")).await;
     assert_eq!(ids(&page), ["u-a1"]);
     assert_eq!(
-        page["actors"],
+        page["sessions"],
         json!([{ "id": a, "name": "se.1", "labels": labels("software-engineer") }]),
         "{page}"
     );
-    let answer = ok(&app, &format!("/api/usage?{DAY}&actorId={a}")).await;
+    let answer = ok(&app, &format!("/api/usage?{DAY}&sessionId={a}")).await;
     assert_eq!(
-        answer["actors"].as_array().map(Vec::len),
+        answer["sessions"].as_array().map(Vec::len),
         Some(1),
         "{answer}"
     );
@@ -960,7 +960,7 @@ async fn the_list_uses_the_light_read_connections() {
 /// usage の表の列（seq のほか）。
 const COLUMNS: [&str; 28] = [
     "id",
-    "actor_id",
+    "session_id",
     "model_id",
     "agent",
     "speed",
@@ -1080,11 +1080,11 @@ async fn the_usage_sql_uses_an_index_and_does_not_scan_a_big_table() {
         ("usage", Some("sqlite_autoindex_usage_1")),
         ("usage_hash", Some("sqlite_autoindex_usage_1")),
         ("usage_window", Some("usage_to")),
-        ("usage_actor", None),
+        ("usage_session", None),
         // ラベルで絞る時も、窓の索引で引く（広いラベルのセッションの行を、初めから全部辿らない）。
         ("usage_labels", Some("usage_to")),
         ("usage_all", None),
-        ("usage_actors", None),
+        ("usage_sessions", None),
     ];
     for (name, _) in want {
         assert!(names.contains(&name), "{name} が無い: {names:?}");

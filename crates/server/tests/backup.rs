@@ -20,7 +20,7 @@ fn leftovers(db: &Path) -> Vec<String> {
 }
 
 #[tokio::test]
-async fn backup_is_a_whole_sqlite_file_with_the_registered_actors() {
+async fn backup_is_a_whole_sqlite_file_with_the_registered_sessions() {
     let app = App::start().await;
     let a = app.register(&ai("se", "s-1")).await;
     let b = app.register(&human("pm")).await;
@@ -61,15 +61,15 @@ async fn backup_is_a_whole_sqlite_file_with_the_registered_actors() {
         .await
         .unwrap();
     assert!(broken.is_empty(), "{broken:?}");
-    let ids: Vec<String> = sqlx::query_scalar("select id from actors order by seq")
+    let ids: Vec<String> = sqlx::query_scalar("select id from sessions order by seq")
         .fetch_all(&pool)
         .await
         .unwrap();
     assert_eq!(
         ids,
         [
-            a["actor"]["id"].as_str().unwrap(),
-            b["actor"]["id"].as_str().unwrap()
+            a["session"]["id"].as_str().unwrap(),
+            b["session"]["id"].as_str().unwrap()
         ]
     );
     pool.close().await;

@@ -15,7 +15,7 @@ guard-unreadable-body = 本文を読めない
 internal = castlist の中で失敗した（記録を見る）
 busy = 混んでいる。少し待ってから送り直す
 
-## セッション（src/actor.rs・lineage.rs・actor_settings.rs・register.rs）
+## セッション（src/session.rs・lineage.rs・session_settings.rs・register.rs）
 
 session-not-found = セッション { $id } は無い
 register-needs-binding = bindings に 1 つ以上（初めの物が鍵）
@@ -25,10 +25,10 @@ setting-time-range = time は 0001 年から 9999 年までの時刻
 
 time-range = { $name } は 0000 年から 9999 年までの時刻
 only-true = { $name } は true だけ（絞らないなら付けない）
-query-names-differ = { $old } と { $new } は同じ物を指す（両方を付けるなら同じ値にする）
+query-name-removed = 引数 { $old } は 5.0.0 で消した（前の名）。{ $new } を使う
 sent-at-out-of-range = sentAt が扱える時刻の外
 
-## セッションの検索（src/list_actors.rs）
+## セッションの検索（src/list_sessions.rs）
 
 sessions-need-filter = 絞る条件を 1 つ以上付ける（label・binding・activeFrom・activeTo・active=true・model・effort・launchedBy・skewed のどれか）
 sessions-at-needs-binding = at は binding と一緒に付ける（稼働した期間で探すなら activeFrom・activeTo）

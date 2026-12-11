@@ -9,7 +9,7 @@ use common::{App, ai, get};
 async fn the_former_screen_paths_are_404_and_no_answer_is_html() {
     let app = App::start().await;
     let answer = app.register(&ai("se", "s-1")).await;
-    let id = answer["actor"]["id"].as_str().unwrap().to_owned();
+    let id = answer["session"]["id"].as_str().unwrap().to_owned();
     for path in [
         "/".to_owned(),
         "/?label=tpm.key:t-23zs".to_owned(),
@@ -44,13 +44,13 @@ async fn the_former_screen_paths_are_404_and_no_answer_is_html() {
 }
 
 #[tokio::test]
-async fn the_api_still_answers_and_the_row_carries_the_actor_panel_path() {
+async fn the_api_still_answers_and_the_row_carries_the_session_panel_path() {
     let app = App::start().await;
     let answer = app.register(&ai("se", "s-1")).await;
-    let id = answer["actor"]["id"].as_str().unwrap().to_owned();
+    let id = answer["session"]["id"].as_str().unwrap().to_owned();
     for path in [
         "/healthz".to_owned(),
-        format!("/api/actors/{id}"),
+        format!("/api/sessions/{id}"),
         "/api/graph".to_owned(),
         "/api/timeline".to_owned(),
     ] {
@@ -58,11 +58,11 @@ async fn the_api_still_answers_and_the_row_carries_the_actor_panel_path() {
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
     }
     // 行の url は、callboard の盤の path（castlist の番地では開かない。画面は callboard が出す）。
-    let (_, _, body) = app.send(get("/api/actors?label=project:castlist")).await;
+    let (_, _, body) = app.send(get("/api/sessions?label=project:castlist")).await;
     let rows: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(
-        rows["actors"][0]["url"],
-        format!("/graph/network?actor={id}"),
+        rows["sessions"][0]["url"],
+        format!("/graph/network?session={id}"),
         "{body}"
     );
 }
