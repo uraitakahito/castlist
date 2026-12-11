@@ -6,7 +6,7 @@ use std::collections::BTreeSet;
 
 use axum::http::StatusCode;
 use castlist::search::plans;
-use common::sample::{KEY, OPUS, SONNET, Sample, ev, field, names, ok, put, sample, seat, tick};
+use common::sample::{KEY, OPUS, SONNET, Sample, ev, field, member, names, ok, put, sample, tick};
 use common::{App, ai, at, error_type};
 use serde_json::{Value, json};
 
@@ -498,7 +498,7 @@ async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
         // 頁の間に、登場する者と、まだ登場しない者を足す。
         if page < 6 {
             let session = format!("s-new-{insert_from}-{page}");
-            app.register(&seat("new", &session, "software-engineer", "workspace:9"))
+            app.register(&member("new", &session, "software-engineer", "workspace:9"))
                 .await;
             if page % 2 == 0 {
                 put(

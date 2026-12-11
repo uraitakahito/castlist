@@ -5,7 +5,7 @@ mod common;
 use axum::http::StatusCode;
 use castlist::db::LOOKUPS;
 use castlist::search::plans;
-use common::sample::{ok, seat};
+use common::sample::{member, ok};
 use common::{App, SE1, SE2, ai, at, error_type, event, scalar};
 use serde_json::{Value, json};
 
@@ -778,16 +778,16 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 }
 
 /// 見本: 3 つのセッション（a と b は software-engineer、c は auditor）が、同じ時に 2・1・1 行。受けた順は a・b・a・c。
-async fn seats() -> (App, [String; 3]) {
+async fn members() -> (App, [String; 3]) {
     let app = App::start().await;
     let a = id(&app
-        .register(&seat("se", "s-a", "software-engineer", "workspace:1"))
+        .register(&member("se", "s-a", "software-engineer", "workspace:1"))
         .await);
     let b = id(&app
-        .register(&seat("se", "s-b", "software-engineer", "workspace:2"))
+        .register(&member("se", "s-b", "software-engineer", "workspace:2"))
         .await);
     let c = id(&app
-        .register(&seat("auditor", "s-c", "auditor", "workspace:3"))
+        .register(&member("auditor", "s-c", "auditor", "workspace:3"))
         .await);
     for (uid, session) in [
         ("u-a1", "s-a"),
@@ -807,7 +807,7 @@ async fn seats() -> (App, [String; 3]) {
 
 #[tokio::test]
 async fn rows_are_narrowed_by_labels_and_by_the_session() {
-    let (app, [a, b, c]) = seats().await;
+    let (app, [a, b, c]) = members().await;
     let all = ok(&app, &format!("/api/usage?{DAY}")).await;
     assert_eq!(ids(&all), ["u-a1", "u-b1", "u-a2", "u-c1"], "{all}");
     // ラベルは ListSessions の label と同じ書き方（鍵:値）で、重ねれば、どれも持つセッションの行。
@@ -854,7 +854,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_session() {
 /// 答えの sessions は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
 async fn the_answer_has_each_session_of_the_page_once() {
-    let (app, [a, b, c]) = seats().await;
+    let (app, [a, b, c]) = members().await;
     let all = ok(&app, &format!("/api/usage?{DAY}")).await;
     let labels =
         |role: &str| json!({ "project": "castlist", "tpm.key": "t-23zs", "tpm.role": role });
@@ -885,7 +885,7 @@ async fn the_answer_has_each_session_of_the_page_once() {
 
 #[tokio::test]
 async fn max_results_and_next_token_walk_the_pages_in_the_order_received() {
-    let (app, _) = seats().await;
+    let (app, _) = members().await;
     let path = format!("/api/usage?{DAY}&maxResults=3");
     let first = ok(&app, &path).await;
     assert_eq!(ids(&first), ["u-a1", "u-b1", "u-a2"], "{first}");
@@ -1063,7 +1063,7 @@ async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_arra
 /// 書く口と読む口の SQL は、索引で引く（大きな表を端から読まない）。
 #[tokio::test]
 async fn the_usage_sql_uses_an_index_and_does_not_scan_a_big_table() {
-    let (app, _) = seats().await;
+    let (app, _) = members().await;
     let mut sqls: Vec<(&str, String)> = LOOKUPS
         .iter()
         .filter(|(name, _)| name.starts_with("usage"))
