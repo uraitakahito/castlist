@@ -119,6 +119,8 @@ sqlite3 "$B" 'select count(*) from events'    # 開けて、件数が合うか�
 
 ## 版を上げる
 
+roster で動かす機械では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（下の 2〜5 を命令がする。移行が足された版は Product Manager の承認の後に `--migrate`。手順は roster の docs の「[castlist の版を上げる](https://uraitakahito.github.io/roster/operations/#castlist-の版を上げる)」）。手で上げる時と、命令が戻せずに止まった時は、下のとおり。
+
 1. [CHANGELOG.md](https://github.com/uraitakahito/castlist/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足された版は、当てた後に前の版へ戻せない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行の版を替えて打つ）。
 3. 「DB のバックアップを取る」をする。移行が足された版なら、取ったバックアップの写しで新しい版を先に試す（写しを別の folder に置き、新しい版の binary か image を別の口で、その写しを `CASTLIST_DB` にして起こす。移行が流れて起き、数が前と同じかを見る。試しの物は消す）。
