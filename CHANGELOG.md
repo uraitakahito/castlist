@@ -7,7 +7,7 @@
 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む操作を足した版（HEXASCOPE-9）。hexascope が、castlist を組み込みの翻訳でなく、外のデータソースとして読めるようにするため。**今までの操作・欄・引数は替えていない**（足しただけ）。
 
 - **API（足した。定義 `model/` が替わる）**: `GetUsageFrame`（`GET /api/frames/usage?from=…&to=…[&table=usage|events|work][&next=…]`）。トークンの使用量・出来事・仕事の出来事の行を、列ごとの値の並びで返す。窓は 366 日まで。1 頁は 3.5 MiB までで、続きがあれば `next`（次の頁の印）を付ける。`hints.tables` に、読める表の一覧を載せる。frame の列の型に、任意の欄 `decimals`・`term`・`links` を足した（今までの frame の答えは替わらない）。
-- **設定（足した。3 つとも無くてよい）**: `CASTLIST_FRAME_GLOSSARY_URL`（用語集の道具の URL。列に `term` を付ける）・`CASTLIST_FRAME_LINKS`（列の値からの link）・`CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL）。設定が無ければ、その手がかりを付けない。形の違う値では起きない（訳を出して終わる）。値の形は [動かす](docs/src/run.md) の「設定」。
+- **設定（足した。3 つとも無くてよい）**: `CASTLIST_FRAME_GLOSSARY_URL`（用語集の道具の URL。列に `term` を付ける）・`CASTLIST_FRAME_LINKS`（列の値からの link）・`CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL）。設定が無ければ、その手がかりを付けない。形の違う値では起きない（訳を出して終わる）。値の形は [動かす](docs/src/run.md) の「frame に足す設定」。
 - **DB の移行**: 無い。5.0.0 の image へ同じ volume で戻せる。
 - **読む側**: 替えなくてよい。新しい操作を使うのは hexascope（0.31.0 から）。roster は、定義の留めを 5.1.0 の物に替え、castlist を起こす 1 行で設定を渡す。callboard・pagetray・artifact-shelf は留めたままでよい（使う操作と `common.smithy` は替えていない）。
 - **試験**: `crates/server/tests/usage_frame.rs`・`frame_settings.rs`。
