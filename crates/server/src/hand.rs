@@ -1,6 +1,7 @@
 //! 手の道（Smithy の定義の外。backup・logs と、OTLP の受け口）。 0.4.x の server の `GET /v1/backup`・`GET /v1/logs` と同じ振る舞い。
 //! - `GET /api/backup`: 動かしたまま、DB の揃ったバックアップを 1 つの SQLite の file で返す
-//!   （`curl -fsS -o castlist-backup.db http://127.0.0.1:8802/api/backup`）。
+//!   （`(umask 077 && curl -fsS -o ~/castlist-backups/castlist-backup-<日時>.db http://127.0.0.1:8802/api/backup)`。
+//!   置き場と mode は docs の run.md の「DB のバックアップを取る」）。
 //! - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す。記録の置き場がある時だけ。
 //! - `POST /v1/logs`: Claude Code の計測の出来事（OTLP/HTTP の JSON）を受ける（[`crate::otlp`]。3.2.0 から）。
 //!
