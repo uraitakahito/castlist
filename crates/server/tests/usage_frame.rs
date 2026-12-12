@@ -279,7 +279,7 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
     assert_eq!(
         field(&frame, "costPerResponse"),
         &json!({ "name": "costPerResponse", "type": "number", "role": "measure", "currency": "USD",
-                 "floor": 0.0001, "decimals": { "min": 3, "max": 4 },
+                 "log": true, "floor": 0.0001, "decimals": { "min": 3, "max": 4 },
                  "description": { "ja": "金額 ÷ リクエスト数", "en": "Cost ÷ requests" },
                  "agg": { "ratio": ["cost", "apiRequestCount"] } })
     );
@@ -872,6 +872,7 @@ async fn a_foreign_host_is_refused() {
 }
 
 /// 頁の SQL は、時刻の索引で窓を引く（表を端から読まない。並べ直しの一時の木も作らない）。
+/// 見るのは、統計（`sqlite_stat1`）の無い DB の計画（castlist は統計を取らない。取り始めたら、統計の在る DB でも見る）。
 #[tokio::test]
 async fn the_page_lookups_use_the_time_index_without_sorting() {
     let app = App::start().await;
