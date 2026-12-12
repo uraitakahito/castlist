@@ -3821,6 +3821,8 @@ pub struct FrameField {
     pub hidden: ::std::option::Option<bool>,
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
     pub agg: ::std::option::Option<::aws_smithy_types::Document>,
+    /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
+    pub decimals: ::std::option::Option<::aws_smithy_types::Document>,
 }
 impl FrameField {
     #[allow(missing_docs)] // documentation missing in model
@@ -3881,6 +3883,10 @@ impl FrameField {
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
     pub fn agg(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
         self.agg.as_ref()
+    }
+    /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
+    pub fn decimals(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
+        self.decimals.as_ref()
     }
 }
 impl FrameField {
@@ -8430,6 +8436,7 @@ pub mod frame_field {
         pub(crate) entity: ::std::option::Option<::std::string::String>,
         pub(crate) hidden: ::std::option::Option<bool>,
         pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
+        pub(crate) decimals: ::std::option::Option<::aws_smithy_types::Document>,
     }
     impl Builder {
         #[allow(missing_docs)] // documentation missing in model
@@ -8505,6 +8512,14 @@ pub mod frame_field {
             self.agg = input;
             self
         }
+        /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
+        pub fn decimals(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::Document>,
+        ) -> Self {
+            self.decimals = input;
+            self
+        }
         /// Consumes the builder and constructs a [`FrameField`](crate::model::FrameField).
         ///
         /// The builder fails to construct a [`FrameField`](crate::model::FrameField) if you do not provide a value for all non-`Option`al members.
@@ -8530,6 +8545,7 @@ pub mod frame_field {
                 entity: self.entity,
                 hidden: self.hidden,
                 agg: self.agg,
+                decimals: self.decimals,
             })
         }
     }

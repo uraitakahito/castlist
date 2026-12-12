@@ -47,6 +47,7 @@ service Castlist {
         PutRequestInterval
         GetRequestIntervalFrame
         GetToolUseFrame
+        GetUsageFrame
     ]
 
     // 操作の前の守りの層（server の生成した骨の外）が返す誤り。どの操作の答えにもなり得る。
@@ -2514,6 +2515,154 @@ structure ToolUseNotes {
     unboundRows: Long
 }
 
+/// 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から）。hexascope が外のデータソース
+/// （`castlist`）として読む。列・見せる名・手がかりは、hexascope が組み込みの翻訳で作っていた 3 つの表と同じ。
+/// - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。
+/// - `from`・`to` は時刻の窓（`from <= 時刻 < to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の
+///   終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。
+/// - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。
+/// - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を
+///   そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。
+/// - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
+@readonly
+@http(method: "GET", uri: "/api/frames/usage")
+@httpRequestTests([
+    {
+        id: "GetUsageFrameRequest"
+        documentation: "窓は from と to。表と続きの印は任意"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/frames/usage"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+            "table=work"
+            "next=6672616d65"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+            table: "work"
+            next: "6672616d65"
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "GetUsageFrameResponse"
+        documentation: "values は列ごとの並び。続きが無ければ next は無い"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"protocol":"hexascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}"},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
+        bodyMediaType: "application/json"
+        params: {
+            protocol: "hexascope/1"
+            source: {
+                name: "castlist"
+                title: { ja: "AI の記録", en: "AI records" }
+            }
+            table: "events"
+            from: 1795478400
+            to: 1795564800
+            asOf: 1795521600
+            fields: [
+                {
+                    name: "events"
+                    type: "integer"
+                    role: "measure"
+                    label: { ja: "出来事の数", en: "Events" }
+                    unit: "{event}"
+                }
+                {
+                    name: "cost"
+                    type: "number"
+                    role: "measure"
+                    currency: "USD"
+                    log: true
+                    floor: 0.001
+                    decimals: { min: 2, max: 4 }
+                }
+            ]
+            values: [[1], [0.25]]
+            truncated: false
+            hints: { primary: "events" }
+        }
+    }
+])
+operation GetUsageFrame {
+    input := {
+        /// 時刻の窓の始め（含む）。
+        @required
+        @httpQuery("from")
+        from: DateTime
+
+        /// 時刻の窓の終わり（含まない）。`from` から 366 日まで。
+        @required
+        @httpQuery("to")
+        to: DateTime
+
+        /// 表の名（`usage`・`events`・`work`）。無ければ `usage`。
+        @httpQuery("table")
+        table: String
+
+        /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+        @httpQuery("next")
+        next: String
+    }
+
+    output := {
+        /// 受け渡しの版（`hexascope/1`）。
+        @required
+        protocol: String
+
+        @required
+        source: FrameSource
+
+        /// 答えた表の名。
+        @required
+        table: String
+
+        /// 問いの窓の始め。
+        @required
+        from: DateTime
+
+        /// 問いの窓の終わり。
+        @required
+        to: DateTime
+
+        /// 読み始める前の castlist の時刻。
+        @required
+        asOf: DateTime
+
+        /// 列の記述（`values` と同じ並び）。
+        @required
+        fields: FrameFields
+
+        /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+        @required
+        values: FrameColumns
+
+        /// 続きの印。窓の行がこの頁で終わりなら無い。
+        next: String
+
+        /// 行を切ったか（頁に分けるので、いつも false）。
+        @required
+        truncated: Boolean
+
+        /// 画面の手がかり（既定の軸と色・主の量・見せる画面・表どうしの結び・表の一覧）。
+        @required
+        hints: Document
+    }
+
+    errors: [
+        ValidationException
+        Unavailable
+        InternalError
+    ]
+}
+
 /// frame の出どころ。
 structure FrameSource {
     @required
@@ -2574,6 +2723,8 @@ structure FrameField {
 
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": [分子, 分母]}`）。
     agg: Document
+    /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
+    decimals: Document
 }
 
 list FrameFields {

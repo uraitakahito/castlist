@@ -3,8 +3,8 @@ use axum::http::{HeaderName, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use castlist_sdk::error::{
     Conflict, GetGraphError, GetRequestIntervalFrameError, GetSessionError, GetSessionLineageError,
-    GetSessionSettingAtError, GetTimelineError, GetToolUseFrameError, InternalError,
-    ListEventsError, ListSessionSettingsError, ListSessionsError, ListSettingsError,
+    GetSessionSettingAtError, GetTimelineError, GetToolUseFrameError, GetUsageFrameError,
+    InternalError, ListEventsError, ListSessionSettingsError, ListSessionsError, ListSettingsError,
     ListUsageError, ListWorkError, PutEventError, PutLinkError, PutRequestIntervalError,
     PutSettingError, PutUsageError, PutWorkError, ResolveSessionsError, Unavailable,
     ValidationException,
@@ -106,7 +106,8 @@ from_failure!(
     ListUsageError,
     ListWorkError,
     GetRequestIntervalFrameError,
-    GetToolUseFrameError
+    GetToolUseFrameError,
+    GetUsageFrameError
 );
 
 /// 送り手の id で足す操作（Put…）の失敗: 中身の誤り（400）・同じ id で違う中身など（409）・混んでいる（503）・中の失敗（500）。

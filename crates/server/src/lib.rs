@@ -37,6 +37,7 @@ mod setting;
 mod token;
 mod tool_use_frame;
 mod usage;
+mod usage_frame;
 mod work;
 
 use std::sync::Arc;
@@ -169,6 +170,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .get_tool_use_frame({
             let db = db.clone();
             move |input| tool_use_frame::get_tool_use_frame(db.clone(), input)
+        })
+        .get_usage_frame({
+            let db = db.clone();
+            move |input| usage_frame::get_usage_frame(db.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");
