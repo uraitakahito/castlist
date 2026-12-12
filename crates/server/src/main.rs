@@ -1,5 +1,7 @@
 //! castlist の server を起こす binary（image の中の /castlist-server）。
 //! - DB の path は `CASTLIST_DB`（既定 `/data/castlist.db`）、待ち受ける所は `CASTLIST_LISTEN`（既定 `0.0.0.0:8080`）。
+//! - 使用量・出来事・仕事の frame に足す設定は `CASTLIST_FRAME_GLOSSARY_URL`・`CASTLIST_FRAME_LINKS`・
+//!   `CASTLIST_FRAME_AGENT_DOCS_URL`（[`castlist::frame_settings`]。どれも任意。形が違えば、訳を出して起きない）。
 //! - 記録の置き場は DB の隣の `logs/`（[`castlist::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、走っている物を終えてから閉じる。
 use std::path::Path;
@@ -7,6 +9,7 @@ use std::process::ExitCode;
 use std::sync::Arc;
 
 use castlist::db::Db;
+use castlist::frame_settings::FrameSettings;
 use castlist::runlog::{self, RunLog};
 use castlist::{Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
@@ -46,6 +49,8 @@ async fn main() -> ExitCode {
 /// 起きて、止める合図まで受け続ける。
 async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Error>> {
     let listen = std::env::var("CASTLIST_LISTEN").unwrap_or_else(|_| "0.0.0.0:8080".to_owned());
+    // 形の違う設定では起きない（書き違いに、起こした時に気づく）。
+    let frame = FrameSettings::read(|name| std::env::var(name).ok())?;
     // container の中では PID 1 になる。PID 1 は、受け口を作らないと止める合図を無視する。
     // 合図が来たら新しい問い合わせを断り、走っている物を終えてから閉じる。
     // 受け口は、DB を開く前に作る。起きた行を見てすぐ合図を送る物（試験など）と、行を待たずに送る物（container を
@@ -71,6 +76,7 @@ async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Erro
     let config = Config {
         timeout: REQUEST_TIMEOUT,
         runlog: Some(log.clone()),
+        frame,
     };
     axum::serve(listener, app_with(db.clone(), config))
         .with_graceful_shutdown(async move {

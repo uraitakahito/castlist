@@ -20,6 +20,7 @@ use sqlx::FromRow;
 
 use crate::db::{self, Db, USAGE_FRAME_EVENTS, USAGE_FRAME_USAGE, USAGE_FRAME_WORK};
 use crate::errors::Failure;
+use crate::frame_settings::FrameSettings;
 use crate::i18n::text;
 use crate::request_interval_frame::{FRAME_MAX, both, field, field_json, json_len};
 use crate::rows::document;
@@ -34,7 +35,7 @@ const HEAD_SLACK: usize = 1024;
 /// 時刻を束ねる幅（10 分）。
 const BUCKET: &str = "PT10M";
 /// ラベルの無い値の字。
-const NO_NAME: &str = "（無し）";
+pub(crate) const NO_NAME: &str = "（無し）";
 /// agent の無い行（主のやりとり）の字。
 const MAIN_AGENT: &str = "main";
 /// 1 度に読む行の数。頁が埋まるまで、この数ずつ読み足す（頁に入らない行を、まとめて読んでから捨てない）。
@@ -150,6 +151,7 @@ struct Line {
 
 pub async fn get_usage_frame(
     db: Arc<Db>,
+    settings: Arc<FrameSettings>,
     input: GetUsageFrameInput,
 ) -> Result<GetUsageFrameOutput, GetUsageFrameError> {
     let table = Table::parse(input.table.as_deref())
@@ -167,8 +169,9 @@ pub async fn get_usage_frame(
         .map_err(invalid)?;
 
     let as_of = db::now();
-    let fields = table.fields();
-    let hints = hints(table);
+    let mut fields = table.fields();
+    settings.mark(&mut fields);
+    let hints = hints(table, settings.agent_docs.as_deref());
     let page = if from < to {
         let budget = FRAME_MAX.saturating_sub(head_bytes(table, &fields, &hints));
         read(&db, table, &from, &to, cursor, budget).await?
@@ -798,8 +801,14 @@ fn join(other: Table) -> Value {
     })
 }
 
-/// 見せ方の手がかり（表の一覧・図・初めの軸・主な数・結ぶ見え方）。
-fn hints(table: Table) -> Value {
+/// 3 つの表の列の記述（設定の列の id を確かめるのに使う）。
+pub(crate) fn tables() -> [Vec<FrameField>; 3] {
+    Table::ALL.map(Table::fields)
+}
+
+/// 見せ方の手がかり（表の一覧・図・初めの軸・主な数・結ぶ見え方）。`agent_docs`（設定の解説の JSON の URL）が在れば、
+/// 使用量の表に、列 `agent` の解説の結び（`explain`）を足す。
+fn hints(table: Table, agent_docs: Option<&str>) -> Value {
     let (scatter, space, primary, joined) = match table {
         Table::Usage => (
             json!({ "x": "time", "y": "cost", "color": "model", "size": "outputTokens" }),
@@ -825,13 +834,17 @@ fn hints(table: Table) -> Value {
         .into_iter()
         .map(|t| json!({ "name": t.name(), "label": t.label() }))
         .collect();
-    json!({
+    let mut hints = json!({
         "tables": tables,
         "views": ["scatter", "space"],
         "defaults": { "scatter": scatter, "space": space },
         "primary": primary,
         "joined": joined,
-    })
+    });
+    if let (Table::Usage, Some(docs)) = (table, agent_docs) {
+        hints["explain"] = json!({ "field": "agent", "docs": docs });
+    }
+    hints
 }
 
 #[cfg(test)]

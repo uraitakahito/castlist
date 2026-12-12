@@ -52,6 +52,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `PutRequestInterval` | `PUT /api/request-intervals/{intervalId}` | リクエストの間隔と cache を 1 行足す（3.2.0 から） |
 | `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
 | `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
+| `GetUsageFrame` | `GET /api/frames/usage` | 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から） |
 
 ### 前の名の操作と欄（5.0.0 で消した）
 
@@ -649,6 +650,30 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - 頁に分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
 - 答えの形は、`GetRequestIntervalFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
+
+## 使用量・出来事・仕事の frame
+
+### `GetUsageFrame` 使用量・出来事・仕事の表の frame
+
+`GET /api/frames/usage?from=…&to=…[&table=…][&next=…]`（5.1.0 から）。トークンの使用量（`PutUsage` の行）・出来事（`PutEvent` の行）・仕事の出来事（`PutWork` の行）を、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソースとして読む。列・ラベル・手がかりは castlist が決める（`crates/server/src/usage_frame.rs` の `usage_fields`・`event_fields`・`work_fields`・`hints`）。重い読みの接続の、1 つの読む transaction の中で読む。
+
+| 引数 | 中身 |
+|---|---|
+| `from`・`to` | 時刻の窓（使用量は終わりの時刻、出来事は受けた時刻、仕事は起きた時刻）。**始めは含み、終わりは含まない**。どちらも要る（無ければ 400）。`to − from` は 366 日まで（越えれば 400 `ValidationException`） |
+| `table` | 表の名 `usage`（使用量）・`events`（出来事）・`work`（仕事）。無ければ `usage`。ほかの名は 400 |
+| `next` | 続きの頁の印（前の頁の答えの `next`）。同じ窓と表の問いに、そのまま渡す。壊れた印・ほかの表の印は 400 |
+
+- 行は時刻と通し番号の順。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す（終わりの頁には `next` が無い）。行は間引かないので、`truncated` はいつも false。
+- 表の一覧は、どの表の答えにも手がかりの `hints.tables`（`[{ "name": "usage", "label": { "ja": "使用量", "en": "Usage" } }, …]`）に出す。
+- 行のセッションの id の列 `sessionId` は、3 つの表みなに在る（`key`・`entity` は `session`・`hidden`）。`hints.joined` は、この列で表を結ぶ見え方。
+
+起こす時の設定（[動かす](run.md) の「frame に足す設定」）が在れば、frame に次を足す。castlist は行き先を知らず、設定の値のまま書く。設定が無ければ、どれも書かない。
+
+| 設定 | frame のどこ | 中身 |
+|---|---|---|
+| `CASTLIST_FRAME_GLOSSARY_URL` | 列の `term` | 用語集に項の在る列（`totalInputTokens`・`peakTotalInputTokens`・`totalInputTokensPerRequest`・`apiRequestCount`・`inputTokens`・`cacheReadTokens`・`cacheWriteTokens`・`outputTokens`・`agent`・`session`）に、項の URL `<設定の値>/glossary/castlist.<項>` |
+| `CASTLIST_FRAME_LINKS` | 列の `links` | 設定に書いた列に、値からの link（`url`・`label`・`except`）。`except` の後ろに、名の無い行の値「（無し）」を足す（書いてあれば足さない） |
+| `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の `hints.explain` | `{ "field": "agent", "docs": "<設定の値>" }`（列 `agent` の値の解説の JSON の URL） |
 
 ## 図と画面
 

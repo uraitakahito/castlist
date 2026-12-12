@@ -211,7 +211,10 @@ fn a_malformed_glossary_url_is_refused() {
         "https://glossary.example:8585",
         "http://127.0.0.1:8585",
     ] {
-        assert_eq!(read(&[(GLOSSARY, url)]).expect(url).glossary.as_deref(), Some(url));
+        assert_eq!(
+            read(&[(GLOSSARY, url)]).expect(url).glossary.as_deref(),
+            Some(url)
+        );
     }
 }
 
@@ -236,7 +239,10 @@ fn a_malformed_agent_docs_url_is_refused() {
         "http://127.0.0.1:8000/agents.json",
         "http://localhost:8000/agents.json",
     ] {
-        assert_eq!(read(&[(DOCS, url)]).expect(url).agent_docs.as_deref(), Some(url));
+        assert_eq!(
+            read(&[(DOCS, url)]).expect(url).agent_docs.as_deref(),
+            Some(url)
+        );
     }
 }
 

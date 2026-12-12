@@ -11,14 +11,14 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 |---|---|
 | image | `ghcr.io/uraitakahito/castlist:v<version>`（[release](https://github.com/uraitakahito/castlist/releases) に digest がある。arm64） |
 | container | `castlist.box`（`127.0.0.1:8802` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | host の roster と callboard からは `http://127.0.0.1:8802/`（[API](api.md) は `/api/`。画面は無い: 2.0.0 から、画面は callboard の `http://127.0.0.1:8803/`）。同じ network の container（画面の callboard・置き場の pagetray など）からは `http://castlist.box:8080/` |
+| URL | host の roster と callboard からは `http://127.0.0.1:8802/`（[API](api.md) は `/api/`。画面は無い: 2.0.0 から、画面は callboard の `http://127.0.0.1:8803/`）。同じ network の container（画面の callboard・置き場の artifact-shelf・メッセージの記録の pagetray など）からは `http://castlist.box:8080/` |
 | DB | 名前つきの volume `castlist-data-v1`（中の `/data/castlist.db`。1.0.0 から）。host の folder は mount しない |
 | 記録 | 同じ volume の `/data/logs/`（0.3.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
-| 設定 | 環境変数 `CASTLIST_DB`（既定 `/data/castlist.db`）・`CASTLIST_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい |
+| 設定 | 環境変数 `CASTLIST_DB`（既定 `/data/castlist.db`）・`CASTLIST_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。frame に足す設定 3 つ（任意）は、下の「frame に足す設定」 |
 
 ## container の名と、届く所
 
-- 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（pagetray）は、この名で castlist に聞く（`PAGETRAY_CASTLIST_URL=http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
+- 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（pagetray）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`PAGETRAY_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い機械では、Product Manager が `sudo container system dns create box` で作る。
 - 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「版を上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
 
@@ -34,6 +34,20 @@ network `default` の container は、`Host: 127.0.0.1` を付ければ castlist
 
 castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求。browser で開いたほかのページが castlist に書く・読む（DNS rebinding など）のを断る物。host の外（LAN・インターネット）からは、`-p 127.0.0.1:…` で出すので、そもそも届かない。
 
+## frame に足す設定
+
+使用量・出来事・仕事の frame（[API](api.md) の `GetUsageFrame`）に、用語集の項・値からの link・解説の結びを足す設定（5.1.0 から。どれも任意）。castlist は行き先を知らず、設定の値のまま frame に書く（読む hexascope が、画面に link として出す）。起こす時に `container run` の `-e` で渡す。roster を使う機械では、roster の命令が渡す。
+
+| 環境変数 | 値の形 | 例 |
+|---|---|---|
+| `CASTLIST_FRAME_GLOSSARY_URL` | 用語集の道具の URL。`http(s)://<host>[:<port>]`（host は小文字。path・終わりの `/`・利用者の名は書かない） | `http://127.0.0.1:8585` |
+| `CASTLIST_FRAME_LINKS` | 列の id を鍵に、link の項（1 つから 4 つ）の配列を値にした JSON の object。項は `url`（小文字の `http(s)://` で始まる絶対 URL。置き字 `{列の id}` は path・query・fragment にだけ置ける）・`label`（`ja`・`en`）・`except`（link を出さない値。15 まで） | `{"key":[{"url":"https://tracker.example/browse/{key}","label":{"ja":"課題","en":"Issue"}}]}` |
+| `CASTLIST_FRAME_AGENT_DOCS_URL` | 解説の JSON の URL。`https://<host>/<path>`（host は小文字。path は英数字と `/` `-` `_` `.` `~`。http は、手元の試しの `127.0.0.1`・`localhost` に port を書いた時だけ） | `https://docs.example/agents.json` |
+
+- 空の値（空白だけも）は、無いのと同じ。
+- **形の違う値では起きない**（`castlist: CASTLIST_FRAME_LINKS は …` と訳を出して終わる。書き違いに、起こした時に気づくため）。`CASTLIST_FRAME_LINKS` は、表に無い列・同じ列の 2 度書き・項の知らない鍵・置き字が名の項目（字か整数）の列でない時も断る。
+- 置き字の列は、link を書く列を持つ表のどれにも在る列だけ（例: `session` の link の `{sessionId}`、`key` の link の `{key}`）。
+
 ## 初めて起こす
 
 ```sh
@@ -45,7 +59,7 @@ container volume create castlist-data-v1
 container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v5.0.0
 ```
 
-- domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
+- domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の artifact-shelf・メッセージの記録の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
 - roster を使う機械なら、roster の `roster setup`（[運用の「新しい機械の準備」](https://uraitakahito.github.io/roster/operations/#新しい機械の準備roster-setup)）が、domain `box` から順に、castlist と roster の要るほかの container も作る（打つのは Product Manager。管理者のパスワードを聞くのは box が無い時だけ）。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。

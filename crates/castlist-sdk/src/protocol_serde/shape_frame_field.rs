@@ -57,5 +57,20 @@ pub fn ser_frame_field(
     if let Some(var_14) = &input.decimals {
         object.key("decimals").document(var_14);
     }
+    if let Some(var_15) = &input.term {
+        object.key("term").string(var_15.as_str());
+    }
+    if let Some(var_16) = &input.links {
+        let mut array_17 = object.key("links").start_array();
+        for item_18 in var_16 {
+            {
+                #[allow(unused_mut)]
+                let mut object_19 = array_17.value().start_object();
+                crate::protocol_serde::shape_frame_link::ser_frame_link(&mut object_19, item_18)?;
+                object_19.finish();
+            }
+        }
+        array_17.finish();
+    }
     Ok(())
 }

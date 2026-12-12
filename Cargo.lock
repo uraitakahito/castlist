@@ -473,6 +473,7 @@ dependencies = [
  "http-body",
  "http-body-util",
  "jsonschema",
+ "serde",
  "serde_json",
  "sha2",
  "sqlx",

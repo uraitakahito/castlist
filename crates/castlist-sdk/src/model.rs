@@ -3823,6 +3823,10 @@ pub struct FrameField {
     pub agg: ::std::option::Option<::aws_smithy_types::Document>,
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     pub decimals: ::std::option::Option<::aws_smithy_types::Document>,
+    /// 列を説明する用語集の項の URL（http(s) の絶対 URL）。設定 `CASTLIST_FRAME_GLOSSARY_URL` が在る時だけ。
+    pub term: ::std::option::Option<::std::string::String>,
+    /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
+    pub links: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
 }
 impl FrameField {
     #[allow(missing_docs)] // documentation missing in model
@@ -3887,6 +3891,14 @@ impl FrameField {
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     pub fn decimals(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
         self.decimals.as_ref()
+    }
+    /// 列を説明する用語集の項の URL（http(s) の絶対 URL）。設定 `CASTLIST_FRAME_GLOSSARY_URL` が在る時だけ。
+    pub fn term(&self) -> ::std::option::Option<&str> {
+        self.term.as_deref()
+    }
+    /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
+    pub fn links(&self) -> ::std::option::Option<&[crate::model::FrameLink]> {
+        self.links.as_deref()
     }
 }
 impl FrameField {
@@ -3966,6 +3978,66 @@ impl ::std::convert::TryFrom<i32> for UsageBucketIndex {
     }
 }
 
+/// 値からの link 1 つ。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameLink {
+    /// link の型（http(s) の絶対 URL。置き字 `{列の名}` に、その行の値が入る）。
+    pub url: ::std::string::String,
+    /// link の名（言語ごとの字。どちらも任意）。
+    pub label: ::std::option::Option<crate::model::FrameLinkLabel>,
+    /// link を出さない値の字（16 まで）。
+    pub except: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+}
+impl FrameLink {
+    /// link の型（http(s) の絶対 URL。置き字 `{列の名}` に、その行の値が入る）。
+    pub fn url(&self) -> &str {
+        use std::ops::Deref;
+        self.url.deref()
+    }
+    /// link の名（言語ごとの字。どちらも任意）。
+    pub fn label(&self) -> ::std::option::Option<&crate::model::FrameLinkLabel> {
+        self.label.as_ref()
+    }
+    /// link を出さない値の字（16 まで）。
+    pub fn except(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.except.as_deref()
+    }
+}
+impl FrameLink {
+    /// Creates a new builder-style object to manufacture [`FrameLink`](crate::model::FrameLink).
+    pub fn builder() -> crate::model::frame_link::Builder {
+        crate::model::frame_link::Builder::default()
+    }
+}
+
+/// link の名（言語ごとの字。どちらも任意）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameLinkLabel {
+    #[allow(missing_docs)] // documentation missing in model
+    pub ja: ::std::option::Option<::std::string::String>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub en: ::std::option::Option<::std::string::String>,
+}
+impl FrameLinkLabel {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn ja(&self) -> ::std::option::Option<&str> {
+        self.ja.as_deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn en(&self) -> ::std::option::Option<&str> {
+        self.en.as_deref()
+    }
+}
+impl FrameLinkLabel {
+    /// Creates a new builder-style object to manufacture [`FrameLinkLabel`](crate::model::FrameLinkLabel).
+    pub fn builder() -> crate::model::frame_link_label::Builder {
+        crate::model::frame_link_label::Builder::default()
+    }
+}
 pub(crate) mod name_internal {
 
     #[derive(Debug, PartialEq)]
@@ -8437,6 +8509,8 @@ pub mod frame_field {
         pub(crate) hidden: ::std::option::Option<bool>,
         pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
         pub(crate) decimals: ::std::option::Option<::aws_smithy_types::Document>,
+        pub(crate) term: ::std::option::Option<::std::string::String>,
+        pub(crate) links: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
     }
     impl Builder {
         #[allow(missing_docs)] // documentation missing in model
@@ -8520,6 +8594,19 @@ pub mod frame_field {
             self.decimals = input;
             self
         }
+        /// 列を説明する用語集の項の URL（http(s) の絶対 URL）。設定 `CASTLIST_FRAME_GLOSSARY_URL` が在る時だけ。
+        pub fn term(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.term = input;
+            self
+        }
+        /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
+        pub fn links(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
+        ) -> Self {
+            self.links = input;
+            self
+        }
         /// Consumes the builder and constructs a [`FrameField`](crate::model::FrameField).
         ///
         /// The builder fails to construct a [`FrameField`](crate::model::FrameField) if you do not provide a value for all non-`Option`al members.
@@ -8546,6 +8633,8 @@ pub mod frame_field {
                 hidden: self.hidden,
                 agg: self.agg,
                 decimals: self.decimals,
+                term: self.term,
+                links: self.links,
             })
         }
     }
@@ -8575,6 +8664,115 @@ pub(crate) mod usage_bucket_index_internal {
                             path,
                         },
                         }
+        }
+    }
+}
+/// See [`FrameLink`](crate::model::FrameLink).
+pub mod frame_link {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `url` was not provided but it is required when building `FrameLink`.
+        MissingUrl,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingUrl => write!(
+                    f,
+                    "`url` was not provided but it is required when building `FrameLink`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameLink {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameLink`](crate::model::FrameLink).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) url: ::std::option::Option<::std::string::String>,
+        pub(crate) label: ::std::option::Option<crate::model::FrameLinkLabel>,
+        pub(crate) except: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+    }
+    impl Builder {
+        /// link の型（http(s) の絶対 URL。置き字 `{列の名}` に、その行の値が入る）。
+        pub fn url(mut self, input: ::std::string::String) -> Self {
+            self.url = Some(input);
+            self
+        }
+        /// link の名（言語ごとの字。どちらも任意）。
+        pub fn label(mut self, input: ::std::option::Option<crate::model::FrameLinkLabel>) -> Self {
+            self.label = input;
+            self
+        }
+        /// link を出さない値の字（16 まで）。
+        pub fn except(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.except = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameLink`](crate::model::FrameLink).
+        ///
+        /// The builder fails to construct a [`FrameLink`](crate::model::FrameLink) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameLink, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameLink, ConstraintViolation> {
+            Ok(crate::model::FrameLink {
+                url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
+                label: self.label,
+                except: self.except,
+            })
+        }
+    }
+}
+/// See [`FrameLinkLabel`](crate::model::FrameLinkLabel).
+pub mod frame_link_label {
+
+    impl ::std::convert::From<Builder> for crate::model::FrameLinkLabel {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameLinkLabel`](crate::model::FrameLinkLabel).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) ja: ::std::option::Option<::std::string::String>,
+        pub(crate) en: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn ja(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.ja = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn en(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.en = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameLinkLabel`](crate::model::FrameLinkLabel).
+        pub fn build(self) -> crate::model::FrameLinkLabel {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::model::FrameLinkLabel {
+            crate::model::FrameLinkLabel {
+                ja: self.ja,
+                en: self.en,
+            }
         }
     }
 }
