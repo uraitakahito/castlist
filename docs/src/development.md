@@ -47,7 +47,7 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 - 生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の Maven の物か取り先を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit する。
 - Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 - `ci/gen.sh --diff` は、定義の入った最新の release（版の後ろに `-` の付く pre-release（rc など）を除く）と比べる。pre-release の間は、まだ誰も使っていない形なので比べない。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。
-- server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
+- server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。型が `Document` の任意の欄（`FrameField` の `agg`・`decimals`）は、例の `params` に書かないと生成器が `null` を入れた値で試験を組み、本文に `"<欄>":null` が出て例と合わずに落ちる。だから、例の列には `Document` の欄をみな書く。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
 - 生成した service は `crates/server/src/generated.rs` の包みで axum の Router の fallback に入れ、守りの層をその前に掛ける。
 
 ## 用語集

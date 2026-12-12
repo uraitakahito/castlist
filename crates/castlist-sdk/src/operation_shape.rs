@@ -840,7 +840,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から）。hexascope が外のデータソース （`castlist`）として読む。列・見せる名・手がかりは、hexascope が組み込みの翻訳で作っていた 3 つの表と同じ。 - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。 - `from`・`to` は時刻の窓（`from &lt;= 時刻 &lt; to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の 終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。 - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。 - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。 - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
+/// 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から）。hexascope が外のデータソース （`castlist`）として読む。列・見せる名・手がかりは、hexascope が組み込みの翻訳で作っていた 3 つの表と同じ。 - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。 - `from`・`to` は時刻の窓（`from &lt;= 時刻 &lt; to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の 終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。 - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。 - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。 頁を辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。 - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
 pub struct GetUsageFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetUsageFrame {

@@ -37,6 +37,8 @@ const BUCKET: &str = "PT10M";
 const NO_NAME: &str = "（無し）";
 /// agent の無い行（主のやりとり）の字。
 const MAIN_AGENT: &str = "main";
+/// 1 度に読む行の数。頁が埋まるまで、この数ずつ読み足す（頁に入らない行を、まとめて読んでから捨てない）。
+const CHUNK: i64 = 2000;
 /// DB の時刻の字の長さ（`2026-11-24T10:03:00.000Z`）。
 const STAMP_LEN: usize = 24;
 
@@ -99,12 +101,6 @@ impl Table {
             Table::Work => work_fields(),
         }
     }
-
-    /// 読む行の上限。1 行は少なくとも、時刻（26 字）とほかの値（1 字ずつ）と区切りを使うので、これより多くは 1 頁に入らない。
-    fn limit(self, columns: usize) -> i64 {
-        let least = 26 + (columns - 1) + columns;
-        i64::try_from(FRAME_MAX / least + 1).unwrap_or(i64::MAX)
-    }
 }
 
 /// 頁の続きの位置（前の頁の最後の行の時刻と通し番号）。
@@ -138,6 +134,13 @@ impl Cursor {
     }
 }
 
+/// 1 頁の行と、窓に続きの行が在るか。
+#[derive(Default)]
+struct Page {
+    lines: Vec<Line>,
+    more: bool,
+}
+
 /// 答えの 1 行（値は列の順）。
 struct Line {
     time: String,
@@ -166,16 +169,16 @@ pub async fn get_usage_frame(
     let as_of = db::now();
     let fields = table.fields();
     let hints = hints(table);
-    let mut lines = if from < to {
-        read(&db, table, &from, &to, cursor, table.limit(fields.len()))
-            .await
-            .map_err(|e| Failure::db(OPERATION, e))?
+    let page = if from < to {
+        let budget = FRAME_MAX.saturating_sub(head_bytes(table, &fields, &hints));
+        read(&db, table, &from, &to, cursor, budget).await?
     } else {
-        Vec::new()
+        Page::default()
     };
-    let kept = fit(&lines, head_bytes(table, &fields, &hints));
-    let next = (kept < lines.len()).then(|| Cursor::token(table, &lines[kept - 1]));
-    lines.truncate(kept);
+    let next = match page.lines.last() {
+        Some(last) if page.more => Some(Cursor::token(table, last)),
+        _ => None,
+    };
 
     let data = |e: String| Failure::data(OPERATION, &e);
     Ok(GetUsageFrameOutput {
@@ -185,7 +188,7 @@ pub async fn get_usage_frame(
         from: input.from,
         to: input.to,
         as_of: datetime(&as_of).map_err(data)?,
-        values: columns(lines, fields.len()),
+        values: columns(page.lines, fields.len()),
         fields,
         next,
         truncated: false,
@@ -198,20 +201,6 @@ fn source() -> FrameSource {
         name: "castlist".to_owned(),
         title: Some(both("AI の記録", "AI records")),
     }
-}
-
-/// 3.5 MiB に収まる行の数（行があれば、少なくとも 1 行は出す）。
-fn fit(lines: &[Line], head: usize) -> usize {
-    let budget = FRAME_MAX.saturating_sub(head);
-    let mut used = 0;
-    for (n, line) in lines.iter().enumerate() {
-        // 値の字と、値ごとの区切り。
-        used += line.cells.iter().map(json_len).sum::<usize>() + line.cells.len();
-        if used > budget {
-            return n.max(1);
-        }
-    }
-    lines.len()
 }
 
 /// 行の無い答えの大きさ（列の記述と手がかり。時刻は、答えのいちばん長い形で測る）。
@@ -289,8 +278,20 @@ fn usd(micro: i64) -> Value {
 }
 
 impl UsageRow {
-    fn line(self, labels: &Labels) -> Line {
-        let write_tokens = self.cache_write_5m_tokens + self.cache_write_1h_tokens;
+    /// 和（cache 書きのトークンと額・total input tokens）が i64 を越える行は、直せない行とする（ListUsage と同じ扱い）。
+    fn line(self, labels: &Labels) -> Result<Line, String> {
+        let sum = |parts: &[i64]| {
+            parts
+                .iter()
+                .try_fold(0_i64, |sum, part| sum.checked_add(*part))
+                .ok_or_else(|| format!("a sum of usage row {} overflows", self.seq))
+        };
+        let write_tokens = sum(&[self.cache_write_5m_tokens, self.cache_write_1h_tokens])?;
+        let write_cost = sum(&[
+            self.cache_write_5m_cost_micro_usd,
+            self.cache_write_1h_cost_micro_usd,
+        ])?;
+        let total_input_tokens = sum(&[self.input_tokens, self.cache_read_tokens, write_tokens])?;
         let cells = vec![
             json!(self.to_at),
             json!(self.model),
@@ -304,7 +305,7 @@ impl UsageRow {
             // 比の列は、束ねる時に分子と分母から出す。行は値を持たない。
             Value::Null,
             usd(self.cache_read_cost_micro_usd),
-            usd(self.cache_write_5m_cost_micro_usd + self.cache_write_1h_cost_micro_usd),
+            usd(write_cost),
             usd(self.output_cost_micro_usd),
             usd(self.input_cost_micro_usd),
             json!(self.input_tokens),
@@ -313,14 +314,14 @@ impl UsageRow {
             json!(write_tokens),
             json!(self.api_request_count),
             json!(self.peak_total_input_tokens),
-            json!(self.input_tokens + self.cache_read_tokens + write_tokens),
+            json!(total_input_tokens),
             Value::Null,
         ];
-        Line {
+        Ok(Line {
             time: self.to_at,
             seq: self.seq,
             cells,
-        }
+        })
     }
 }
 
@@ -396,53 +397,84 @@ impl WorkRow {
     }
 }
 
-/// 窓の行を、続きの位置から `limit` 行まで読み、列の順の値にする。
+/// 窓の行を、続きの位置から、値の字が `budget` に収まる所まで読み、列の順の値にする（行があれば、少なくとも 1 行は出す）。
+/// 行は [`CHUNK`] ずつ、1 つの読みの取引（同じ時点の DB）の中で読み足す。
 async fn read(
     db: &Db,
     table: Table,
     from: &str,
     to: &str,
     cursor: Option<Cursor>,
-    limit: i64,
-) -> Result<Vec<Line>, sqlx::Error> {
-    // 続きは、前の頁の最後の行の時刻から引く（窓の頭からは読み直さない）。
-    let (after, seq) = cursor.map_or((String::new(), 0), |c| (c.time, c.seq));
-    let start = if after.as_str() > from {
-        after.as_str()
-    } else {
-        from
-    };
-    let mut tx = db.heavy().begin().await?;
-    macro_rules! page {
-        ($sql:expr) => {
-            sqlx::query_as($sql)
-                .bind(start)
-                .bind(to)
-                .bind(&after)
-                .bind(seq)
-                .bind(limit)
-                .fetch_all(&mut *tx)
-                .await?
+    budget: usize,
+) -> Result<Page, Failure> {
+    let failed = |e| Failure::db(OPERATION, e);
+    let broken = |e: String| Failure::data(OPERATION, &e);
+    let (mut after, mut seq) = cursor.map_or((String::new(), 0), |c| (c.time, c.seq));
+    let mut tx = db.heavy().begin().await.map_err(failed)?;
+    let mut page = Page::default();
+    let mut used = 0;
+    loop {
+        // 続きは、前の行の時刻から引く（窓の頭からは読み直さない）。
+        let start = if after.as_str() > from {
+            after.as_str()
+        } else {
+            from
         };
+        macro_rules! chunk {
+            ($sql:expr) => {
+                sqlx::query_as($sql)
+                    .bind(start)
+                    .bind(to)
+                    .bind(&after)
+                    .bind(seq)
+                    .bind(CHUNK)
+                    .fetch_all(&mut *tx)
+                    .await
+                    .map_err(failed)?
+            };
+        }
+        let lines: Vec<Line> = match table {
+            Table::Usage => {
+                let rows: Vec<UsageRow> = chunk!(USAGE_FRAME_USAGE);
+                let labels = labels(&mut tx, rows.iter().map(|r| r.session_id.as_str()))
+                    .await
+                    .map_err(failed)?;
+                rows.into_iter()
+                    .map(|r| r.line(&labels))
+                    .collect::<Result<_, _>>()
+                    .map_err(broken)?
+            }
+            Table::Events => {
+                let rows: Vec<EventRow> = chunk!(USAGE_FRAME_EVENTS);
+                rows.into_iter().map(EventRow::line).collect()
+            }
+            Table::Work => {
+                let rows: Vec<WorkRow> = chunk!(USAGE_FRAME_WORK);
+                let labels = labels(&mut tx, rows.iter().map(|r| r.session_id.as_str()))
+                    .await
+                    .map_err(failed)?;
+                rows.into_iter().map(|r| r.line(&labels)).collect()
+            }
+        };
+        let last_chunk = i64::try_from(lines.len()).is_ok_and(|n| n < CHUNK);
+        for line in lines {
+            // 値の字と、値ごとの区切り。
+            used += line.cells.iter().map(json_len).sum::<usize>() + line.cells.len();
+            if used > budget && !page.lines.is_empty() {
+                page.more = true;
+                break;
+            }
+            page.lines.push(line);
+        }
+        let Some(last) = page.lines.last() else { break };
+        if page.more || last_chunk {
+            break;
+        }
+        after.clone_from(&last.time);
+        seq = last.seq;
     }
-    let lines = match table {
-        Table::Usage => {
-            let rows: Vec<UsageRow> = page!(USAGE_FRAME_USAGE);
-            let labels = labels(&mut tx, rows.iter().map(|r| r.session_id.as_str())).await?;
-            rows.into_iter().map(|r| r.line(&labels)).collect()
-        }
-        Table::Events => {
-            let rows: Vec<EventRow> = page!(USAGE_FRAME_EVENTS);
-            rows.into_iter().map(EventRow::line).collect()
-        }
-        Table::Work => {
-            let rows: Vec<WorkRow> = page!(USAGE_FRAME_WORK);
-            let labels = labels(&mut tx, rows.iter().map(|r| r.session_id.as_str())).await?;
-            rows.into_iter().map(|r| r.line(&labels)).collect()
-        }
-    };
-    tx.commit().await?;
-    Ok(lines)
+    tx.commit().await.map_err(failed)?;
+    Ok(page)
 }
 
 /// 頁のセッションのラベル。
@@ -557,6 +589,7 @@ fn usage_fields() -> Vec<FrameField> {
         Column::dimension("agent").key().0,
         Column::usd("cost", 0.001, 2, 4).log().0,
         Column::usd("costPerResponse", 0.0001, 3, 4)
+            .log()
             .describe("金額 ÷ リクエスト数", "Cost ÷ requests")
             .ratio("cost", "apiRequestCount")
             .0,
@@ -799,4 +832,52 @@ fn hints(table: Table) -> Value {
         "primary": primary,
         "joined": joined,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn row() -> UsageRow {
+        UsageRow {
+            seq: 7,
+            to_at: "2026-11-24T10:03:00.000Z".to_owned(),
+            session_id: "s".to_owned(),
+            session_name: "n".to_owned(),
+            model: "m".to_owned(),
+            agent: None,
+            api_request_count: 1,
+            input_tokens: 1,
+            output_tokens: 1,
+            cache_read_tokens: 1,
+            cache_write_5m_tokens: 1,
+            cache_write_1h_tokens: 1,
+            cost_micro_usd: 1,
+            input_cost_micro_usd: 1,
+            output_cost_micro_usd: 1,
+            cache_read_cost_micro_usd: 1,
+            cache_write_5m_cost_micro_usd: 1,
+            cache_write_1h_cost_micro_usd: 1,
+            peak_total_input_tokens: 1,
+        }
+    }
+
+    /// 和が i64 を越える行は、黙って回り込ませず、直せない行として返す。
+    #[test]
+    fn a_usage_row_whose_sums_overflow_is_an_error() {
+        assert!(row().line(&Labels::new()).is_ok());
+        let tokens = UsageRow {
+            input_tokens: i64::MAX,
+            ..row()
+        };
+        assert_eq!(
+            tokens.line(&Labels::new()).err().as_deref(),
+            Some("a sum of usage row 7 overflows")
+        );
+        let cost = UsageRow {
+            cache_write_5m_cost_micro_usd: i64::MAX,
+            ..row()
+        };
+        assert!(cost.line(&Labels::new()).is_err());
+    }
 }

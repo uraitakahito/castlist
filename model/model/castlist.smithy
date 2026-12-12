@@ -2294,7 +2294,7 @@ structure RequestIntervalFields {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","agg":"sum"}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
+            {"protocol":"hexascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","agg":"sum","decimals":0}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "hexascope/1"
@@ -2313,6 +2313,7 @@ structure RequestIntervalFields {
                     label: { ja: "リクエスト", en: "Requests" }
                     unit: "{request}"
                     agg: "sum"
+                    decimals: 0
                 }
             ]
             values: [[1]]
@@ -2417,7 +2418,7 @@ operation GetRequestIntervalFrame {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"session","type":"string","role":"dimension","label":{"ja":"セッション","en":"Session"},"agg":"latest"}],"values":[["t-x7k2-swe.1"]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"toolCalls","type":"integer","role":"measure","label":{"ja":"道具の呼び","en":"Tool calls"},"agg":"sum","decimals":0}],"values":[[3]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "hexascope/1"
@@ -2430,14 +2431,15 @@ operation GetRequestIntervalFrame {
             asOf: 1795521600
             fields: [
                 {
-                    name: "session"
-                    type: "string"
-                    role: "dimension"
-                    label: { ja: "セッション", en: "Session" }
-                    agg: "latest"
+                    name: "toolCalls"
+                    type: "integer"
+                    role: "measure"
+                    label: { ja: "道具の呼び", en: "Tool calls" }
+                    agg: "sum"
+                    decimals: 0
                 }
             ]
-            values: [["t-x7k2-swe.1"]]
+            values: [[3]]
             truncated: false
             hints: { primary: "callsPerRequest" }
             notes: { unboundRows: 0 }
@@ -2523,6 +2525,7 @@ structure ToolUseNotes {
 /// - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。
 /// - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を
 ///   そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。
+///   頁を辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。
 /// - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
 @readonly
 @http(method: "GET", uri: "/api/frames/usage")
@@ -2555,7 +2558,7 @@ structure ToolUseNotes {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}"},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
+            {"protocol":"hexascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}","agg":"sum","decimals":0},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"agg":"sum","decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "hexascope/1"
@@ -2574,6 +2577,8 @@ structure ToolUseNotes {
                     role: "measure"
                     label: { ja: "出来事の数", en: "Events" }
                     unit: "{event}"
+                    agg: "sum"
+                    decimals: 0
                 }
                 {
                     name: "cost"
@@ -2582,6 +2587,7 @@ structure ToolUseNotes {
                     currency: "USD"
                     log: true
                     floor: 0.001
+                    agg: "sum"
                     decimals: { min: 2, max: 4 }
                 }
             ]

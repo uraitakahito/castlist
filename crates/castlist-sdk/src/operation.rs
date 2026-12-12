@@ -5653,6 +5653,13 @@ mod get_request_interval_frame_test {
                     ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
                         .expect("well formed json")
                 }),
+                decimals: ::std::option::Option::Some({
+                    let json_bytes = br#"0"#;
+                    let mut tokens =
+                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                        .expect("well formed json")
+                }),
                 description: ::std::option::Option::None,
                 currency: ::std::option::Option::None,
                 log: ::std::option::Option::None,
@@ -5661,13 +5668,6 @@ mod get_request_interval_frame_test {
                 key: ::std::option::Option::None,
                 entity: ::std::option::Option::None,
                 hidden: ::std::option::Option::None,
-                decimals: ::std::option::Option::Some({
-                    let json_bytes = br#"null"#;
-                    let mut tokens =
-                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                        .expect("well formed json")
-                }),
             }],
             values: vec![vec![::std::option::Option::Some({
                 let json_bytes = br#"1"#;
@@ -5711,7 +5711,7 @@ mod get_request_interval_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"request-intervals\",\"title\":{\"ja\":\"リクエストの間隔と cache\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"リクエスト\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\"}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"intervalMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"request-intervals\",\"title\":{\"ja\":\"リクエストの間隔と cache\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"リクエスト\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\",\"decimals\":0}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"intervalMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5927,15 +5927,22 @@ mod get_tool_use_frame_test {
             to: ::aws_smithy_types::DateTime::from_fractional_secs(1795564800, 0_f64),
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795521600, 0_f64),
             fields: vec![crate::model::FrameField {
-                name: "session".to_owned(),
-                r#type: "string".to_owned(),
-                role: "dimension".to_owned(),
+                name: "toolCalls".to_owned(),
+                r#type: "integer".to_owned(),
+                role: "measure".to_owned(),
                 label: ::std::option::Option::Some(crate::model::FrameText {
-                    ja: "セッション".to_owned(),
-                    en: "Session".to_owned(),
+                    ja: "道具の呼び".to_owned(),
+                    en: "Tool calls".to_owned(),
                 }),
                 agg: ::std::option::Option::Some({
-                    let json_bytes = br#""latest""#;
+                    let json_bytes = br#""sum""#;
+                    let mut tokens =
+                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                        .expect("well formed json")
+                }),
+                decimals: ::std::option::Option::Some({
+                    let json_bytes = br#"0"#;
                     let mut tokens =
                         ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
                     ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
@@ -5950,16 +5957,9 @@ mod get_tool_use_frame_test {
                 key: ::std::option::Option::None,
                 entity: ::std::option::Option::None,
                 hidden: ::std::option::Option::None,
-                decimals: ::std::option::Option::Some({
-                    let json_bytes = br#"null"#;
-                    let mut tokens =
-                        ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                    ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                        .expect("well formed json")
-                }),
             }],
             values: vec![vec![::std::option::Option::Some({
-                let json_bytes = br#""t-x7k2-swe.1""#;
+                let json_bytes = br#"3"#;
                 let mut tokens =
                     ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
                 ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
@@ -5997,7 +5997,7 @@ mod get_tool_use_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"session\",\"type\":\"string\",\"role\":\"dimension\",\"label\":{\"ja\":\"セッション\",\"en\":\"Session\"},\"agg\":\"latest\"}],\"values\":[[\"t-x7k2-swe.1\"]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"toolCalls\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"道具の呼び\",\"en\":\"Tool calls\"},\"agg\":\"sum\",\"decimals\":0}],\"values\":[[3]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -6217,6 +6217,20 @@ mod get_usage_frame_test {
                         en: "Events".to_owned(),
                     }),
                     unit: ::std::option::Option::Some("{event}".to_owned()),
+                    agg: ::std::option::Option::Some({
+                        let json_bytes = br#""sum""#;
+                        let mut tokens =
+                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                            .expect("well formed json")
+                    }),
+                    decimals: ::std::option::Option::Some({
+                        let json_bytes = br#"0"#;
+                        let mut tokens =
+                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                            .expect("well formed json")
+                    }),
                     description: ::std::option::Option::None,
                     currency: ::std::option::Option::None,
                     log: ::std::option::Option::None,
@@ -6225,20 +6239,6 @@ mod get_usage_frame_test {
                     key: ::std::option::Option::None,
                     entity: ::std::option::Option::None,
                     hidden: ::std::option::Option::None,
-                    agg: ::std::option::Option::Some({
-                        let json_bytes = br#"null"#;
-                        let mut tokens =
-                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                            .expect("well formed json")
-                    }),
-                    decimals: ::std::option::Option::Some({
-                        let json_bytes = br#"null"#;
-                        let mut tokens =
-                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                            .expect("well formed json")
-                    }),
                 },
                 crate::model::FrameField {
                     name: "cost".to_owned(),
@@ -6247,6 +6247,13 @@ mod get_usage_frame_test {
                     currency: ::std::option::Option::Some("USD".to_owned()),
                     log: ::std::option::Option::Some(true),
                     floor: ::std::option::Option::Some(0.001_f64),
+                    agg: ::std::option::Option::Some({
+                        let json_bytes = br#""sum""#;
+                        let mut tokens =
+                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
+                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                            .expect("well formed json")
+                    }),
                     decimals: ::std::option::Option::Some({
                         let json_bytes = br#"{
                                         "min": 2,
@@ -6264,13 +6271,6 @@ mod get_usage_frame_test {
                     key: ::std::option::Option::None,
                     entity: ::std::option::Option::None,
                     hidden: ::std::option::Option::None,
-                    agg: ::std::option::Option::Some({
-                        let json_bytes = br#"null"#;
-                        let mut tokens =
-                            ::aws_smithy_json::deserialize::json_token_iter(json_bytes).peekable();
-                        ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
-                            .expect("well formed json")
-                    }),
                 },
             ],
             values: vec![
@@ -6320,7 +6320,7 @@ mod get_usage_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"castlist\",\"title\":{\"ja\":\"AI の記録\",\"en\":\"AI records\"}},\"table\":\"events\",\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"events\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"出来事の数\",\"en\":\"Events\"},\"unit\":\"{event}\"},{\"name\":\"cost\",\"type\":\"number\",\"role\":\"measure\",\"currency\":\"USD\",\"log\":true,\"floor\":0.001,\"decimals\":{\"min\":2,\"max\":4}}],\"values\":[[1],[0.25]],\"truncated\":false,\"hints\":{\"primary\":\"events\"}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"castlist\",\"title\":{\"ja\":\"AI の記録\",\"en\":\"AI records\"}},\"table\":\"events\",\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"events\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"出来事の数\",\"en\":\"Events\"},\"unit\":\"{event}\",\"agg\":\"sum\",\"decimals\":0},{\"name\":\"cost\",\"type\":\"number\",\"role\":\"measure\",\"currency\":\"USD\",\"log\":true,\"floor\":0.001,\"agg\":\"sum\",\"decimals\":{\"min\":2,\"max\":4}}],\"values\":[[1],[0.25]],\"truncated\":false,\"hints\":{\"primary\":\"events\"}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
