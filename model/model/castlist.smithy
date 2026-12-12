@@ -2731,6 +2731,39 @@ structure FrameField {
     agg: Document
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     decimals: Document
+
+    /// 列を説明する用語集の項の URL（http(s) の絶対 URL）。設定 `CASTLIST_FRAME_GLOSSARY_URL` が在る時だけ。
+    term: String
+
+    /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
+    links: FrameLinks
+}
+
+/// 値からの link 1 つ。
+structure FrameLink {
+    /// link の型（http(s) の絶対 URL。置き字 `{列の名}` に、その行の値が入る）。
+    @required
+    url: String
+
+    label: FrameLinkLabel
+
+    /// link を出さない値の字（16 まで）。
+    except: FrameLinkExcept
+}
+
+/// link の名（言語ごとの字。どちらも任意）。
+structure FrameLinkLabel {
+    ja: String
+
+    en: String
+}
+
+list FrameLinks {
+    member: FrameLink
+}
+
+list FrameLinkExcept {
+    member: String
 }
 
 list FrameFields {

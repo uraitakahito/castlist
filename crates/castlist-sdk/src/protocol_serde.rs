@@ -209,4 +209,8 @@ pub(crate) mod shape_work;
 
 pub(crate) mod shape_work_session;
 
+pub(crate) mod shape_frame_link;
+
 pub(crate) mod shape_frame_text;
+
+pub(crate) mod shape_frame_link_label;

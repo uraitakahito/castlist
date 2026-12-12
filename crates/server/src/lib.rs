@@ -8,6 +8,7 @@ mod body;
 pub mod db;
 mod errors;
 mod event;
+pub mod frame_settings;
 mod generated;
 mod get_graph;
 mod get_timeline;
@@ -67,6 +68,8 @@ pub struct Config {
     pub timeout: Duration,
     /// 記録の置き場。あれば、残した記録を読む道 `GET /api/logs` が付く。
     pub runlog: Option<runlog::RunLog>,
+    /// 使用量・出来事・仕事の frame に足す設定（用語集・値からの link・解説）。既定は、どれも無い。
+    pub frame: frame_settings::FrameSettings,
 }
 
 impl Default for Config {
@@ -74,6 +77,7 @@ impl Default for Config {
         Self {
             timeout: REQUEST_TIMEOUT,
             runlog: None,
+            frame: frame_settings::FrameSettings::default(),
         }
     }
 }
@@ -173,7 +177,8 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         })
         .get_usage_frame({
             let db = db.clone();
-            move |input| usage_frame::get_usage_frame(db.clone(), input)
+            let settings = Arc::new(config.frame);
+            move |input| usage_frame::get_usage_frame(db.clone(), settings.clone(), input)
         })
         .build()
         .expect("どの操作にも handler がある");

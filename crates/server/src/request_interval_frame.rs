@@ -295,6 +295,16 @@ pub(crate) fn field_json(f: &FrameField) -> Value {
         "hidden": f.hidden,
         // agg の字は短い（ratio でも 40 字ほど）。上の余りで足りる。
         "agg": "median",
+        "term": f.term,
+        "links": f.links.as_ref().map(|links| {
+            links
+                .iter()
+                .map(|l| {
+                    let label = l.label.as_ref().map(|t| json!({ "ja": t.ja, "en": t.en }));
+                    json!({ "url": l.url, "label": label, "except": l.except })
+                })
+                .collect::<Vec<_>>()
+        }),
     })
 }
 
@@ -367,6 +377,8 @@ pub(crate) fn field(
         hidden: None,
         agg: None,
         decimals: None,
+        term: None,
+        links: None,
     }
 }
 
