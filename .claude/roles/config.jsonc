@@ -90,5 +90,18 @@
         "container v rm castlist-data*",
       ],
     },
+    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の pm-only の
+    // container の命令を打たずに（命令の中から）する。打てるのは DevOps Engineer メンバーだけ（roster の guard が役割で止める）。
+    // 手続きは「TPM に相談」（依頼書か【ask-tpm】の答えを得てから）。手順は roster の docs-site の運用のページの「castlist の版を上げる」。
+    "castlist-upgrade": {
+      "guard": "tpm",
+      "match": ["roster castlist upgrade"],
+    },
+    // 移行（migrations の番号）が増える版を当てる時。当てた後は前の版へ戻せない（戻すのは写しから）ので、Product Manager の承認
+    // （roster infra approve castlist-migrate --note "v<版> <番号>…"）の期限の中だけ通す。命令も note に版と番号がみな在るかを照らす。
+    "castlist-migrate": {
+      "guard": "pm",
+      "match": ["roster castlist upgrade --migrate"],
+    },
   },
 }
