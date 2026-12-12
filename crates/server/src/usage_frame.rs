@@ -281,7 +281,7 @@ fn usd(micro: i64) -> Value {
 }
 
 impl UsageRow {
-    /// 和（cache 書きのトークンと額・total input tokens）が i64 を越える行は、直せない行とする（ListUsage と同じ扱い）。
+    /// 和（cache-write のトークンと額・total input tokens）が i64 を越える行は、直せない行とする（ListUsage と同じ扱い）。
     fn line(self, labels: &Labels) -> Result<Line, String> {
         let sum = |parts: &[i64]| {
             parts
@@ -614,14 +614,14 @@ fn usage_fields() -> Vec<FrameField> {
         tokens("peakTotalInputTokens")
             .agg(json!("max"))
             .describe(
-                "点の中で最も大きい、1 つの API リクエストの total input tokens（入力 ＋ cache 読み ＋ cache 書き。そのリクエストで送った量）。足した値ではなく、金額に沿うとは限らない（金額はリクエスト数にも依る）",
+                "点の中で最も大きい、1 つの API リクエストの total input tokens（input-tokens ＋ cache-read ＋ cache-write。そのリクエストで送った量）。足した値ではなく、金額に沿うとは限らない（金額はリクエスト数にも依る）",
                 "The largest total input tokens of a single API request in the point (input + cache read + cache write: what that request sent). Not a sum, and not necessarily in line with the cost (the cost also depends on the number of requests)",
             )
             .0,
         tokens("totalInputTokens")
             .log()
             .describe(
-                "点の中の API リクエストの total input tokens（入力 ＋ cache 読み ＋ cache 書き）の和。値は castlist が出す（castlist 2.4.0 から。前の castlist では空）",
+                "点の中の API リクエストの total input tokens（input-tokens ＋ cache-read ＋ cache-write）の和。値は castlist が出す（castlist 2.4.0 から。前の castlist では空）",
                 "Sum of total input tokens (input + cache read + cache write) over the API requests in the point. Computed by castlist (castlist 2.4.0 and later; empty before)",
             )
             .0,
