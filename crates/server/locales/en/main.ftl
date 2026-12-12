@@ -72,6 +72,12 @@ conflict-request-interval = A cache gap with the same id ({ $id }) already exist
 request-interval-at-in-future = at ({ $at }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time of the request by the sender's clock, not a future time
 request-interval-span-too-long = from and to must be at most 31 days apart
 
+## Usage, event and work frames (GetUsageFrame)
+usage-frame-table-unknown = table must be one of usage, events, work
+usage-frame-span-too-long = from and to must be at most 366 days apart
+usage-frame-next-broken = Cannot read next (pass the next from the previous answer unchanged)
+usage-frame-next-other = Cannot read next (it is not a next from an answer of the same table)
+
 ## Tool use (POST /v1/logs, GetToolUseFrame)
 logs-unsupported-type = Only OTLP/HTTP JSON (Content-Type: application/json) is accepted, not protobuf
 logs-unsupported-encoding = Compressed bodies are not accepted (Content-Encoding must be identity)

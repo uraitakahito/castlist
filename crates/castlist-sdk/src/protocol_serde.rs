@@ -15,6 +15,8 @@ pub(crate) mod shape_get_timeline;
 
 pub(crate) mod shape_get_tool_use_frame;
 
+pub(crate) mod shape_get_usage_frame;
+
 pub(crate) mod shape_list_events;
 
 pub(crate) mod shape_list_session_settings;
@@ -76,6 +78,10 @@ pub(crate) mod shape_get_timeline_output;
 pub(crate) mod shape_get_tool_use_frame_input;
 
 pub(crate) mod shape_get_tool_use_frame_output;
+
+pub(crate) mod shape_get_usage_frame_input;
+
+pub(crate) mod shape_get_usage_frame_output;
 
 pub(crate) mod shape_internal_error;
 

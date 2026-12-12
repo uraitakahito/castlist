@@ -11,6 +11,7 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     get_session_setting_at: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_timeline: Option<::aws_smithy_http_server::routing::Route<Body>>,
     get_tool_use_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    get_usage_frame: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_events: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
     list_session_settings: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -1420,6 +1421,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         S::Future: Send + 'static,
     {
         self.get_tool_use_frame = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
+    /// Sets the [`GetUsageFrame`](crate::operation_shape::GetUsageFrame) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetUsageFrameInput) -> Result<output::GetUsageFrameOutput, error::GetUsageFrameError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .get_usage_frame(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_usage_frame<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::GetUsageFrame, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::GetUsageFrame, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetUsageFrame,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetUsageFrame::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetUsageFrame",
+                        "ai.castlist",
+                        "GetUsageFrame",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetUsageFrame",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_usage_frame_custom(svc)
+    }
+
+    /// Sets the [`GetUsageFrame`](crate::operation_shape::GetUsageFrame) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::GetUsageFrameInput) -> Result<output::GetUsageFrameOutput, error::GetUsageFrameError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .get_usage_frame_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn get_usage_frame_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::GetUsageFrame, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::GetUsageFrame, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::GetUsageFrame,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::GetUsageFrame,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::GetUsageFrame::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#GetUsageFrame",
+                        "ai.castlist",
+                        "GetUsageFrame",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#GetUsageFrame",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.get_usage_frame_custom(svc)
+    }
+
+    /// Sets the [`GetUsageFrame`](crate::operation_shape::GetUsageFrame) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn get_usage_frame_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.get_usage_frame = Some(::aws_smithy_http_server::routing::Route::new(svc));
         self
     }
 
@@ -3924,6 +4099,12 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                     ".get_tool_use_frame()",
                 );
             }
+            if self.get_usage_frame.is_none() {
+                missing_operation_names.insert(
+                    crate::operation_shape::GetUsageFrame::ID,
+                    ".get_usage_frame()",
+                );
+            }
             if self.list_events.is_none() {
                 missing_operation_names
                     .insert(crate::operation_shape::ListEvents::ID, ".list_events()");
@@ -4045,6 +4226,10 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::get_tool_use_frame(),
                     self.get_tool_use_frame.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::get_usage_frame(),
+                    self.get_usage_frame.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::list_events(),
@@ -4193,6 +4378,15 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::get_tool_use_frame(),
                 self.get_tool_use_frame.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::get_usage_frame(),
+                self.get_usage_frame.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4499,6 +4693,23 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn get_usage_frame() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec
+    {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::GET,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("frames")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("usage")),
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn list_events() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::GET,
@@ -4761,6 +4972,7 @@ impl Castlist<()> {
             get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
+            get_usage_frame: None,
             list_events: None,
             list_sessions: None,
             list_session_settings: None,
@@ -4810,6 +5022,7 @@ impl Castlist<()> {
             get_session_setting_at: None,
             get_timeline: None,
             get_tool_use_frame: None,
+            get_usage_frame: None,
             list_events: None,
             list_sessions: None,
             list_session_settings: None,
@@ -4954,6 +5167,7 @@ pub enum Operation {
     GetSessionSettingAt,
     GetTimeline,
     GetToolUseFrame,
+    GetUsageFrame,
     ListEvents,
     ListSessions,
     ListSessionSettings,
@@ -5013,6 +5227,11 @@ impl Operation {
                 "ai.castlist#GetToolUseFrame",
                 "ai.castlist",
                 "GetToolUseFrame",
+            ),
+            Operation::GetUsageFrame => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#GetUsageFrame",
+                "ai.castlist",
+                "GetUsageFrame",
             ),
             Operation::ListEvents => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#ListEvents",
@@ -5132,6 +5351,11 @@ impl<L>
     for Castlist<L>
 {
     const VALUE: Operation = Operation::GetToolUseFrame;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::GetUsageFrame>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::GetUsageFrame;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::ListEvents>
     for Castlist<L>
@@ -5468,6 +5692,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (GetToolUseFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // GetUsageFrame match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (GetUsageFrame $($ member: ident)*) ($($ temp: ident)*) (GetUsageFrame $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // GetUsageFrame match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (GetUsageFrame $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (GetUsageFrame $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // ListEvents match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (ListEvents $($ member: ident)*) ($($ temp: ident)*) (ListEvents $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5608,7 +5841,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
+                        scope! { @ $ name, False ($($ include)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -5625,6 +5858,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
+                        scope! { @ $ name, True ($($ exclude)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
                     };
                 }

@@ -184,6 +184,7 @@
 //!        .get_session_setting_at(get_session_setting_at)
 //!        .get_timeline(get_timeline)
 //!        .get_tool_use_frame(get_tool_use_frame)
+//!        .get_usage_frame(get_usage_frame)
 //!        .list_events(list_events)
 //!        .list_sessions(list_sessions)
 //!        .list_session_settings(list_session_settings)
@@ -244,6 +245,10 @@
 //! }
 //!
 //! async fn get_tool_use_frame(input: input::GetToolUseFrameInput) -> Result<output::GetToolUseFrameOutput, error::GetToolUseFrameError> {
+//!     todo!()
+//! }
+//!
+//! async fn get_usage_frame(input: input::GetUsageFrameInput) -> Result<output::GetUsageFrameOutput, error::GetUsageFrameError> {
 //!     todo!()
 //! }
 //!

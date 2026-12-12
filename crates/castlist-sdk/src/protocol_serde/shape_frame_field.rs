@@ -54,5 +54,8 @@ pub fn ser_frame_field(
     if let Some(var_13) = &input.agg {
         object.key("agg").document(var_13);
     }
+    if let Some(var_14) = &input.decimals {
+        object.key("decimals").document(var_14);
+    }
     Ok(())
 }

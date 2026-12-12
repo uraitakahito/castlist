@@ -1409,6 +1409,92 @@ impl GetToolUseFrameOutput {
         crate::output::get_tool_use_frame_output::Builder::default()
     }
 }
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct GetUsageFrameOutput {
+    /// 受け渡しの版（`hexascope/1`）。
+    pub protocol: ::std::string::String,
+    /// frame の出どころ。
+    pub source: crate::model::FrameSource,
+    /// 答えた表の名。
+    pub table: ::std::string::String,
+    /// 問いの窓の始め。
+    pub from: ::aws_smithy_types::DateTime,
+    /// 問いの窓の終わり。
+    pub to: ::aws_smithy_types::DateTime,
+    /// 読み始める前の castlist の時刻。
+    pub as_of: ::aws_smithy_types::DateTime,
+    /// 列の記述（`values` と同じ並び）。
+    pub fields: ::std::vec::Vec<crate::model::FrameField>,
+    /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+    pub values:
+        ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
+    /// 続きの印。窓の行がこの頁で終わりなら無い。
+    pub next: ::std::option::Option<::std::string::String>,
+    /// 行を切ったか（頁に分けるので、いつも false）。
+    pub truncated: bool,
+    /// 画面の手がかり（既定の軸と色・主の量・見せる画面・表どうしの結び・表の一覧）。
+    pub hints: ::aws_smithy_types::Document,
+}
+impl GetUsageFrameOutput {
+    /// 受け渡しの版（`hexascope/1`）。
+    pub fn protocol(&self) -> &str {
+        use std::ops::Deref;
+        self.protocol.deref()
+    }
+    /// frame の出どころ。
+    pub fn source(&self) -> &crate::model::FrameSource {
+        &self.source
+    }
+    /// 答えた表の名。
+    pub fn table(&self) -> &str {
+        use std::ops::Deref;
+        self.table.deref()
+    }
+    /// 問いの窓の始め。
+    pub fn from(&self) -> &::aws_smithy_types::DateTime {
+        &self.from
+    }
+    /// 問いの窓の終わり。
+    pub fn to(&self) -> &::aws_smithy_types::DateTime {
+        &self.to
+    }
+    /// 読み始める前の castlist の時刻。
+    pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
+        &self.as_of
+    }
+    /// 列の記述（`values` と同じ並び）。
+    pub fn fields(&self) -> &[crate::model::FrameField] {
+        use std::ops::Deref;
+        self.fields.deref()
+    }
+    /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+    pub fn values(
+        &self,
+    ) -> &[::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>] {
+        use std::ops::Deref;
+        self.values.deref()
+    }
+    /// 続きの印。窓の行がこの頁で終わりなら無い。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
+    }
+    /// 行を切ったか（頁に分けるので、いつも false）。
+    pub fn truncated(&self) -> bool {
+        self.truncated
+    }
+    /// 画面の手がかり（既定の軸と色・主の量・見せる画面・表どうしの結び・表の一覧）。
+    pub fn hints(&self) -> &::aws_smithy_types::Document {
+        &self.hints
+    }
+}
+impl GetUsageFrameOutput {
+    /// Creates a new builder-style object to manufacture [`GetUsageFrameOutput`](crate::output::GetUsageFrameOutput).
+    pub fn builder() -> crate::output::get_usage_frame_output::Builder {
+        crate::output::get_usage_frame_output::Builder::default()
+    }
+}
 /// See [`GetHealthOutput`](crate::output::GetHealthOutput).
 pub mod get_health_output {
 
@@ -4123,6 +4209,164 @@ pub mod get_tool_use_frame_output {
                 truncated_by: self.truncated_by,
                 hints: self.hints.ok_or(ConstraintViolation::MissingHints)?,
                 notes: self.notes.ok_or(ConstraintViolation::MissingNotes)?,
+            })
+        }
+    }
+}
+/// See [`GetUsageFrameOutput`](crate::output::GetUsageFrameOutput).
+pub mod get_usage_frame_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `protocol` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingProtocol,
+        /// `source` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingSource,
+        /// `table` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingTable,
+        /// `from` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingFrom,
+        /// `to` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingTo,
+        /// `as_of` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingAsOf,
+        /// `fields` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingFields,
+        /// `values` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingValues,
+        /// `truncated` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingTruncated,
+        /// `hints` was not provided but it is required when building `GetUsageFrameOutput`.
+        MissingHints,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingProtocol => write!(f, "`protocol` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingSource => write!(f, "`source` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingTable => write!(f, "`table` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingFrom => write!(f, "`from` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingTo => write!(f, "`to` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingAsOf => write!(f, "`as_of` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingFields => write!(f, "`fields` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingValues => write!(f, "`values` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingTruncated => write!(f, "`truncated` was not provided but it is required when building `GetUsageFrameOutput`"),
+                ConstraintViolation::MissingHints => write!(f, "`hints` was not provided but it is required when building `GetUsageFrameOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::GetUsageFrameOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`GetUsageFrameOutput`](crate::output::GetUsageFrameOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) protocol: ::std::option::Option<::std::string::String>,
+        pub(crate) source: ::std::option::Option<crate::model::FrameSource>,
+        pub(crate) table: ::std::option::Option<::std::string::String>,
+        pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) fields: ::std::option::Option<::std::vec::Vec<crate::model::FrameField>>,
+        pub(crate) values: ::std::option::Option<
+            ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
+        >,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
+        pub(crate) truncated: ::std::option::Option<bool>,
+        pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
+    }
+    impl Builder {
+        /// 受け渡しの版（`hexascope/1`）。
+        pub fn protocol(mut self, input: ::std::string::String) -> Self {
+            self.protocol = Some(input);
+            self
+        }
+        /// frame の出どころ。
+        pub fn source(mut self, input: crate::model::FrameSource) -> Self {
+            self.source = Some(input);
+            self
+        }
+        /// 答えた表の名。
+        pub fn table(mut self, input: ::std::string::String) -> Self {
+            self.table = Some(input);
+            self
+        }
+        /// 問いの窓の始め。
+        pub fn from(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.from = Some(input);
+            self
+        }
+        /// 問いの窓の終わり。
+        pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.to = Some(input);
+            self
+        }
+        /// 読み始める前の castlist の時刻。
+        pub fn as_of(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.as_of = Some(input);
+            self
+        }
+        /// 列の記述（`values` と同じ並び）。
+        pub fn fields(mut self, input: ::std::vec::Vec<crate::model::FrameField>) -> Self {
+            self.fields = Some(input);
+            self
+        }
+        /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
+        pub fn values(
+            mut self,
+            input: ::std::vec::Vec<
+                ::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>,
+            >,
+        ) -> Self {
+            self.values = Some(input);
+            self
+        }
+        /// 続きの印。窓の行がこの頁で終わりなら無い。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
+            self
+        }
+        /// 行を切ったか（頁に分けるので、いつも false）。
+        pub fn truncated(mut self, input: bool) -> Self {
+            self.truncated = Some(input);
+            self
+        }
+        /// 画面の手がかり（既定の軸と色・主の量・見せる画面・表どうしの結び・表の一覧）。
+        pub fn hints(mut self, input: ::aws_smithy_types::Document) -> Self {
+            self.hints = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`GetUsageFrameOutput`](crate::output::GetUsageFrameOutput).
+        ///
+        /// The builder fails to construct a [`GetUsageFrameOutput`](crate::output::GetUsageFrameOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::GetUsageFrameOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::GetUsageFrameOutput, ConstraintViolation> {
+            Ok(crate::output::GetUsageFrameOutput {
+                protocol: self.protocol.ok_or(ConstraintViolation::MissingProtocol)?,
+                source: self.source.ok_or(ConstraintViolation::MissingSource)?,
+                table: self.table.ok_or(ConstraintViolation::MissingTable)?,
+                from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
+                to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
+                values: self.values.ok_or(ConstraintViolation::MissingValues)?,
+                next: self.next,
+                truncated: self
+                    .truncated
+                    .ok_or(ConstraintViolation::MissingTruncated)?,
+                hints: self.hints.ok_or(ConstraintViolation::MissingHints)?,
             })
         }
     }

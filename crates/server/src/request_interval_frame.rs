@@ -287,6 +287,8 @@ pub(crate) fn field_json(f: &FrameField) -> Value {
         "currency": f.currency,
         "log": f.log,
         "floor": f.floor,
+        // decimals は数か `{"min": n, "max": m}`。長い方の形で測る。
+        "decimals": f.decimals.as_ref().map(|_| json!({ "min": 12, "max": 12 })),
         "bucket": f.bucket,
         "key": f.key,
         "entity": f.entity,
@@ -364,6 +366,7 @@ pub(crate) fn field(
         entity: None,
         hidden: None,
         agg: None,
+        decimals: None,
     }
 }
 

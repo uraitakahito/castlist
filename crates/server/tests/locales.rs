@@ -335,6 +335,26 @@ const JA: &[Copied] = &[
         "from から to までは 31 日まで",
     ),
     (
+        "usage-frame-table-unknown",
+        &[],
+        "table は usage・events・work のどれか",
+    ),
+    (
+        "usage-frame-span-too-long",
+        &[],
+        "from から to までは 366 日まで",
+    ),
+    (
+        "usage-frame-next-broken",
+        &[],
+        "next が読めない（前の答えの next を、そのまま渡す）",
+    ),
+    (
+        "usage-frame-next-other",
+        &[],
+        "next が読めない（同じ table の答えの next ではない）",
+    ),
+    (
         "logs-unsupported-type",
         &[],
         "OTLP/HTTP の JSON（Content-Type: application/json）だけを受ける（protobuf は受けない）",

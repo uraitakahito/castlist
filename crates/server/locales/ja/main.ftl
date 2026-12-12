@@ -72,6 +72,12 @@ conflict-request-interval = 同じ id（{ $id }）のリクエストの間隔と
 request-interval-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（リクエストの時刻は、送り手の時計の今までの時刻にする）
 request-interval-span-too-long = from から to までは 31 日まで
 
+## 使用量・出来事・仕事の frame（GetUsageFrame）
+usage-frame-table-unknown = table は usage・events・work のどれか
+usage-frame-span-too-long = from から to までは 366 日まで
+usage-frame-next-broken = next が読めない（前の答えの next を、そのまま渡す）
+usage-frame-next-other = next が読めない（同じ table の答えの next ではない）
+
 ## 道具の呼び（POST /v1/logs・GetToolUseFrame）
 logs-unsupported-type = OTLP/HTTP の JSON（Content-Type: application/json）だけを受ける（protobuf は受けない）
 logs-unsupported-encoding = 圧縮した本文は受けない（Content-Encoding は identity だけ）
