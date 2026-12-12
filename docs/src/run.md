@@ -123,11 +123,13 @@ container run --rm -v castlist-data-v1:/data docker.io/library/rust:1.100.0-alpi
 **版を上げる前と、volume に触る前**に取る。動かしたまま取れる（[API](api.md) の「操作」の手の道 `GET /api/backup`）。
 
 ```sh
-B=~/castlist-backup-$(date +%Y%m%d-%H%M).db
-curl -fsS -o "$B" http://127.0.0.1:8802/api/backup
+mkdir -p -m 700 ~/castlist-backups
+B=~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db
+(umask 077 && curl -fsS -o "$B" http://127.0.0.1:8802/api/backup)
 sqlite3 "$B" 'select count(*) from events'    # 開けて、件数が合うか（表 events は、どの版でも同じ名）
 ```
 
+- 置き場は `~/castlist-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメンバーの作業の記録）。roster の `roster castlist upgrade` が取る写しも、同じ置き場に 600 で作る。
 - 名に日時を入れるのは、バックアップを取り直した時に前の物を上書きしないため。
 - バックアップには台帳のすべて（セッション・付随する id・出来事・線・model と effort）が入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
@@ -161,7 +163,7 @@ volume を失った・DB が壊れた時。リストアする間、castlist は�
 
 ```sh
 container stop castlist.box
-container run --rm -v castlist-data-v1:/data -v "<バックアップの folder>:/in:ro" docker.io/library/rust:1.100.0-alpine sh -c 'rm -f /data/castlist.db-wal /data/castlist.db-shm && cp /in/castlist-backup-<日時>.db /data/castlist.db'
+container run --rm -v castlist-data-v1:/data -v "$HOME/castlist-backups:/in:ro" docker.io/library/rust:1.100.0-alpine sh -c 'rm -f /data/castlist.db-wal /data/castlist.db-shm && cp /in/castlist-backup-<日時>.db /data/castlist.db'
 container start castlist.box
 ```
 
