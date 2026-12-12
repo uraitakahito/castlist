@@ -186,7 +186,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `webSearchRequests`・`webFetchRequests` | web の検索と取得の回数（0 以上の整数。64 bit）。どちらも必ず要る（無ければ 400。無かった時は 0 を送る） |
 | `costMicroUsd` | 額（100 万分の 1 ドルの整数。0 以上） |
 | `inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd` | 額の内訳（`costMicroUsd` を、トークンの種類ごとに分けた物。100 万分の 1 ドルの整数。0 以上）。付けなくてよい。**5 つみな付けるか、みな付けない**（一部だけなら 400）。付ければ、和は行の `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い |
-| `peakTotalInputTokens` | 区間で最大の total input tokens（0 以上）。1 つの API リクエストの入力 ＋ cache 読み ＋ cache 書きで、API リクエストをまとめる時は最大を取る（[用語集](glossary.md#total-input-tokens)）。3.0.0 から（前の名は `maxContext`）
+| `peakTotalInputTokens` | 区間で最大の total input tokens（0 以上）。1 つの API リクエストの input-tokens ＋ cache-read ＋ cache-write で、API リクエストをまとめる時は最大を取る（[用語集](glossary.md#total-input-tokens)）。3.0.0 から（前の名は `maxContext`）
 | `buckets` | total input tokens の段ごとの数の並び（1〜41 個）。要素は `{bucket, apiRequestCount, costMicroUsd}`（3.0.0 から。前の名は段の `turns`）。`bucket` は 0〜40（n 段は n×25,000 以上 (n+1)×25,000 未満のトークン。40 は 1,000,000 以上）。同じ `bucket` は 1 度だけで、`apiRequestCount` の和は行の `apiRequestCount` と、`costMicroUsd` の和は行の `costMicroUsd` と合う。違えば 400。並びは問わない（答えは `bucket` の順） |
 | `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ） |
 

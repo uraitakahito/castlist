@@ -31,10 +31,10 @@ PY
   fi
 }
 
-# fig-call の側にだけ分を足す（cache 書きを 2 つに分けたつもり）
+# fig-call の側にだけ分を足す（cache-write を 2 つに分けたつもり）
 expect add-part '<text class="lbl lbl-input"=><rect class="seg seg-cache-write-1h" x="0" y="0" width="1" height="1"/><text class="lbl lbl-cache-write-1h">1 時間</text><text class="lbl lbl-input"' '分の鍵が違う'
 # fig-call の名を替える
-expect rename '>cache 読み</text>=>>cache 読込</text>' '分 cache-read の名が違う'
+expect rename '>cache-read</text>=>>cache-raed</text>' '分 cache-read の名が違う'
 # 青くする selector の打ち違い
 expect selector '.hl-cache-read .seg-cache-read=>.hl-cache-read .seg-cache-raed' '`.hl-cache-read .seg-cache-read` が無い'
 # 小さな図を違う項の下に置く
