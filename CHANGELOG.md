@@ -2,6 +2,18 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 5.1.0
+
+使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む操作を足した版（HEXASCOPE-9）。hexascope が、castlist を組み込みの翻訳でなく、外のデータソースとして読めるようにするため。**今までの操作・欄・引数は替えていない**（足しただけ）。
+
+- **API（足した。定義 `model/` が替わる）**: `GetUsageFrame`（`GET /api/frames/usage?from=…&to=…[&table=usage|events|work][&next=…]`）。トークンの使用量・出来事・仕事の出来事の行を、列ごとの値の並びで返す。窓は 366 日まで。1 頁は 3.5 MiB までで、続きがあれば `next`（次の頁の印）を付ける。`hints.tables` に、読める表の一覧を載せる。frame の列の型に、任意の欄 `decimals`・`term`・`links` を足した（今までの frame の答えは替わらない）。
+- **設定（足した。3 つとも無くてよい）**: `CASTLIST_FRAME_GLOSSARY_URL`（用語集の道具の URL。列に `term` を付ける）・`CASTLIST_FRAME_LINKS`（列の値からの link）・`CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL）。設定が無ければ、その手がかりを付けない。形の違う値では起きない（訳を出して終わる）。値の形は [動かす](docs/src/run.md) の「設定」。
+- **DB の移行**: 無い。5.0.0 の image へ同じ volume で戻せる。
+- **読む側**: 替えなくてよい。新しい操作を使うのは hexascope（0.31.0 から）。roster は、定義の留めを 5.1.0 の物に替え、castlist を起こす 1 行で設定を渡す。callboard・pagetray・artifact-shelf は留めたままでよい（使う操作と `common.smithy` は替えていない）。
+- **試験**: `crates/server/tests/usage_frame.rs`・`frame_settings.rs`。
+- **docs**: [API](docs/src/api.md) に「使用量・出来事・仕事の frame」、[動かす](docs/src/run.md) に設定 3 つを書いた。用語集の表示名を cache-read・cache-write・input-tokens・output-tokens にそろえた（t-etw9。API の欄の名は替えていない）。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。設定を渡す時は、起こす 1 行に `-e` で足す。
+
 ## 5.0.0
 
 4.1.0 で非推奨にした前の名（「アクター」）の操作・欄・引数を消し、DB の表と列の名もセッションの名にする版（t-2gjz。4.1.0 で新しい名を並べ、呼ぶ側が新しい名へ移った後）。**API を壊す版**。行の中身・数・形は替えていない。
