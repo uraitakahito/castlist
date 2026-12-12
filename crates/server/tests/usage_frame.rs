@@ -342,9 +342,9 @@ fn tables() -> Value {
     ])
 }
 
-fn join(name: &str, ja: &str, en: &str, other: &str) -> Value {
+fn join(id: &str, ja: &str, en: &str, other: &str) -> Value {
     json!({
-        "name": name,
+        "id": id,
         "label": { "ja": ja, "en": en },
         "tables": [
             { "source": "castlist", "table": "usage" },
@@ -875,10 +875,10 @@ async fn a_foreign_host_is_refused() {
 #[tokio::test]
 async fn the_page_lookups_use_the_time_index_without_sorting() {
     let app = App::start().await;
-    for (name, table, index) in [
-        ("usage_frame_usage", "usage", "usage_to"),
-        ("usage_frame_events", "events", "events_received"),
-        ("usage_frame_work", "work", "work_occurred"),
+    for (name, index) in [
+        ("usage_frame_usage", "usage_to"),
+        ("usage_frame_events", "events_received"),
+        ("usage_frame_work", "work_occurred"),
     ] {
         let (_, sql) = LOOKUPS
             .iter()
