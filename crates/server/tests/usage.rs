@@ -140,7 +140,7 @@ async fn a_new_usage_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["webFetchRequests"], 5);
     assert_eq!(answer["costMicroUsd"], 250_000);
     assert_eq!(answer["peakTotalInputTokens"], 61000);
-    // total input tokens の和は castlist が出す: 入力 30 ＋ cache 読み 90,000 ＋ cache 書き 0 ＋ 4,000。
+    // total input tokens の和は castlist が出す: input-tokens 30 ＋ cache-read 90,000 ＋ cache-write 0 ＋ 4,000。
     assert_eq!(answer["totalInputTokens"], 94030);
     assert_eq!(
         answer["buckets"],

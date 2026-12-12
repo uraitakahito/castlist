@@ -98,7 +98,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
     })
 }
 
-/// 行の total input tokens の和: 入力・cache 読み・cache 書き（5 分・1 時間）の和（どれも 0 以上の数で、和は行の各 API
+/// 行の total input tokens の和: input-tokens・cache-read・cache-write（5 分・1 時間）の和（どれも 0 以上の数で、和は行の各 API
 /// リクエストの total input tokens の和と同じ）。i64 を越える和は、直せない行とする。
 fn total_input_tokens(u: &db::Usage) -> Result<i64, String> {
     [
