@@ -33,7 +33,7 @@ pub const READS: u32 = 4;
 /// 重い読み（図の点と線・タイムライン）だけが使う、読むだけの接続の本数。軽い読みの接続とは別にして、
 /// 重い読みが引き当てなどの軽い読みの接続を取らないようにする。
 pub const HEAVY_READS: u32 = 2;
-/// 書いた物を disk に書き切る（WAL の file の fsync と checkpoint）間合い。commit は書き切らないので、VM・機械が急に
+/// 書いた物を disk に書き切る（WAL の file の fsync と checkpoint）間合い。commit は書き切らないので、VM・host が急に
 /// 落ちた時に失いうるのは、この長さほどの記録（DB は壊れない。castlist の process だけが落ちた時は何も失わない）。
 pub const SYNC_EVERY: Duration = Duration::from_secs(1);
 /// 送り手の時刻と castlist の時計が、これより離れていれば clock_skew を立てる（ちょうどなら立てない）。
