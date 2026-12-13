@@ -723,7 +723,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## `GetHealth`
 
-`GET /healthz` は `{"status":"ok","version":"…","now":"…"}`。`now` は castlist の今の時刻（送り手の roster が、自分の動く環境の時計との差を測る）。
+`GET /healthz` は `{"status":"ok","version":"…","now":"…"}`。`now` は castlist の今の時刻（送り手の roster が、自分の動く host の時計との差を測る）。
 
 ## 後で決める物（候補）
 
