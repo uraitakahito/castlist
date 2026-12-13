@@ -1,6 +1,6 @@
 # API
 
-API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols#restJson1` で、本文はどれも JSON。道は `/api/` の下で、`/healthz` だけは外。host（castlist を動かす機械）の外からは届かない。`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は 403（browser で開いたほかのページからの読み書きを断る物。同じ network の container は `Host: 127.0.0.1` で読み書きできる。[動かす](run.md) の「同じ network の container からは届く」）。
+API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols#restJson1` で、本文はどれも JSON。道は `/api/` の下で、`/healthz` だけは外。host（castlist を動かす環境）の外からは届かない。`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は 403（browser で開いたほかのページからの読み書きを断る物。同じ network の container は `Host: 127.0.0.1` で読み書きできる。[動かす](run.md) の「同じ network の container からは届く」）。
 
 - セッションは、鍵の付随する id（`種類:値`。例 `claude.session:5f0c…`・`tpm.person:pm`）で指す。本当の id への引き当ては castlist がする。値には `:` があってよい（初めの `:` で分ける）。
 - 定義の形の名は `ai.castlist`（castlist の操作）と `ai.common`（`model/model/common.smithy`。pagetray と共に使う誤り・時刻・ページ送りの形）。
@@ -69,7 +69,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`(umask 077 && curl -fsS -o ~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup)`（置き場と mode は [動かす](run.md) の「DB のバックアップを取る」）。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
-- `POST /v1/logs`（`crates/server/src/otlp.rs`。3.2.0 から）: Claude Code が OTLP/HTTP の JSON（`ExportLogsServiceRequest`）で送る計測の出来事（logs）の受け口。OTLP の形は Smithy の定義に書けないので、手の道にした。守りの層（Host・Origin・本文の上限 2 MiB・時間切れ）の中にある（`Host` が 127.0.0.1・localhost でないか、`Origin` が付けば 403。送り手は同じ機械の `http://127.0.0.1:8802/v1/logs` に送る）。Claude Code は、roster が OTEL の環境変数を付けて起こした時に送る。
+- `POST /v1/logs`（`crates/server/src/otlp.rs`。3.2.0 から）: Claude Code が OTLP/HTTP の JSON（`ExportLogsServiceRequest`）で送る計測の出来事（logs）の受け口。OTLP の形は Smithy の定義に書けないので、手の道にした。守りの層（Host・Origin・本文の上限 2 MiB・時間切れ）の中にある（`Host` が 127.0.0.1・localhost でないか、`Origin` が付けば 403。送り手は同じ host の中の `http://127.0.0.1:8802/v1/logs` に送る）。Claude Code は、roster が OTEL の環境変数を付けて起こした時に送る。
   - 受けるのは `Content-Type: application/json`（`; charset=…` は問わない）だけ。JSON でない型（protobuf など）・`Content-Type` が無い・`identity` でない `Content-Encoding`（gzip など）は 415 `UnsupportedMediaType`。JSON として読めない本文と、`ExportLogsServiceRequest` の形でない本文（`resourceLogs`・`scopeLogs`・`logRecords` が並びでない）は 400 `SerializationException`。どれも行を足さない。
   - 残すのは、`event.name` が `tool_result`（道具の呼び）と `api_request`（リクエスト）の出来事だけ（頭の `claude_code.` は在っても無くてもよい）。ほかの出来事は捨てるだけで、断ったには数えない。
   - 残す属性は決めた物だけで、決まった形に直す（列は [DB](db.md) の「`tool_events`」）。どちらにも `session.id`（会話の id。英数字と `-` の 1〜128 字。合わない記録は断る）・`event.timestamp`（RFC 3339）・`event.sequence`（0 以上）が要り、`duration_ms` は在れば残す。道具の呼びは `tool_name`・`success` が要り、`tool_input_size_bytes`・`tool_result_size_bytes` は在れば残す（在れば残す数は、小数なら丸め、読めないか負なら空にして、記録は残す）。道具の名は、`mcp__` で始まる物は `mcp`（server と道具の名は残さない）、英数字と `_` の 64 字までならそのまま、ほかは `other`。`tool_use_id` は、頭が `repl_` か `toolu_cc_` か（JavaScript の中の呼びか）だけを見て、id は残さない。リクエストは `model` が要る。model の名は、英数字と `.`・`_`・`-`・`[`・`]` の 64 字まで（`claude-opus-5-5[1m]` など）ならそのまま、ほかは `other`。`query_source` は `main`（`repl_main_thread…`・`claude -p` の `sdk` も）・`subagent`（`agent:…` も）・`compact`・`auxiliary` のほかを `other` に、`effort` は `low`・`medium`・`high`・`xhigh`・`max` のほかを `other` に、`speed` は `normal`・`fast` のほかを `other` にする。会話の中身・命令・path・アカウント・id は残さない。数は `intValue`（数か字）・字の数・小数の無い `doubleValue` を読み、真偽は `boolValue` か字の `true`・`false` を読む。
@@ -723,10 +723,10 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## `GetHealth`
 
-`GET /healthz` は `{"status":"ok","version":"…","now":"…"}`。`now` は castlist の今の時刻（送り手の roster が、自分の動く機械の時計との差を測る）。
+`GET /healthz` は `{"status":"ok","version":"…","now":"…"}`。`now` は castlist の今の時刻（送り手の roster が、自分の動く host の時計との差を測る）。
 
 ## 後で決める物（候補）
 
 - 鍵でない付随する id に、鍵と同じ種類の物を入れられる（例 `[claude.session:s-1, claude.session:s-2]`。s-2 は鍵でない行で残り、後で s-2 を鍵にした登録は別のセッションを作る）。
-- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 10 の表の最新より前にならないよう決める。機械の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
+- `asOf` は壁の時計から取るが、書く時の `receivedAt` は 10 の表の最新より前にならないよう決める。host の時計が戻ると、答えの `asOf` が同じ答えの行の `receivedAt` より前になり得る。読む transaction の中で表の最新を読み、今との遅い方を `asOf` にするかを決める。
 - `asOf` から後を問う時の抜け: 書く側は受けた時刻を transaction の初めに決め、その後で commit する。だから、受けた時刻が前の答えの `asOf` より前で、まだ commit していなかった行は、次に `from=<前の asOf>` で問うても入らない。読み手は、前の `asOf` より書く鍵の待ち（2 秒）ほど前から重ねて問い、id で重なりを除く。直すなら、読む写しの中の 10 の表の最新の `receivedAt` を「次の起点」として返す欄を足す（`asOf` の意味は替えない）。

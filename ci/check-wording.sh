@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# 公開する字（README・CHANGELOG・本の docs/src）に、読む人の機械や、ある人の手元を前提にした言い方が無いかを見る。
-# castlist はだれの機械でも動かせる物として公開するので、「この Mac」のように 1 台を指す字や、ある人の home の path を書かない。
+# 公開する字（README・CHANGELOG・本の docs/src）に、読む人の環境や、ある人の手元を前提にした言い方が無いかを見る。
+# castlist はどの環境でも動かせる物として公開するので、「この Mac」のように 1 台を指す字や、ある人の home の path を書かない。
 # 鍵と値の組（API の labels）は「ラベル」と呼ぶ。前の呼び方の「札」は書かない（Product Manager の答え）。
 # 画面の字の決まり（稼働中・停止など）は、画面と一緒に callboard に移した（callboard の ci/check-wording.sh）。
 # データの名は「トークンの使用量」。前の呼び方の「費え」は書かない（Product Manager の答え。t-5dhg）。
@@ -25,7 +25,7 @@
 # 用語集の枝を先に置き、用語集で当たった時だけ詳しい文を出す（callboard の ci/check-wording.sh と同じ形）。
 # 見る形: 語の Mac（macOS は当てない）・/Users/<名>・札・費え（CHANGELOG.md を除き、model/model も）・席（用語集・CHANGELOG.md を除く字・model/model・crates）・
 #   取り置き（CHANGELOG.md を除く字・model/model・crates の *.rs・*.ftl）・鉤括弧の外のアクター・担当（席と同じ所）・
-#   定義（*.smithy）の英語の名 actor
+#   定義（*.smithy）の英語の名 actor・コンピューターを指す「機械」（を動かす機械・この機械・同じ機械・機械の中・外・負荷。取り置きと同じ所）
 # 1 つでも当たれば、file と行を出して exit 1。
 # 使い方: ci/check-wording.sh [path…]（既定は README.md・CHANGELOG.md・docs/src。「費え」は model/model も、「札」は model/model と crates も、「席」「アクター」「担当」は model/model と crates（*.rs・*.ftl）も、英語の名 actor は *.smithy だけ）
 set -euo pipefail
@@ -45,7 +45,7 @@ fi
 
 # shellcheck disable=SC2086
 if grep -nE '(^|[^A-Za-z])Mac([^A-Za-z]|$)|/Users/[A-Za-z]|札' $files >&2; then
-  echo "NG: 公開する字に、1 台の機械やある人の手元を指す言い方か、前の呼び方「札」がある（上の行）。「castlist を動かす機械」「host」のように、どの機械でも通じる言い方にし、鍵と値の組は「ラベル」と書く" >&2
+  echo "NG: 公開する字に、1 台の環境やある人の手元を指す言い方か、前の呼び方「札」がある（上の行）。「castlist を動かす環境」「host」のように、どの環境でも通じる言い方にし、鍵と値の組は「ラベル」と書く" >&2
   exit 1
 fi
 if [ -n "${code-}" ]; then
@@ -127,4 +127,19 @@ if [ -n "${code-}" ]; then
     exit 1
   fi
 fi
-echo "ok: 公開する字に、1 台の機械やある人の手元を指す言い方と「札」「費え」「席」「取り置き」と、鉤括弧の外の「アクター」「担当」と、定義の英語の名 actor は無い"
+# コンピューターを指す「機械」: 「castlist を動かす環境」「host」と書く（t-3xtr）。機械的・機械で決まる などは当てない。
+machine='を動かす機械|この機械|同じ機械|機械の(中|外|負荷)'
+machine_msg="公開する字に、コンピューターを指す「機械」がある（上の行）。「castlist を動かす環境」「host」のように、どの環境でも通じる言い方にする（t-3xtr）"
+# shellcheck disable=SC2086
+if [ -n "$rest" ] && grep -HnE "$machine" $rest >&2; then
+  echo "NG: $machine_msg" >&2
+  exit 1
+fi
+if [ -n "${code-}" ]; then
+  if find "$code" -type f \( -name '*.rs' -o -name '*.ftl' \) -not -path "$code/server/migrations/*" -print0 \
+    | LC_ALL=C sort -z | xargs -0 grep -HnE "$machine" >&2; then
+    echo "NG: コードの注釈か server の字（*.ftl）に、コンピューターを指す「機械」がある（上の行）。「castlist を動かす環境」「host」と書く（定義を替えたら ci/gen.sh で骨も作り直す）" >&2
+    exit 1
+  fi
+fi
+echo "ok: 公開する字に、1 台の環境やある人の手元を指す言い方と「札」「費え」「席」「取り置き」と、鉤括弧の外の「アクター」「担当」と、定義の英語の名 actor と、コンピューターを指す「機械」は無い"

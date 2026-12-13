@@ -21,7 +21,7 @@ use crate::BODY_LIMIT;
 use crate::errors::reply;
 use crate::i18n::{text, text_with};
 
-/// host（castlist を動かす機械）の中からの要求だけを受ける（0.4.x の server の guard と同じ）。
+/// host（castlist を動かす環境）の中からの要求だけを受ける（0.4.x の server の guard と同じ）。
 /// - `Host` が 127.0.0.1・localhost でなければ断る（外の site が名前を付け替えて届ける要求を防ぐ）。
 /// - `GET`・`HEAD` のほかの要求に `Origin` が付いていれば断る（browser の中のページからは書かせない。roster と `curl` は付けない）。
 ///

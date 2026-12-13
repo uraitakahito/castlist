@@ -134,7 +134,7 @@ fn 問い合わせの行は記録の_file_に時刻つきで残り_stdout_には
     let text = answer.text();
     assert!(text.starts_with("== runs.log"), "{text}");
     assert!(text.contains(" start version=") && text.contains("uri=/healthz"));
-    // 機械の外からの名では断る。
+    // host の外からの名では断る。
     let outside = server
         .send_text("GET /api/logs HTTP/1.1\r\nHost: evil.example\r\nConnection: close\r\n\r\n");
     assert_eq!(outside.status, 403);

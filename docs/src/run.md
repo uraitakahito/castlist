@@ -1,6 +1,6 @@
 # 動かす
 
-Apple Container（`container` CLI）で、release の image を動かす。host（castlist を動かす機械）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。
+Apple Container（`container` CLI）で、release の image を動かす。host（castlist を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。
 
 > [!WARNING]
 > castlist の container を起こす・止める・消すのと、data の volume（`castlist-data-v1`）を消すのは、**Product Manager だけ**がする。この章の命令は、Product Manager が自分の terminal で直に打つ。
@@ -19,7 +19,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 ## container の名と、届く所
 
 - 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（pagetray）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`PAGETRAY_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
-- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い機械では、Product Manager が `sudo container system dns create box` で作る。
+- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、Product Manager が `sudo container system dns create box` で作る。
 - 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「版を上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
 
 ### 同じ network の container からは届く
@@ -36,7 +36,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 ## frame に足す設定
 
-使用量・出来事・仕事の frame（[API](api.md) の `GetUsageFrame`）に、用語集の項・値からの link・解説の結びを足す設定（5.1.0 から。どれも任意）。castlist は行き先を知らず、設定の値のまま frame に書く（読む hexascope が、画面に link として出す）。起こす時に `container run` の `-e` で渡す。roster を使う機械では、roster の命令が渡す。
+使用量・出来事・仕事の frame（[API](api.md) の `GetUsageFrame`）に、用語集の項・値からの link・解説の結びを足す設定（5.1.0 から。どれも任意）。castlist は行き先を知らず、設定の値のまま frame に書く（読む hexascope が、画面に link として出す）。起こす時に `container run` の `-e` で渡す。roster を使う環境では、roster の命令が渡す。
 
 | 環境変数 | 値の形 | 例 |
 |---|---|---|
@@ -52,7 +52,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 ```sh
 container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
-sudo container system dns create box         # 無い機械でだけ
+sudo container system dns create box         # 無い host でだけ
 container image pull ghcr.io/uraitakahito/castlist:v5.1.0
 container image inspect ghcr.io/uraitakahito/castlist:v5.1.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
@@ -75,7 +75,7 @@ container stop castlist.box
 container start castlist.box
 ```
 
-- host の機械を起こし直すと止まったままになる。`container system start` の後に `container start castlist.box` を打ち、「確かめる」をする。
+- host を起こし直すと止まったままになる。`container system start` の後に `container start castlist.box` を打ち、「確かめる」をする。
 
 ## 確かめる
 
@@ -135,7 +135,7 @@ sqlite3 "$B" 'select count(*) from events'    # 開けて、件数が合うか�
 
 ## 版を上げる
 
-roster で動かす機械では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（下の 2〜5 を命令がする。移行が足された版は Product Manager の承認の後に `--migrate`。手順は roster の docs の「[castlist の版を上げる](https://uraitakahito.github.io/roster/operations/#castlist-の版を上げる)」）。手で上げる時と、命令が戻せずに止まった時は、下のとおり。
+roster で動かす環境では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（下の 2〜5 を命令がする。移行が足された版は Product Manager の承認の後に `--migrate`。手順は roster の docs の「[castlist の版を上げる](https://uraitakahito.github.io/roster/operations/#castlist-の版を上げる)」）。手で上げる時と、命令が戻せずに止まった時は、下のとおり。
 
 1. [CHANGELOG.md](https://github.com/uraitakahito/castlist/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足された版は、当てた後に前の版へ戻せない）。
 2. 新しい版の image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行の版を替えて打つ）。
