@@ -2,6 +2,19 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 5.1.1
+
+文書・コードの注・定義の doc の字を直した版（t-3xtr・t-9z75・HEXASCOPE-9）。**API の形・操作・欄・引数は替えていない**。答えの中で替わるのは、frame の列の説明の字だけ。
+
+- **字（t-3xtr）**: コンピューターを指す「機械」を、どの環境でも通じる言い方にした（castlist の動く所は「castlist を動かす環境」、起こし直す・落ちる・時計は「host」、loopback は「同じ host の中」「host の外」、CI は「runner」「OS・CPU」「platform」）。本（はじめに・API・DB・動かす・開発のしかた）・CI の注・コードと試験の注・`ci/check-wording.sh` を直した。[動かす](docs/src/run.md) の roster の準備へのリンクを、roster の新しい見出し「新しい環境の準備（roster setup）」に替えた。
+- **定義（doc の字だけ。`model/` が替わる）**: `common.smithy` の `Forbidden` の doc を「`Host` が 127.0.0.1・localhost でない要求と、…」に替えた。形と wire は 5.1.0 と同じ。作り直した `crates/castlist-sdk` の差も doc の注だけ。
+- **公開する字の見張り（t-3xtr）**: `ci/check-wording.sh` が、公開する字（CHANGELOG.md を除く）とコードの注・`*.ftl` に「を動かす機械」「この機械」「同じ機械」「機械の中・外・負荷」が戻るのを止める（見本は `ci/testdata/bad-machine.md`・`ok-machine.md`）。
+- **frame の列の説明（HEXASCOPE-9）**: `GetUsageFrame` の frame の列の説明と、コードの注・試験の注・[API](docs/src/api.md)・[動かす](docs/src/run.md) の語を、用語集の表示名 input-tokens・cache-read・cache-write にそろえた（欄の名と値は替えていない）。
+- **DB のバックアップ（t-9z75）**: [動かす](docs/src/run.md) の「DB のバックアップを取る」で、写しを `~/castlist-backups/`（mode 700）に、`umask 077` で置くようにした。リストアの 1 行もその folder を読む。`crates/server/src/hand.rs` の注も同じ置き場にした。
+- **DB の移行**: 無い。5.1.0 の image へ同じ volume で戻せる。
+- **読む側**: 替えなくてよい（API の形は同じ）。`common.smithy` の digest が替わるので、callboard・pagetray・artifact-shelf・hexascope・roster が定義を留め直す時は、5.1.1 の物と digest にする（doc の字を揃えるため。留めたままでも動く）。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 5.1.0
 
 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む操作を足した版（HEXASCOPE-9）。hexascope が、castlist を組み込みの翻訳でなく、外のデータソースとして読めるようにするため。**今までの操作・欄・引数は替えていない**（足しただけ）。
