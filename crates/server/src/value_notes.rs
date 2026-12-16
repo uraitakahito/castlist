@@ -8,7 +8,7 @@
 //! （`page`・`url` と、`text` のどちらか一方は無くてよい。知らない欄は読み飛ばす）。
 //!
 //! file を丸ごと使わない（読めないのと同じに扱う）のは、`version` が 1 でない・`items` が無い・[`BODY_MAX`] か [`ITEMS_MAX`] か
-//! [`NOTES_MAX`] を超えた時。形の合わない 1 件は、それだけを捨てる。file と違う origin の URL は、link だけを捨てる。
+//! [`NOTES_MAX`] を超えた時と、項が在るのに 1 件も使えない時（file の形が変わったと見る）。形の合わない 1 件は、それだけを捨てる。file と違う origin の URL は、link だけを捨てる。
 use std::collections::HashMap;
 use std::sync::{Arc, PoisonError, RwLock};
 use std::time::Duration;
@@ -219,14 +219,18 @@ fn parse(source: &str, body: &[u8]) -> Result<FrameValueNotes, String> {
         return Err(format!("more than {ITEMS_MAX} items"));
     }
     let link = |url: &str| same_origin(source, url).then(|| url.to_owned());
-    let items: HashMap<String, FrameValueNote> = items
+    let usable: HashMap<String, FrameValueNote> = items
         .iter()
         .filter(|(value, _)| !value.is_empty())
         .filter_map(|(value, item)| Some((value.clone(), note(item, link)?)))
         .collect();
+    // 項が在るのに 1 件も使えないなら、file の形が変わったと見て、前に読めた物を残す（初めから空の items は、そのまま使う）。
+    if usable.is_empty() && !items.is_empty() {
+        return Err("no usable item".to_owned());
+    }
     let notes = FrameValueNotes {
         page: file.get("page").and_then(Value::as_str).and_then(link),
-        items,
+        items: usable,
     };
     if json_len(&notes_json(&notes)) > NOTES_MAX {
         return Err(format!("notes over {NOTES_MAX} bytes"));
@@ -349,6 +353,14 @@ mod tests {
             "not-object": 3,
         }));
         assert_eq!(notes.items.keys().collect::<Vec<_>>(), ["ok"]);
+    }
+
+    #[test]
+    fn a_file_whose_items_are_all_ill_formed_is_not_used() {
+        let file = json!({ "version": 1, "items": { "a": { "summary": "別の形" }, "b": 3 } });
+        assert_eq!(read(&file), Err("no usable item".to_owned()));
+        // 初めから空の items は、解説が無いという答えとして使う。
+        assert!(items(json!({})).items.is_empty());
     }
 
     #[test]

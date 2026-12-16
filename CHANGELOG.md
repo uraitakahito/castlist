@@ -8,7 +8,7 @@
 
 - **API（足した。定義 `model/` が替わる）**: frame の列の型に、任意の欄 `valueNotes`（値ごとの解説。日英の 1 行の文と、詳しい頁の URL）を足した。付くのは、`GetUsageFrame` の使用量の表の列 `agent` だけで、下の設定の file を読めている時だけ。
 - **API（足した。frame の字と手がかり）**: `GetUsageFrame` の 3 つの表の列に、みな日本語と英語の名（`label`）を付けた。`GetRequestIntervalFrame` の `hints.defaults` に、空間の初めの割り当て `space` を足した。
-- **設定（働きを足した。名と形は同じ）**: `CASTLIST_FRAME_AGENT_DOCS_URL` の file を、castlist が読むようにした（起きた時と、その後 10 分ごと。読めなければ 1 分後）。**5.1.x でこの設定を渡していた環境では、版を上げるだけで、castlist がその URL へ https で読みに行く**（外へ出さない環境では、設定を外す）。読めなくても、起動と答えは止まらない。今までの `hints.explain` も残す。file は `items` を持つ形だけを使い、前の形（`agents` だけ）の file では `valueNotes` は付かない。形・間隔・上限は [動かす](docs/src/run.md) の「値の解説の file」。
+- **設定（働きを足した。名と形は同じ）**: `CASTLIST_FRAME_AGENT_DOCS_URL` の file を、castlist が読むようにした（起きた時と、その後 10 分ごと。読めなければ 1 分後）。**5.1.x でこの設定を渡していた環境では、版を上げるだけで、castlist がその URL へ https で読みに行く**（外へ出さない環境では、設定を外す。外すと `hints.explain` も付かない。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。今までの `hints.explain` も残す。file は `items` を持つ形だけを使い、前の形（`agents` だけ）の file では `valueNotes` は付かない。形・間隔・上限は [動かす](docs/src/run.md) の「値の解説の file」。
 - **DB の移行**: 無い。5.1.1・5.1.0 の image へ同じ volume で戻せる。
 - **読む側**: 替えなくてよい。`valueNotes` を使うのは hexascope（0.34.0 から）。roster は、定義の留めを 5.2.0 の物に替える。`common.smithy` は替えていないので、callboard・pagetray・artifact-shelf は留めたままでよい。
 - **image に入る部品**: https で読むための部品（rustls・ring・webpki-roots など）が増えた。許しの文は、今までどおり image の `/licenses` に入る。根証明書は image の中の一覧（webpki-roots）を使い、host の物は見ない。
