@@ -2,6 +2,20 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 5.2.0
+
+読む側（hexascope）が castlist の列の名や値の意味を知らなくても、frame だけで画面に出せるようにした版（t-86rf）。**今までの操作・欄・引数は替えていない**（足しただけ）。
+
+- **API（足した。定義 `model/` が替わる）**: frame の列の型に、任意の欄 `valueNotes`（値ごとの解説。日英の 1 行の文と、詳しい頁の URL）を足した。付くのは、`GetUsageFrame` の使用量の表の列 `agent` だけで、下の設定の file を読めている時だけ。
+- **API（足した。frame の字と手がかり）**: `GetUsageFrame` の 3 つの表の列に、みな日本語と英語の名（`label`）を付けた。`GetRequestIntervalFrame` の `hints.defaults` に、空間の初めの割り当て `space` を足した。
+- **設定（働きを足した。名と形は同じ）**: `CASTLIST_FRAME_AGENT_DOCS_URL` の file を、castlist が読むようにした（起きた時と、その後 10 分ごと。読めなければ 1 分後）。**5.1.x でこの設定を渡していた環境では、版を上げるだけで、castlist がその URL へ https で読みに行く**（外へ出さない環境では、設定を外す。外すと `hints.explain` も付かない。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。今までの `hints.explain` も残す。file は `items` を持つ形だけを使い、前の形（`agents` だけ）の file では `valueNotes` は付かない。形・間隔・上限は [動かす](docs/src/run.md) の「値の解説の file」。
+- **DB の移行**: 無い。5.1.1・5.1.0 の image へ同じ volume で戻せる。
+- **読む側**: 替えなくてよい。`valueNotes` を使うのは hexascope（0.34.0 から）。roster は、定義の留めを 5.2.0 の物に替える。`common.smithy` は替えていないので、callboard・pagetray・artifact-shelf は留めたままでよい。
+- **image に入る部品**: https で読むための部品（rustls・ring・webpki-roots など）が増えた。許しの文は、今までどおり image の `/licenses` に入る。根証明書は image の中の一覧（webpki-roots）を使い、host の物は見ない。
+- **試験**: `crates/server/tests/value_notes.rs` を足し、`usage_frame.rs`・`request_intervals.rs` に列の名と割り当ての確かめを足した。
+- **docs**: [API](docs/src/api.md) に `valueNotes`・列の名・`hints.defaults.space` を、[動かす](docs/src/run.md) に「値の解説の file」を書いた。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 5.1.1
 
 文書・コードの注・定義の doc の字を直した版（t-3xtr・t-9z75・HEXASCOPE-9）。**API の形・操作・欄・引数は替えていない**。答えの中で替わるのは、frame の列の説明の字だけ。

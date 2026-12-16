@@ -213,4 +213,10 @@ pub(crate) mod shape_frame_link;
 
 pub(crate) mod shape_frame_text;
 
+pub(crate) mod shape_frame_value_notes;
+
 pub(crate) mod shape_frame_link_label;
+
+pub(crate) mod shape_frame_value_note;
+
+pub(crate) mod shape_frame_value_note_text;

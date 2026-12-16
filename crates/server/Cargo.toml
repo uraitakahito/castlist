@@ -20,6 +20,9 @@ aws-smithy-types = "1.9.4"
 bytes = "1"
 http-body = "1"
 http-body-util = "0.1"
+# 値の解説の file を読む HTTP/1.1 の client（src/value_notes.rs）。どちらも axum が使う版。
+hyper = { version = "1", features = ["client", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
 # 外に出る誤りの文を、言語ごとの file（crates/server/locales/）から引く（Fluent。AI-48）。.ftl は build の時に binary へ埋める（macros）。
 # walkdir は、macro が build の時に locales/ を歩くのに要る（ignore か walkdir のどちらかが要る。小さい方）。
 fluent-templates = { version = "0.15.1", default-features = false, features = ["macros", "walkdir"] }
@@ -38,6 +41,8 @@ sqlx = { version = "0.9.1", default-features = false, features = ["sqlite", "run
 time = { version = "0.3", features = ["formatting", "parsing"] }
 # binary の起動・待ち受け・止める合図・時間切れ・backup の file と、記録を読む重い手（spawn_blocking）に使う。
 tokio = { version = "1.54", features = ["rt-multi-thread", "macros", "net", "signal", "fs", "time"] }
+# 値の解説の file を https で読む。暗号は ring（既定の aws-lc-rs は cmake などの build の道具が要る）。
+tokio-rustls = { version = "0.26", default-features = false, features = ["ring", "tls12"] }
 # backup の file を、読みながら送る。
 tokio-util = { version = "0.7", features = ["io"] }
 tower = { version = "0.5", features = ["util"] }
@@ -49,6 +54,8 @@ tracing = { version = "0.1", default-features = false, features = ["std"] }
 tracing-subscriber = { version = "0.3", default-features = false, features = ["std", "fmt", "registry"] }
 # セッションの id（UUID v7）。
 uuid = { version = "1", default-features = false, features = ["std", "v7"] }
+# https の相手を確かめる根証明書（Mozilla の一覧）。image に証明書の file が無いので、binary に入れる。
+webpki-roots = "1"
 
 [dev-dependencies]
 # frame（GetRequestIntervalFrame）が hexascope の受け渡しの JSON Schema（tests/hexascope-1.schema.json）に合うかを試験で見る。

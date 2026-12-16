@@ -1,1 +1,5 @@
 # strings-deny.txt に当たっても通してよい字（grep -E の 1 行 1 つ。訳を上の行に書く）。足すのは PR で。
+# ring のアセンブリに入っている、作者の公開の記し（CRYPTOGAMS）。行の初めから終わりまでを名指す
+^[A-Za-z0-9_ -]+, (CRYPTOGAMS|derived from ARMv4 version) by <appro@openssl\.org>$
+# webpki-roots の根証明書（Microsec e-Szigno Root CA 2009）に書かれた、発行元の公開の連絡先。終わりの 0 は証明書の次の byte
+^info@e-szigno\.hu0$

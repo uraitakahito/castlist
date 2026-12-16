@@ -2737,6 +2737,40 @@ structure FrameField {
 
     /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
     links: FrameLinks
+
+    /// 値の解説。使用量の表の列 `agent` だけ。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の file を読めている時だけ。
+    valueNotes: FrameValueNotes
+}
+
+/// 列の値の解説（1 行の文と、詳しい頁の URL）。
+structure FrameValueNotes {
+    /// 解説の全体の頁（http(s) の絶対 URL）。
+    page: String
+
+    /// 値の字ごとの解説（200 件まで）。
+    @required
+    items: FrameValueNoteItems
+}
+
+map FrameValueNoteItems {
+    key: String
+    value: FrameValueNote
+}
+
+/// 値 1 つの解説。
+structure FrameValueNote {
+    @required
+    text: FrameValueNoteText
+
+    /// 詳しい頁（http(s) の絶対 URL）。
+    url: String
+}
+
+/// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
+structure FrameValueNoteText {
+    ja: String
+
+    en: String
 }
 
 /// 値からの link 1 つ。

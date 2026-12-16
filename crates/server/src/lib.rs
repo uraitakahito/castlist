@@ -39,6 +39,7 @@ mod token;
 mod tool_use_frame;
 mod usage;
 mod usage_frame;
+pub mod value_notes;
 mod work;
 
 use std::sync::Arc;
@@ -70,6 +71,8 @@ pub struct Config {
     pub runlog: Option<runlog::RunLog>,
     /// 使用量・出来事・仕事の frame に足す設定（用語集・値からの link・解説）。既定は、どれも無い。
     pub frame: frame_settings::FrameSettings,
+    /// 使用量の表の列 `agent` に添える値の解説（裏の task が書く）。既定は空。
+    pub notes: value_notes::ValueNotes,
 }
 
 impl Default for Config {
@@ -78,6 +81,7 @@ impl Default for Config {
             timeout: REQUEST_TIMEOUT,
             runlog: None,
             frame: frame_settings::FrameSettings::default(),
+            notes: value_notes::ValueNotes::default(),
         }
     }
 }
@@ -178,7 +182,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .get_usage_frame({
             let db = db.clone();
             let settings = Arc::new(config.frame);
-            move |input| usage_frame::get_usage_frame(db.clone(), settings.clone(), input)
+            let notes = config.notes;
+            move |input| {
+                usage_frame::get_usage_frame(db.clone(), settings.clone(), notes.clone(), input)
+            }
         })
         .build()
         .expect("どの操作にも handler がある");
