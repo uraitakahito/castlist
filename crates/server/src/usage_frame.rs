@@ -497,33 +497,27 @@ async fn labels<'a>(
     Ok(labels)
 }
 
-/// 列の記述を組む（[`field`] に、要る欄だけを足す）。
+/// 列の記述を組む（[`field`] に、要る欄だけを足す）。画面に出す名 `label`（日本語・英語）は、どの列にも要る
+/// （読む側は、castlist の列の名を知らなくてよい）。
 struct Column(FrameField);
 
 impl Column {
-    fn new(name: &str, kind: &str, role: &str) -> Column {
-        Column(FrameField {
-            label: None,
-            ..field(name, kind, role, both("", ""))
-        })
+    fn new(name: &str, kind: &str, role: &str, label: (&str, &str)) -> Column {
+        Column(field(name, kind, role, both(label.0, label.1)))
     }
-    fn dimension(name: &str) -> Column {
-        Column::new(name, "string", "dimension")
+    fn dimension(name: &str, label: (&str, &str)) -> Column {
+        Column::new(name, "string", "dimension", label)
     }
     /// 数えた数（integer の measure）。
-    fn count(name: &str, unit: &str) -> Column {
-        Column::new(name, "integer", "measure").unit(unit)
+    fn count(name: &str, unit: &str, label: (&str, &str)) -> Column {
+        Column::new(name, "integer", "measure", label).unit(unit)
     }
     /// 額（USD）。
-    fn usd(name: &str, floor: f64, min: u8, max: u8) -> Column {
-        let mut column = Column::new(name, "number", "measure");
+    fn usd(name: &str, label: (&str, &str), floor: f64, min: u8, max: u8) -> Column {
+        let mut column = Column::new(name, "number", "measure", label);
         column.0.currency = Some("USD".to_owned());
         column.0.floor = Some(floor);
         column.decimals(json!({ "min": min, "max": max }))
-    }
-    fn label(mut self, ja: &str, en: &str) -> Column {
-        self.0.label = Some(both(ja, en));
-        self
     }
     fn describe(mut self, ja: &str, en: &str) -> Column {
         self.0.description = Some(both(ja, en));
@@ -556,22 +550,29 @@ impl Column {
 }
 
 fn time_field() -> FrameField {
-    let mut column = Column::new("time", "datetime", "time");
+    let mut column = Column::new("time", "datetime", "time", ("時刻", "Time"));
     column.0.bucket = Some(BUCKET.to_owned());
     column.0
 }
 
+fn session_field() -> FrameField {
+    Column::dimension("session", ("セッション", "Session")).0
+}
+
+fn key_field() -> FrameField {
+    Column::dimension("key", ("課題", "Task")).0
+}
+
 /// セッションの id（結ぶ鍵。画面には名の列 `session` を出すので、隠す）。
 fn session_id_field() -> FrameField {
-    let mut column = Column::dimension("sessionId").key();
+    let mut column = Column::dimension("sessionId", ("セッションの id", "Session id")).key();
     column.0.entity = Some("session".to_owned());
     column.0.hidden = Some(true);
     column.0
 }
 
 fn compact_window_field() -> FrameField {
-    Column::dimension("compactWindow")
-        .label("圧縮の窓", "Compact window")
+    Column::dimension("compactWindow", ("圧縮の窓", "Compact window"))
         .describe(
             "セッションのラベル tpm.compact-window の字（文脈を圧縮する窓の設定）。ラベルの無いセッションは（無し）",
             "The session's label tpm.compact-window (the window setting for context compaction). （無し） when the session has no such label",
@@ -580,52 +581,52 @@ fn compact_window_field() -> FrameField {
 }
 
 fn usage_fields() -> Vec<FrameField> {
-    let tokens = |name: &str| Column::count(name, "{token}");
+    let tokens = |name: &str, ja: &str, en: &str| Column::count(name, "{token}", (ja, en));
     vec![
         time_field(),
-        Column::dimension("model").key().0,
-        Column::dimension("role").0,
-        Column::dimension("key").0,
+        Column::dimension("model", ("モデル", "Model")).key().0,
+        Column::dimension("role", ("役割", "Role")).0,
+        key_field(),
         compact_window_field(),
-        Column::dimension("session").0,
+        session_field(),
         session_id_field(),
-        Column::dimension("agent").key().0,
-        Column::usd("cost", 0.001, 2, 4).log().0,
-        Column::usd("costPerResponse", 0.0001, 3, 4)
+        Column::dimension("agent", ("agent type", "Agent type")).key().0,
+        Column::usd("cost", ("金額 (USD)", "Cost (USD)"), 0.001, 2, 4).log().0,
+        Column::usd("costPerResponse", ("1 リクエストあたりの金額 (USD)", "Cost/request (USD)"), 0.0001, 3, 4)
             .log()
             .describe("金額 ÷ リクエスト数", "Cost ÷ requests")
             .ratio("cost", "apiRequestCount")
             .0,
-        Column::usd("cacheReadCost", 0.000_001, 2, 6).log().0,
-        Column::usd("cacheWriteCost", 0.000_001, 2, 6).log().0,
-        Column::usd("outputCost", 0.000_001, 2, 6).log().0,
-        Column::usd("inputCost", 0.000_001, 2, 6).log().0,
-        tokens("inputTokens").log().0,
-        tokens("outputTokens").log().0,
-        tokens("cacheReadTokens").log().0,
-        tokens("cacheWriteTokens").log().0,
-        Column::count("apiRequestCount", "{request}")
+        Column::usd("cacheReadCost", ("cache 読みの金額 (USD)", "Cache read cost (USD)"), 0.000_001, 2, 6).log().0,
+        Column::usd("cacheWriteCost", ("cache 書きの金額 (USD)", "Cache write cost (USD)"), 0.000_001, 2, 6).log().0,
+        Column::usd("outputCost", ("出力の金額 (USD)", "Output cost (USD)"), 0.000_001, 2, 6).log().0,
+        Column::usd("inputCost", ("入力の金額 (USD)", "Input cost (USD)"), 0.000_001, 2, 6).log().0,
+        tokens("inputTokens", "入力トークン", "Input tokens").log().0,
+        tokens("outputTokens", "出力トークン", "Output tokens").log().0,
+        tokens("cacheReadTokens", "cache 読みトークン", "Cache read tokens").log().0,
+        tokens("cacheWriteTokens", "cache 書きトークン", "Cache write tokens").log().0,
+        Column::count("apiRequestCount", "{request}", ("リクエスト数", "Requests"))
             .log()
             .describe(
                 "API リクエストの数（model に送った頼みの数。人のプロンプトの数ではない）",
                 "Number of API requests sent to the model (not the number of prompts)",
             )
             .0,
-        tokens("peakTotalInputTokens")
+        tokens("peakTotalInputTokens", "最大の total input tokens", "Max total input tokens")
             .agg(json!("max"))
             .describe(
                 "点の中で最も大きい、1 つの API リクエストの total input tokens（input-tokens ＋ cache-read ＋ cache-write。そのリクエストで送った量）。足した値ではなく、金額に沿うとは限らない（金額はリクエスト数にも依る）",
                 "The largest total input tokens of a single API request in the point (input + cache read + cache write: what that request sent). Not a sum, and not necessarily in line with the cost (the cost also depends on the number of requests)",
             )
             .0,
-        tokens("totalInputTokens")
+        tokens("totalInputTokens", "total input tokens の和", "Sum of total input tokens")
             .log()
             .describe(
                 "点の中の API リクエストの total input tokens（input-tokens ＋ cache-read ＋ cache-write）の和。値は castlist が出す（castlist 2.4.0 から。前の castlist では空）",
                 "Sum of total input tokens (input + cache read + cache write) over the API requests in the point. Computed by castlist (castlist 2.4.0 and later; empty before)",
             )
             .0,
-        tokens("totalInputTokensPerRequest")
+        tokens("totalInputTokensPerRequest", "1 リクエストあたりの total input tokens", "Total input tokens per request")
             .describe(
                 "total input tokens の和 ÷ リクエスト数（1 つの API リクエストで送った量の平均）",
                 "Sum of total input tokens ÷ requests (the average a single API request sent)",
@@ -638,52 +639,43 @@ fn usage_fields() -> Vec<FrameField> {
 fn event_fields() -> Vec<FrameField> {
     vec![
         time_field(),
-        Column::dimension("session").0,
+        session_field(),
         session_id_field(),
-        Column::dimension("type")
+        Column::dimension("type", ("出来事の種類", "Event type"))
             .key()
-            .label("出来事の種類", "Event type")
             .describe(
                 "castlist が受けたセッションの出来事の種類（entered・compacted・cleared・exited・closed など）",
                 "Kind of session event castlist received (entered, compacted, cleared, exited, closed, ...)",
             )
             .0,
-        Column::count("events", "{event}")
-            .label("出来事の数", "Events")
-            .0,
+        Column::count("events", "{event}", ("出来事の数", "Events")).0,
     ]
 }
 
 fn work_fields() -> Vec<FrameField> {
     let count = |name: &str, unit: &str, label: (&str, &str), text: (&str, &str)| {
-        Column::count(name, unit)
-            .label(label.0, label.1)
-            .describe(text.0, text.1)
-            .0
+        Column::count(name, unit, label).describe(text.0, text.1).0
     };
     vec![
         time_field(),
-        Column::dimension("session").0,
+        session_field(),
         session_id_field(),
         compact_window_field(),
-        Column::dimension("key").0,
-        Column::dimension("kind")
+        key_field(),
+        Column::dimension("kind", ("仕事の種類", "Work kind"))
             .key()
-            .label("仕事の種類", "Work kind")
             .describe(
                 "castlist が受けた仕事の出来事の種類（review・done・merged・incident）",
                 "Kind of work event castlist received (review, done, merged, incident)",
             )
             .0,
-        Column::dimension("verdict")
-            .label("レビューの答え", "Verdict")
+        Column::dimension("verdict", ("レビューの答え", "Verdict"))
             .describe(
                 "レビューの答え（approve・concerns・reject・not-assessed）。レビューでない行は値が無い",
                 "Review verdict (approve, concerns, reject, not-assessed). Empty for rows that are not reviews",
             )
             .0,
-        Column::dimension("targetKind")
-            .label("先の種類", "Target kind")
+        Column::dimension("targetKind", ("先の種類", "Target kind"))
             .describe(
                 "レビューや merge の先の種類（page・pr）。送られた時だけ",
                 "Kind of the reviewed or merged target (page, pr). Only when sent",
@@ -752,19 +744,17 @@ fn work_fields() -> Vec<FrameField> {
                 "Sum of round (which review round) over review rows. 0 for reviews without round",
             ),
         ),
-        Column::new("rejectRate", "number", "measure")
+        Column::new("rejectRate", "number", "measure", ("差し戻しの率", "Reject rate"))
             .decimals(json!(2))
-            .label("差し戻しの率", "Reject rate")
             .describe(
                 "差し戻しの数 ÷ レビューの数（レビューが 0 なら無い）",
                 "Rejects ÷ reviews (empty when there are no reviews)",
             )
             .ratio("rejects", "reviews")
             .0,
-        Column::new("roundsPerReview", "number", "measure")
+        Column::new("roundsPerReview", "number", "measure", ("レビュー 1 つあたりの回", "Rounds per review"))
             .unit("{round}")
             .decimals(json!(2))
-            .label("レビュー 1 つあたりの回", "Rounds per review")
             .describe(
                 "レビューの回の和 ÷ レビューの数（レビューが 0 なら無い）",
                 "Review rounds ÷ reviews (empty when there are no reviews)",

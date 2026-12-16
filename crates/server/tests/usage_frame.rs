@@ -252,16 +252,18 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
 
     assert_eq!(
         field(&frame, "time"),
-        &json!({ "name": "time", "type": "datetime", "role": "time", "bucket": "PT10M" })
+        &json!({ "name": "time", "type": "datetime", "role": "time",
+              "label": { "ja": "時刻", "en": "Time" }, "bucket": "PT10M" })
     );
     assert_eq!(
         field(&frame, "model"),
-        &json!({ "name": "model", "type": "string", "role": "dimension", "key": true })
+        &json!({ "name": "model", "type": "string", "role": "dimension", "key": true,
+                 "label": { "ja": "モデル", "en": "Model" } })
     );
     assert_eq!(
         field(&frame, "sessionId"),
         &json!({ "name": "sessionId", "type": "string", "role": "dimension", "key": true,
-                 "entity": "session", "hidden": true })
+                 "label": { "ja": "セッションの id", "en": "Session id" }, "entity": "session", "hidden": true })
     );
     assert_eq!(
         field(&frame, "compactWindow"),
@@ -274,41 +276,88 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
     assert_eq!(
         field(&frame, "cost"),
         &json!({ "name": "cost", "type": "number", "role": "measure", "currency": "USD",
+                 "label": { "ja": "金額 (USD)", "en": "Cost (USD)" },
                  "log": true, "floor": 0.001, "decimals": { "min": 2, "max": 4 } })
     );
     assert_eq!(
         field(&frame, "costPerResponse"),
         &json!({ "name": "costPerResponse", "type": "number", "role": "measure", "currency": "USD",
+                 "label": { "ja": "1 リクエストあたりの金額 (USD)", "en": "Cost/request (USD)" },
                  "log": true, "floor": 0.0001, "decimals": { "min": 3, "max": 4 },
                  "description": { "ja": "金額 ÷ リクエスト数", "en": "Cost ÷ requests" },
                  "agg": { "ratio": ["cost", "apiRequestCount"] } })
     );
-    for name in ["cacheReadCost", "cacheWriteCost", "outputCost", "inputCost"] {
-        assert_eq!(
-            field(&frame, name),
-            &json!({ "name": name, "type": "number", "role": "measure", "currency": "USD",
-                     "log": true, "floor": 0.000001, "decimals": { "min": 2, "max": 6 } })
-        );
-    }
-    for name in [
-        "inputTokens",
-        "outputTokens",
-        "cacheReadTokens",
-        "cacheWriteTokens",
+    for (name, ja, en) in [
+        (
+            "cacheReadCost",
+            "cache 読みの金額 (USD)",
+            "Cache read cost (USD)",
+        ),
+        (
+            "cacheWriteCost",
+            "cache 書きの金額 (USD)",
+            "Cache write cost (USD)",
+        ),
+        ("outputCost", "出力の金額 (USD)", "Output cost (USD)"),
+        ("inputCost", "入力の金額 (USD)", "Input cost (USD)"),
     ] {
         assert_eq!(
             field(&frame, name),
-            &json!({ "name": name, "type": "integer", "role": "measure", "unit": "{token}", "log": true })
+            &json!({ "name": name, "type": "number", "role": "measure", "currency": "USD",
+                     "label": { "ja": ja, "en": en }, "log": true, "floor": 0.000001, "decimals": { "min": 2, "max": 6 } })
+        );
+    }
+    for (name, ja, en) in [
+        ("inputTokens", "入力トークン", "Input tokens"),
+        ("outputTokens", "出力トークン", "Output tokens"),
+        ("cacheReadTokens", "cache 読みトークン", "Cache read tokens"),
+        (
+            "cacheWriteTokens",
+            "cache 書きトークン",
+            "Cache write tokens",
+        ),
+    ] {
+        assert_eq!(
+            field(&frame, name),
+            &json!({ "name": name, "type": "integer", "role": "measure", "unit": "{token}", "log": true,
+                     "label": { "ja": ja, "en": en } })
         );
     }
     assert_eq!(
         field(&frame, "apiRequestCount"),
         &json!({ "name": "apiRequestCount", "type": "integer", "role": "measure", "unit": "{request}",
-                 "log": true,
+                 "label": { "ja": "リクエスト数", "en": "Requests" }, "log": true,
                  "description": {
                      "ja": "API リクエストの数（model に送った頼みの数。人のプロンプトの数ではない）",
                      "en": "Number of API requests sent to the model (not the number of prompts)" } })
     );
+    for (name, ja, en) in [
+        ("role", "役割", "Role"),
+        ("key", "課題", "Task"),
+        ("session", "セッション", "Session"),
+        ("agent", "agent type", "Agent type"),
+        (
+            "peakTotalInputTokens",
+            "最大の total input tokens",
+            "Max total input tokens",
+        ),
+        (
+            "totalInputTokens",
+            "total input tokens の和",
+            "Sum of total input tokens",
+        ),
+        (
+            "totalInputTokensPerRequest",
+            "1 リクエストあたりの total input tokens",
+            "Total input tokens per request",
+        ),
+    ] {
+        assert_eq!(
+            field(&frame, name)["label"],
+            json!({ "ja": ja, "en": en }),
+            "{name}"
+        );
+    }
     let peak = field(&frame, "peakTotalInputTokens");
     assert_eq!(peak["agg"], "max");
     assert_eq!(peak["unit"], "{token}");
@@ -439,10 +488,12 @@ async fn the_events_table_has_one_row_per_event() {
     assert_eq!(
         frame["fields"],
         json!([
-            { "name": "time", "type": "datetime", "role": "time", "bucket": "PT10M" },
-            { "name": "session", "type": "string", "role": "dimension" },
+            { "name": "time", "type": "datetime", "role": "time",
+              "label": { "ja": "時刻", "en": "Time" }, "bucket": "PT10M" },
+            { "name": "session", "type": "string", "role": "dimension",
+              "label": { "ja": "セッション", "en": "Session" } },
             { "name": "sessionId", "type": "string", "role": "dimension", "key": true,
-              "entity": "session", "hidden": true },
+              "label": { "ja": "セッションの id", "en": "Session id" }, "entity": "session", "hidden": true },
             { "name": "type", "type": "string", "role": "dimension", "key": true,
               "label": { "ja": "出来事の種類", "en": "Event type" },
               "description": {
@@ -558,7 +609,8 @@ async fn the_work_table_counts_kinds_and_verdicts() {
 
     assert_eq!(
         field(&frame, "key"),
-        &json!({ "name": "key", "type": "string", "role": "dimension" })
+        &json!({ "name": "key", "type": "string", "role": "dimension",
+                 "label": { "ja": "課題", "en": "Task" } })
     );
     assert_eq!(
         field(&frame, "kind"),
