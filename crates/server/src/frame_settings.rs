@@ -4,9 +4,9 @@
 //! |---|---|
 //! | `CASTLIST_FRAME_GLOSSARY_URL` | 用語集に項の在る列（[`TERMS`]）の `term`（`<URL>/glossary/<項>`） |
 //! | `CASTLIST_FRAME_LINKS` | 書いた列の `links`（値からの link） |
-//! | `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の `hints.explain`（列 `agent` の解説の JSON） |
+//! | `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の `hints.explain`（解説の file の URL）と、列 `agent` の `valueNotes`（その file の中身。[`crate::value_notes`]） |
 //!
-//! castlist は行き先を知らない（URL も link の型も、設定の値のまま書く）。設定が無ければ、どれも書かない。
+//! 行き先の形はここでは決めない（URL も link の型も、設定の値のまま書く）。設定が無ければ、どれも書かない。
 //! 設定は人が 1 か所で書く物なので、書き違いに起きる時に気づけるよう、形の違う値では起きない（[`FrameSettings::read`]）。
 
 use std::collections::HashSet;
@@ -348,7 +348,7 @@ fn slots(url: &str) -> Option<Vec<&str>> {
 ///
 /// host（と port）は ASCII の字だけ（名は英数字・`.`・`-`、IPv6 は `[` `]` の内の 16 進の字・`:`・`.`、port は数字）。`{` を
 /// 受けないので、置き字は host に置けない。URL のどこにも、空白・制御の字・見えない書式の字・`\` を含まない。
-fn absolute(url: &str) -> bool {
+pub(crate) fn absolute(url: &str) -> bool {
     let invisible = |c: char| matches!(c, '\u{200B}'..='\u{200F}' | '\u{202A}'..='\u{202E}' | '\u{2060}'..='\u{2064}' | '\u{2066}'..='\u{2069}' | '\u{FEFF}');
     if url
         .chars()

@@ -2,6 +2,7 @@
 //! - DB の path は `CASTLIST_DB`（既定 `/data/castlist.db`）、待ち受ける所は `CASTLIST_LISTEN`（既定 `0.0.0.0:8080`）。
 //! - 使用量・出来事・仕事の frame に足す設定は `CASTLIST_FRAME_GLOSSARY_URL`・`CASTLIST_FRAME_LINKS`・
 //!   `CASTLIST_FRAME_AGENT_DOCS_URL`（[`castlist::frame_settings`]。どれも任意。形が違えば、訳を出して起きない）。
+//!   `CASTLIST_FRAME_AGENT_DOCS_URL` が在れば、その file を裏で読み続ける（[`castlist::value_notes`]。読めなくても起きる）。
 //! - 記録の置き場は DB の隣の `logs/`（[`castlist::runlog`]）。起きたら初めに、前の回の終わり方の行（`previous: …`）を出す。
 //! - 止める合図（SIGTERM・SIGINT）で新しい問い合わせを断り、走っている物を終えてから閉じる。
 use std::path::Path;
@@ -11,6 +12,7 @@ use std::sync::Arc;
 use castlist::db::Db;
 use castlist::frame_settings::FrameSettings;
 use castlist::runlog::{self, RunLog};
+use castlist::value_notes::{self, ValueNotes};
 use castlist::{Config, REQUEST_TIMEOUT, app_with};
 use tokio::signal::unix::{SignalKind, signal};
 
@@ -71,12 +73,17 @@ async fn serve(path: &Path, log: &RunLog) -> Result<(), Box<dyn std::error::Erro
     );
     tokio::spawn(runlog::keep_alive(log.clone()));
     let synced = tokio::spawn(castlist::db::keep_synced(db.clone()));
+    let notes = ValueNotes::default();
+    if let Some(url) = frame.agent_docs.clone() {
+        tokio::spawn(value_notes::keep_read(url, notes.clone()));
+    }
 
     let signalled = log.clone();
     let config = Config {
         timeout: REQUEST_TIMEOUT,
         runlog: Some(log.clone()),
         frame,
+        notes,
     };
     axum::serve(listener, app_with(db.clone(), config))
         .with_graceful_shutdown(async move {

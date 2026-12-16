@@ -3827,6 +3827,8 @@ pub struct FrameField {
     pub term: ::std::option::Option<::std::string::String>,
     /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
     pub links: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
+    /// 値の解説。使用量の表の列 `agent` だけ。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の file を読めている時だけ。
+    pub value_notes: ::std::option::Option<crate::model::FrameValueNotes>,
 }
 impl FrameField {
     #[allow(missing_docs)] // documentation missing in model
@@ -3899,6 +3901,10 @@ impl FrameField {
     /// 値からの link（4 つまで）。設定 `CASTLIST_FRAME_LINKS` に、この列を書いた時だけ。
     pub fn links(&self) -> ::std::option::Option<&[crate::model::FrameLink]> {
         self.links.as_deref()
+    }
+    /// 値の解説。使用量の表の列 `agent` だけ。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の file を読めている時だけ。
+    pub fn value_notes(&self) -> ::std::option::Option<&crate::model::FrameValueNotes> {
+        self.value_notes.as_ref()
     }
 }
 impl FrameField {
@@ -3978,6 +3984,33 @@ impl ::std::convert::TryFrom<i32> for UsageBucketIndex {
     }
 }
 
+/// 列の値の解説（1 行の文と、詳しい頁の URL）。
+#[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
+pub struct FrameValueNotes {
+    /// 解説の全体の頁（http(s) の絶対 URL）。
+    pub page: ::std::option::Option<::std::string::String>,
+    /// 値の字ごとの解説（200 件まで）。
+    pub items: ::std::collections::HashMap<::std::string::String, crate::model::FrameValueNote>,
+}
+impl FrameValueNotes {
+    /// 解説の全体の頁（http(s) の絶対 URL）。
+    pub fn page(&self) -> ::std::option::Option<&str> {
+        self.page.as_deref()
+    }
+    /// 値の字ごとの解説（200 件まで）。
+    pub fn items(
+        &self,
+    ) -> &::std::collections::HashMap<::std::string::String, crate::model::FrameValueNote> {
+        &self.items
+    }
+}
+impl FrameValueNotes {
+    /// Creates a new builder-style object to manufacture [`FrameValueNotes`](crate::model::FrameValueNotes).
+    pub fn builder() -> crate::model::frame_value_notes::Builder {
+        crate::model::frame_value_notes::Builder::default()
+    }
+}
+
 /// 値からの link 1 つ。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -4036,6 +4069,60 @@ impl FrameLinkLabel {
     /// Creates a new builder-style object to manufacture [`FrameLinkLabel`](crate::model::FrameLinkLabel).
     pub fn builder() -> crate::model::frame_link_label::Builder {
         crate::model::frame_link_label::Builder::default()
+    }
+}
+
+/// 値 1 つの解説。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameValueNote {
+    /// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
+    pub text: crate::model::FrameValueNoteText,
+    /// 詳しい頁（http(s) の絶対 URL）。
+    pub url: ::std::option::Option<::std::string::String>,
+}
+impl FrameValueNote {
+    /// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
+    pub fn text(&self) -> &crate::model::FrameValueNoteText {
+        &self.text
+    }
+    /// 詳しい頁（http(s) の絶対 URL）。
+    pub fn url(&self) -> ::std::option::Option<&str> {
+        self.url.as_deref()
+    }
+}
+impl FrameValueNote {
+    /// Creates a new builder-style object to manufacture [`FrameValueNote`](crate::model::FrameValueNote).
+    pub fn builder() -> crate::model::frame_value_note::Builder {
+        crate::model::frame_value_note::Builder::default()
+    }
+}
+
+/// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct FrameValueNoteText {
+    #[allow(missing_docs)] // documentation missing in model
+    pub ja: ::std::option::Option<::std::string::String>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub en: ::std::option::Option<::std::string::String>,
+}
+impl FrameValueNoteText {
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn ja(&self) -> ::std::option::Option<&str> {
+        self.ja.as_deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn en(&self) -> ::std::option::Option<&str> {
+        self.en.as_deref()
+    }
+}
+impl FrameValueNoteText {
+    /// Creates a new builder-style object to manufacture [`FrameValueNoteText`](crate::model::FrameValueNoteText).
+    pub fn builder() -> crate::model::frame_value_note_text::Builder {
+        crate::model::frame_value_note_text::Builder::default()
     }
 }
 pub(crate) mod name_internal {
@@ -8511,6 +8598,7 @@ pub mod frame_field {
         pub(crate) decimals: ::std::option::Option<::aws_smithy_types::Document>,
         pub(crate) term: ::std::option::Option<::std::string::String>,
         pub(crate) links: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
+        pub(crate) value_notes: ::std::option::Option<crate::model::FrameValueNotes>,
     }
     impl Builder {
         #[allow(missing_docs)] // documentation missing in model
@@ -8607,6 +8695,14 @@ pub mod frame_field {
             self.links = input;
             self
         }
+        /// 値の解説。使用量の表の列 `agent` だけ。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の file を読めている時だけ。
+        pub fn value_notes(
+            mut self,
+            input: ::std::option::Option<crate::model::FrameValueNotes>,
+        ) -> Self {
+            self.value_notes = input;
+            self
+        }
         /// Consumes the builder and constructs a [`FrameField`](crate::model::FrameField).
         ///
         /// The builder fails to construct a [`FrameField`](crate::model::FrameField) if you do not provide a value for all non-`Option`al members.
@@ -8635,6 +8731,7 @@ pub mod frame_field {
                 decimals: self.decimals,
                 term: self.term,
                 links: self.links,
+                value_notes: self.value_notes,
             })
         }
     }
@@ -8664,6 +8761,73 @@ pub(crate) mod usage_bucket_index_internal {
                             path,
                         },
                         }
+        }
+    }
+}
+/// See [`FrameValueNotes`](crate::model::FrameValueNotes).
+pub mod frame_value_notes {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `items` was not provided but it is required when building `FrameValueNotes`.
+        MissingItems,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingItems => write!(
+                    f,
+                    "`items` was not provided but it is required when building `FrameValueNotes`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameValueNotes {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameValueNotes`](crate::model::FrameValueNotes).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) page: ::std::option::Option<::std::string::String>,
+        pub(crate) items: ::std::option::Option<
+            ::std::collections::HashMap<::std::string::String, crate::model::FrameValueNote>,
+        >,
+    }
+    impl Builder {
+        /// 解説の全体の頁（http(s) の絶対 URL）。
+        pub fn page(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.page = input;
+            self
+        }
+        /// 値の字ごとの解説（200 件まで）。
+        pub fn items(
+            mut self,
+            input: ::std::collections::HashMap<::std::string::String, crate::model::FrameValueNote>,
+        ) -> Self {
+            self.items = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameValueNotes`](crate::model::FrameValueNotes).
+        ///
+        /// The builder fails to construct a [`FrameValueNotes`](crate::model::FrameValueNotes) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameValueNotes, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameValueNotes, ConstraintViolation> {
+            Ok(crate::model::FrameValueNotes {
+                page: self.page,
+                items: self.items.ok_or(ConstraintViolation::MissingItems)?,
+            })
         }
     }
 }
@@ -8770,6 +8934,105 @@ pub mod frame_link_label {
         }
         fn build_enforcing_required_and_enum_traits(self) -> crate::model::FrameLinkLabel {
             crate::model::FrameLinkLabel {
+                ja: self.ja,
+                en: self.en,
+            }
+        }
+    }
+}
+/// See [`FrameValueNote`](crate::model::FrameValueNote).
+pub mod frame_value_note {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `text` was not provided but it is required when building `FrameValueNote`.
+        MissingText,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingText => write!(
+                    f,
+                    "`text` was not provided but it is required when building `FrameValueNote`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::FrameValueNote {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameValueNote`](crate::model::FrameValueNote).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) text: ::std::option::Option<crate::model::FrameValueNoteText>,
+        pub(crate) url: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
+        pub fn text(mut self, input: crate::model::FrameValueNoteText) -> Self {
+            self.text = Some(input);
+            self
+        }
+        /// 詳しい頁（http(s) の絶対 URL）。
+        pub fn url(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.url = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameValueNote`](crate::model::FrameValueNote).
+        ///
+        /// The builder fails to construct a [`FrameValueNote`](crate::model::FrameValueNote) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::FrameValueNote, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::FrameValueNote, ConstraintViolation> {
+            Ok(crate::model::FrameValueNote {
+                text: self.text.ok_or(ConstraintViolation::MissingText)?,
+                url: self.url,
+            })
+        }
+    }
+}
+/// See [`FrameValueNoteText`](crate::model::FrameValueNoteText).
+pub mod frame_value_note_text {
+
+    impl ::std::convert::From<Builder> for crate::model::FrameValueNoteText {
+        fn from(builder: Builder) -> Self {
+            builder.build()
+        }
+    }
+    /// A builder for [`FrameValueNoteText`](crate::model::FrameValueNoteText).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) ja: ::std::option::Option<::std::string::String>,
+        pub(crate) en: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn ja(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.ja = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn en(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.en = input;
+            self
+        }
+        /// Consumes the builder and constructs a [`FrameValueNoteText`](crate::model::FrameValueNoteText).
+        pub fn build(self) -> crate::model::FrameValueNoteText {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(self) -> crate::model::FrameValueNoteText {
+            crate::model::FrameValueNoteText {
                 ja: self.ja,
                 en: self.en,
             }

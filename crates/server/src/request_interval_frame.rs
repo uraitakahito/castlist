@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use castlist_sdk::error::{GetRequestIntervalFrameError, ValidationException};
 use castlist_sdk::input::GetRequestIntervalFrameInput;
-use castlist_sdk::model::{FrameField, FrameSource, FrameText};
+use castlist_sdk::model::{FrameField, FrameSource, FrameText, FrameValueNotes};
 use castlist_sdk::output::GetRequestIntervalFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
@@ -256,10 +256,13 @@ fn head_bytes(frame: &GetRequestIntervalFrameOutput, fields: &[FrameField]) -> u
     json_len(&head) + HEAD_SLACK
 }
 
-/// 画面の手がかり: 散布図の初めの割り当てと、使用量と仕事の表との結び（`GetToolUseFrame` と同じ形）。
+/// 画面の手がかり: 散布図と空間の初めの割り当てと、使用量と仕事の表との結び（`GetToolUseFrame` と同じ形）。
 fn hints() -> Value {
     json!({
-        "defaults": { "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" } },
+        "defaults": {
+            "scatter": { "x": "intervalMinutes", "y": "contextTokens", "color": "result" },
+            "space": { "x": "model", "y": "session", "z": "intervalMinutes", "color": "intervalMinutes", "size": "intervalMinutes" },
+        },
         "joined": [{
             "id": "request-intervals-usage-work",
             "label": { "ja": "セッションごとの使用量と仕事とリクエストの間隔", "en": "Usage, work and cache gaps by session" },
@@ -305,7 +308,21 @@ pub(crate) fn field_json(f: &FrameField) -> Value {
                 })
                 .collect::<Vec<_>>()
         }),
+        "valueNotes": f.value_notes.as_ref().map(notes_json),
     })
+}
+
+/// 値の解説の JSON（大きさを測るのに使う）。
+pub(crate) fn notes_json(notes: &FrameValueNotes) -> Value {
+    let items: serde_json::Map<String, Value> = notes
+        .items
+        .iter()
+        .map(|(value, note)| {
+            let text = json!({ "ja": note.text.ja, "en": note.text.en });
+            (value.clone(), json!({ "text": text, "url": note.url }))
+        })
+        .collect();
+    json!({ "page": notes.page, "items": items })
 }
 
 /// 値の JSON の字の数（字を作らずに数える）。
@@ -379,6 +396,7 @@ pub(crate) fn field(
         decimals: None,
         term: None,
         links: None,
+        value_notes: None,
     }
 }
 

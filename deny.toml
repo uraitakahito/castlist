@@ -18,3 +18,23 @@ allow = ["MIT", "Apache-2.0", "Unicode-3.0", "Zlib", "BSD-3-Clause"]
 [[licenses.exceptions]]
 crate = "minicbor"
 allow = ["BlueOak-1.0.0"]
+
+# 下の 4 つは、値の解説の file を https で読む部品（crates/server/src/value_notes.rs の tokio-rustls と webpki-roots）。
+# 許しの文は、minicbor と同じく image の /licenses/castlist-server.third-party.txt に入る。
+# Product Manager の決め（t-86rf の confirm-2。2026-12-17）。
+# ISC は MIT と同じく使う・変える・配るを許し、著作権の行と許しの文を残すことを求める（copyleft は無い）。
+# ring（Apache-2.0 AND ISC）は暗号、rustls-webpki は証明書の確かめ、untrusted はその字の読み手。
+[[licenses.exceptions]]
+crate = "ring"
+allow = ["ISC"]
+[[licenses.exceptions]]
+crate = "rustls-webpki"
+allow = ["ISC"]
+[[licenses.exceptions]]
+crate = "untrusted"
+allow = ["ISC"]
+# webpki-roots（CDLA-Permissive-2.0）は Mozilla の根証明書の一覧（data）。data を使う・変える・配るを許し、
+# 配る時に許しの文を付けることを求める（copyleft は無い。data から出した結果には何も求めない）。
+[[licenses.exceptions]]
+crate = "webpki-roots"
+allow = ["CDLA-Permissive-2.0"]

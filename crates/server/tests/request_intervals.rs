@@ -458,6 +458,34 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "intervalMinutes", "y": "contextTokens", "color": "result" })
     );
+    // 空間の割り当ては、どれもこの表に在る列を指す。
+    let space = frame["hints"]["defaults"]["space"]
+        .as_object()
+        .expect("space");
+    let slots: Vec<(&str, &str)> = space
+        .iter()
+        .map(|(slot, name)| (slot.as_str(), name.as_str().expect("列の名")))
+        .collect();
+    assert_eq!(
+        slots,
+        [
+            ("color", "intervalMinutes"),
+            ("size", "intervalMinutes"),
+            ("x", "model"),
+            ("y", "session"),
+            ("z", "intervalMinutes"),
+        ]
+    );
+    for (slot, name) in slots {
+        assert!(
+            frame["fields"]
+                .as_array()
+                .unwrap()
+                .iter()
+                .any(|f| f["name"] == name),
+            "{slot}: 列 {name} が無い"
+        );
+    }
     // 使用量と仕事の表との結び（道具の呼びの frame と同じ形。鍵は列 sessionId の entity）。
     assert_eq!(
         frame["hints"]["joined"],

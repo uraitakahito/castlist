@@ -1,6 +1,6 @@
 //! frame の設定（起こす時の環境変数 3 つ）: 用語集の URL（`CASTLIST_FRAME_GLOSSARY_URL`）は列の `term`、値からの link
 //! （`CASTLIST_FRAME_LINKS`）は列の `links`、解説の JSON の URL（`CASTLIST_FRAME_AGENT_DOCS_URL`）は使用量の表の
-//! `hints.explain` になる。castlist は行き先を知らない（設定の値のまま書く）。形の違う設定では起きない。
+//! `hints.explain` になる（その file を読んで添える解説は tests/value_notes.rs）。URL は設定の値のまま書く。形の違う設定では起きない。
 
 mod common;
 

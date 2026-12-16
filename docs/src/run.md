@@ -36,7 +36,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 ## frame に足す設定
 
-使用量・出来事・仕事の frame（[API](api.md) の `GetUsageFrame`）に、用語集の項・値からの link・解説の結びを足す設定（5.1.0 から。どれも任意）。castlist は行き先を知らず、設定の値のまま frame に書く（読む hexascope が、画面に link として出す）。起こす時に `container run` の `-e` で渡す。roster を使う環境では、roster の命令が渡す。
+使用量・出来事・仕事の frame（[API](api.md) の `GetUsageFrame`）に、用語集の項・値からの link・値の解説を足す設定（5.1.0 から。どれも任意）。castlist は行き先を知らず、用語集と link は設定の値のまま frame に書く。解説は、設定の URL の file を castlist が読み、中身を frame に添える（5.2.0 から。下の「値の解説の file」）。起こす時に `container run` の `-e` で渡す。roster を使う環境では、roster の命令が渡す。
 
 | 環境変数 | 値の形 | 例 |
 |---|---|---|
@@ -48,15 +48,35 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 - **形の違う値では起きない**（`castlist: CASTLIST_FRAME_LINKS は …` と訳を出して終わる。書き違いに、起こした時に気づくため）。`CASTLIST_FRAME_LINKS` は、表に無い列・同じ列の 2 度書き・項の知らない鍵・置き字が名の項目（字か整数）の列でない時も断る。
 - 置き字の列は、link を書く列を持つ表のどれにも在る列だけ（例: `session` の link の `{sessionId}`、`key` の link の `{key}`）。
 
+### 値の解説の file
+
+`CASTLIST_FRAME_AGENT_DOCS_URL` を渡すと、castlist はその URL の file を読み、使用量の表の列 `agent` に、値ごとの解説（`valueNotes`）を添える（5.2.0 から）。**5.1.x で設定を渡していた環境では、版を上げるだけで、castlist がその URL を読みに行く**（外へ出さない環境では、設定を外す）。
+
+```json
+{
+  "version": 1,
+  "page": "https://docs.example/agents/",
+  "items": {
+    "Explore": { "text": { "ja": "コードを探す。", "en": "Searches the code." }, "url": "https://docs.example/agents/#explore" }
+  }
+}
+```
+
+- `items` の鍵は、列 `agent` の値。`page` と `url` は無くてよく、`text` は `ja` か `en` の片方だけでもよい。知らない欄は読み飛ばす。`version` が 1 でない file と、`items` の無い file は使わない（下の「読めない時」と同じ）。
+- **読む時**: 起きた時に 1 度、その後は 10 分ごと（替わっていなければ、中身は送られない。`ETag` と `If-None-Match`）。読めなければ 1 分後にまた読む。API の問いでは読みに行かず、起動も答えも待たせない。1 度の読みは 10 秒で諦め、転送（3xx）には従わない。
+- **読めない時**: 前に読めた解説を使い続ける。1 度も読めていなければ、解説を添えない。記録（`container logs`）には、読めなくなった時と、また読めた時に 1 行ずつ出す。読んだ物は memory にだけ持つので、起こし直すと読み直す。
+- **上限**: file は 256 KiB・200 件・添える形で 64 KiB まで。超えた file は使わない（読めない時と同じ）。解説は 1 行にして、200 字で切る。
+- 字の無い項・形の違う項は、その項だけを捨てる。`page` と `url` は、file と同じ origin の物だけを使う（違えば link だけを捨てる）。
+
 ## 初めて起こす
 
 ```sh
 container system dns list                    # domain box が出るか（出なければ、次の 1 行。管理者のパスワードを聞かれる）
 sudo container system dns create box         # 無い host でだけ
-container image pull ghcr.io/uraitakahito/castlist:v5.1.1
-container image inspect ghcr.io/uraitakahito/castlist:v5.1.1 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
+container image pull ghcr.io/uraitakahito/castlist:v5.2.0
+container image inspect ghcr.io/uraitakahito/castlist:v5.2.0 | grep -o '"digest" *: *"sha256:[0-9a-f]*"'   # release の digest がこの中にあるか
 container volume create castlist-data-v1
-container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v5.1.1
+container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v5.2.0
 ```
 
 - domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の artifact-shelf・メッセージの記録の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。

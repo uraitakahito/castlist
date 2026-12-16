@@ -25,6 +25,7 @@ use crate::i18n::text;
 use crate::request_interval_frame::{FRAME_MAX, both, field, field_json, json_len};
 use crate::rows::document;
 use crate::search::SESSION_LABELS;
+use crate::value_notes::ValueNotes;
 use crate::{datetime, stored_time, token};
 
 const OPERATION: &str = "GetUsageFrame";
@@ -152,6 +153,7 @@ struct Line {
 pub async fn get_usage_frame(
     db: Arc<Db>,
     settings: Arc<FrameSettings>,
+    notes: ValueNotes,
     input: GetUsageFrameInput,
 ) -> Result<GetUsageFrameOutput, GetUsageFrameError> {
     let table = Table::parse(input.table.as_deref())
@@ -171,6 +173,11 @@ pub async fn get_usage_frame(
     let as_of = db::now();
     let mut fields = table.fields();
     settings.mark(&mut fields);
+    if table == Table::Usage
+        && let Some(agent) = fields.iter_mut().find(|f| f.name == "agent")
+    {
+        agent.value_notes = notes.get();
+    }
     let hints = hints(table, settings.agent_docs.as_deref());
     let page = if from < to {
         let budget = FRAME_MAX.saturating_sub(head_bytes(table, &fields, &hints));

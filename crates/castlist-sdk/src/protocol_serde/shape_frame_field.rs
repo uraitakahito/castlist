@@ -72,5 +72,14 @@ pub fn ser_frame_field(
         }
         array_17.finish();
     }
+    if let Some(var_20) = &input.value_notes {
+        #[allow(unused_mut)]
+        let mut object_21 = object.key("valueNotes").start_object();
+        crate::protocol_serde::shape_frame_value_notes::ser_frame_value_notes(
+            &mut object_21,
+            var_20,
+        )?;
+        object_21.finish();
+    }
     Ok(())
 }

@@ -5670,6 +5670,7 @@ mod get_request_interval_frame_test {
                 hidden: ::std::option::Option::None,
                 term: ::std::option::Option::None,
                 links: ::std::option::Option::None,
+                value_notes: ::std::option::Option::None,
             }],
             values: vec![vec![::std::option::Option::Some({
                 let json_bytes = br#"1"#;
@@ -5961,6 +5962,7 @@ mod get_tool_use_frame_test {
                 hidden: ::std::option::Option::None,
                 term: ::std::option::Option::None,
                 links: ::std::option::Option::None,
+                value_notes: ::std::option::Option::None,
             }],
             values: vec![vec![::std::option::Option::Some({
                 let json_bytes = br#"3"#;
@@ -6245,6 +6247,7 @@ mod get_usage_frame_test {
                     hidden: ::std::option::Option::None,
                     term: ::std::option::Option::None,
                     links: ::std::option::Option::None,
+                    value_notes: ::std::option::Option::None,
                 },
                 crate::model::FrameField {
                     name: "cost".to_owned(),
@@ -6279,6 +6282,7 @@ mod get_usage_frame_test {
                     hidden: ::std::option::Option::None,
                     term: ::std::option::Option::None,
                     links: ::std::option::Option::None,
+                    value_notes: ::std::option::Option::None,
                 },
             ],
             values: vec![
