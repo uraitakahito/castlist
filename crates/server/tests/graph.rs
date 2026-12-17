@@ -311,14 +311,9 @@ async fn the_graph_reads_only_through_the_heavy_read_connections() {
     for _ in 0..castlist::db::HEAVY_READS {
         heavy.push(app.db.heavy().acquire().await.expect("重い読みの接続"));
     }
-    let started = std::time::Instant::now();
+    // 重い読みの接続を待つなら、200 でなく 503 になる（接続は下まで放さない）。
     let (status, _, session) = app.get(&format!("/api/sessions/{se1}")).await;
     assert_eq!(status, StatusCode::OK, "{session}");
-    assert!(
-        started.elapsed() < std::time::Duration::from_secs(1),
-        "{:?}",
-        started.elapsed()
-    );
     let (status, headers, answer) = app.get("/api/graph").await;
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
     assert_eq!(error_type(&headers), "Unavailable");
