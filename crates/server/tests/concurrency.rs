@@ -168,10 +168,11 @@ async fn twenty_puts_of_the_same_event_at_once_add_one_row_and_answer_the_same()
     assert_foreign_keys(&app).await;
 }
 
-/// 0.4.x の server（v0.4.0 の tag）の tests/search.rs と同じ: 書く transaction を開いて書き、2 秒握っている間に、読む操作を 10 回ずつ並べて送る。
-/// どれも 200 で、100 ms のうちに答える（WAL なので、読む接続は書く鍵を待たない）。
+/// 書く鍵を握ったまま、読む操作を 10 回ずつ並べて送り、どれも 200 で答える（WAL なので、読む接続は書く鍵を待たない）。
+/// 鍵は、読みがみな答えるまで放さない。だから鍵を待つ読みは 200 を返せず、接続の待ち（2 秒）か問い合わせの時間切れ（5 秒）で
+/// 503 になって落ちる。答えの速さは見ない: 実時間の短い上限（100 ms）は、鍵と関わりのない CI の runner の遅れで落ちた（AI-94）。
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
-async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds() {
+async fn reads_answer_while_the_write_lock_is_held() {
     let s = sample().await;
     let app = &s.app;
     let se2 = s.id("se.2").to_owned();
@@ -223,112 +224,45 @@ async fn reads_answer_within_100_ms_while_the_write_lock_is_held_for_2_seconds()
         .map(|(name, request)| (format!("{name}（{round} 回目）"), request))
         .collect()
     };
-    let mut tx = app.db.write().begin().await.unwrap();
+    // exclusive で握る: WAL なら読みは待たない。WAL でなくなれば、読みも待たされて落ちる。
+    let mut tx = app.db.write().begin_with("begin exclusive").await.unwrap();
     sqlx::query("insert into models(name, first_seen_at) values('lock-holder', ?1)")
         .bind(at(0))
         .execute(&mut *tx)
         .await
         .unwrap();
-    let held = Instant::now();
-    let mut slowest = Duration::ZERO;
     for round in 1..=10 {
         let tasks: Vec<_> = reads(round)
             .into_iter()
-            .map(|(name, request)| {
-                let router = app.app.clone();
-                tokio::spawn(async move {
-                    let started = Instant::now();
-                    let response = router.oneshot(request).await.unwrap();
-                    (name, response.status(), started.elapsed())
-                })
-            })
+            .map(|(name, request)| (name, spawn(app, request)))
             .collect();
-        for task in tasks {
-            let (name, status, took) = task.await.unwrap();
-            assert_eq!(status, StatusCode::OK, "{name}");
-            assert!(took < Duration::from_millis(100), "{name}: {took:?}");
-            slowest = slowest.max(took);
+        for (name, task) in tasks {
+            let (status, answer) = task.await.unwrap();
+            assert_eq!(status, StatusCode::OK, "{name}: {answer}");
         }
-        tokio::time::sleep(Duration::from_millis(150)).await;
     }
-    // 読む操作を送り終えるまで、書く鍵を握ったままだった。
-    assert!(held.elapsed() < Duration::from_secs(2) + Duration::from_millis(500));
-    tokio::time::sleep(Duration::from_secs(2).saturating_sub(held.elapsed())).await;
+    // ここまで鍵を握っていた（読みより先に放すと、鍵を待つ読みも 200 を返せてしまう）。
     tx.rollback().await.unwrap();
-    println!("一番遅い読み: {slowest:?}");
 }
 
-/// タイムラインの元の値（GetTimeline）の重い読みは、DB の重い読みの接続だけを使う（並べる計算は、画面を持つ callboard がする）。
-/// 500 のセッション（登場と model の替わり目つき）のタイムラインの元の値を並べて引かせている間も、引き当て（ResolveSessions）は 100 ms で答える。
-#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
-async fn resolving_answers_in_100_ms_while_timelines_of_500_sessions_are_read() {
+/// 重い読みの接続をみな握っている間、タイムラインは接続を待ちきれずに 503 になり、引き当て（ResolveSessions）は 200 で答える。
+/// 引き当てが重い読みの接続を待てば 503 に、タイムラインが軽い読みの接続を使えば 200 になって落ちる（図の同じ試験は tests/graph.rs）。
+/// 500 セッションのタイムラインを引かせながら引き当ての速さ（100 ms）を見ていた試験を、時間に依らない形に替えた物（AI-94）。
+#[tokio::test]
+async fn resolving_does_not_wait_for_the_heavy_read_connections_but_the_timeline_does() {
     let app = App::start().await;
-    app.register(&human("pm")).await;
-    for i in 0..500 {
-        app.register(&ai("se", &format!("s-{i}"))).await;
-        let me = format!("claude.session:s-{i}");
-        let from = if i == 0 {
-            PM.to_owned()
-        } else {
-            format!("claude.session:s-{}", (i - 1) / 3)
-        };
-        for (uri, body) in [
-            (format!("/api/links/l-{i}"), link("launched", &from, &me)),
-            (format!("/api/events/e-{i}"), event(&me, "entered")),
-            (
-                format!("/api/settings/t-{i}"),
-                setting(&me, "claude-sonnet-5", "high"),
-            ),
-        ] {
-            let (status, _, answer) = app.put(&uri, &body).await;
-            assert_eq!(status, StatusCode::CREATED, "{uri}: {answer}");
-        }
+    app.register(&ai("se", "s-1")).await;
+    let mut heavy = Vec::new();
+    for _ in 0..castlist::db::HEAVY_READS {
+        heavy.push(app.db.heavy().acquire().await.expect("重い読みの接続"));
     }
-    let stop = Arc::new(AtomicBool::new(false));
-    let renders: Vec<_> = (0..4)
-        .map(|_| {
-            let router = app.app.clone();
-            let stop = stop.clone();
-            tokio::spawn(async move {
-                let mut done = 0;
-                while !stop.load(Ordering::Relaxed) {
-                    let response = router.clone().oneshot(get("/api/timeline")).await.unwrap();
-                    assert_eq!(response.status(), StatusCode::OK);
-                    let bytes = http_body_util::BodyExt::collect(response.into_body())
-                        .await
-                        .unwrap()
-                        .to_bytes();
-                    let body: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
-                    assert_eq!(body["nodes"].as_array().map(Vec::len), Some(501));
-                    done += 1;
-                }
-                done
-            })
-        })
-        .collect();
-    tokio::time::sleep(Duration::from_millis(50)).await;
-    let mut slowest = Duration::ZERO;
-    for _ in 0..20 {
-        let started = Instant::now();
-        let (status, _, answer) = app
-            .post(
-                "/api/sessions/resolve",
-                &json!({ "issuer": "tpm", "refs": ["claude.session:s-1"] }),
-            )
-            .await;
-        let took = started.elapsed();
-        assert_eq!(status, StatusCode::OK, "{answer}");
-        assert!(took < Duration::from_millis(100), "{took:?}");
-        slowest = slowest.max(took);
-        tokio::time::sleep(Duration::from_millis(20)).await;
-    }
-    stop.store(true, Ordering::Relaxed);
-    let mut rendered = 0;
-    for task in renders {
-        rendered += task.await.unwrap();
-    }
-    assert!(rendered > 0, "タイムラインの元の値を 1 度も引けていない");
-    println!("一番遅い引き当て: {slowest:?}・引いたタイムライン: {rendered}");
+    let timeline = spawn(&app, get("/api/timeline"));
+    let resolve = json!({ "issuer": "tpm", "refs": [SE1] });
+    let (status, _, answer) = app.post("/api/sessions/resolve", &resolve).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let (status, answer) = timeline.await.unwrap();
+    assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{answer}");
+    drop(heavy);
 }
 
 /// 重い読み（図の点と線・タイムライン）は、重い読みの接続（HEAVY_READS 本）だけを使い、軽い読みの接続（READS 本）には触れない。
