@@ -17,7 +17,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 引けないセッション | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じセッションの時は、400 `ValidationException`（訳は `message`） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す（中は読まない）。終わりでは `nextToken` が無い |
 | 探す答え | どれも `asOf`（読み始める前の castlist の時刻）を付ける |
-| 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetRequestIntervalFrame`・`GetToolUseFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、hexascope の受け渡しの形） |
+| 無い値 | 値の無い欄は、欄ごと無い（null は書かない）。`GetRequestIntervalFrame`・`GetToolUseFrame` の `values` の中だけは、無い値を null で書く（列の長さを揃える、heptascope の受け渡しの形） |
 | 決まった字の欄 | `kind` などの決まった字は、enum でなく `@pattern` の字で書く（codegen-server 0.1.40 の作る protocol の試験が、要る enum を空の字から作って panic するため。wire の形は同じ） |
 | 知らない欄 | restJson1 は本文の知らない欄を読み飛ばす。id を外から紛れ込ませる道は、定義に欄が無いので無い |
 | 問い合わせの引数 | 名は camelCase（`activeFrom`・`launchedBy`・`maxResults`・`nextToken`）。値の形（時刻・`鍵:値`・id・決まった字・数の範囲）は生成した層が 400 で断る。restJson1 は知らない引数を読み飛ばし（5.0.0 で消した前の名の引数だけは 400。下の「前の名の操作と欄」）、重ねられない引数を 2 度付ければ初めの物を使う。重ねられるのは list の引数（`label`・`type`）だけ。時刻の引数は DB に残す字（UTC・ミリ秒まで・24 字。ミリ秒より下は切る）に直して比べる |
@@ -50,9 +50,9 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `PutWork` | `PUT /api/work/{workId}` | 仕事の出来事を 1 行足す（3.1.0 から） |
 | `ListWork` | `GET /api/work` | 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から） |
 | `PutRequestInterval` | `PUT /api/request-intervals/{intervalId}` | リクエストの間隔と cache を 1 行足す（3.2.0 から） |
-| `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
-| `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から） |
-| `GetUsageFrame` | `GET /api/frames/usage` | 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から） |
+| `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から） |
+| `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から） |
+| `GetUsageFrame` | `GET /api/frames/usage` | 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（5.1.0 から） |
 
 ### 前の名の操作と欄（5.0.0 で消した）
 
@@ -546,7 +546,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `GetRequestIntervalFrame` リクエストの間隔と cache の frame
 
-`GET /api/frames/request-intervals?from=…&to=…`（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・`/api/frames/cache-gaps`・データソースの名 `castlist-cache`・列 `gapMinutes` から替えた。前の道は 404）。`PutRequestInterval` で足した行を、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`request-intervals`）として読む。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/request-intervals?from=…&to=…`（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・`/api/frames/cache-gaps`・データソースの名 `castlist-cache`・列 `gapMinutes` から替えた。前の道は 404）。`PutRequestInterval` で足した行を、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`request-intervals`）として読む。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
@@ -554,7 +554,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ```json
 {
-  "protocol": "hexascope/1",
+  "protocol": "heptascope/1",
   "source": { "name": "request-intervals", "title": { "ja": "リクエストの間隔と cache", "en": "Cache gaps" } },
   "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
   "fields": [
@@ -577,12 +577,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   |---|---|---|
   | `time` | `datetime`・time | リクエストの時刻（DB に残す字。UTC・ミリ秒まで） |
   | `session` | `string`・dimension | セッションの名 |
-  | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（hexascope の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、hexascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
+  | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（heptascope の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、heptascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
   | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。セッションに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後のリクエストは、当たりも外れもこれ） |
-  | `intervalMinutes` | `number`・measure | 前のリクエストからの間隔（分）。`unit` は `min`・`log`・`agg` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。hexascope の既定の 1 では、1 分より短い間隔がみな 1 分に寄る） |
+  | `intervalMinutes` | `number`・measure | 前のリクエストからの間隔（分）。`unit` は `min`・`log`・`agg` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。heptascope の既定の 1 では、1 分より短い間隔がみな 1 分に寄る） |
   | `contextTokens` | `integer`・measure | 文脈の大きさ（1 つ前のリクエストの読み + 書きの token。`agg` は `max`） |
   | `writeTokens` | `integer`・measure | cache に書いた token の数（5 分と 1 時間の和。`agg` は `sum`） |
   | `missCost` | `number`・measure | 外れのリクエストの、cache を書いた額（USD。`currency` は `USD`。当たりは 0。`agg` は `sum`） |
@@ -591,15 +591,15 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `missRatio` | `number`・measure | 外れの割合（`agg` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
 
 - `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.defaults.space` は、空間の初めの割り当て（X に model・Y にセッション・Z と色と大きさに間隔。5.2.0 から）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`agg` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
-- 頁に分けない（`next` は無い。hexascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
+- 頁に分けない（`next` は無い。heptascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
-- 答えの形は、hexascope の受け渡しの JSON Schema の写し（`crates/server/tests/hexascope-1.schema.json`）で試験が見る（[作る](development.md)）。
+- 答えの形は、heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）で試験が見る（[作る](development.md)）。
 
 ## 道具の呼び
 
 ### `GetToolUseFrame` 道具の呼びの frame
 
-`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、セッションと 1 時間ごとに束ね、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、セッションと 1 時間ごとに束ね、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
@@ -607,7 +607,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ```json
 {
-  "protocol": "hexascope/1",
+  "protocol": "heptascope/1",
   "source": { "name": "tool-use", "title": { "ja": "道具の呼び", "en": "Tool use" } },
   "from": "2026-11-24T00:00:00Z", "to": "2026-11-25T00:00:00Z", "asOf": "…",
   "fields": [
@@ -655,7 +655,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `GetUsageFrame` 使用量・出来事・仕事の表の frame
 
-`GET /api/frames/usage?from=…&to=…[&table=…][&next=…]`（5.1.0 から）。トークンの使用量（`PutUsage` の行）・出来事（`PutEvent` の行）・仕事の出来事（`PutWork` の行）を、hexascope の受け渡しの形（`hexascope/1` の frame。列ごとの値の並び）で返す。hexascope が外のデータソースとして読む。列・ラベル・手がかりは castlist が決める（`crates/server/src/usage_frame.rs` の `usage_fields`・`event_fields`・`work_fields`・`hints`）。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/usage?from=…&to=…[&table=…][&next=…]`（5.1.0 から）。トークンの使用量（`PutUsage` の行）・出来事（`PutEvent` の行）・仕事の出来事（`PutWork` の行）を、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソースとして読む。列・ラベル・手がかりは castlist が決める（`crates/server/src/usage_frame.rs` の `usage_fields`・`event_fields`・`work_fields`・`hints`）。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|

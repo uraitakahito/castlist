@@ -1,9 +1,9 @@
 //! PutRequestInterval・GetRequestIntervalFrame（リクエストの間隔と cache）の振る舞い（処理より先に書く）。試験ごとに一時の DB を作り、Router を通して
 //! 要求を送り、DB の行を見る。たくさんの行は DB に直に置く。
 //!
-//! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`）で見る。写したのは hexascope の
-//! tag `v0.26.0`（commit 40982bc685f6597b6594d86a71dae26ffba18667）の `docs/src/protocol/hexascope-1.schema.json`。
-//! hexascope の受け渡しの版が上がったら写し直す（docs/src/development.md）。
+//! frame の形は、heptascope の受け渡しの JSON Schema の写し（`tests/heptascope-1.schema.json`）で見る。写したのは heptascope の
+//! tag `v0.35.0`（commit abba8bec57daf9cef480da162b941b206600c01f）の `docs/src/protocol/heptascope-1.schema.json`。
+//! heptascope の受け渡しの版が上がったら写し直す（docs/src/development.md）。
 mod common;
 
 use axum::http::StatusCode;
@@ -98,11 +98,11 @@ async fn read_frame(app: &App, query: &str) -> (usize, Value) {
     (bytes.len(), json)
 }
 
-/// frame が hexascope の受け渡しの JSON Schema に合い、列の数と values の数・各列の長さが揃うことを見る
+/// frame が heptascope の受け渡しの JSON Schema に合い、列の数と values の数・各列の長さが揃うことを見る
 /// （揃いは JSON Schema に書けないので、ここで見る）。行の数を返す。
 fn conforms(frame: &Value) -> usize {
     let schema: Value =
-        serde_json::from_str(include_str!("hexascope-1.schema.json")).expect("Schema");
+        serde_json::from_str(include_str!("heptascope-1.schema.json")).expect("Schema");
     let validator = jsonschema::options()
         .should_validate_formats(true)
         .build(&schema)
@@ -432,11 +432,11 @@ async fn sample() -> (App, [String; 2], [String; 2]) {
 }
 
 #[tokio::test]
-async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
+async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     let (app, [a, b], [a_id, b_id]) = sample().await;
     let (_, frame) = read_frame(&app, DAY).await;
     assert_eq!(conforms(&frame), 3, "{frame}");
-    assert_eq!(frame["protocol"], "hexascope/1");
+    assert_eq!(frame["protocol"], "heptascope/1");
     assert_eq!(frame["source"]["name"], "request-intervals");
     assert_eq!(frame["source"]["title"]["ja"], "リクエストの間隔と cache");
     assert_eq!(frame["source"]["title"]["en"], "Cache gaps");
@@ -536,9 +536,9 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "label_tpm_role")["role"], "dimension");
     assert_eq!(field(&frame, "intervalMinutes")["log"], true);
     assert_eq!(field(&frame, "intervalMinutes")["unit"], "min");
-    // log の軸の下の端は 0.01 分（0.6 秒。hexascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
+    // log の軸の下の端は 0.01 分（0.6 秒。heptascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
     assert_eq!(field(&frame, "intervalMinutes")["floor"], 0.01);
-    // セッションの id の列は、hexascope の組み込みの castlist の表と同じ名と印（隠した、session の鍵の列。4.1.0 で actorId から替えた）。束ねの鍵にはしない。
+    // セッションの id の列は、heptascope の組み込みの castlist の表と同じ名と印（隠した、session の鍵の列。4.1.0 で actorId から替えた）。束ねの鍵にはしない。
     let session_id = field(&frame, "sessionId");
     assert_eq!(session_id["type"], "string");
     assert_eq!(session_id["role"], "dimension");

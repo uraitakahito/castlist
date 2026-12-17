@@ -2,7 +2,7 @@
 
 AI と人の「セッション」の台帳のサーバー。Claude Code の session 1 つ（起動 1 回）ごとに、本当の id と名を出し、登場・退場と、誰が誰を起動したかを足すだけの記録で残す。図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v5.2.0 を出した（image は `ghcr.io/uraitakahito/castlist:v5.2.0`。使用量・出来事・仕事の frame を、読む側がそのまま画面に出せるようにした版（すべての列に日英の名・列 `agent` の値の解説）。API は足しただけで、DB の移行は無い）。セッションの登録・出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・道具の呼び・引き当て・図の点と線・タイムラインの元の値・監査の検索・DB のバックアップの API（Smithy の定義 `model/` から作る。`/api/` の下）がある。**画面は持たない**（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、[callboard](https://github.com/uraitakahito/callboard) が、この API を通して出す）。変えたことは [CHANGELOG.md](CHANGELOG.md)。
+v6.0.0 を出した（image は `ghcr.io/uraitakahito/castlist:v6.0.0`。読む側の改名に合わせて、frame の受け渡しの名を `heptascope/1` にした版（先に heptascope を 0.35.0 以上にする）。使用量の frame の手がかり `explain` を消した。DB の移行は無い）。セッションの登録・出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・道具の呼び・引き当て・図の点と線・タイムラインの元の値・監査の検索・DB のバックアップの API（Smithy の定義 `model/` から作る。`/api/` の下）がある。**画面は持たない**（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、[callboard](https://github.com/uraitakahito/callboard) が、この API を通して出す）。変えたことは [CHANGELOG.md](CHANGELOG.md)。
 
 - 本: https://uraitakahito.github.io/castlist/ （release の後に出る。原文は [docs/src/](docs/src/)）
 - API: [docs/src/api.md](docs/src/api.md)・DB: [docs/src/db.md](docs/src/db.md)・画面: callboard の本の「[画面](https://uraitakahito.github.io/callboard/ui.html)」

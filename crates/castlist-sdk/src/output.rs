@@ -1249,7 +1249,7 @@ impl PutRequestIntervalOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetRequestIntervalFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1272,7 +1272,7 @@ pub struct GetRequestIntervalFrameOutput {
     pub hints: ::aws_smithy_types::Document,
 }
 impl GetRequestIntervalFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -1328,7 +1328,7 @@ impl GetRequestIntervalFrameOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetToolUseFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1347,13 +1347,13 @@ pub struct GetToolUseFrameOutput {
     pub truncated: bool,
     /// 切った訳（`size`）。切っていなければ無い。
     pub truncated_by: ::std::option::Option<::std::string::String>,
-    /// 画面の手がかり（主の量・既定の散布図の軸・使用量と仕事の表との結び）。
+    /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。
     pub hints: ::aws_smithy_types::Document,
     /// 行にしなかった物の数。
     pub notes: crate::model::ToolUseNotes,
 }
 impl GetToolUseFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -1394,7 +1394,7 @@ impl GetToolUseFrameOutput {
     pub fn truncated_by(&self) -> ::std::option::Option<&str> {
         self.truncated_by.as_deref()
     }
-    /// 画面の手がかり（主の量・既定の散布図の軸・使用量と仕事の表との結び）。
+    /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。
     pub fn hints(&self) -> &::aws_smithy_types::Document {
         &self.hints
     }
@@ -1413,7 +1413,7 @@ impl GetToolUseFrameOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetUsageFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1438,7 +1438,7 @@ pub struct GetUsageFrameOutput {
     pub hints: ::aws_smithy_types::Document,
 }
 impl GetUsageFrameOutput {
-    /// 受け渡しの版（`hexascope/1`）。
+    /// 受け渡しの版（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -3971,7 +3971,7 @@ pub mod get_request_interval_frame_output {
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
     }
     impl Builder {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self
@@ -4125,7 +4125,7 @@ pub mod get_tool_use_frame_output {
         pub(crate) notes: ::std::option::Option<crate::model::ToolUseNotes>,
     }
     impl Builder {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self
@@ -4175,7 +4175,7 @@ pub mod get_tool_use_frame_output {
             self.truncated_by = input;
             self
         }
-        /// 画面の手がかり（主の量・既定の散布図の軸・使用量と仕事の表との結び）。
+        /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。
         pub fn hints(mut self, input: ::aws_smithy_types::Document) -> Self {
             self.hints = Some(input);
             self
@@ -4283,7 +4283,7 @@ pub mod get_usage_frame_output {
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
     }
     impl Builder {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self

@@ -1,7 +1,7 @@
-//! GetUsageFrame: 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む。
+//! GetUsageFrame: 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。
 //!
-//! 列・ラベル・手がかりは、hexascope が組み込みで持っていた翻訳（hexascope の `crates/core/src/bridge.rs`）と同じ。
-//! hexascope はデータを持たず、表の中身と見せ方は、持ち主の castlist が決める。
+//! 列・ラベル・手がかりは、heptascope が組み込みで持っていた翻訳（heptascope の `crates/core/src/bridge.rs`）と同じ。
+//! heptascope はデータを持たず、表の中身と見せ方は、持ち主の castlist が決める。
 //!
 //! - 表は引数 `table`（`usage`・`events`・`work`。無ければ `usage`）で選ぶ。表の一覧は、手がかりの `tables` に出す。
 //! - 窓は `from <= 時刻 < to`（使用量は終わりの時刻、出来事は受けた時刻、仕事は起きた時刻）で、366 日まで。
@@ -29,7 +29,7 @@ use crate::value_notes::ValueNotes;
 use crate::{datetime, stored_time, token};
 
 const OPERATION: &str = "GetUsageFrame";
-/// 窓の長さの上限（hexascope の 1 つの問いの上限と同じ 366 日）。
+/// 窓の長さの上限（heptascope の 1 つの問いの上限と同じ 366 日）。
 const MAX_WINDOW: time::Duration = time::Duration::days(366);
 /// 列の記述と手がかりの見積もりに足す余り（`next` の字と、見積もりに入れない欄の分）。
 const HEAD_SLACK: usize = 1024;
@@ -192,7 +192,7 @@ pub async fn get_usage_frame(
 
     let data = |e: String| Failure::data(OPERATION, &e);
     Ok(GetUsageFrameOutput {
-        protocol: "hexascope/1".to_owned(),
+        protocol: "heptascope/1".to_owned(),
         source: source(),
         table: table.name().to_owned(),
         from: input.from,
@@ -217,7 +217,7 @@ fn source() -> FrameSource {
 fn head_bytes(table: Table, fields: &[FrameField], hints: &Value) -> usize {
     let stamp = "0000-00-00T00:00:00.000000000Z";
     let head = json!({
-        "protocol": "hexascope/1",
+        "protocol": "heptascope/1",
         "source": { "name": "castlist", "title": { "ja": "AI の記録", "en": "AI records" } },
         "table": table.name(),
         "from": stamp,

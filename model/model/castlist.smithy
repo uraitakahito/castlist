@@ -2260,8 +2260,8 @@ structure RequestIntervalFields {
     clockSkew: Boolean
 }
 
-/// リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・
-/// `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。hexascope が外のデータソースとして読む。
+/// リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・
+/// `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。heptascope が外のデータソースとして読む。
 /// - `from`・`to` は、リクエストの時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
 /// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent
 ///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・
@@ -2294,10 +2294,10 @@ structure RequestIntervalFields {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","agg":"sum","decimals":0}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
+            {"protocol":"heptascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","agg":"sum","decimals":0}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
         bodyMediaType: "application/json"
         params: {
-            protocol: "hexascope/1"
+            protocol: "heptascope/1"
             source: {
                 name: "request-intervals"
                 title: { ja: "リクエストの間隔と cache", en: "Cache gaps" }
@@ -2336,7 +2336,7 @@ operation GetRequestIntervalFrame {
     }
 
     output := {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         @required
         protocol: String
 
@@ -2382,8 +2382,8 @@ operation GetRequestIntervalFrame {
     ]
 }
 
-/// 道具の呼びを、セッションと 1 時間ごとに束ねて、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（3.2.0 から）。
-/// hexascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。
+/// 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から）。
+/// heptascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。
 /// - `from`・`to` は、出来事の時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
 /// - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。
 ///   当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。
@@ -2418,10 +2418,10 @@ operation GetRequestIntervalFrame {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"toolCalls","type":"integer","role":"measure","label":{"ja":"道具の呼び","en":"Tool calls"},"agg":"sum","decimals":0}],"values":[[3]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+            {"protocol":"heptascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"toolCalls","type":"integer","role":"measure","label":{"ja":"道具の呼び","en":"Tool calls"},"agg":"sum","decimals":0}],"values":[[3]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
         bodyMediaType: "application/json"
         params: {
-            protocol: "hexascope/1"
+            protocol: "heptascope/1"
             source: {
                 name: "tool-use"
                 title: { ja: "道具の呼び", en: "Tool use" }
@@ -2460,7 +2460,7 @@ operation GetToolUseFrame {
     }
 
     output := {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         @required
         protocol: String
 
@@ -2494,7 +2494,7 @@ operation GetToolUseFrame {
         /// 切った訳（`size`）。切っていなければ無い。
         truncatedBy: String
 
-        /// 画面の手がかり（主の量・既定の散布図の軸・使用量と仕事の表との結び）。
+        /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。
         @required
         hints: Document
 
@@ -2517,8 +2517,8 @@ structure ToolUseNotes {
     unboundRows: Long
 }
 
-/// 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む（5.1.0 から）。hexascope が外のデータソース
-/// （`castlist`）として読む。列・見せる名・手がかりは、hexascope が組み込みの翻訳で作っていた 3 つの表と同じ。
+/// 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（5.1.0 から）。heptascope が外のデータソース
+/// （`castlist`）として読む。列・見せる名・手がかりは、heptascope が組み込みの翻訳で作っていた 3 つの表と同じ。
 /// - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。
 /// - `from`・`to` は時刻の窓（`from <= 時刻 < to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の
 ///   終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。
@@ -2558,10 +2558,10 @@ structure ToolUseNotes {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"hexascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}","agg":"sum","decimals":0},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"agg":"sum","decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
+            {"protocol":"heptascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}","agg":"sum","decimals":0},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"agg":"sum","decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
         bodyMediaType: "application/json"
         params: {
-            protocol: "hexascope/1"
+            protocol: "heptascope/1"
             source: {
                 name: "castlist"
                 title: { ja: "AI の記録", en: "AI records" }
@@ -2619,7 +2619,7 @@ operation GetUsageFrame {
     }
 
     output := {
-        /// 受け渡しの版（`hexascope/1`）。
+        /// 受け渡しの版（`heptascope/1`）。
         @required
         protocol: String
 
@@ -2686,7 +2686,7 @@ structure FrameText {
     en: String
 }
 
-/// frame の列の記述（hexascope の受け渡しの `fields` の 1 つ）。
+/// frame の列の記述（heptascope の受け渡しの `fields` の 1 つ）。
 structure FrameField {
     @required
     name: String
@@ -2721,7 +2721,7 @@ structure FrameField {
     /// `dimension` の列だけ。真なら、束ねる時の鍵。
     key: Boolean
 
-    /// `dimension` の列の値が何の鍵か（例 `session`）。hexascope が同じ印の列どうしで表を結ぶ。
+    /// `dimension` の列の値が何の鍵か（例 `session`）。heptascope が同じ印の列どうしで表を結ぶ。
     entity: String
 
     /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。

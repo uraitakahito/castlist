@@ -35,10 +35,10 @@ const TERMS: [(&str, &str); 10] = [
     ("session", "castlist.session"),
 ];
 
-/// 1 つの列の link の数の上限（hexascope の受け渡しの上限と同じ）。
+/// 1 つの列の link の数の上限（heptascope の受け渡しの上限と同じ）。
 const MAX_LINKS: usize = 4;
 
-/// 1 つの link の、出さない値の字の数の上限（hexascope の受け渡しの上限と同じ）。
+/// 1 つの link の、出さない値の字の数の上限（heptascope の受け渡しの上限と同じ）。
 const MAX_EXCEPT: usize = 16;
 
 /// frame の設定（確かめた値）。
@@ -164,7 +164,7 @@ fn port_number(port: &str) -> bool {
 
 /// 値からの link の設定（列の id → `links` の項の配列、の JSON の object）を読み、確かめる。
 ///
-/// hexascope は、受ける形でない項を黙って捨てる。ここでは捨てずに誤りにする: 項の知らない鍵・同じ列の 2 度書き・空の並び・
+/// heptascope は、受ける形でない項を黙って捨てる。ここでは捨てずに誤りにする: 項の知らない鍵・同じ列の 2 度書き・空の並び・
 /// 5 つ目からの項・表に無い列。置き字の列は、その列を持つどの表でも、名の項目（dimension）の字か整数の列だけ。
 /// `except` は 15 まで（名の無い印 [`NO_NAME`] を足して、受け渡しの上限 16 に収める）。
 fn links(text: &str) -> Result<Vec<(String, Vec<FrameLink>)>, String> {
@@ -344,7 +344,7 @@ fn slots(url: &str) -> Option<Vec<&str>> {
     Some(names)
 }
 
-/// hexascope が link の型として受ける URL か（scheme が小文字の `http://`・`https://` で、host の在る絶対 URL）。
+/// heptascope が link の型として受ける URL か（scheme が小文字の `http://`・`https://` で、host の在る絶対 URL）。
 ///
 /// host（と port）は ASCII の字だけ（名は英数字・`.`・`-`、IPv6 は `[` `]` の内の 16 進の字・`:`・`.`、port は数字）。`{` を
 /// 受けないので、置き字は host に置けない。URL のどこにも、空白・制御の字・見えない書式の字・`\` を含まない。

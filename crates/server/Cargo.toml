@@ -58,7 +58,7 @@ uuid = { version = "1", default-features = false, features = ["std", "v7"] }
 webpki-roots = "1"
 
 [dev-dependencies]
-# frame（GetRequestIntervalFrame）が hexascope の受け渡しの JSON Schema（tests/hexascope-1.schema.json）に合うかを試験で見る。
+# frame（GetRequestIntervalFrame）が heptascope の受け渡しの JSON Schema（tests/heptascope-1.schema.json）に合うかを試験で見る。
 # 既定の機能（外の Schema を HTTP・file で引く・TLS）は使わないので外す。
 jsonschema = { version = "0.65.0", default-features = false }
 

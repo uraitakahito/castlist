@@ -1,5 +1,5 @@
-//! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「セッション × 1 時間」に束ね、hexascope の受け渡しの形
-//! （`hexascope/1` の frame）で読む（3.2.0 から。AI-60）。束ねるのは SQL（[`TOOL_USE_WINDOW`]）で、ここでは窓の長さを見て、
+//! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「セッション × 1 時間」に束ね、heptascope の受け渡しの形
+//! （`heptascope/1` の frame）で読む（3.2.0 から。AI-60）。束ねるのは SQL（[`TOOL_USE_WINDOW`]）で、ここでは窓の長さを見て、
 //! 行を列ごとの並びに直す。頁に分けず、答えが [`FRAME_MAX`] を越える所で古い方の行を切る（[`crate::request_interval_frame`] と同じ）。
 //! 名乗っていない会話（当たるセッションの無い会話）の出来事は行にせず、数を `notes.unboundRows` に出す。
 use std::collections::{BTreeMap, BTreeSet};
@@ -30,7 +30,7 @@ const MAX_WINDOW: time::Duration = time::Duration::days(31);
 /// 行の外（列の記述など）の大きさの見積もりに足す余り。
 const HEAD_SLACK: usize = 1024;
 
-/// frame の出どころの名（hexascope の `HEXASCOPE_SOURCES` の名と同じ）。
+/// frame の出どころの名（heptascope の `HEPTASCOPE_SOURCES` の名と同じ）。
 const SOURCE: &str = "tool-use";
 
 /// 色の割り当てに使うラベルの鍵（roster が Code Mode のメンバーのセッションに付ける）。
@@ -185,7 +185,7 @@ pub async fn get_tool_use_frame(
         .map_err(|e| Failure::db(OPERATION, e))?;
     let data = |e: String| Failure::data(OPERATION, &e);
     let mut frame = GetToolUseFrameOutput {
-        protocol: "hexascope/1".to_owned(),
+        protocol: "heptascope/1".to_owned(),
         source: FrameSource {
             name: SOURCE.to_owned(),
             title: Some(both("道具の呼び", "Tool use")),
