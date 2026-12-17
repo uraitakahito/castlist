@@ -4,7 +4,7 @@
 //! |---|---|
 //! | `CASTLIST_FRAME_GLOSSARY_URL` | 用語集に項の在る列（[`TERMS`]）の `term`（`<URL>/glossary/<項>`） |
 //! | `CASTLIST_FRAME_LINKS` | 書いた列の `links`（値からの link） |
-//! | `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の `hints.explain`（解説の file の URL）と、列 `agent` の `valueNotes`（その file の中身。[`crate::value_notes`]） |
+//! | `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の列 `agent` の `valueNotes`（設定の URL の file の中身。[`crate::value_notes`]） |
 //!
 //! 行き先の形はここでは決めない（URL も link の型も、設定の値のまま書く）。設定が無ければ、どれも書かない。
 //! 設定は人が 1 か所で書く物なので、書き違いに起きる時に気づけるよう、形の違う値では起きない（[`FrameSettings::read`]）。

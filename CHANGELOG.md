@@ -2,6 +2,16 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.0.0
+
+frame を読む側（heptascope。前の名は hexascope）が、手がかり `explain` を使わなくなった後の片付けの版。**`GetUsageFrame` の手がかりの欄を 1 つ消した**（形が替わるので 6.0.0）。
+
+- **API（消した。frame の手がかり）**: `GetUsageFrame` の使用量の表の `hints.explain`（`{ "field": "agent", "docs": "<設定の URL>" }`）を消した。値の解説は、5.2.0 からの列 `agent` の `valueNotes` で渡す。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の名と働き（file を読んで `valueNotes` を添える）は替えていない。
+- **API（足した。frame の手がかり）**: `GetToolUseFrame` の `hints.defaults` に、空間の初めの割り当て `space`（X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）を足した。
+- **DB の移行**: 無い。
+- **試験**: `crates/server/tests/frame_settings.rs` は、設定が在っても `explain` がどの表にも無いことを見る。`tool_events.rs` に `space` の確かめを足した。
+- **docs**: [API](docs/src/api.md) の設定の表から `hints.explain` を外し、`GetToolUseFrame` の `hints.defaults.space` を書いた。[動かす](docs/src/run.md) の「値の解説の file」から `hints.explain` の 1 文を外した。
+
 ## 5.2.0
 
 読む側（hexascope）が castlist の列の名や値の意味を知らなくても、frame だけで画面に出せるようにした版（t-86rf）。**今までの操作・欄・引数は替えていない**（足しただけ）。

@@ -620,7 +620,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   ],
   "values": [["2026-11-24T10:00:00.000Z"], ["019a…"], ["se.1"], ["…"], [42], [null]],
   "truncated": false,
-  "hints": { "primary": "callsPerRequest", "defaults": { "scatter": { "x": "time", "y": "callsPerRequest", "color": "label_tpm_code_mode" } }, "joined": ["…"] },
+  "hints": { "primary": "callsPerRequest", "defaults": { "scatter": { "x": "time", "y": "callsPerRequest", "color": "label_tpm_code_mode" }, "space": { "x": "time", "y": "session", "z": "callsPerRequest", "size": "toolCalls", "color": "label_tpm_code_mode" } }, "joined": ["…"] },
   "notes": { "unboundRows": 0 }
 }
 ```
@@ -646,7 +646,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
   数の列（`requests`〜`resultBytes`）の `agg` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
 - 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
-- `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
+- `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.defaults.space` は、空間の初めの割り当て（6.0.0 から。X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
 - 頁に分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
 - 答えの形は、`GetRequestIntervalFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
@@ -674,8 +674,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 |---|---|---|
 | `CASTLIST_FRAME_GLOSSARY_URL` | 列の `term` | 用語集に項の在る列（`totalInputTokens`・`peakTotalInputTokens`・`totalInputTokensPerRequest`・`apiRequestCount`・`inputTokens`・`cacheReadTokens`・`cacheWriteTokens`・`outputTokens`・`agent`・`session`）に、項の URL `<設定の値>/glossary/castlist.<項>` |
 | `CASTLIST_FRAME_LINKS` | 列の `links` | 設定に書いた列に、値からの link（`url`・`label`・`except`）。`except` の後ろに、名の無い行の値「（無し）」を足す（書いてあれば足さない） |
-| `CASTLIST_FRAME_AGENT_DOCS_URL` | 使用量の表の `hints.explain` | `{ "field": "agent", "docs": "<設定の値>" }`（列 `agent` の値の解説の JSON の URL） |
-| 同じ設定 | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から） | file から読んだ、値ごとの解説。`{ "page": "<全体の頁>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しい頁>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
+| `CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL） | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から。5.2.x までは、使用量の表の手がかり `hints.explain` にも URL を書いた。6.0.0 で消した） | file から読んだ、値ごとの解説。`{ "page": "<全体の頁>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しい頁>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
 
 ## 図と画面
 
