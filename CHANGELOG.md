@@ -4,13 +4,18 @@
 
 ## 6.0.0
 
-frame を読む側（heptascope。前の名は hexascope）が、手がかり `explain` を使わなくなった後の片付けの版。**`GetUsageFrame` の手がかりの欄を 1 つ消した**（形が替わるので 6.0.0）。
+frame を読む側の hexascope が heptascope に名を替えたのに合わせ、**3 つの frame の受け渡しの名を `heptascope/1` に替えた**版。読む側が手がかり `explain` を使わなくなった後の片付けも入れた（**`GetUsageFrame` の手がかりの欄を 1 つ消した**）。どちらも読む側を壊しうるので 6.0.0。
 
+- **API（替えた。受け渡しの名）**: `GetRequestIntervalFrame`・`GetToolUseFrame`・`GetUsageFrame` の答えの `protocol` を `hexascope/1` から `heptascope/1` にした。欄・列・値の形は同じ。
 - **API（消した。frame の手がかり）**: `GetUsageFrame` の使用量の表の `hints.explain`（`{ "field": "agent", "docs": "<設定の URL>" }`）を消した。値の解説は、5.2.0 からの列 `agent` の `valueNotes` で渡す。設定 `CASTLIST_FRAME_AGENT_DOCS_URL` の名と働き（file を読んで `valueNotes` を添える）は替えていない。
 - **API（足した。frame の手がかり）**: `GetToolUseFrame` の `hints.defaults` に、空間の初めの割り当て `space`（X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）を足した。
-- **DB の移行**: 無い。
-- **試験**: `crates/server/tests/frame_settings.rs` は、設定が在っても `explain` がどの表にも無いことを見る。`tool_events.rs` に `space` の確かめを足した。
-- **docs**: [API](docs/src/api.md) の設定の表から `hints.explain` を外し、`GetToolUseFrame` の `hints.defaults.space` を書いた。[動かす](docs/src/run.md) の「値の解説の file」から `hints.explain` の 1 文を外した。
+- **定義（`model/` が替わる）**: 3 つの frame の操作の doc と例の `protocol` を `heptascope/1` にし、`GetToolUseFrame` の `hints` の doc に空間の軸を足した。作り直した `crates/castlist-sdk` の差も、この字と例だけ。`common.smithy` は替えていない。
+- **DB の移行**: 無い。5.2.0 の image へ同じ volume で戻せる（戻すと、受け渡しの名も `hexascope/1` に戻る。下の「読む側」）。
+- **読む側**: **先に heptascope を 0.35.0 以上にする**（0.35.0 は `hexascope/1` と `heptascope/1` の両方を読む。0.34.x までの hexascope は `heptascope/1` の frame を断り、データが出ない）。`explain` を読んでいた hexascope 0.33.x 以前は、agent type の解説が出なくなる（0.34.0 から `valueNotes` を読み、`explain` は要らない）。roster は、定義の留めを 6.0.0 の物に替える。`common.smithy` は替えていないので、callboard・pagetray・artifact-shelf は留めたままでよい。
+- **用語集**: 用語の断片を glossary v15 から引き直した（`castlist.agent-type`・`castlist.total-input-tokens` の中の hexascope の名と link を heptascope にした版。ほかの文は替わらない）。
+- **試験**: `crates/server/tests/frame_settings.rs` は、設定が在っても `explain` がどの表にも無いことを見る。`tool_events.rs` に `space` の確かめを足した。frame の形を見る JSON Schema の写しを、heptascope の tag `v0.35.0` の `heptascope-1.schema.json` に替えた（file の名も替えた）。
+- **docs**: [API](docs/src/api.md) の設定の表から `hints.explain` を外し、`GetToolUseFrame` の `hints.defaults.space` を書いた。[動かす](docs/src/run.md) の「値の解説の file」から `hints.explain` の 1 文を外した。読む側の名と受け渡しの名を heptascope にした（API・動かす・作る・release）。
+- **動かし方**: heptascope を 0.35.0 以上にしてから、image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」）。設定の名と形は 5.2.0 と同じ。
 
 ## 5.2.0
 

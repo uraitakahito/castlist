@@ -18,7 +18,7 @@ const DOCS: &str = "CASTLIST_FRAME_AGENT_DOCS_URL";
 const NO_NAME: &str = "（無し）";
 const TABLES: [&str; 3] = ["usage", "events", "work"];
 
-/// 列の id と、用語集の項（hexascope の組み込みの翻訳が持っていた表と同じ）。
+/// 列の id と、用語集の項（hexascope（今の heptascope）の組み込みの翻訳が持っていた表と同じ）。
 const TERMS: [(&str, &str); 10] = [
     ("peakTotalInputTokens", "castlist.total-input-tokens"),
     ("totalInputTokens", "castlist.total-input-tokens"),
@@ -69,10 +69,10 @@ fn field<'a>(frame: &'a Value, name: &str) -> &'a Value {
         .unwrap_or_else(|| panic!("列 {name} が無い"))
 }
 
-/// hexascope の JSON Schema（`tests/hexascope-1.schema.json`）に合うこと。
+/// heptascope の JSON Schema（`tests/heptascope-1.schema.json`）に合うこと。
 fn conforms(frame: &Value) {
     let schema: Value =
-        serde_json::from_str(include_str!("hexascope-1.schema.json")).expect("Schema");
+        serde_json::from_str(include_str!("heptascope-1.schema.json")).expect("Schema");
     let validator = jsonschema::options()
         .should_validate_formats(true)
         .build(&schema)

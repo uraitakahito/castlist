@@ -5626,7 +5626,7 @@ mod get_request_interval_frame_test {
     #[::tracing_test::traced_test]
     async fn get_request_interval_frame_response_response() {
         let output = crate::output::GetRequestIntervalFrameOutput {
-            protocol: "hexascope/1".to_owned(),
+            protocol: "heptascope/1".to_owned(),
             source: crate::model::FrameSource {
                 name: "request-intervals".to_owned(),
                 title: ::std::option::Option::Some(crate::model::FrameText {
@@ -5714,7 +5714,7 @@ mod get_request_interval_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"request-intervals\",\"title\":{\"ja\":\"リクエストの間隔と cache\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"リクエスト\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\",\"decimals\":0}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"intervalMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"heptascope/1\",\"source\":{\"name\":\"request-intervals\",\"title\":{\"ja\":\"リクエストの間隔と cache\",\"en\":\"Cache gaps\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"requests\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"リクエスト\",\"en\":\"Requests\"},\"unit\":\"{request}\",\"agg\":\"sum\",\"decimals\":0}],\"values\":[[1]],\"truncated\":false,\"hints\":{\"defaults\":{\"scatter\":{\"x\":\"intervalMinutes\"}}}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -5918,7 +5918,7 @@ mod get_tool_use_frame_test {
     #[::tracing_test::traced_test]
     async fn get_tool_use_frame_response_response() {
         let output = crate::output::GetToolUseFrameOutput {
-            protocol: "hexascope/1".to_owned(),
+            protocol: "heptascope/1".to_owned(),
             source: crate::model::FrameSource {
                 name: "tool-use".to_owned(),
                 title: ::std::option::Option::Some(crate::model::FrameText {
@@ -6003,7 +6003,7 @@ mod get_tool_use_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"toolCalls\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"道具の呼び\",\"en\":\"Tool calls\"},\"agg\":\"sum\",\"decimals\":0}],\"values\":[[3]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"heptascope/1\",\"source\":{\"name\":\"tool-use\",\"title\":{\"ja\":\"道具の呼び\",\"en\":\"Tool use\"}},\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"toolCalls\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"道具の呼び\",\"en\":\"Tool calls\"},\"agg\":\"sum\",\"decimals\":0}],\"values\":[[3]],\"truncated\":false,\"hints\":{\"primary\":\"callsPerRequest\"},\"notes\":{\"unboundRows\":0}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }
@@ -6201,7 +6201,7 @@ mod get_usage_frame_test {
     #[::tracing_test::traced_test]
     async fn get_usage_frame_response_response() {
         let output = crate::output::GetUsageFrameOutput {
-            protocol: "hexascope/1".to_owned(),
+            protocol: "heptascope/1".to_owned(),
             source: crate::model::FrameSource {
                 name: "castlist".to_owned(),
                 title: ::std::option::Option::Some(crate::model::FrameText {
@@ -6332,7 +6332,7 @@ mod get_usage_frame_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"hexascope/1\",\"source\":{\"name\":\"castlist\",\"title\":{\"ja\":\"AI の記録\",\"en\":\"AI records\"}},\"table\":\"events\",\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"events\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"出来事の数\",\"en\":\"Events\"},\"unit\":\"{event}\",\"agg\":\"sum\",\"decimals\":0},{\"name\":\"cost\",\"type\":\"number\",\"role\":\"measure\",\"currency\":\"USD\",\"log\":true,\"floor\":0.001,\"agg\":\"sum\",\"decimals\":{\"min\":2,\"max\":4}}],\"values\":[[1],[0.25]],\"truncated\":false,\"hints\":{\"primary\":\"events\"}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"protocol\":\"heptascope/1\",\"source\":{\"name\":\"castlist\",\"title\":{\"ja\":\"AI の記録\",\"en\":\"AI records\"}},\"table\":\"events\",\"from\":\"2026-11-24T00:00:00Z\",\"to\":\"2026-11-25T00:00:00Z\",\"asOf\":\"2026-11-24T12:00:00Z\",\"fields\":[{\"name\":\"events\",\"type\":\"integer\",\"role\":\"measure\",\"label\":{\"ja\":\"出来事の数\",\"en\":\"Events\"},\"unit\":\"{event}\",\"agg\":\"sum\",\"decimals\":0},{\"name\":\"cost\",\"type\":\"number\",\"role\":\"measure\",\"currency\":\"USD\",\"log\":true,\"floor\":0.001,\"agg\":\"sum\",\"decimals\":{\"min\":2,\"max\":4}}],\"values\":[[1],[0.25]],\"truncated\":false,\"hints\":{\"primary\":\"events\"}}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }

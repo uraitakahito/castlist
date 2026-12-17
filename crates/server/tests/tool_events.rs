@@ -5,7 +5,7 @@
 //! 許した属性だけを残す。本文の形は、claude 2.1.340 が送った物（試しで見た形。`success` や大きさが字で来る・
 //! `event.sequence` が数で来る）に合わせる。
 //!
-//! frame の形は、hexascope の受け渡しの JSON Schema の写し（`tests/hexascope-1.schema.json`。tests/request_intervals.rs の頭）で見る。
+//! frame の形は、heptascope の受け渡しの JSON Schema の写し（`tests/heptascope-1.schema.json`。tests/request_intervals.rs の頭）で見る。
 mod common;
 
 use axum::body::Body;
@@ -645,7 +645,7 @@ async fn read_frame(app: &App, query: &str) -> (usize, Value) {
 /// frame が受け渡しの JSON Schema に合い、列ごとの値の数がそろうことを見る。行の数を返す。
 fn conforms(frame: &Value) -> usize {
     let schema: Value =
-        serde_json::from_str(include_str!("hexascope-1.schema.json")).expect("Schema");
+        serde_json::from_str(include_str!("heptascope-1.schema.json")).expect("Schema");
     let validator = jsonschema::options()
         .should_validate_formats(true)
         .build(&schema)
@@ -800,11 +800,11 @@ async fn sample() -> (App, Value, Value) {
 }
 
 #[tokio::test]
-async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
+async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     let (app, a, b) = sample().await;
     let (_, frame) = read_frame(&app, DAY).await;
     assert_eq!(conforms(&frame), 2, "{frame}");
-    assert_eq!(frame["protocol"], "hexascope/1");
+    assert_eq!(frame["protocol"], "heptascope/1");
     assert_eq!(frame["source"]["name"], "tool-use");
     assert_eq!(frame["source"]["title"]["ja"], "道具の呼び");
     assert_eq!(frame["source"]["title"]["en"], "Tool use");

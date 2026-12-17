@@ -1,4 +1,4 @@
-//! GetRequestIntervalFrame: リクエストの間隔と cache を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む。値の形（時刻）と、from と to が
+//! GetRequestIntervalFrame: リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。値の形（時刻）と、from と to が
 //! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。頁に分けず、答えが
 //! [`FRAME_MAX`] を越える所で古い方の行を切る。
 use std::collections::{BTreeMap, BTreeSet, HashSet};
@@ -120,7 +120,7 @@ pub async fn get_request_interval_frame(
         .map_err(|e| Failure::db(OPERATION, e))?;
     let data = |e: String| Failure::data(OPERATION, &e);
     let mut frame = GetRequestIntervalFrameOutput {
-        protocol: "hexascope/1".to_owned(),
+        protocol: "heptascope/1".to_owned(),
         source: FrameSource {
             name: SOURCE.to_owned(),
             title: Some(both("リクエストの間隔と cache", "Cache gaps")),
@@ -456,7 +456,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             "dimension",
             both("セッション", "Session"),
         ),
-        // hexascope の組み込みの castlist の表と同じ名と印（セッションの名は出し手の違うセッションで重なりうるので、id で結ぶ）。
+        // hexascope（今の heptascope）の組み込みの castlist の表と同じ名と印（セッションの名は出し手の違うセッションで重なりうるので、id で結ぶ）。
         // 束ねの鍵（key）は付けない: この frame はリクエスト 1 つで 1 点にする。
         FrameField {
             entity: Some("session".to_owned()),

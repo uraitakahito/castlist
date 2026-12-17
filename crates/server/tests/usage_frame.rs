@@ -1,6 +1,6 @@
-//! GetUsageFrame（`GET /api/frames/usage`）: 使用量・出来事・仕事の表を、hexascope の受け渡しの形（`hexascope/1` の frame）で読む。
-//! 答えは hexascope の JSON Schema（`tests/hexascope-1.schema.json`。出どころは `request_intervals.rs` の頭）に合うこと、
-//! 列と値が hexascope の組み込みの翻訳（hexascope の `crates/core/src/bridge.rs`）と同じこと、頁（`next`）を継ぐと
+//! GetUsageFrame（`GET /api/frames/usage`）: 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。
+//! 答えは heptascope の JSON Schema（`tests/heptascope-1.schema.json`。出どころは `request_intervals.rs` の頭）に合うこと、
+//! 列と値が hexascope（今の heptascope）の組み込みの翻訳（hexascope の `crates/core/src/bridge.rs`）と同じこと、頁（`next`）を継ぐと
 //! 窓の行がみな 1 度ずつ出ることを見る。
 
 mod common;
@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 
 /// 1 頁の答えの大きさの上限（3.5 MiB。`src/request_interval_frame.rs` の `FRAME_MAX` と同じ）。
 const FRAME_MAX: usize = 3_670_016;
-/// ラベルの無い値の字（hexascope の翻訳と同じ）。
+/// ラベルの無い値の字（heptascope の翻訳と同じ）。
 const NO_NAME: &str = "（無し）";
 
 async fn read_frame(app: &App, query: &str) -> (usize, Value) {
@@ -38,7 +38,7 @@ async fn read_frame(app: &App, query: &str) -> (usize, Value) {
 /// Schema に合い、どの列も同じ長さであることを見て、行の数を返す。
 fn conforms(frame: &Value) -> usize {
     let schema: Value =
-        serde_json::from_str(include_str!("hexascope-1.schema.json")).expect("Schema");
+        serde_json::from_str(include_str!("heptascope-1.schema.json")).expect("Schema");
     let validator = jsonschema::options()
         .should_validate_formats(true)
         .build(&schema)
@@ -164,7 +164,7 @@ async fn the_usage_table_is_the_default_and_carries_the_translated_rows() {
 
     let (_, frame) = read_frame(&app, &window()).await;
     assert_eq!(conforms(&frame), 2, "{frame}");
-    assert_eq!(frame["protocol"], "hexascope/1");
+    assert_eq!(frame["protocol"], "heptascope/1");
     assert_eq!(frame["table"], "usage");
     assert_eq!(
         frame["source"],
