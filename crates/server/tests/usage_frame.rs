@@ -1,6 +1,6 @@
 //! GetUsageFrame（`GET /api/frames/usage`）: 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。
 //! 答えは heptascope の JSON Schema（`tests/heptascope-1.schema.json`。出どころは `request_intervals.rs` の頭）に合うこと、
-//! 列と値が heptascope の組み込みの翻訳（heptascope の `crates/core/src/bridge.rs`）と同じこと、頁（`next`）を継ぐと
+//! 列と値が hexascope（今の heptascope）の組み込みの翻訳（hexascope の `crates/core/src/bridge.rs`）と同じこと、頁（`next`）を継ぐと
 //! 窓の行がみな 1 度ずつ出ることを見る。
 
 mod common;

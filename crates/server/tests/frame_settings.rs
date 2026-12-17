@@ -18,7 +18,7 @@ const DOCS: &str = "CASTLIST_FRAME_AGENT_DOCS_URL";
 const NO_NAME: &str = "（無し）";
 const TABLES: [&str; 3] = ["usage", "events", "work"];
 
-/// 列の id と、用語集の項（heptascope の組み込みの翻訳が持っていた表と同じ）。
+/// 列の id と、用語集の項（hexascope（今の heptascope）の組み込みの翻訳が持っていた表と同じ）。
 const TERMS: [(&str, &str); 10] = [
     ("peakTotalInputTokens", "castlist.total-input-tokens"),
     ("totalInputTokens", "castlist.total-input-tokens"),

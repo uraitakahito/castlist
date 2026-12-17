@@ -538,7 +538,7 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "intervalMinutes")["unit"], "min");
     // log の軸の下の端は 0.01 分（0.6 秒。heptascope の既定の 1 では、1 分より短い間がみな 1 分に寄る）。
     assert_eq!(field(&frame, "intervalMinutes")["floor"], 0.01);
-    // セッションの id の列は、heptascope の組み込みの castlist の表と同じ名と印（隠した、session の鍵の列。4.1.0 で actorId から替えた）。束ねの鍵にはしない。
+    // セッションの id の列は、hexascope（今の heptascope）の組み込みの castlist の表と同じ名と印（隠した、session の鍵の列。4.1.0 で actorId から替えた）。束ねの鍵にはしない。
     let session_id = field(&frame, "sessionId");
     assert_eq!(session_id["type"], "string");
     assert_eq!(session_id["role"], "dimension");

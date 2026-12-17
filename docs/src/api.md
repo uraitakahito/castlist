@@ -577,7 +577,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   |---|---|---|
   | `time` | `datetime`・time | リクエストの時刻（DB に残す字。UTC・ミリ秒まで） |
   | `session` | `string`・dimension | セッションの名 |
-  | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（heptascope の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、heptascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
+  | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（hexascope（今の heptascope）の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、heptascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
   | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。セッションに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |

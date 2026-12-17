@@ -456,7 +456,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             "dimension",
             both("セッション", "Session"),
         ),
-        // heptascope の組み込みの castlist の表と同じ名と印（セッションの名は出し手の違うセッションで重なりうるので、id で結ぶ）。
+        // hexascope（今の heptascope）の組み込みの castlist の表と同じ名と印（セッションの名は出し手の違うセッションで重なりうるので、id で結ぶ）。
         // 束ねの鍵（key）は付けない: この frame はリクエスト 1 つで 1 点にする。
         FrameField {
             entity: Some("session".to_owned()),

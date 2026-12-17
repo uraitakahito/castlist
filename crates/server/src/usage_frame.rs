@@ -1,6 +1,6 @@
 //! GetUsageFrame: 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。
 //!
-//! 列・ラベル・手がかりは、heptascope が組み込みで持っていた翻訳（heptascope の `crates/core/src/bridge.rs`）と同じ。
+//! 列・ラベル・手がかりは、hexascope（今の heptascope）が組み込みで持っていた翻訳（hexascope の `crates/core/src/bridge.rs`）と同じ。
 //! heptascope はデータを持たず、表の中身と見せ方は、持ち主の castlist が決める。
 //!
 //! - 表は引数 `table`（`usage`・`events`・`work`。無ければ `usage`）で選ぶ。表の一覧は、手がかりの `tables` に出す。

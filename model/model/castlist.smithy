@@ -2518,7 +2518,7 @@ structure ToolUseNotes {
 }
 
 /// 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（5.1.0 から）。heptascope が外のデータソース
-/// （`castlist`）として読む。列・見せる名・手がかりは、heptascope が組み込みの翻訳で作っていた 3 つの表と同じ。
+/// （`castlist`）として読む。列・見せる名・手がかりは、hexascope（今の heptascope）が組み込みの翻訳で作っていた 3 つの表と同じ。
 /// - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。
 /// - `from`・`to` は時刻の窓（`from <= 時刻 < to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の
 ///   終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。
