@@ -679,7 +679,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## 図と画面
 
-- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: 画面（callboard）の相関図が使う、セッションの点と線。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
+- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の callboard の相関図は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
 - `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
 - 点（`GraphNode`）は登録の欄と、`state`（`GetSession` の `state` と同じ形）と、`currentSettings`（`GetSession` の物と同じ形。無ければ無い）。線は `GetSession` の線と同じ形。
 
@@ -691,7 +691,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 }
 ```
 
-- 画面は castlist に無い（2.0.0 で外した）。図を描くのは callboard で、相関図は `GetGraph`、タイムラインは `GetTimeline` の答えから描く。
+- 画面は castlist に無い（2.0.0 で外した）。図を描くのは callboard で、相関図は `ListSessions` と `GetTimeline` の答えから描く（額は `ListUsage`）。
 
 ## 守りの層
 
