@@ -178,7 +178,7 @@ pub async fn get_usage_frame(
     {
         agent.value_notes = notes.get();
     }
-    let hints = hints(table, settings.agent_docs.as_deref());
+    let hints = hints(table);
     let page = if from < to {
         let budget = FRAME_MAX.saturating_sub(head_bytes(table, &fields, &hints));
         read(&db, table, &from, &to, cursor, budget).await?
@@ -803,9 +803,8 @@ pub(crate) fn tables() -> [Vec<FrameField>; 3] {
     Table::ALL.map(Table::fields)
 }
 
-/// 見せ方の手がかり（表の一覧・図・初めの軸・主な数・結ぶ見え方）。`agent_docs`（設定の解説の JSON の URL）が在れば、
-/// 使用量の表に、列 `agent` の解説の結び（`explain`）を足す。
-fn hints(table: Table, agent_docs: Option<&str>) -> Value {
+/// 見せ方の手がかり（表の一覧・図・初めの軸・主な数・結ぶ見え方）。
+fn hints(table: Table) -> Value {
     let (scatter, space, primary, joined) = match table {
         Table::Usage => (
             json!({ "x": "time", "y": "cost", "color": "model", "size": "outputTokens" }),
@@ -831,17 +830,13 @@ fn hints(table: Table, agent_docs: Option<&str>) -> Value {
         .into_iter()
         .map(|t| json!({ "name": t.name(), "label": t.label() }))
         .collect();
-    let mut hints = json!({
+    json!({
         "tables": tables,
         "views": ["scatter", "space"],
         "defaults": { "scatter": scatter, "space": space },
         "primary": primary,
         "joined": joined,
-    });
-    if let (Table::Usage, Some(docs)) = (table, agent_docs) {
-        hints["explain"] = json!({ "field": "agent", "docs": docs });
-    }
-    hints
+    })
 }
 
 #[cfg(test)]

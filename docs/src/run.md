@@ -50,7 +50,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 ### 値の解説の file
 
-`CASTLIST_FRAME_AGENT_DOCS_URL` を渡すと、castlist はその URL の file を読み、使用量の表の列 `agent` に、値ごとの解説（`valueNotes`）を添える（5.2.0 から）。**5.1.x で設定を渡していた環境では、版を上げるだけで、castlist がその URL を読みに行く**（外へ出さない環境では、設定を外す。外すと `hints.explain` も付かない。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。
+`CASTLIST_FRAME_AGENT_DOCS_URL` を渡すと、castlist はその URL の file を読み、使用量の表の列 `agent` に、値ごとの解説（`valueNotes`）を添える（5.2.0 から）。**5.1.x で設定を渡していた環境では、版を上げるだけで、castlist がその URL を読みに行く**（外へ出さない環境では、設定を外す。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。
 
 ```json
 {

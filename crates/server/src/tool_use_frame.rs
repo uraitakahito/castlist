@@ -328,19 +328,23 @@ fn head_bytes(frame: &GetToolUseFrameOutput, keys: &[String]) -> usize {
     json_len(&head) + HEAD_SLACK
 }
 
-/// 画面の手がかり: 主の量・散布図の初めの割り当て（Code Mode のラベルの列が在る時だけ色を付ける）・使用量と仕事の表との結び。
+/// 画面の手がかり: 主の量・散布図と空間の初めの割り当て（Code Mode のラベルの列が在る時だけ色を付ける）・
+/// 使用量と仕事の表との結び。
 fn hints(keys: &[String]) -> Value {
     let mut scatter = json!({ "x": "time", "y": "callsPerRequest" });
+    let mut space =
+        json!({ "x": "time", "y": "session", "z": "callsPerRequest", "size": "toolCalls" });
     if let Some(name) = keys
         .iter()
         .zip(label_names(keys))
         .find_map(|(key, name)| (key == CODE_MODE_LABEL).then_some(name))
     {
         scatter["color"] = json!(name);
+        space["color"] = json!(name);
     }
     json!({
         "primary": "callsPerRequest",
-        "defaults": { "scatter": scatter },
+        "defaults": { "scatter": scatter, "space": space },
         "joined": [{
             "id": "tool-use-usage-work",
             "label": { "ja": "セッションごとの使用量と仕事と道具の呼び", "en": "Usage, work and tool use by session" },

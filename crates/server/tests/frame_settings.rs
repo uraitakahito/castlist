@@ -1,6 +1,7 @@
 //! frame の設定（起こす時の環境変数 3 つ）: 用語集の URL（`CASTLIST_FRAME_GLOSSARY_URL`）は列の `term`、値からの link
-//! （`CASTLIST_FRAME_LINKS`）は列の `links`、解説の JSON の URL（`CASTLIST_FRAME_AGENT_DOCS_URL`）は使用量の表の
-//! `hints.explain` になる（その file を読んで添える解説は tests/value_notes.rs）。URL は設定の値のまま書く。形の違う設定では起きない。
+//! （`CASTLIST_FRAME_LINKS`）は列の `links` になる。解説の JSON の URL（`CASTLIST_FRAME_AGENT_DOCS_URL`）は、その file を読んで
+//! 列 `agent` に解説を添える（tests/value_notes.rs。6.0.0 から手がかり `hints.explain` は書かない）。URL は設定の値のまま書く。
+//! 形の違う設定では起きない。
 
 mod common;
 
@@ -168,18 +169,14 @@ async fn the_links_setting_puts_links_on_the_column_and_adds_the_no_name_mark() 
     assert!(field(&usage, "model").get("links").is_none());
 }
 
+/// 解説の JSON の URL は、6.0.0 から手がかり `explain` にならない（解説は列 `agent` の `valueNotes` で渡す）。
 #[tokio::test]
-async fn the_agent_docs_url_puts_explain_on_the_usage_table_only() {
+async fn the_agent_docs_url_puts_explain_on_no_table() {
     let docs = "https://docs.example/roster/agents.json";
     let app = start(&[(DOCS, docs)]).await;
-    let usage = frame(&app, "usage").await;
-    conforms(&usage);
-    assert_eq!(
-        usage["hints"]["explain"],
-        json!({ "field": "agent", "docs": docs })
-    );
-    for table in ["events", "work"] {
+    for table in TABLES {
         let frame = frame(&app, table).await;
+        conforms(&frame);
         assert!(frame["hints"].get("explain").is_none(), "{table}");
     }
 }

@@ -822,11 +822,18 @@ async fn the_frame_conforms_to_the_hexascope_schema_and_has_the_columns() {
     assert_eq!(frame["truncated"], false);
     // 名乗っていない会話の行は捨て、数を注に出す。
     assert_eq!(frame["notes"]["unboundRows"], 2, "{frame}");
-    // 手がかり: 主の量・散布図の初めの割り当て・使用量と仕事の表との結び。
+    // 手がかり: 主の量・散布図と空間の初めの割り当て・使用量と仕事の表との結び。
     assert_eq!(frame["hints"]["primary"], "callsPerRequest");
     assert_eq!(
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "time", "y": "callsPerRequest", "color": "label_tpm_code_mode" })
+    );
+    assert_eq!(
+        frame["hints"]["defaults"]["space"],
+        json!({
+            "x": "time", "y": "session", "z": "callsPerRequest", "size": "toolCalls",
+            "color": "label_tpm_code_mode",
+        })
     );
     assert_eq!(
         frame["hints"]["joined"],
@@ -962,6 +969,10 @@ async fn an_empty_window_is_an_empty_frame_that_conforms() {
     assert_eq!(
         frame["hints"]["defaults"]["scatter"],
         json!({ "x": "time", "y": "callsPerRequest" })
+    );
+    assert_eq!(
+        frame["hints"]["defaults"]["space"],
+        json!({ "x": "time", "y": "session", "z": "callsPerRequest", "size": "toolCalls" })
     );
 }
 
