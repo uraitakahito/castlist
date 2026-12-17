@@ -65,7 +65,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。
 - DB の表と列の名も、5.0.0 の移行 0009 でセッションの名にした（[DB](db.md) の「表」）。
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの表と盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`(umask 077 && curl -fsS -o ~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup)`（置き場と mode は [動かす](run.md) の「DB のバックアップを取る」）。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
