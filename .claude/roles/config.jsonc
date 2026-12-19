@@ -101,10 +101,11 @@
       "guard": "tpm",
       "match": ["roster castlist upgrade"],
     },
-    // 移行（migrations の番号）が増える版を当てる時。当てた後は前の版へ戻せない（戻すのは写しから）ので、Product Manager の承認
-    // （roster infra approve castlist-migrate --note "v<版> <番号>…"）の期限の中だけ通す。命令も note に版と番号がみな在るかを照らす。
+    // 移行（migrations の番号）が増える版を当てる時。当てた後は前の版へ戻せない（戻すのは写しから）。手続きは「TPM に相談」
+    // （DevOps Engineer メンバーが版と移行の番号を TPM メンバーに返し、答えを得てから --migrate。Product Manager の承認は要らない。
+    // roster の t-2ysq・監査 4 の R26 の決め）。止まった時に起こす・写しから戻すのは、今までどおり上の castlist（PM だけ）。
     "castlist-migrate": {
-      "guard": "pm",
+      "guard": "tpm",
       "match": ["roster castlist upgrade --migrate"],
     },
   },
