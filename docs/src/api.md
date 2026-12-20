@@ -91,7 +91,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
   "labels": { "project": "castlist", "role": "software-engineer" },
   "bindings": [
     { "type": "claude.session", "value": "5f0c2a8e-…" },
-    { "type": "cmux.workspace.ref", "value": "workspace:3" }
+    { "type": "herdr.terminal.ref", "value": "herdr:t-23zs" }
   ],
   "sentAt": "2026-11-22T04:00:00Z",
   "settings": { "model": "claude-opus-5-5", "effort": "high" }
@@ -316,7 +316,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ## 監査の検索
 
-Auditor（台帳の件を監査する AI のメンバー）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・cmux の workspace（付随する id `cmux.workspace.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
+Auditor（台帳の件を監査する AI のメンバー）が、件の記録に残っている物だけで castlist を引くための道。Auditor が持つのは、project・issue の Key（ラベル `tpm.key`）・役（ラベル `tpm.role`）・居場所の宛先（herdr の terminal。付随する id `herdr.terminal.ref`）・時刻だけ。どれも読む接続だけで答え、ほかの問い合わせと同じく 5 秒まで。読む操作は、どれも 1 つの読む transaction の中で読み、`asOf` は読み始める前に取る。
 
 ### 時刻の決まり
 
@@ -368,7 +368,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 | 引数 | 中身 |
 |---|---|
 | `label=鍵:値` | そのラベルを持つ。何度でも付けられ、どれも持つ者だけ |
-| `binding=種類:値` | `at`（無ければ `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション（1 つまで）。workspace のように使い回される物を、時刻で引き分ける |
+| `binding=種類:値` | `at`（無ければ `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション（1 つまで）。居場所の宛先のように使い回される物を、時刻で引き分ける |
 | `at` | `binding` の時点。castlist の時計（`receivedAt`）での時刻で、送り手の時刻（`sentAt`）ではない。`binding` 無しでは 400 |
 | `activeFrom`・`activeTo` | 稼働した期間が窓に掛かる（両端を含む）。稼働した期間は、最初の登場から最後の退場まで。最新の稼働・停止の出来事が退場でなければ、今まで稼働中。登場の無いセッションは入らない |
 | `kind` | `ai` か `human` |
@@ -391,7 +391,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - t-23zs のメンバーのセッション（/clear で引き継いだセッションも。引き継いだセッションも同じラベルで登録される）: `?label=tpm.key:t-23zs`
 - t-23zs のメンバーのセッションで、11:00〜12:00 に稼働したセッション: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
 - t-23zs の software-engineer で、その時間に稼働したセッション: 上に `&label=tpm.role:software-engineer` を足す
-- workspace:3 を、11:30 に使っていたのは誰か: `?binding=cmux.workspace.ref:workspace:3&at=2026-11-22T02:30:00Z`
+- 宛先 herdr:t-23zs を、11:30 に使っていたのは誰か: `?binding=herdr.terminal.ref:herdr:t-23zs&at=2026-11-22T02:30:00Z`（日付はほかの例に揃えた物。付随する id の種類は castlist が決めず、送り手が付ける名。roster が herdr に移る前（2026-12-20 の途中まで）の記録は、種類 `cmux.workspace.ref`・値 `workspace:<数>` の形で残り、同じ問いで引ける: `?binding=cmux.workspace.ref:workspace:3&at=2026-11-22T02:30:00Z`）
 - tpm.1 が起動したセッション: `?launchedBy=<tpm.1 の id>`
 - sonnet で動いたことのある者・effort max を使ったことのある者: `?model=claude-sonnet-5`・`?effort=max`
 - 退かないまま残っている者: `?label=tpm.key:t-23zs&active=true`
