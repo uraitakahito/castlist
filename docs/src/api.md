@@ -391,7 +391,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - t-23zs のメンバーのセッション（/clear で引き継いだセッションも。引き継いだセッションも同じラベルで登録される）: `?label=tpm.key:t-23zs`
 - t-23zs のメンバーのセッションで、11:00〜12:00 に稼働したセッション: `?label=tpm.key:t-23zs&activeFrom=2026-11-22T02:00:00Z&activeTo=2026-11-22T03:00:00Z`
 - t-23zs の software-engineer で、その時間に稼働したセッション: 上に `&label=tpm.role:software-engineer` を足す
-- 宛先 herdr:t-23zs を、11:30 に使っていたのは誰か: `?binding=herdr.terminal.ref:herdr:t-23zs&at=2026-11-22T02:30:00Z`（付随する id の種類は castlist が決めず、送り手が付ける名。roster が cmux で動いていた 2026-12-20 までの記録は、種類 `cmux.workspace.ref`・値 `workspace:3` の形で残り、同じ問いで引ける）
+- 宛先 herdr:t-23zs を、11:30 に使っていたのは誰か: `?binding=herdr.terminal.ref:herdr:t-23zs&at=2026-11-22T02:30:00Z`（日付はほかの例に揃えた物。付随する id の種類は castlist が決めず、送り手が付ける名。roster が herdr に移る前（2026-12-20 の途中まで）の記録は、種類 `cmux.workspace.ref`・値 `workspace:<数>` の形で残り、同じ問いで引ける: `?binding=cmux.workspace.ref:workspace:3&at=2026-11-22T02:30:00Z`）
 - tpm.1 が起動したセッション: `?launchedBy=<tpm.1 の id>`
 - sonnet で動いたことのある者・effort max を使ったことのある者: `?model=claude-sonnet-5`・`?effort=max`
 - 退かないまま残っている者: `?label=tpm.key:t-23zs&active=true`
