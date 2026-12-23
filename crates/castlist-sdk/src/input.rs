@@ -764,8 +764,6 @@ pub struct PutUsageInput {
     pub model: ::std::string::String,
     /// subagent の agent type。main の API リクエストなら付けない。
     pub agent: ::std::option::Option<::std::string::String>,
-    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
-    pub effort: ::std::option::Option<::std::string::String>,
     /// 速さの種類の名（例 `standard`）。
     pub speed: ::std::string::String,
     /// service tier の名（例 `standard`）。
@@ -808,6 +806,8 @@ pub struct PutUsageInput {
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    pub effort: ::std::option::Option<::std::string::String>,
 }
 impl PutUsageInput {
     /// 送り手の決める id。
@@ -833,10 +833,6 @@ impl PutUsageInput {
     /// subagent の agent type。main の API リクエストなら付けない。
     pub fn agent(&self) -> ::std::option::Option<&str> {
         self.agent.as_deref()
-    }
-    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
-    pub fn effort(&self) -> ::std::option::Option<&str> {
-        self.effort.as_deref()
     }
     /// 速さの種類の名（例 `standard`）。
     pub fn speed(&self) -> &str {
@@ -924,6 +920,10 @@ impl PutUsageInput {
     /// 送り手の時刻。
     pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
         &self.sent_at
+    }
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::PutUsageInput {
@@ -5657,9 +5657,6 @@ pub(crate) mod put_usage_input_internal {
         /// Constraint violation occurred building member `agent` when building `PutUsageInput`.
         #[doc(hidden)]
         Agent(crate::model::text_internal::ConstraintViolation),
-        /// Constraint violation occurred building member `effort` when building `PutUsageInput`.
-        #[doc(hidden)]
-        Effort(crate::model::name_internal::ConstraintViolation),
         /// `speed` was not provided but it is required when building `PutUsageInput`.
         MissingSpeed,
         /// Constraint violation occurred building member `speed` when building `PutUsageInput`.
@@ -5746,6 +5743,9 @@ pub(crate) mod put_usage_input_internal {
         Buckets(crate::model::usage_buckets_internal::ConstraintViolation),
         /// `sent_at` was not provided but it is required when building `PutUsageInput`.
         MissingSentAt,
+        /// Constraint violation occurred building member `effort` when building `PutUsageInput`.
+        #[doc(hidden)]
+        Effort(crate::model::name_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -5759,7 +5759,6 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::MissingModel => write!(f, "`model` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Model(_) => write!(f, "constraint violation occurred building member `model` when building `PutUsageInput`"),
                 ConstraintViolation::Agent(_) => write!(f, "constraint violation occurred building member `agent` when building `PutUsageInput`"),
-                ConstraintViolation::Effort(_) => write!(f, "constraint violation occurred building member `effort` when building `PutUsageInput`"),
                 ConstraintViolation::MissingSpeed => write!(f, "`speed` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Speed(_) => write!(f, "constraint violation occurred building member `speed` when building `PutUsageInput`"),
                 ConstraintViolation::MissingServiceTier => write!(f, "`service_tier` was not provided but it is required when building `PutUsageInput`"),
@@ -5794,6 +5793,7 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Buckets(_) => write!(f, "constraint violation occurred building member `buckets` when building `PutUsageInput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageInput`"),
+                ConstraintViolation::Effort(_) => write!(f, "constraint violation occurred building member `effort` when building `PutUsageInput`"),
             }
         }
     }
@@ -5825,7 +5825,6 @@ pub(crate) mod put_usage_input_internal {
                                             },
             ConstraintViolation::Model(inner) => inner.as_validation_exception_field(path + "/model"),
             ConstraintViolation::Agent(inner) => inner.as_validation_exception_field(path + "/agent"),
-            ConstraintViolation::Effort(inner) => inner.as_validation_exception_field(path + "/effort"),
             ConstraintViolation::MissingSpeed => crate::model::ValidationExceptionField {
                                                 message: format!("Value at '{}/speed' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/speed",
@@ -5908,6 +5907,7 @@ pub(crate) mod put_usage_input_internal {
                                                 message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/sentAt",
                                             },
+            ConstraintViolation::Effort(inner) => inner.as_validation_exception_field(path + "/effort"),
         }
         }
     }
@@ -5957,8 +5957,6 @@ pub(crate) mod put_usage_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
         pub(crate) agent:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
-        pub(crate) effort:
-            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
         pub(crate) speed:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
         pub(crate) service_tier:
@@ -5999,6 +5997,8 @@ pub(crate) mod put_usage_input_internal {
         pub(crate) buckets:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::UsageBuckets>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) effort:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -6045,16 +6045,6 @@ pub(crate) mod put_usage_input_internal {
             >,
         ) -> Self {
             self.agent = input.map(|v| v.into());
-            self
-        }
-        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
-        pub(crate) fn set_effort(
-            mut self,
-            input: Option<
-                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
-            >,
-        ) -> Self {
-            self.effort = input.map(|v| v.into());
             self
         }
         /// 速さの種類の名（例 `standard`）。
@@ -6239,6 +6229,16 @@ pub(crate) mod put_usage_input_internal {
             self.sent_at = Some(input.into());
             self
         }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        pub(crate) fn set_effort(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.effort = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
         ///
         /// The builder fails to construct a [`PutUsageInput`](crate::input::PutUsageInput) if a [`ConstraintViolation`] occurs.
@@ -6300,15 +6300,6 @@ pub(crate) mod put_usage_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Agent))
                     .transpose()?
                     .map(|v: crate::model::Text| v.into()),
-                effort: self
-                    .effort
-                    .map(|v| match v {
-                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
-                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
-                    })
-                    .map(|res| res.map_err(ConstraintViolation::Effort))
-                    .transpose()?
-                    .map(|v: crate::model::Name| v.into()),
                 speed: self
                     .speed
                     .map(|v| match v {
@@ -6487,6 +6478,15 @@ pub(crate) mod put_usage_input_internal {
                     .map(|v: crate::model::UsageBuckets| v.into())
                     .ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                effort: self
+                    .effort
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Effort))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
             })
         }
     }
@@ -6581,7 +6581,6 @@ pub mod put_usage_input {
         pub(crate) by: ::std::option::Option<::std::string::String>,
         pub(crate) model: ::std::option::Option<::std::string::String>,
         pub(crate) agent: ::std::option::Option<::std::string::String>,
-        pub(crate) effort: ::std::option::Option<::std::string::String>,
         pub(crate) speed: ::std::option::Option<::std::string::String>,
         pub(crate) service_tier: ::std::option::Option<::std::string::String>,
         pub(crate) from_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -6603,6 +6602,7 @@ pub mod put_usage_input {
         pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -6628,11 +6628,6 @@ pub mod put_usage_input {
         /// subagent の agent type。main の API リクエストなら付けない。
         pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.agent = input;
-            self
-        }
-        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
-        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.effort = input;
             self
         }
         /// 速さの種類の名（例 `standard`）。
@@ -6740,6 +6735,11 @@ pub mod put_usage_input {
             self.sent_at = Some(input);
             self
         }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
         ///
         /// The builder fails to construct a [`PutUsageInput`](crate::input::PutUsageInput) if you do not provide a value for all non-`Option`al members.
@@ -6756,7 +6756,6 @@ pub mod put_usage_input {
                 by: self.by.ok_or(ConstraintViolation::MissingBy)?,
                 model: self.model.ok_or(ConstraintViolation::MissingModel)?,
                 agent: self.agent,
-                effort: self.effort,
                 speed: self.speed.ok_or(ConstraintViolation::MissingSpeed)?,
                 service_tier: self
                     .service_tier
@@ -6800,6 +6799,7 @@ pub mod put_usage_input {
                     .ok_or(ConstraintViolation::MissingPeakTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                effort: self.effort,
             })
         }
     }

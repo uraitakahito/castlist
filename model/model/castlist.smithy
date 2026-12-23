@@ -1226,10 +1226,6 @@ operation PutUsage {
         /// subagent の agent type。main の API リクエストなら付けない。
         agent: Text
 
-        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。
-        /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
-        effort: Name
-
         /// 速さの種類の名（例 `standard`）。
         @required
         speed: Text
@@ -1306,6 +1302,11 @@ operation PutUsage {
         /// 送り手の時刻。
         @required
         sentAt: DateTime
+
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。
+        /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+        /// 欄の並びを替えないよう、終わりに置く。
+        effort: Name
     }
 
     output := with [UsageFields] {
