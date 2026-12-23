@@ -410,6 +410,72 @@ async fn a_body_with_only_the_old_names_is_400_and_the_new_names_keep_the_old_ha
     );
 }
 
+/// effort（AI-82）: 送られた行は、答えと一覧の行に返り、名は effort の一覧に 1 度だけ足す。送られない行には欄が無い。
+#[tokio::test]
+async fn the_effort_is_stored_and_returned_and_rows_without_it_have_none() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let efforts = app.count("efforts").await;
+    let mut body = usage(SE1, T1, T2);
+    body["effort"] = json!("xhigh-new");
+    let answer = created(&app, "u-1", &body).await;
+    assert_eq!(answer["effort"], "xhigh-new", "{answer}");
+    created(&app, "u-2", &body).await;
+    assert_eq!(app.count("efforts").await, efforts + 1, "2 度目は足さない");
+    let plain = created(&app, "u-3", &usage(SE1, T1, T2)).await;
+    assert!(plain.get("effort").is_none(), "{plain}");
+    let list = ok(&app, &format!("/api/usage?{DAY}")).await;
+    let efforts: Vec<Value> = list["usage"]
+        .as_array()
+        .expect("usage")
+        .iter()
+        .map(|row| row.get("effort").cloned().unwrap_or_default())
+        .collect();
+    assert_eq!(
+        efforts,
+        [json!("xhigh-new"), json!("xhigh-new"), Value::Null],
+        "{list}"
+    );
+}
+
+/// effort は、送られた時だけ同じ id の本文の比べに入る: effort の無い本文と effort の付いた本文は、どちらも同じ本文の送り直しは
+/// 200、effort を足す・外す・替えると 409（前の行は替わらない）。
+#[tokio::test]
+async fn the_same_id_compares_the_effort_only_when_it_was_sent() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut body = usage(SE1, T1, T2);
+    body["sentAt"] = json!("2026-11-24T11:00:00Z");
+    let mut high = body.clone();
+    high["effort"] = json!("high");
+    let plain = created(&app, "u-1", &body).await;
+    let (status, again) = put(&app, "u-1", &body).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, plain);
+    conflict(&app, "u-1", &high).await;
+    let first = created(&app, "u-2", &high).await;
+    let (status, again) = put(&app, "u-2", &high).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, first);
+    let mut low = high.clone();
+    low["effort"] = json!("low");
+    conflict(&app, "u-2", &low).await;
+    conflict(&app, "u-2", &body).await;
+    let stored: String = scalar(
+        &app,
+        "select e.name from usage u join efforts e on e.id = u.effort_id where u.id = 'u-2'",
+    )
+    .await;
+    assert_eq!(stored, "high");
+    assert_eq!(app.count("usage").await, 2);
+    // effort の無い本文の写しは、effort の入る前と同じ（前に受けた行の送り直しが 200 のまま）。
+    let hash: String = scalar(&app, "select body_hash from usage where id = 'u-1'").await;
+    assert_eq!(
+        hash,
+        "c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5"
+    );
+}
+
 /// 同じ id かは、by を引くより先に見る。
 #[tokio::test]
 async fn the_same_id_is_checked_before_by_is_resolved() {
@@ -861,9 +927,9 @@ async fn the_answer_has_each_session_of_the_page_once() {
     assert_eq!(
         all["sessions"],
         json!([
-            { "id": a, "name": "se.1", "labels": labels("software-engineer") },
-            { "id": b, "name": "se.2", "labels": labels("software-engineer") },
-            { "id": c, "name": "auditor.1", "labels": labels("auditor") },
+            { "id": a, "name": "se.1", "labels": labels("software-engineer"), "cli": "claude" },
+            { "id": b, "name": "se.2", "labels": labels("software-engineer"), "cli": "claude" },
+            { "id": c, "name": "auditor.1", "labels": labels("auditor"), "cli": "claude" },
         ]),
         "{all}"
     );
@@ -872,7 +938,7 @@ async fn the_answer_has_each_session_of_the_page_once() {
     assert_eq!(ids(&page), ["u-a1"]);
     assert_eq!(
         page["sessions"],
-        json!([{ "id": a, "name": "se.1", "labels": labels("software-engineer") }]),
+        json!([{ "id": a, "name": "se.1", "labels": labels("software-engineer"), "cli": "claude" }]),
         "{page}"
     );
     let answer = ok(&app, &format!("/api/usage?{DAY}&sessionId={a}")).await;
@@ -958,7 +1024,7 @@ async fn the_list_uses_the_light_read_connections() {
 // --- DB の決まり（足すだけ・外のキー・trigger の一覧は tests/db.rs、移行の file は tests/migrations.rs） ---
 
 /// usage の表の列（seq のほか）。
-const COLUMNS: [&str; 28] = [
+const COLUMNS: [&str; 29] = [
     "id",
     "session_id",
     "model_id",
@@ -987,6 +1053,7 @@ const COLUMNS: [&str; 28] = [
     "received_at",
     "clock_skew",
     "body_hash",
+    "effort_id",
 ];
 
 /// 表の CHECK: 数（額の内訳も）は 0 以上（API リクエストの数は 1 以上）、段の並びは JSON の配列。

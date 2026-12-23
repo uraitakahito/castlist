@@ -94,7 +94,8 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
     { "type": "herdr.terminal.ref", "value": "herdr:t-23zs" }
   ],
   "sentAt": "2026-11-22T04:00:00Z",
-  "settings": { "model": "claude-opus-5-5", "effort": "high" }
+  "settings": { "model": "claude-opus-5-5", "effort": "high" },
+  "cli": "claude"
 }
 ```
 
@@ -104,6 +105,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 - 201: 新しいセッション（`created: true`）。
 - 200: 鍵が既にある（`created: false`。同じ id と名）。この時は `kind`・`namePrefix`・`labels` を見ず、鍵でない付随する id のうち、そのセッションの同じ種類の最新と違う物だけを足し、`settings` が最新と違えば `requested` の model と effort を足す。ラベルは登録の初めの時だけ書く。`labels` と `settings` は無くてよい。
+- `cli`（6.1.0 から。AI-82）: セッションを動かす CLI の名（`Name`。例 `claude`・`codex`）。付けなくてよい。ラベルと同じく、新しく作った時だけ書く（鍵が既にあれば読まず、替えない）。送られなかったセッションの CLI は、読む時（`GetSession`・`ListSessions`・`ListUsage` のセッション）に、鍵の付随する id の種類から引く（`claude.session` は `claude`、`codex.session` は `codex`。ほかの種類なら欄ごと無い）。6.0.x までに登録したセッションも同じ。
 - 400: `kind` が `ai`・`human` でない、名の形が違う、`bindings` が空、など。
 
 ### `PutEvent` 出来事
@@ -179,6 +181,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `issuer`・`by` | `PutSetting` と同じ（`by` は鍵の付随する id。セッションに引き当てる） |
 | `model` | model の名（`Name`）。知らない名も断らず、初めて来た時に一覧（`models`）に足す |
 | `agent` | subagent の agent type（`Text`）。main の API リクエストなら付けない（答えにも、欄ごと無い） |
+| `effort` | その区間の effort の名（`Name`。6.1.0 から。AI-82）。付けなくてよい（付けない行は、答えにも欄ごと無い。6.0.x までに受けた行も無い）。知らない名も断らず、初めて来た時に一覧（`efforts`）に足す |
 | `speed`・`serviceTier` | 速さの種類・service tier の名（`Text`。例 `standard`） |
 | `fromAt`・`toAt` | 区間の初めの API リクエストと終わりの API リクエストの時刻（送り手の時計）。`fromAt` は `toAt` より後でなく、2 つは**同じ UTC の時（年月日と時が同じ）の内**。違えば 400。ミリ秒まで残す（それより下は切る） |
 | `apiRequestCount` | API リクエストの数（1 以上）。3.0.0 から（前の名は `turns`。下の「前の名と新しい名」） |
@@ -300,7 +303,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ## `GetSession` 1 つのセッション
 
-セッションの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
+セッションの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`・`cli`。`cli` は 6.1.0 から。登録の `cli` で、引けなければ欄ごと無い）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
 
 ```json
 {
@@ -510,7 +513,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ```
 
 - 行（`Usage`）は `PutUsage` の答えと同じ形（mixin の `UsageFields`）。セッションは `sessionId` で指す。
-- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のセッションがまた付く。
+- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`・`cli`。`cli` は 6.1.0 から、`GetSession` と同じ値）。次の頁には、その頁のセッションがまた付く。
 - **同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
 - `from > to` の窓と、行の無い窓は、空の答え（`usage` も `sessions` も空）。
 - 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のセッションの行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
@@ -715,7 +718,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 - 同じ id で同じ本文かを見る写し（`body_hash`）は、下の形で取る。0.4.x から移した行の写しは 0.4.x の本文の形の物なので、その行と同じ id を送り直すと 409 になる。特別な決まり（移した印で 200 にする）は置かない: 送り手の roster は 409 を「もう在るので済んだ」とみなす。
 - 写しの形（`crates/server/src/body.rs`。替えれば、前に受けた物の送り直しが 409 になる）:
-  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。リクエストの間隔と cache は `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（本会話なら欄ごと無い。`at` は DB に残す字（UTC・ミリ秒まで・24 字））。鍵 `gapMs` は前の名のまま: 4.0.0 で API の名を `intervalMs` に替えたが、写しは前の名の鍵で組み、値は `intervalMs` の値を入れる（3.3.x までに受けた行を新しい名で送り直しても、同じ写しになる）。
+  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。`effort`（6.1.0 から）も、送られた時だけ入れる（同じ訳で、effort の無い本文の送り直しは 200 のまま。effort を足す・外す・替えると 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。リクエストの間隔と cache は `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（本会話なら欄ごと無い。`at` は DB に残す字（UTC・ミリ秒まで・24 字））。鍵 `gapMs` は前の名のまま: 4.0.0 で API の名を `intervalMs` に替えたが、写しは前の名の鍵で組み、値は `intervalMs` の値を入れる（3.3.x までに受けた行を新しい名で送り直しても、同じ写しになる）。
   2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
   3. `sentAt` は DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・`2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は同じ字になる。
   4. どの深さの物も鍵を UTF-8 の byte の順に並べ、空白を入れずに書く。字と数は serde_json の書き方（字は `"`・`\`・制御文字だけを escape する。小数は短い字）。

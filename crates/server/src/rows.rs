@@ -95,6 +95,7 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         total_input_tokens: Some(total_input_tokens),
         buckets,
         clock_skew: u.clock_skew,
+        effort: u.effort,
     })
 }
 
@@ -117,6 +118,7 @@ pub fn usage_session(a: search::PageSession) -> UsageSession {
         id: a.id,
         name: a.name,
         labels: a.labels.into_iter().collect(),
+        cli: a.cli,
     }
 }
 
@@ -240,6 +242,7 @@ pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
         skewed: Some(a.skewed),
         model: a.model,
         effort: a.effort,
+        cli: a.cli,
     })
 }
 

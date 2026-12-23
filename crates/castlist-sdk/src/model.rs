@@ -2974,6 +2974,8 @@ pub struct SessionRow {
     pub effort: ::std::option::Option<::std::string::String>,
     /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     pub url: ::std::string::String,
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub cli: ::std::option::Option<::std::string::String>,
 }
 impl SessionRow {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3054,6 +3056,10 @@ impl SessionRow {
     pub fn url(&self) -> &str {
         use std::ops::Deref;
         self.url.deref()
+    }
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub fn cli(&self) -> ::std::option::Option<&str> {
+        self.cli.as_deref()
     }
 }
 impl SessionRow {
@@ -3447,6 +3453,8 @@ pub struct Usage {
     pub total_input_tokens: ::std::option::Option<i64>,
     /// 行のセッションの id。
     pub session_id: ::std::string::String,
+    /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub effort: ::std::option::Option<::std::string::String>,
 }
 impl Usage {
     /// 送り手の id。
@@ -3567,6 +3575,10 @@ impl Usage {
         use std::ops::Deref;
         self.session_id.deref()
     }
+    /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
+    }
 }
 impl Usage {
     /// Creates a new builder-style object to manufacture [`Usage`](crate::model::Usage).
@@ -3575,7 +3587,7 @@ impl Usage {
     }
 }
 
-/// トークンの使用量の行に出てきたセッション（id・名・ラベル）。
+/// トークンの使用量の行に出てきたセッション（id・名・ラベル・CLI）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct UsageSession {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3584,6 +3596,8 @@ pub struct UsageSession {
     pub name: ::std::string::String,
     /// ラベル（JSON の鍵の順は決まらない）。
     pub labels: ::std::collections::HashMap<::std::string::String, ::std::string::String>,
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub cli: ::std::option::Option<::std::string::String>,
 }
 impl UsageSession {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3601,6 +3615,10 @@ impl UsageSession {
         &self,
     ) -> &::std::collections::HashMap<::std::string::String, ::std::string::String> {
         &self.labels
+    }
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub fn cli(&self) -> ::std::option::Option<&str> {
+        self.cli.as_deref()
     }
 }
 impl UsageSession {
@@ -6738,6 +6756,7 @@ pub mod session_row {
         pub(crate) model: ::std::option::Option<::std::string::String>,
         pub(crate) effort: ::std::option::Option<::std::string::String>,
         pub(crate) url: ::std::option::Option<::std::string::String>,
+        pub(crate) cli: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -6842,6 +6861,11 @@ pub mod session_row {
             self.url = Some(input);
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+        pub fn cli(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cli = input;
+            self
+        }
         /// Consumes the builder and constructs a [`SessionRow`](crate::model::SessionRow).
         ///
         /// The builder fails to construct a [`SessionRow`](crate::model::SessionRow) if you do not provide a value for all non-`Option`al members.
@@ -6875,6 +6899,7 @@ pub mod session_row {
                 model: self.model,
                 effort: self.effort,
                 url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
+                cli: self.cli,
             })
         }
     }
@@ -7863,6 +7888,7 @@ pub mod usage {
         pub(crate) clock_skew: ::std::option::Option<bool>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -8005,6 +8031,11 @@ pub mod usage {
             self.session_id = Some(input);
             self
         }
+        /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
         /// Consumes the builder and constructs a [`Usage`](crate::model::Usage).
         ///
         /// The builder fails to construct a [`Usage`](crate::model::Usage) if you do not provide a value for all non-`Option`al members.
@@ -8072,6 +8103,7 @@ pub mod usage {
                 session_id: self
                     .session_id
                     .ok_or(ConstraintViolation::MissingSessionId)?,
+                effort: self.effort,
             })
         }
     }
@@ -8124,6 +8156,7 @@ pub mod usage_session {
         pub(crate) labels: ::std::option::Option<
             ::std::collections::HashMap<::std::string::String, ::std::string::String>,
         >,
+        pub(crate) cli: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -8144,6 +8177,11 @@ pub mod usage_session {
             self.labels = Some(input);
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+        pub fn cli(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cli = input;
+            self
+        }
         /// Consumes the builder and constructs a [`UsageSession`](crate::model::UsageSession).
         ///
         /// The builder fails to construct a [`UsageSession`](crate::model::UsageSession) if you do not provide a value for all non-`Option`al members.
@@ -8158,6 +8196,7 @@ pub mod usage_session {
                 id: self.id.ok_or(ConstraintViolation::MissingId)?,
                 name: self.name.ok_or(ConstraintViolation::MissingName)?,
                 labels: self.labels.ok_or(ConstraintViolation::MissingLabels)?,
+                cli: self.cli,
             })
         }
     }

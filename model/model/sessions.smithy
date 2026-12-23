@@ -123,6 +123,9 @@ operation RegisterSession {
 
         /// 頼んだ model と effort。最新と違う時だけ足す。
         settings: RequestedSettings
+
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+        cli: Name
     }
 
     output := {
@@ -304,6 +307,9 @@ operation GetSession {
         /// 読み始める前の castlist の時刻。
         @required
         asOf: DateTime
+
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+        cli: Name
     }
 
     errors: [
@@ -914,6 +920,9 @@ structure SessionRow {
     /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は callboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
     @required
     url: String
+
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    cli: Name
 }
 
 list SessionRows {
@@ -972,7 +981,7 @@ list SessionRefs {
     member: SessionRef
 }
 
-/// トークンの使用量の行に出てきたセッション（id・名・ラベル）。
+/// トークンの使用量の行に出てきたセッション（id・名・ラベル・CLI）。
 structure UsageSession {
     @required
     id: SessionId
@@ -984,6 +993,9 @@ structure UsageSession {
     /// ラベル（JSON の鍵の順は決まらない）。
     @required
     labels: Labels
+
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    cli: Name
 }
 
 list UsageSessions {

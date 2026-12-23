@@ -1302,6 +1302,11 @@ operation PutUsage {
         /// 送り手の時刻。
         @required
         sentAt: DateTime
+
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。
+        /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+        /// 欄の並びを替えないよう、終わりに置く。
+        effort: Name
     }
 
     output := with [UsageFields] {
@@ -1321,6 +1326,10 @@ operation PutUsage {
         @required
         @clientOptional
         sessionId: SessionId
+
+        /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。
+        /// 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        effort: Name
     }
 
     errors: [
@@ -1530,6 +1539,10 @@ structure Usage with [UsageFields] {
     @required
     @clientOptional
     sessionId: SessionId
+
+    /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。
+    /// 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    effort: Name
 }
 
 /// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。

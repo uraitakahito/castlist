@@ -33,6 +33,8 @@ pub struct RegisterSessionInput {
     pub sent_at: ::aws_smithy_types::DateTime,
     /// 頼んだ model と effort。最新と違う時だけ足す。
     pub settings: ::std::option::Option<crate::model::RequestedSettings>,
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub cli: ::std::option::Option<::std::string::String>,
 }
 impl RegisterSessionInput {
     /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -70,6 +72,10 @@ impl RegisterSessionInput {
     /// 頼んだ model と effort。最新と違う時だけ足す。
     pub fn settings(&self) -> ::std::option::Option<&crate::model::RequestedSettings> {
         self.settings.as_ref()
+    }
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub fn cli(&self) -> ::std::option::Option<&str> {
+        self.cli.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::RegisterSessionInput {
@@ -800,6 +806,8 @@ pub struct PutUsageInput {
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    pub effort: ::std::option::Option<::std::string::String>,
 }
 impl PutUsageInput {
     /// 送り手の決める id。
@@ -912,6 +920,10 @@ impl PutUsageInput {
     /// 送り手の時刻。
     pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
         &self.sent_at
+    }
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::PutUsageInput {
@@ -1437,6 +1449,9 @@ pub(crate) mod register_session_input_internal {
         /// Constraint violation occurred building member `settings` when building `RegisterSessionInput`.
         #[doc(hidden)]
         Settings(crate::model::requested_settings_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cli` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Cli(crate::model::name_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1452,6 +1467,7 @@ pub(crate) mod register_session_input_internal {
                 ConstraintViolation::Bindings(_) => write!(f, "constraint violation occurred building member `bindings` when building `RegisterSessionInput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `RegisterSessionInput`"),
                 ConstraintViolation::Settings(_) => write!(f, "constraint violation occurred building member `settings` when building `RegisterSessionInput`"),
+                ConstraintViolation::Cli(_) => write!(f, "constraint violation occurred building member `cli` when building `RegisterSessionInput`"),
             }
         }
     }
@@ -1488,6 +1504,7 @@ pub(crate) mod register_session_input_internal {
                                                 path: path + "/sentAt",
                                             },
             ConstraintViolation::Settings(inner) => inner.as_validation_exception_field(path + "/settings"),
+            ConstraintViolation::Cli(inner) => inner.as_validation_exception_field(path + "/cli"),
         }
         }
     }
@@ -1544,6 +1561,8 @@ pub(crate) mod register_session_input_internal {
         pub(crate) settings: ::std::option::Option<
             crate::constrained::MaybeConstrained<crate::model::RequestedSettings>,
         >,
+        pub(crate) cli:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
     }
     impl Builder {
         /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1618,6 +1637,16 @@ pub(crate) mod register_session_input_internal {
             self.settings = input.map(|v| v.into());
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub(crate) fn set_cli(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.cli = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if a [`ConstraintViolation`] occurs.
@@ -1687,6 +1716,15 @@ pub(crate) mod register_session_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::Settings))
                     .transpose()?,
+                cli: self
+                    .cli
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Cli))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
             })
         }
     }
@@ -1740,6 +1778,7 @@ pub mod register_session_input {
         pub(crate) bindings: ::std::option::Option<::std::vec::Vec<crate::model::Binding>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) settings: ::std::option::Option<crate::model::RequestedSettings>,
+        pub(crate) cli: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1785,6 +1824,11 @@ pub mod register_session_input {
             self.settings = input;
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub fn cli(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cli = input;
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if you do not provide a value for all non-`Option`al members.
@@ -1805,6 +1849,7 @@ pub mod register_session_input {
                 bindings: self.bindings.ok_or(ConstraintViolation::MissingBindings)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 settings: self.settings,
+                cli: self.cli,
             })
         }
     }
@@ -5698,6 +5743,9 @@ pub(crate) mod put_usage_input_internal {
         Buckets(crate::model::usage_buckets_internal::ConstraintViolation),
         /// `sent_at` was not provided but it is required when building `PutUsageInput`.
         MissingSentAt,
+        /// Constraint violation occurred building member `effort` when building `PutUsageInput`.
+        #[doc(hidden)]
+        Effort(crate::model::name_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -5745,6 +5793,7 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::MissingBuckets => write!(f, "`buckets` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Buckets(_) => write!(f, "constraint violation occurred building member `buckets` when building `PutUsageInput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutUsageInput`"),
+                ConstraintViolation::Effort(_) => write!(f, "constraint violation occurred building member `effort` when building `PutUsageInput`"),
             }
         }
     }
@@ -5858,6 +5907,7 @@ pub(crate) mod put_usage_input_internal {
                                                 message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/sentAt",
                                             },
+            ConstraintViolation::Effort(inner) => inner.as_validation_exception_field(path + "/effort"),
         }
         }
     }
@@ -5947,6 +5997,8 @@ pub(crate) mod put_usage_input_internal {
         pub(crate) buckets:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::UsageBuckets>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) effort:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -6175,6 +6227,16 @@ pub(crate) mod put_usage_input_internal {
             input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.sent_at = Some(input.into());
+            self
+        }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        pub(crate) fn set_effort(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.effort = input.map(|v| v.into());
             self
         }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
@@ -6416,6 +6478,15 @@ pub(crate) mod put_usage_input_internal {
                     .map(|v: crate::model::UsageBuckets| v.into())
                     .ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                effort: self
+                    .effort
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Effort))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
             })
         }
     }
@@ -6531,6 +6602,7 @@ pub mod put_usage_input {
         pub(crate) peak_total_input_tokens: ::std::option::Option<i64>,
         pub(crate) buckets: ::std::option::Option<::std::vec::Vec<crate::model::UsageBucket>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の決める id。
@@ -6663,6 +6735,11 @@ pub mod put_usage_input {
             self.sent_at = Some(input);
             self
         }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageInput`](crate::input::PutUsageInput).
         ///
         /// The builder fails to construct a [`PutUsageInput`](crate::input::PutUsageInput) if you do not provide a value for all non-`Option`al members.
@@ -6722,6 +6799,7 @@ pub mod put_usage_input {
                     .ok_or(ConstraintViolation::MissingPeakTotalInputTokens)?,
                 buckets: self.buckets.ok_or(ConstraintViolation::MissingBuckets)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                effort: self.effort,
             })
         }
     }

@@ -36,6 +36,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
                 by: &Ref::parse(&input.by),
                 model: &input.model,
                 agent: input.agent.as_deref(),
+                effort: input.effort.as_deref(),
                 speed: &input.speed,
                 service_tier: &input.service_tier,
                 from_at: &from_at,
@@ -91,6 +92,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
         sent_at: u.sent_at,
         received_at: u.received_at,
         clock_skew: u.clock_skew,
+        effort: u.effort,
         status,
     })
 }

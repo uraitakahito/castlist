@@ -104,6 +104,8 @@ pub struct GetSessionOutput {
     pub state: crate::model::SessionState,
     /// 読み始める前の castlist の時刻。
     pub as_of: ::aws_smithy_types::DateTime,
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub cli: ::std::option::Option<::std::string::String>,
 }
 impl GetSessionOutput {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -185,6 +187,10 @@ impl GetSessionOutput {
     /// 読み始める前の castlist の時刻。
     pub fn as_of(&self) -> &::aws_smithy_types::DateTime {
         &self.as_of
+    }
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+    pub fn cli(&self) -> ::std::option::Option<&str> {
+        self.cli.as_deref()
     }
 }
 impl GetSessionOutput {
@@ -786,6 +792,8 @@ pub struct PutUsageOutput {
     pub total_input_tokens: ::std::option::Option<i64>,
     /// 行のセッションの id。
     pub session_id: ::std::string::String,
+    /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub effort: ::std::option::Option<::std::string::String>,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -909,6 +917,10 @@ impl PutUsageOutput {
     pub fn session_id(&self) -> &str {
         use std::ops::Deref;
         self.session_id.deref()
+    }
+    /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
     }
 }
 impl PutUsageOutput {
@@ -1741,6 +1753,7 @@ pub mod get_session_output {
         pub(crate) links_out: ::std::option::Option<::std::vec::Vec<crate::model::Link>>,
         pub(crate) state: ::std::option::Option<crate::model::SessionState>,
         pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) cli: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -1837,6 +1850,11 @@ pub mod get_session_output {
             self.as_of = Some(input);
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
+        pub fn cli(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cli = input;
+            self
+        }
         /// Consumes the builder and constructs a [`GetSessionOutput`](crate::output::GetSessionOutput).
         ///
         /// The builder fails to construct a [`GetSessionOutput`](crate::output::GetSessionOutput) if you do not provide a value for all non-`Option`al members.
@@ -1871,6 +1889,7 @@ pub mod get_session_output {
                 links_out: self.links_out.ok_or(ConstraintViolation::MissingLinksOut)?,
                 state: self.state.ok_or(ConstraintViolation::MissingState)?,
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
+                cli: self.cli,
             })
         }
     }
@@ -3075,6 +3094,7 @@ pub mod put_usage_output {
         pub(crate) status: ::std::option::Option<i32>,
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 送り手の id。
@@ -3222,6 +3242,11 @@ pub mod put_usage_output {
             self.session_id = Some(input);
             self
         }
+        /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
         ///
         /// The builder fails to construct a [`PutUsageOutput`](crate::output::PutUsageOutput) if you do not provide a value for all non-`Option`al members.
@@ -3290,6 +3315,7 @@ pub mod put_usage_output {
                 session_id: self
                     .session_id
                     .ok_or(ConstraintViolation::MissingSessionId)?,
+                effort: self.effort,
             })
         }
     }

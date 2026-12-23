@@ -357,6 +357,7 @@ mod register_session_test {
                                         effort: "high".to_owned(),
                                     },
                                 ),
+                                cli: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::RegisterSessionOutput {
@@ -430,6 +431,7 @@ mod register_session_test {
                                 ),
                                 labels: ::std::option::Option::None,
                                 settings: ::std::option::Option::None,
+                                cli: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::RegisterSessionOutput {
@@ -696,6 +698,7 @@ mod get_session_test {
                             },
                             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             current_settings: ::std::option::Option::None,
+                            cli: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -806,6 +809,7 @@ mod get_session_test {
                 entered_at: ::std::option::Option::None,
             },
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
+            cli: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -1056,6 +1060,7 @@ mod list_sessions_test {
                 url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 presence: ::std::option::Option::None,
                 skewed: ::std::option::Option::None,
+                cli: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::None,
         };
@@ -1312,6 +1317,7 @@ mod get_session_lineage_test {
                 skewed: ::std::option::Option::None,
                 model: ::std::option::Option::None,
                 effort: ::std::option::Option::None,
+                cli: ::std::option::Option::None,
             }],
             edges: vec![crate::model::Link {
                 id: "l-1".to_owned(),
@@ -4041,6 +4047,7 @@ mod put_usage_test {
                             sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(
                                 1795518000, 0_f64,
                             ),
+                            effort: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutUsageOutput {
@@ -4075,6 +4082,7 @@ mod put_usage_test {
                             cache_write5m_cost_micro_usd: ::std::option::Option::None,
                             cache_write1h_cost_micro_usd: ::std::option::Option::None,
                             total_input_tokens: ::std::option::Option::None,
+                            effort: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -4141,6 +4149,7 @@ mod put_usage_test {
             clock_skew: false,
             status: 201,
             agent: ::std::option::Option::None,
+            effort: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -4206,6 +4215,7 @@ mod put_usage_test {
             cache_read_cost_micro_usd: ::std::option::Option::None,
             cache_write5m_cost_micro_usd: ::std::option::Option::None,
             cache_write1h_cost_micro_usd: ::std::option::Option::None,
+            effort: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -4453,6 +4463,7 @@ mod list_usage_test {
                 cache_read_cost_micro_usd: ::std::option::Option::None,
                 cache_write5m_cost_micro_usd: ::std::option::Option::None,
                 cache_write1h_cost_micro_usd: ::std::option::Option::None,
+                effort: ::std::option::Option::None,
             }],
             sessions: vec![crate::model::UsageSession {
                 id: "019abcde-0000-7000-8000-000000000001".to_owned(),
@@ -4462,6 +4473,7 @@ mod list_usage_test {
                     ret.insert("project".to_owned(), "castlist".to_owned());
                     ret
                 },
+                cli: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::Some("abc".to_owned()),
         };

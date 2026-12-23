@@ -164,6 +164,7 @@ mod tests {
                 skewed: false,
                 model: None,
                 effort: None,
+                cli: None,
                 sort_key: "2026-11-22T00:00:00.000Z".into(),
             }],
             more: true,
