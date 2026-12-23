@@ -2,6 +2,21 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.1.0
+
+セッションを動かす CLI（Claude Code か Codex CLI）と、使用量の区間の effort を持つ版（AI-82。roster が Codex CLI のメンバーも起こすため）。欄を足すだけで、前の呼ぶ側は壊れない。
+
+- **API（足した。セッションの CLI）**: `RegisterSession` の本文に `cli`（任意。英小文字・数字・`.`・`-` で 1〜64 字）を足した。新しく作った時だけ書く（鍵が既にあれば読まない。ラベルと同じ）。`GetSession`・`ListSessions` の行・`ListUsage` の `sessions` に `cli` を足した。列が空なら、鍵の付随する id の種類から引く（`claude.session` は `claude`、`codex.session` は `codex`、ほかは欄ごと無い）ので、6.0.x までに登録したセッションも出る。
+- **API（足した。使用量の effort）**: `PutUsage` の本文と答え・`ListUsage` の行に `effort`（任意）を足した。知らない名は足して持つ。`effort` は送られた時だけ本文の写しに入れるので、前の形（effort 無し）の送り直しは 200 のまま。同じ id に effort を足す・外す・替えると 409。
+- **定義（`model/` が替わる）**: `sessions.smithy`・`castlist.smithy` に上の欄を足した。作り直した `crates/castlist-sdk` の差も、この欄だけ。`common.smithy` は替えていない。
+- **DB の移行 0010（`0010_session_cli_usage_effort.sql`）**: `sessions` に列 `cli`（空を許す）、`usage` に列 `effort_id`（`efforts(id)` を指す。空を許す）を足すだけ。行は書き替えない。**この版を当てた volume は、前の版（6.0.0）の image では開けない**（6.0.0 は後の版の移行を当てた DB を断る）。0010 に戻す移行は無い。
+- **戻し方**: 上げる前に取ったバックアップからリストアし、6.0.0 の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
+- **読む側**: 替える要は無い（欄を足しただけ）。CLI と effort を送る・出すには、roster・callboard の定義の留めを 6.1.0 の物に替える。pagetray・artifact-shelf・heptascope は留めたままでよい（`common.smithy` と frame は替えていない）。
+- **試験**: `tests/migrations.rs` に 0010 の試験（0009 までの DB に前の形の行を入れて当て、前のセッションの `cli` が鍵の種類から引けること・前の形の送り直しが 200 のこと）を足し、「後の版の DB」の番号を 11 にした。`register.rs` に `cli`（作った時だけ書き、ほかは鍵から引く）、`usage.rs` に `effort`（持って返す・無い行は無い・送った時だけ照らす）の試験を足した。
+- **docs**: [API](docs/src/api.md) に `cli`・`effort` を、[DB](docs/src/db.md) に列・移行・ER 図の `usage.effort_id` を書いた。
+- **docs（6.0.0 の後に入れた物。公開の本は、この release で出る）**: 用語の断片を glossary v17 から引き直した（`castlist.session`）。[API](docs/src/api.md) と [はじめに](docs/src/index.md) の付随する id の例を herdr の形にした。[動かす](docs/src/run.md) の「版を上げる」で、roster で動かす環境では移行の足された版を TPM メンバーに相談してから `--migrate` で当てると書いた（前は Product Manager の承認）。[release](docs/src/release.md) の手順で、heptascope を定義を留め直す側から外した。
+- **動かし方**: 上げる前に「DB のバックアップを取る」をし、image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 6.0.0
 
 frame を読む側の hexascope が heptascope に名を替えたのに合わせ、**3 つの frame の受け渡しの名を `heptascope/1` に替えた**版。読む側が手がかり `explain` を使わなくなった後の片付けも入れた（**`GetUsageFrame` の手がかりの欄を 1 つ消した**）。どちらも読む側を壊しうるので 6.0.0。
