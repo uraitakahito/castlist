@@ -12,7 +12,9 @@ use std::collections::{BTreeMap, HashSet};
 use serde_json::Value;
 use sqlx::{FromRow, QueryBuilder, Sqlite, Transaction};
 
-use crate::db::{Db, Event, Link, Ref, Setting, Usage, Work, inferred_sql, usage_sql, work_sql};
+use crate::db::{
+    Db, Event, Link, Ref, Setting, Usage, Work, cli_sql, inferred_sql, usage_sql, work_sql,
+};
 
 /// 1 頁の既定。
 pub const LIMIT: i64 = 100;
@@ -50,7 +52,10 @@ const SESSION_ITEM: &str = concat!(
        (select m.name from settings s join models m on m.id = s.model_id
         where s.session_id = a.id order by s.seq desc limit 1) as model,
        (select f.name from settings s join efforts f on f.id = s.effort_id
-        where s.session_id = a.id order by s.seq desc limit 1) as effort
+        where s.session_id = a.id order by s.seq desc limit 1) as effort,
+       ",
+    cli_sql!("a"),
+    " as cli
      from sessions a where 1"
 );
 /// 頁のセッションのラベル（JSON の配列の id で）。
@@ -92,9 +97,12 @@ const EVENT_ROW: &str =
             e.sent_at, e.received_at, e.clock_skew
      from events e join sessions a on a.id = e.session_id";
 
-/// 頁に出てきたセッションの id と名（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
-const PAGE_SESSIONS: &str =
-    "select id, name from sessions where id in (select value from json_each(?1))";
+/// 頁に出てきたセッションの id と名と CLI（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
+const PAGE_SESSIONS: &str = concat!(
+    "select a.id, a.name, ",
+    cli_sql!("a"),
+    " as cli from sessions a where a.id in (select value from json_each(?1))"
+);
 
 /// セッションの一覧の並べ方。
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -171,6 +179,8 @@ pub struct SessionItem {
     pub skewed: bool,
     pub model: Option<String>,
     pub effort: Option<String>,
+    /// セッションを動かす CLI の名（db.rs の cli_sql! の補いの後）。
+    pub cli: Option<String>,
     /// 並べる値（無ければ ''）。次の頁の印に入れる。
     pub sort_key: String,
 }
@@ -236,6 +246,8 @@ pub struct PageSession {
     pub id: String,
     pub name: String,
     pub labels: BTreeMap<String, String>,
+    /// セッションを動かす CLI の名（使用量の行の答えだけが出す。仕事の出来事の答えは出さない）。
+    pub cli: Option<String>,
 }
 
 /// トークンの使用量の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
@@ -946,7 +958,7 @@ impl Db {
     }
 }
 
-/// 頁の行の指すセッション（id・名・ラベル）を、行に初めて出た順に 1 度ずつ引く。
+/// 頁の行の指すセッション（id・名・ラベル・CLI）を、行に初めて出た順に 1 度ずつ引く。
 async fn page_sessions<'a>(
     tx: &mut Transaction<'_, Sqlite>,
     session_ids: impl Iterator<Item = &'a str>,
@@ -954,12 +966,14 @@ async fn page_sessions<'a>(
     let mut seen = HashSet::new();
     let order: Vec<&str> = session_ids.filter(|id| seen.insert(*id)).collect();
     let ids = Value::from(order.clone()).to_string();
-    let mut names: BTreeMap<String, String> = sqlx::query_as(PAGE_SESSIONS)
-        .bind(&ids)
-        .fetch_all(&mut **tx)
-        .await?
-        .into_iter()
-        .collect();
+    let mut names: BTreeMap<String, (String, Option<String>)> =
+        sqlx::query_as::<_, (String, String, Option<String>)>(PAGE_SESSIONS)
+            .bind(&ids)
+            .fetch_all(&mut **tx)
+            .await?
+            .into_iter()
+            .map(|(id, name, cli)| (id, (name, cli)))
+            .collect();
     let labels: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
         .bind(&ids)
         .fetch_all(&mut **tx)
@@ -972,8 +986,10 @@ async fn page_sessions<'a>(
     Ok(order
         .into_iter()
         .filter_map(|id| {
+            let (name, cli) = names.remove(id)?;
             Some(PageSession {
-                name: names.remove(id)?,
+                name,
+                cli,
                 labels: by_session.remove(id).unwrap_or_default(),
                 id: id.to_owned(),
             })

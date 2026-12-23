@@ -45,8 +45,27 @@ pub const SKEW: time::Duration = time::Duration::minutes(5);
 const RESOLVE: &str =
     "select a.id, a.name, a.kind from bindings b join sessions a on a.id = b.session_id
      where b.issuer = ?1 and b.type = ?2 and b.value = ?3 and b.is_key = 1";
-const SESSION: &str =
-    "select id, name, kind, issuer, sent_at, received_at, clock_skew from sessions where id = ?1";
+/// セッションを動かす CLI の名。列 `cli` が空（0010 より前に作った行・登録で送られなかった行）なら、
+/// 鍵の付随する id の種類（`claude.session`・`codex.session`）から引く（DB の行は書き替えない）。
+/// `$session` は sessions の表の別名（一覧（search.rs）でも同じ決まりを使う）。
+macro_rules! cli_sql {
+    ($session:literal) => {
+        concat!(
+            "coalesce(",
+            $session,
+            ".cli, (select case k.type when 'claude.session' then 'claude' when 'codex.session' then 'codex' end
+             from bindings k where k.session_id = ",
+            $session,
+            ".id and k.is_key = 1 order by k.seq limit 1))"
+        )
+    };
+}
+pub(crate) use cli_sql;
+const SESSION: &str = concat!(
+    "select a.id, a.name, a.kind, a.issuer, a.sent_at, a.received_at, a.clock_skew, ",
+    cli_sql!("a"),
+    " as cli from sessions a where a.id = ?1"
+);
 const LABELS: &str = "select key, value from labels where session_id = ?1 order by key";
 const BINDINGS: &str = "select issuer, type, value, is_key, sent_at, received_at from bindings
      where session_id = ?1 order by seq";
@@ -114,8 +133,8 @@ macro_rules! usage_sql {
                     u.web_search_requests, u.web_fetch_requests, u.cost_micro_usd,
                     u.input_cost_micro_usd, u.output_cost_micro_usd, u.cache_read_cost_micro_usd,
                     u.cache_write_5m_cost_micro_usd, u.cache_write_1h_cost_micro_usd,
-                    u.peak_total_input_tokens, u.buckets, u.sent_at, u.received_at, u.clock_skew
-             from usage u join models m on m.id = u.model_id",
+                    u.peak_total_input_tokens, u.buckets, u.sent_at, u.received_at, u.clock_skew, e.name as effort
+             from usage u join models m on m.id = u.model_id left join efforts e on e.id = u.effort_id",
             $tail
         )
     };
@@ -304,6 +323,8 @@ pub struct NewSession<'a> {
     pub sent_at: OffsetDateTime,
     /// 頼んだ model と effort。
     pub settings: Option<(&'a str, &'a str)>,
+    /// セッションを動かす CLI の名。新しく作った時だけ書く。
+    pub cli: Option<&'a str>,
 }
 
 /// 出来事の中身（形は定義が見てある）。
@@ -360,6 +381,8 @@ pub struct NewUsage<'a> {
     pub model: &'a str,
     /// subagent の agent type。main の API リクエストなら無い。
     pub agent: Option<&'a str>,
+    /// その区間の API リクエストの effort。送り手が送らなければ無い。
+    pub effort: Option<&'a str>,
     pub speed: &'a str,
     pub service_tier: &'a str,
     /// 区間の始めと終わり（DB に残す字。UTC・ミリ秒まで・24 字）。
@@ -473,6 +496,9 @@ pub struct Session {
     pub sent_at: String,
     pub received_at: String,
     pub clock_skew: bool,
+    /// セッションを動かす CLI の名（cli_sql! の補いの後も分からなければ無い）。図（graph.rs）の点は読まない。
+    #[sqlx(default)]
+    pub cli: Option<String>,
 }
 
 /// 付随する id の行。
@@ -545,6 +571,8 @@ pub struct Usage {
     pub sent_at: String,
     pub received_at: String,
     pub clock_skew: bool,
+    /// その区間の effort。送り手が送らなかった行（0010 より前の行も）は無い。
+    pub effort: Option<String>,
 }
 
 /// 仕事の出来事の行。tags は JSON の配列の字。
@@ -1000,8 +1028,8 @@ impl Db {
                     kind: new.kind.to_owned(),
                 };
                 sqlx::query(
-                    "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
-                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9)",
+                    "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
+                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
                 )
                 .bind(&session.id)
                 .bind(new.issuer)
@@ -1012,6 +1040,7 @@ impl Db {
                 .bind(&sent_at)
                 .bind(&received)
                 .bind(skew)
+                .bind(new.cli)
                 .execute(&mut *tx)
                 .await?;
                 // ラベルは新しく作る時だけ書く。
@@ -1317,7 +1346,7 @@ impl Db {
     }
 
     /// トークンの使用量を 1 行足す。同じ id の扱いは出来事と同じ（同じかは、id と本文の写しだけで決める。
-    /// model と effort の「最新と同じなら足さない」は無い: 同じ中身でも別の行でありうる）。知らない model の名は一覧に足す。
+    /// model と effort の「最新と同じなら足さない」は無い: 同じ中身でも別の行でありうる）。知らない model と effort の名は一覧に足す。
     pub async fn put_usage(&self, id: &str, new: &NewUsage<'_>) -> Result<Put<Usage>, WriteError> {
         let sent_at = sent_text(new.sent_at)?;
         // 本文の写しの段は、前の名の鍵 `turns` のまま組む（3.0.0 で API の名を替えても、前に受けた行の写しと同じ字になり、
@@ -1367,6 +1396,10 @@ impl Db {
             body["cacheWrite5mCostMicroUsd"] = json!(p.cache_write_5m);
             body["cacheWrite1hCostMicroUsd"] = json!(p.cache_write_1h);
         }
+        // effort も、送られなければ欄ごと無い（effort の入る前に受けた行と、同じ写しになる。AI-82）。
+        if let Some(effort) = new.effort {
+            body["effort"] = json!(effort);
+        }
         let hash = body::hash(&body);
         let mut tx = self.write.begin().await?;
         if let Some(stored) = stored_hash(&mut tx, USAGE_HASH, id).await? {
@@ -1375,15 +1408,19 @@ impl Db {
         let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
         let received = received_at(&mut tx).await?;
         let model_id = master(&mut tx, Master::Models, new.model, &received).await?;
+        let effort_id = match new.effort {
+            Some(effort) => Some(master(&mut tx, Master::Efforts, effort, &received).await?),
+            None => None,
+        };
         sqlx::query(
             "insert into usage(id, session_id, model_id, agent, speed, service_tier, from_at, to_at, api_request_count,
                                input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
                                web_search_requests, web_fetch_requests, cost_micro_usd,
                                input_cost_micro_usd, output_cost_micro_usd, cache_read_cost_micro_usd,
                                cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd,
-                               peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash)
+                               peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash, effort_id)
              values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22,
-                    ?23, ?24, ?25, ?26, ?27, ?28)",
+                    ?23, ?24, ?25, ?26, ?27, ?28, ?29)",
         )
         .bind(id)
         .bind(&session.id)
@@ -1413,6 +1450,7 @@ impl Db {
         .bind(&received)
         .bind(skewed(new.sent_at, &received))
         .bind(&hash)
+        .bind(effort_id)
         .execute(&mut *tx)
         .await?;
         let usage = sqlx::query_as(USAGE).bind(id).fetch_one(&mut *tx).await?;

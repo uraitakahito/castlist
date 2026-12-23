@@ -260,6 +260,15 @@ pub(crate) fn de_register_session(
                             builder = builder.set_bindings(v);
                         }
                     }
+                    "cli" => {
+                        builder = builder.set_cli(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "issuer" => {
                         if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

@@ -19,5 +19,8 @@ pub fn ser_usage_session(
         }
         object_1.finish();
     }
+    if let Some(var_4) = &input.cli {
+        object.key("cli").string(var_4.as_str());
+    }
     Ok(())
 }

@@ -60,6 +60,7 @@ pub async fn get_session(
         links_out: links(detail.links_out)?,
         state: rows::state(detail.state).map_err(|e| Failure::data(OPERATION, &e))?,
         as_of,
+        cli: session.cli,
     })
 }
 

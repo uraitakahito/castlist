@@ -409,6 +409,15 @@ pub(crate) fn de_put_usage(
                             builder = builder.set_cost_micro_usd(v);
                         }
                     }
+                    "effort" => {
+                        builder = builder.set_effort(
+                            ::aws_smithy_json::deserialize::token::expect_string_or_null(
+                                tokens.next(),
+                            )?
+                            .map(|s| s.to_unescaped().map(|u| u.into_owned()))
+                            .transpose()?,
+                        );
+                    }
                     "fromAt" => {
                         if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_timestamp_or_null(

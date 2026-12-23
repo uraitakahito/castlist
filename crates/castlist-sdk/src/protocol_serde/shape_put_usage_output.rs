@@ -79,6 +79,9 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::Number::NegInt((input.cost_micro_usd).into()),
         );
     }
+    if let Some(var_8) = &input.effort {
+        object.key("effort").string(var_8.as_str());
+    }
     {
         object.key("fromAt").date_time(
             &input.from_at,
@@ -88,10 +91,10 @@ pub fn ser_put_usage_output_output(
     {
         object.key("id").string(input.id.as_str());
     }
-    if let Some(var_8) = &input.input_cost_micro_usd {
+    if let Some(var_9) = &input.input_cost_micro_usd {
         object.key("inputCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_8).into()),
+            ::aws_smithy_types::Number::NegInt((*var_9).into()),
         );
     }
     {
@@ -103,10 +106,10 @@ pub fn ser_put_usage_output_output(
     {
         object.key("model").string(input.model.as_str());
     }
-    if let Some(var_9) = &input.output_cost_micro_usd {
+    if let Some(var_10) = &input.output_cost_micro_usd {
         object.key("outputCostMicroUsd").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_9).into()),
+            ::aws_smithy_types::Number::NegInt((*var_10).into()),
         );
     }
     {
@@ -150,10 +153,10 @@ pub fn ser_put_usage_output_output(
             ::aws_smithy_types::date_time::Format::DateTime,
         )?;
     }
-    if let Some(var_10) = &input.total_input_tokens {
+    if let Some(var_11) = &input.total_input_tokens {
         object.key("totalInputTokens").number(
             #[allow(clippy::useless_conversion)]
-            ::aws_smithy_types::Number::NegInt((*var_10).into()),
+            ::aws_smithy_types::Number::NegInt((*var_11).into()),
         );
     }
     {

@@ -158,5 +158,8 @@ pub fn ser_usage(
     {
         object.key("sessionId").string(input.session_id.as_str());
     }
+    if let Some(var_11) = &input.effort {
+        object.key("effort").string(var_11.as_str());
+    }
     Ok(())
 }

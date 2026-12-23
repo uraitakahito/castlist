@@ -116,6 +116,59 @@ async fn an_existing_key_ignores_kind_prefix_and_labels() {
     assert_eq!(labels, vec!["project=castlist"]);
 }
 
+/// cli（AI-82）: 新しく作った時だけ書き、鍵が既にあれば読まない。送らなければ列は NULL で、読む時に鍵の種類から引く
+/// （GetSession・ListSessions。claude.session は claude・codex.session は codex・ほかの種類は無い）。
+#[tokio::test]
+async fn the_cli_is_written_once_at_creation_and_otherwise_read_from_the_key() {
+    let app = App::start().await;
+    let mut codex = ai("staff", "c-1");
+    codex["bindings"] = json!([{ "type": "codex.session", "value": "c-1" }]);
+    let mut sent = ai("se", "s-1");
+    sent["cli"] = json!("codex");
+    let mut sessions = Vec::new();
+    for body in [sent.clone(), ai("se", "s-2"), codex, human("pm")] {
+        let answer = app.register(&body).await;
+        sessions.push(answer["session"]["id"].as_str().expect("id").to_owned());
+    }
+    // 同じ鍵の登録で別の cli を送っても、書かない。
+    let mut again = sent.clone();
+    again["cli"] = json!("claude");
+    app.register(&again).await;
+    let stored: Vec<Option<String>> = app.column("select cli from sessions order by seq").await;
+    assert_eq!(stored, [Some("codex".to_owned()), None, None, None]);
+    let want = [json!("codex"), json!("claude"), json!("codex"), Value::Null];
+    for (id, want) in sessions.iter().zip(&want) {
+        let (status, _, answer) = app.get(&format!("/api/sessions/{id}")).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        assert_eq!(
+            answer.get("cli").unwrap_or(&Value::Null),
+            want,
+            "{id}: {answer}"
+        );
+    }
+    // 一覧は索引で引ける条件が要るので、ラベルで ai の 3 つを引く（人はラベルが違う）。
+    let (status, _, list) = app.get("/api/sessions?label=project:castlist").await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    let rows = list["sessions"]
+        .as_array()
+        .unwrap_or_else(|| panic!("sessions が配列でない: {list}"));
+    assert_eq!(rows.len(), 3, "{list}");
+    for (id, want) in sessions.iter().zip(&want).take(3) {
+        let row = rows
+            .iter()
+            .find(|row| row["id"] == id.as_str())
+            .unwrap_or_else(|| panic!("{id} が一覧に無い: {list}"));
+        assert_eq!(row.get("cli").unwrap_or(&Value::Null), want, "{id}: {list}");
+    }
+    // 形の合わない cli は 400 で、何も書かない。
+    let mut bad = ai("se", "s-9");
+    bad["cli"] = json!("Codex CLI");
+    let (status, headers, answer) = app.post("/api/sessions", &bad).await;
+    assert_eq!(status, StatusCode::BAD_REQUEST, "{answer}");
+    assert_eq!(error_type(&headers), "ValidationException");
+    assert_eq!(app.count("sessions").await, 4);
+}
+
 #[tokio::test]
 async fn labels_are_written_once_at_creation_in_key_order() {
     let app = App::start().await;

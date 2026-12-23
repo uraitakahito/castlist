@@ -37,6 +37,7 @@ pub async fn register_session(
                 .settings
                 .as_ref()
                 .map(|s| (s.model.as_str(), s.effort.as_str())),
+            cli: input.cli.as_deref(),
         })
         .await
         .map_err(|e| match e {

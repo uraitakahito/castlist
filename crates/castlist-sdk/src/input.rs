@@ -33,6 +33,8 @@ pub struct RegisterSessionInput {
     pub sent_at: ::aws_smithy_types::DateTime,
     /// 頼んだ model と effort。最新と違う時だけ足す。
     pub settings: ::std::option::Option<crate::model::RequestedSettings>,
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub cli: ::std::option::Option<::std::string::String>,
 }
 impl RegisterSessionInput {
     /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -70,6 +72,10 @@ impl RegisterSessionInput {
     /// 頼んだ model と effort。最新と違う時だけ足す。
     pub fn settings(&self) -> ::std::option::Option<&crate::model::RequestedSettings> {
         self.settings.as_ref()
+    }
+    /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub fn cli(&self) -> ::std::option::Option<&str> {
+        self.cli.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::RegisterSessionInput {
@@ -758,6 +764,8 @@ pub struct PutUsageInput {
     pub model: ::std::string::String,
     /// subagent の agent type。main の API リクエストなら付けない。
     pub agent: ::std::option::Option<::std::string::String>,
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+    pub effort: ::std::option::Option<::std::string::String>,
     /// 速さの種類の名（例 `standard`）。
     pub speed: ::std::string::String,
     /// service tier の名（例 `standard`）。
@@ -825,6 +833,10 @@ impl PutUsageInput {
     /// subagent の agent type。main の API リクエストなら付けない。
     pub fn agent(&self) -> ::std::option::Option<&str> {
         self.agent.as_deref()
+    }
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+    pub fn effort(&self) -> ::std::option::Option<&str> {
+        self.effort.as_deref()
     }
     /// 速さの種類の名（例 `standard`）。
     pub fn speed(&self) -> &str {
@@ -1437,6 +1449,9 @@ pub(crate) mod register_session_input_internal {
         /// Constraint violation occurred building member `settings` when building `RegisterSessionInput`.
         #[doc(hidden)]
         Settings(crate::model::requested_settings_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `cli` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        Cli(crate::model::name_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1452,6 +1467,7 @@ pub(crate) mod register_session_input_internal {
                 ConstraintViolation::Bindings(_) => write!(f, "constraint violation occurred building member `bindings` when building `RegisterSessionInput`"),
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `RegisterSessionInput`"),
                 ConstraintViolation::Settings(_) => write!(f, "constraint violation occurred building member `settings` when building `RegisterSessionInput`"),
+                ConstraintViolation::Cli(_) => write!(f, "constraint violation occurred building member `cli` when building `RegisterSessionInput`"),
             }
         }
     }
@@ -1488,6 +1504,7 @@ pub(crate) mod register_session_input_internal {
                                                 path: path + "/sentAt",
                                             },
             ConstraintViolation::Settings(inner) => inner.as_validation_exception_field(path + "/settings"),
+            ConstraintViolation::Cli(inner) => inner.as_validation_exception_field(path + "/cli"),
         }
         }
     }
@@ -1544,6 +1561,8 @@ pub(crate) mod register_session_input_internal {
         pub(crate) settings: ::std::option::Option<
             crate::constrained::MaybeConstrained<crate::model::RequestedSettings>,
         >,
+        pub(crate) cli:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
     }
     impl Builder {
         /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1618,6 +1637,16 @@ pub(crate) mod register_session_input_internal {
             self.settings = input.map(|v| v.into());
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub(crate) fn set_cli(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.cli = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if a [`ConstraintViolation`] occurs.
@@ -1687,6 +1716,15 @@ pub(crate) mod register_session_input_internal {
                     })
                     .map(|res| res.map_err(ConstraintViolation::Settings))
                     .transpose()?,
+                cli: self
+                    .cli
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Cli))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
             })
         }
     }
@@ -1740,6 +1778,7 @@ pub mod register_session_input {
         pub(crate) bindings: ::std::option::Option<::std::vec::Vec<crate::model::Binding>>,
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) settings: ::std::option::Option<crate::model::RequestedSettings>,
+        pub(crate) cli: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1785,6 +1824,11 @@ pub mod register_session_input {
             self.settings = input;
             self
         }
+        /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub fn cli(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.cli = input;
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if you do not provide a value for all non-`Option`al members.
@@ -1805,6 +1849,7 @@ pub mod register_session_input {
                 bindings: self.bindings.ok_or(ConstraintViolation::MissingBindings)?,
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 settings: self.settings,
+                cli: self.cli,
             })
         }
     }
@@ -5612,6 +5657,9 @@ pub(crate) mod put_usage_input_internal {
         /// Constraint violation occurred building member `agent` when building `PutUsageInput`.
         #[doc(hidden)]
         Agent(crate::model::text_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `effort` when building `PutUsageInput`.
+        #[doc(hidden)]
+        Effort(crate::model::name_internal::ConstraintViolation),
         /// `speed` was not provided but it is required when building `PutUsageInput`.
         MissingSpeed,
         /// Constraint violation occurred building member `speed` when building `PutUsageInput`.
@@ -5711,6 +5759,7 @@ pub(crate) mod put_usage_input_internal {
                 ConstraintViolation::MissingModel => write!(f, "`model` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Model(_) => write!(f, "constraint violation occurred building member `model` when building `PutUsageInput`"),
                 ConstraintViolation::Agent(_) => write!(f, "constraint violation occurred building member `agent` when building `PutUsageInput`"),
+                ConstraintViolation::Effort(_) => write!(f, "constraint violation occurred building member `effort` when building `PutUsageInput`"),
                 ConstraintViolation::MissingSpeed => write!(f, "`speed` was not provided but it is required when building `PutUsageInput`"),
                 ConstraintViolation::Speed(_) => write!(f, "constraint violation occurred building member `speed` when building `PutUsageInput`"),
                 ConstraintViolation::MissingServiceTier => write!(f, "`service_tier` was not provided but it is required when building `PutUsageInput`"),
@@ -5776,6 +5825,7 @@ pub(crate) mod put_usage_input_internal {
                                             },
             ConstraintViolation::Model(inner) => inner.as_validation_exception_field(path + "/model"),
             ConstraintViolation::Agent(inner) => inner.as_validation_exception_field(path + "/agent"),
+            ConstraintViolation::Effort(inner) => inner.as_validation_exception_field(path + "/effort"),
             ConstraintViolation::MissingSpeed => crate::model::ValidationExceptionField {
                                                 message: format!("Value at '{}/speed' failed to satisfy constraint: Member must not be null", path),
                                                 path: path + "/speed",
@@ -5907,6 +5957,8 @@ pub(crate) mod put_usage_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
         pub(crate) agent:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
+        pub(crate) effort:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
         pub(crate) speed:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
         pub(crate) service_tier:
@@ -5993,6 +6045,16 @@ pub(crate) mod put_usage_input_internal {
             >,
         ) -> Self {
             self.agent = input.map(|v| v.into());
+            self
+        }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+        pub(crate) fn set_effort(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+            >,
+        ) -> Self {
+            self.effort = input.map(|v| v.into());
             self
         }
         /// 速さの種類の名（例 `standard`）。
@@ -6238,6 +6300,15 @@ pub(crate) mod put_usage_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Agent))
                     .transpose()?
                     .map(|v: crate::model::Text| v.into()),
+                effort: self
+                    .effort
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Effort))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into()),
                 speed: self
                     .speed
                     .map(|v| match v {
@@ -6510,6 +6581,7 @@ pub mod put_usage_input {
         pub(crate) by: ::std::option::Option<::std::string::String>,
         pub(crate) model: ::std::option::Option<::std::string::String>,
         pub(crate) agent: ::std::option::Option<::std::string::String>,
+        pub(crate) effort: ::std::option::Option<::std::string::String>,
         pub(crate) speed: ::std::option::Option<::std::string::String>,
         pub(crate) service_tier: ::std::option::Option<::std::string::String>,
         pub(crate) from_at: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -6556,6 +6628,11 @@ pub mod put_usage_input {
         /// subagent の agent type。main の API リクエストなら付けない。
         pub fn agent(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.agent = input;
+            self
+        }
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+        pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.effort = input;
             self
         }
         /// 速さの種類の名（例 `standard`）。
@@ -6679,6 +6756,7 @@ pub mod put_usage_input {
                 by: self.by.ok_or(ConstraintViolation::MissingBy)?,
                 model: self.model.ok_or(ConstraintViolation::MissingModel)?,
                 agent: self.agent,
+                effort: self.effort,
                 speed: self.speed.ok_or(ConstraintViolation::MissingSpeed)?,
                 service_tier: self
                     .service_tier

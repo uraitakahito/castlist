@@ -51,7 +51,7 @@ const RELEASED: [(&str, &str); 9] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0010_session_cli_usage_effort.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -175,22 +175,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜9 を当てていない DB に、後の版 10 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜10 を当てていない DB に、後の版 11 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(10, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(11, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 10 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 11 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![10])
+        (vec!["_sqlx_migrations".to_owned()], vec![11])
     );
     common::remove_db(&path);
 }
@@ -327,7 +327,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -868,13 +868,24 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
     for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
         let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
             .fetch_all(db.read())
             .await
             .unwrap();
-        assert_eq!(&got, columns, "{table}: 列");
+        // 0010（AI-82）が終わりに足す列のほかは、0009 の後の列と同じ。
+        let added: &[&str] = match *table {
+            "sessions" => &["cli"],
+            "usage" => &["effort_id"],
+            _ => &[],
+        };
+        let want: Vec<String> = columns
+            .iter()
+            .cloned()
+            .chain(added.iter().map(|c| (*c).to_owned()))
+            .collect();
+        assert_eq!(got, want, "{table}: 列");
         let got: (i64, String) = sqlx::query_as(sqlx::AssertSqlSafe(rows(table, columns)))
             .fetch_one(db.read())
             .await
@@ -1096,6 +1107,176 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             assert_eq!(answer["state"]["inferred"], true, "{answer}");
         }
     }
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 要求を 1 つ通し、状態と本文（JSON）を返す。
+async fn call(
+    app: &axum::Router,
+    request: axum::http::Request<axum::body::Body>,
+) -> (axum::http::StatusCode, serde_json::Value) {
+    let response = tower::ServiceExt::oneshot(app.clone(), request)
+        .await
+        .unwrap();
+    let status = response.status();
+    let bytes = http_body_util::BodyExt::collect(response.into_body())
+        .await
+        .unwrap()
+        .to_bytes();
+    (status, serde_json::from_slice(&bytes).unwrap_or_default())
+}
+
+/// 0010（AI-82）: 0009 までの DB に、セッションの CLI（sessions.cli）と使用量の effort（usage.effort_id）の列を足すだけ。
+/// 前の行は替わらず（足した列は NULL）、前に受けた使用量の行の送り直しは 200、effort を付けた送り直しは 409（前の行は替わらない）。
+/// 前のセッションの CLI は、読む時に鍵の付随する id の種類から引く（claude.session は claude・codex.session は codex・
+/// ほかの種類は無い）。
+#[tokio::test]
+async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_before() {
+    use axum::http::StatusCode;
+    let path = temp_db("cli-effort");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..9] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0009 まで当てる");
+    // 6.0.x の server が書いた形の行。使用量の行の写しは、tests/usage.rs の the_hash_of_a_body_without_cost_parts_stays_as_before
+    // の本文の物。
+    let claude = "0193a000-0000-7000-8000-000000000001";
+    let codex = "0193a000-0000-7000-8000-000000000002";
+    let person = "0193a000-0000-7000-8000-000000000003";
+    let setup = [
+        format!(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew)
+             values('{claude}', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0),
+                   ('{codex}', 'tpm', 'ai', 'staff', 1, 'staff.1', '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z', 0),
+                   ('{person}', 'tpm', 'human', 'pm', 1, 'pm.1', '2026-11-24T10:02:00Z', '2026-11-24T10:02:00.000Z', 0)"
+        ),
+        format!(
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
+             values('{claude}', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z'),
+                   ('{claude}', 'tpm', 'cmux.workspace.ref', 'w-1', 0, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z'),
+                   ('{codex}', 'tpm', 'codex.session', 'c-1', 1, '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z'),
+                   ('{person}', 'tpm', 'tpm.person', 'pm', 1, '2026-11-24T10:02:00Z', '2026-11-24T10:02:00.000Z')"
+        ),
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '2026-11-24T10:00:00.000Z')".to_owned(),
+        format!(
+            "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
+                               input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+                               web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets,
+                               sent_at, received_at, clock_skew, body_hash)
+             values('u-old', '{claude}', 1, 'standard', 'standard', '2026-11-24T10:05:00.000Z', '2026-11-24T10:55:00.000Z', 3,
+                    30, 1200, 90000, 0, 4000, 2, 5, 250000, 61000,
+                    '[{{\"apiRequestCount\":1,\"bucket\":1,\"costMicroUsd\":50000}},{{\"apiRequestCount\":2,\"bucket\":2,\"costMicroUsd\":200000}}]',
+                    '2026-11-24T11:00:00Z', '2026-11-24T11:00:01.000Z', 0,
+                    'c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5')"
+        ),
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0010 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    // 足した列は、前の行では NULL（行は書き替えない）。
+    let cli: Vec<Option<String>> = sqlx::query_scalar("select cli from sessions order by seq")
+        .fetch_all(db.read())
+        .await
+        .unwrap();
+    assert_eq!(cli, [None, None, None]);
+    let effort: Option<i64> = sqlx::query_scalar("select effort_id from usage where id = 'u-old'")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    assert_eq!(effort, None);
+    let app = castlist::app(db.clone());
+    // 前のセッションの CLI は、鍵の種類から引く。
+    for (id, want) in [
+        (claude, serde_json::json!("claude")),
+        (codex, serde_json::json!("codex")),
+        (person, serde_json::Value::Null),
+    ] {
+        let (status, answer) = call(&app, common::get(&format!("/api/sessions/{id}"))).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        assert_eq!(
+            answer.get("cli").cloned().unwrap_or_default(),
+            want,
+            "{id}: {answer}"
+        );
+    }
+    // 前の形の送り直しは 200（effort は無い）、effort を付けると 409。
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "serviceTier": "standard",
+        "fromAt": "2026-11-24T10:05:00Z",
+        "toAt": "2026-11-24T10:55:00Z",
+        "apiRequestCount": 3,
+        "inputTokens": 30,
+        "outputTokens": 1200,
+        "cacheReadTokens": 90000,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 4000,
+        "webSearchRequests": 2,
+        "webFetchRequests": 5,
+        "costMicroUsd": 250_000,
+        "peakTotalInputTokens": 61000,
+        "buckets": [
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
+        ],
+        "sentAt": "2026-11-24T11:00:00Z",
+    });
+    let (status, answer) = call(&app, common::put("/api/usage/u-old", &body)).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert!(answer.get("effort").is_none(), "{answer}");
+    let mut with_effort = body.clone();
+    with_effort["effort"] = serde_json::json!("high");
+    let (status, answer) = call(&app, common::put("/api/usage/u-old", &with_effort)).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+    let effort: Option<i64> = sqlx::query_scalar("select effort_id from usage where id = 'u-old'")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    assert_eq!(effort, None, "409 の後も前の行は替わらない");
+    // 一覧の答えのセッションにも、引いた CLI が載る。
+    let (status, answer) = call(
+        &app,
+        common::get("/api/usage?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(answer["sessions"][0]["cli"], "claude", "{answer}");
+    assert!(answer["usage"][0].get("effort").is_none(), "{answer}");
     db.close().await;
     common::remove_db(&path);
 }

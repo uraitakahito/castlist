@@ -74,5 +74,8 @@ pub fn ser_session_row(
     {
         object.key("url").string(input.url.as_str());
     }
+    if let Some(var_11) = &input.cli {
+        object.key("cli").string(var_11.as_str());
+    }
     Ok(())
 }
