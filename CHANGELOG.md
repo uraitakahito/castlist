@@ -11,11 +11,11 @@
 - **定義（`model/` が替わる）**: `castlist.smithy` に `PutWait` と型（`WaitKind`・`WaitSeq`・`WaitFields`）、`sessions.smithy` に `include`（`SessionIncludes`）・`SessionRow` の `wait`・`lastActiveAt`・`SessionWait` を足した。`common.smithy` は説明の字（「頁」→「ページ」）だけが替わり、形は替わらない。
 - **DB の移行 0011（`0011_waits.sql`）**: 表 `waits` を足すだけ（足すだけの trigger・`unique(session_id, n)`・`sessions(id)` への外のキー）。前の表と行は替えない。受けた時刻の時計に `waits` を入れた。**この版を当てた volume は、前の版（6.1.x）の image では開けない**（6.1.x は後の版の移行を当てた DB を断る）。0011 に戻す移行は無い。
 - **戻し方**: 上げる前に取ったバックアップからリストアし、6.1.0 の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
-- **読む側**: 替える要は無い（`include=wait` を付けなければ、答えは前と同じ）。待ちを送る・読むには、roster・lightboard の定義の留めを 6.2.0 の物に替える。callboard・pagetray・artifact-shelf・heptascope は留めたままでよい（`common.smithy` は説明の字だけ）。
+- **読む側**: 替える要は無い（`include=wait` を付けなければ、答えは前と同じ）。待ちを送る・読むには、roster・lightboard の定義の留めを 6.2.0 の物に替える。callboard・pagetray・artifact-shelf は留めたままでよい（`common.smithy` は説明の字だけ）。heptascope が使う frame（名と JSON Schema）は替わっていない。
 - **待ちの字の扱い**: 待ちの字は、castlist を読める者がみな読める。台帳は足すだけなので、入れた字は消せない。送り手の roster が、秘密の形を走査して伏せてから送る（[API](docs/src/api.md) の `PutWait`）。
 - **試験**: `tests/waits.rs`（`PutWait` の 201・200・409・400、同じ `n` の 409、字の長さと形、時計、足すだけ、`include=wait` の在る無し・`n` の大きい待ち・`lastActiveAt` の当て方・`skewed` の 5 分の境・系譜に出ないこと・索引）を足した。`tests/migrations.rs` に 0011 の試験を足し、0010 を出した移行の表に移し、「後の版の DB」の番号を 12 にした。
 - **docs**: [API](docs/src/api.md) に `PutWait`・`include=wait`・写しの形を、[DB](docs/src/db.md) に表・列・索引・移行・ER 図の `waits` を書いた。
-- **docs・字（6.1.0 の後に入れた物。公開の本は、この release で出る）**: 定義の説明・本・コメント・試験の字で、「ページ」の意味の「頁」を「ページ」にした（t-wjd7。`ci/check-wording.sh` が見る）。誤りの文（`message`）の字は替わっていない。
+- **docs・字（6.1.0 の後に入れた物。公開の本は、この release で出る）**: 定義の説明・本・コメント・試験の字で、「ページ」の意味の「頁」を「ページ」にした（t-wjd7）。誤りの文（`message`）の字は替わっていない。
 - **動かし方**: 上げる前に「DB のバックアップを取る」をし、image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、TPM メンバーに相談してから `--migrate` で当てる）。
 
 ## 6.1.0
