@@ -7,7 +7,7 @@ AI と人の「セッション」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v6.3.0 を出した（image は `ghcr.io/uraitakahito/castlist:v6.3.0`。使用量の frame に、セッションの CLI（`cli`）と区間の effort（`effort`）の列を足し、agent type の解説を `:` の前の種類からも引く版。DB の移行は無い（6.2.0 の DB をそのまま開く。6.2.0 の image に戻せる）。列を足しただけで、前の読む側は壊れない）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v6.4.0 を出した（image は `ghcr.io/uraitakahito/castlist:v6.4.0`。使用量の行に、長い入力の割増の数・余分の額・境の欄（`longRequestCount`・`longExtraCostMicroUsd`・`longThresholdTokens`）を足した版。DB の移行 0012 が入る（列を足すだけ。当てた DB は 6.3.x の image では開けない）。任意の欄を足しただけで、前の呼ぶ側は壊れない）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの盤も）は、この API を通して [callboard](https://uraitakahito.github.io/callboard/) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 
