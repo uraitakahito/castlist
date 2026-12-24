@@ -148,6 +148,8 @@ pub struct ListSessionsInput {
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
+    /// 行に足す欄（6.2.0 から）。`wait` で、最後の待ち（`wait`）と最後に道具を呼んだ時刻（`lastActiveAt`）を足す。付けなければ足さない。
+    pub include: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
 }
 impl ListSessionsInput {
     /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
@@ -209,6 +211,10 @@ impl ListSessionsInput {
     /// 前の答えの `nextToken`。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
+    }
+    /// 行に足す欄（6.2.0 から）。`wait` で、最後の待ち（`wait`）と最後に道具を呼んだ時刻（`lastActiveAt`）を足す。付けなければ足さない。
+    pub fn include(&self) -> ::std::option::Option<&[::std::string::String]> {
+        self.include.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::ListSessionsInput {
@@ -1161,6 +1167,82 @@ impl ListWorkInput {
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
+pub struct PutWaitInput {
+    /// 送り手の決める id（roster は待ちを替える時に作る UUID）。
+    pub wait_id: ::std::string::String,
+    /// 出し手。`by` は出し手の中で引く。
+    pub issuer: ::std::string::String,
+    /// 待ちを替えたセッション（鍵の付随する id）。
+    pub by: ::std::string::String,
+    /// セッションごとの待ちの通し番号（1 から）。
+    pub n: i32,
+    /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+    pub kind: ::std::string::String,
+    /// 待ちの字。種類だけの時は付けない。
+    pub text: ::std::option::Option<::std::string::String>,
+    /// Product Manager の手を待っているか。
+    pub hand: bool,
+    /// 送り手が待ちを替えた時刻（送り手の時計）。
+    pub changed_at: ::aws_smithy_types::DateTime,
+    /// 送り手の時刻。
+    pub sent_at: ::aws_smithy_types::DateTime,
+}
+impl PutWaitInput {
+    /// 送り手の決める id（roster は待ちを替える時に作る UUID）。
+    pub fn wait_id(&self) -> &str {
+        use std::ops::Deref;
+        self.wait_id.deref()
+    }
+    /// 出し手。`by` は出し手の中で引く。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 待ちを替えたセッション（鍵の付随する id）。
+    pub fn by(&self) -> &str {
+        use std::ops::Deref;
+        self.by.deref()
+    }
+    /// セッションごとの待ちの通し番号（1 から）。
+    pub fn n(&self) -> i32 {
+        self.n
+    }
+    /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 待ちの字。種類だけの時は付けない。
+    pub fn text(&self) -> ::std::option::Option<&str> {
+        self.text.as_deref()
+    }
+    /// Product Manager の手を待っているか。
+    pub fn hand(&self) -> bool {
+        self.hand
+    }
+    /// 送り手が待ちを替えた時刻（送り手の時計）。
+    pub fn changed_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.changed_at
+    }
+    /// 送り手の時刻。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+}
+impl crate::constrained::Constrained for crate::input::PutWaitInput {
+    type Unconstrained = crate::input::put_wait_input_internal::Builder;
+}
+impl PutWaitInput {
+    /// Creates a new builder-style object to manufacture [`PutWaitInput`](crate::input::PutWaitInput).
+    pub fn builder() -> crate::input::put_wait_input::Builder {
+        crate::input::put_wait_input::Builder::default()
+    }
+}
+
+#[allow(missing_docs)] // documentation missing in model
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
 pub struct PutRequestIntervalInput {
     /// 送り手の決める id。
     pub interval_id: ::std::string::String,
@@ -2059,6 +2141,9 @@ pub(crate) mod list_sessions_input_internal {
         /// Constraint violation occurred building member `next_token` when building `ListSessionsInput`.
         #[doc(hidden)]
         NextToken(crate::model::next_token_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `include` when building `ListSessionsInput`.
+        #[doc(hidden)]
+        Include(crate::model::session_includes_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -2073,6 +2158,7 @@ pub(crate) mod list_sessions_input_internal {
                 ConstraintViolation::Order(_) => write!(f, "constraint violation occurred building member `order` when building `ListSessionsInput`"),
                 ConstraintViolation::MaxResults(_) => write!(f, "constraint violation occurred building member `max_results` when building `ListSessionsInput`"),
                 ConstraintViolation::NextToken(_) => write!(f, "constraint violation occurred building member `next_token` when building `ListSessionsInput`"),
+                ConstraintViolation::Include(_) => write!(f, "constraint violation occurred building member `include` when building `ListSessionsInput`"),
             }
         }
     }
@@ -2112,6 +2198,9 @@ pub(crate) mod list_sessions_input_internal {
                 }
                 ConstraintViolation::NextToken(inner) => {
                     inner.as_validation_exception_field(path + "/nextToken")
+                }
+                ConstraintViolation::Include(inner) => {
+                    inner.as_validation_exception_field(path + "/include")
                 }
             }
         }
@@ -2180,6 +2269,11 @@ pub(crate) mod list_sessions_input_internal {
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::MaxResults>>,
         pub(crate) next_token:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::NextToken>>,
+        pub(crate) include: ::std::option::Option<
+            crate::constrained::MaybeConstrained<
+                crate::constrained::session_includes_constrained::SessionIncludesConstrained,
+            >,
+        >,
     }
     impl Builder {
         /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
@@ -2328,6 +2422,14 @@ pub(crate) mod list_sessions_input_internal {
             self.next_token = input.map(|v| v.into());
             self
         }
+        /// 行に足す欄（6.2.0 から）。`wait` で、最後の待ち（`wait`）と最後に道具を呼んだ時刻（`lastActiveAt`）を足す。付けなければ足さない。
+        pub(crate) fn set_include(
+            mut self,
+            input: Option<impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::constrained::session_includes_constrained::SessionIncludesConstrained>>>,
+        ) -> Self {
+            self.include = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`ListSessionsInput`](crate::input::ListSessionsInput).
         ///
         /// The builder fails to construct a [`ListSessionsInput`](crate::input::ListSessionsInput) if a [`ConstraintViolation`] occurs.
@@ -2434,6 +2536,14 @@ pub(crate) mod list_sessions_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::NextToken))
                     .transpose()?
                     .map(|v: crate::model::NextToken| v.into()),
+                include: self
+                    .include
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map(|v| v.into()).map_err(ConstraintViolation::Include))
+                    .transpose()?,
             })
         }
     }
@@ -2464,6 +2574,7 @@ pub mod list_sessions_input {
         pub(crate) order: ::std::option::Option<::std::string::String>,
         pub(crate) max_results: ::std::option::Option<i32>,
         pub(crate) next_token: ::std::option::Option<::std::string::String>,
+        pub(crate) include: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     }
     impl Builder {
         /// ラベル（`鍵:値`）。重ねれば、どれも持つセッション。
@@ -2550,6 +2661,14 @@ pub mod list_sessions_input {
             self.next_token = input;
             self
         }
+        /// 行に足す欄（6.2.0 から）。`wait` で、最後の待ち（`wait`）と最後に道具を呼んだ時刻（`lastActiveAt`）を足す。付けなければ足さない。
+        pub fn include(
+            mut self,
+            input: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
+        ) -> Self {
+            self.include = input;
+            self
+        }
         /// Consumes the builder and constructs a [`ListSessionsInput`](crate::input::ListSessionsInput).
         pub fn build(self) -> crate::input::ListSessionsInput {
             self.build_enforcing_required_and_enum_traits()
@@ -2571,6 +2690,7 @@ pub mod list_sessions_input {
                 order: self.order,
                 max_results: self.max_results,
                 next_token: self.next_token,
+                include: self.include,
             }
         }
     }
@@ -8132,6 +8252,484 @@ pub mod list_work_input {
                 max_results: self.max_results,
                 next_token: self.next_token,
                 session_id: self.session_id,
+            })
+        }
+    }
+}
+/// See [`PutWaitInput`](crate::input::PutWaitInput).
+pub(crate) mod put_wait_input_internal {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[non_exhaustive]
+    #[allow(clippy::enum_variant_names)]
+    pub(crate) enum ConstraintViolation {
+        /// `wait_id` was not provided but it is required when building `PutWaitInput`.
+        MissingWaitId,
+        /// Constraint violation occurred building member `wait_id` when building `PutWaitInput`.
+        #[doc(hidden)]
+        WaitId(crate::model::sender_id_internal::ConstraintViolation),
+        /// `issuer` was not provided but it is required when building `PutWaitInput`.
+        MissingIssuer,
+        /// Constraint violation occurred building member `issuer` when building `PutWaitInput`.
+        #[doc(hidden)]
+        Issuer(crate::model::name_internal::ConstraintViolation),
+        /// `by` was not provided but it is required when building `PutWaitInput`.
+        MissingBy,
+        /// Constraint violation occurred building member `by` when building `PutWaitInput`.
+        #[doc(hidden)]
+        By(crate::model::session_ref_internal::ConstraintViolation),
+        /// `n` was not provided but it is required when building `PutWaitInput`.
+        MissingN,
+        /// Constraint violation occurred building member `n` when building `PutWaitInput`.
+        #[doc(hidden)]
+        N(crate::model::wait_seq_internal::ConstraintViolation),
+        /// `kind` was not provided but it is required when building `PutWaitInput`.
+        MissingKind,
+        /// Constraint violation occurred building member `kind` when building `PutWaitInput`.
+        #[doc(hidden)]
+        Kind(crate::model::wait_kind_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `text` when building `PutWaitInput`.
+        #[doc(hidden)]
+        Text(crate::model::text_internal::ConstraintViolation),
+        /// `hand` was not provided but it is required when building `PutWaitInput`.
+        MissingHand,
+        /// `changed_at` was not provided but it is required when building `PutWaitInput`.
+        MissingChangedAt,
+        /// `sent_at` was not provided but it is required when building `PutWaitInput`.
+        MissingSentAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingWaitId => write!(f, "`wait_id` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::WaitId(_) => write!(f, "constraint violation occurred building member `wait_id` when building `PutWaitInput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::Issuer(_) => write!(f, "constraint violation occurred building member `issuer` when building `PutWaitInput`"),
+                ConstraintViolation::MissingBy => write!(f, "`by` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::By(_) => write!(f, "constraint violation occurred building member `by` when building `PutWaitInput`"),
+                ConstraintViolation::MissingN => write!(f, "`n` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::N(_) => write!(f, "constraint violation occurred building member `n` when building `PutWaitInput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::Kind(_) => write!(f, "constraint violation occurred building member `kind` when building `PutWaitInput`"),
+                ConstraintViolation::Text(_) => write!(f, "constraint violation occurred building member `text` when building `PutWaitInput`"),
+                ConstraintViolation::MissingHand => write!(f, "`hand` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::MissingChangedAt => write!(f, "`changed_at` was not provided but it is required when building `PutWaitInput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutWaitInput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+            ConstraintViolation::MissingWaitId => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/waitId' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/waitId",
+                                            },
+            ConstraintViolation::WaitId(inner) => inner.as_validation_exception_field(path + "/waitId"),
+            ConstraintViolation::MissingIssuer => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/issuer' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/issuer",
+                                            },
+            ConstraintViolation::Issuer(inner) => inner.as_validation_exception_field(path + "/issuer"),
+            ConstraintViolation::MissingBy => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/by' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/by",
+                                            },
+            ConstraintViolation::By(inner) => inner.as_validation_exception_field(path + "/by"),
+            ConstraintViolation::MissingN => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/n' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/n",
+                                            },
+            ConstraintViolation::N(inner) => inner.as_validation_exception_field(path + "/n"),
+            ConstraintViolation::MissingKind => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/kind' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/kind",
+                                            },
+            ConstraintViolation::Kind(inner) => inner.as_validation_exception_field(path + "/kind"),
+            ConstraintViolation::Text(inner) => inner.as_validation_exception_field(path + "/text"),
+            ConstraintViolation::MissingHand => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/hand' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/hand",
+                                            },
+            ConstraintViolation::MissingChangedAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/changedAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/changedAt",
+                                            },
+            ConstraintViolation::MissingSentAt => crate::model::ValidationExceptionField {
+                                                message: format!("Value at '{}/sentAt' failed to satisfy constraint: Member must not be null", path),
+                                                path: path + "/sentAt",
+                                            },
+        }
+        }
+    }
+    impl ::std::convert::From<ConstraintViolation>
+        for ::aws_smithy_http_server::protocol::rest_json_1::rejection::RequestRejection
+    {
+        fn from(constraint_violation: ConstraintViolation) -> Self {
+            let first_validation_exception_field =
+                constraint_violation.as_validation_exception_field("".to_owned());
+            let validation_exception = crate::error::ValidationException {
+                message: format!(
+                    "1 validation error detected. {}",
+                    &first_validation_exception_field.message
+                ),
+                field_list: Some(vec![first_validation_exception_field]),
+            };
+            Self::ConstraintViolation(
+                                crate::protocol_serde::shape_validation_exception::ser_validation_exception_error(&validation_exception)
+                                    .expect("validation exceptions should never fail to serialize; please file a bug report under https://github.com/smithy-lang/smithy-rs/issues")
+                            )
+        }
+    }
+    impl ::std::convert::From<Builder>
+        for crate::constrained::MaybeConstrained<crate::input::PutWaitInput>
+    {
+        fn from(builder: Builder) -> Self {
+            Self::Unconstrained(builder)
+        }
+    }
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutWaitInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWaitInput`](crate::input::PutWaitInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub(crate) struct Builder {
+        pub(crate) wait_id:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SenderId>>,
+        pub(crate) issuer:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) by:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::SessionRef>>,
+        pub(crate) n:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WaitSeq>>,
+        pub(crate) kind:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::WaitKind>>,
+        pub(crate) text:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Text>>,
+        pub(crate) hand: ::std::option::Option<bool>,
+        pub(crate) changed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 送り手の決める id（roster は待ちを替える時に作る UUID）。
+        pub(crate) fn set_wait_id(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SenderId>,
+            >,
+        ) -> Self {
+            self.wait_id = Some(input.into());
+            self
+        }
+        /// 出し手。`by` は出し手の中で引く。
+        pub(crate) fn set_issuer(
+            mut self,
+            input: impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        ) -> Self {
+            self.issuer = Some(input.into());
+            self
+        }
+        /// 待ちを替えたセッション（鍵の付随する id）。
+        pub(crate) fn set_by(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::SessionRef>,
+            >,
+        ) -> Self {
+            self.by = Some(input.into());
+            self
+        }
+        /// セッションごとの待ちの通し番号（1 から）。
+        pub(crate) fn set_n(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::WaitSeq>,
+            >,
+        ) -> Self {
+            self.n = Some(input.into());
+            self
+        }
+        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        pub(crate) fn set_kind(
+            mut self,
+            input: impl ::std::convert::Into<
+                crate::constrained::MaybeConstrained<crate::model::WaitKind>,
+            >,
+        ) -> Self {
+            self.kind = Some(input.into());
+            self
+        }
+        /// 待ちの字。種類だけの時は付けない。
+        pub(crate) fn set_text(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<crate::constrained::MaybeConstrained<crate::model::Text>>,
+            >,
+        ) -> Self {
+            self.text = input.map(|v| v.into());
+            self
+        }
+        /// Product Manager の手を待っているか。
+        pub(crate) fn set_hand(mut self, input: impl ::std::convert::Into<bool>) -> Self {
+            self.hand = Some(input.into());
+            self
+        }
+        /// 送り手が待ちを替えた時刻（送り手の時計）。
+        pub(crate) fn set_changed_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.changed_at = Some(input.into());
+            self
+        }
+        /// 送り手の時刻。
+        pub(crate) fn set_sent_at(
+            mut self,
+            input: impl ::std::convert::Into<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.sent_at = Some(input.into());
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWaitInput`](crate::input::PutWaitInput).
+        ///
+        /// The builder fails to construct a [`PutWaitInput`](crate::input::PutWaitInput) if a [`ConstraintViolation`] occurs.
+        ///
+        /// If the builder fails, it will return the _first_ encountered [`ConstraintViolation`].
+        pub fn build(self) -> Result<crate::input::PutWaitInput, ConstraintViolation> {
+            self.build_enforcing_all_constraints()
+        }
+        fn build_enforcing_all_constraints(
+            self,
+        ) -> Result<crate::input::PutWaitInput, ConstraintViolation> {
+            Ok(crate::input::PutWaitInput {
+                wait_id: self
+                    .wait_id
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::WaitId))
+                    .transpose()?
+                    .map(|v: crate::model::SenderId| v.into())
+                    .ok_or(ConstraintViolation::MissingWaitId)?,
+                issuer: self
+                    .issuer
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Issuer))
+                    .transpose()?
+                    .map(|v: crate::model::Name| v.into())
+                    .ok_or(ConstraintViolation::MissingIssuer)?,
+                by: self
+                    .by
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::By))
+                    .transpose()?
+                    .map(|v: crate::model::SessionRef| v.into())
+                    .ok_or(ConstraintViolation::MissingBy)?,
+                n: self
+                    .n
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::N))
+                    .transpose()?
+                    .map(|v: crate::model::WaitSeq| v.into())
+                    .ok_or(ConstraintViolation::MissingN)?,
+                kind: self
+                    .kind
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Kind))
+                    .transpose()?
+                    .map(|v: crate::model::WaitKind| v.into())
+                    .ok_or(ConstraintViolation::MissingKind)?,
+                text: self
+                    .text
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::Text))
+                    .transpose()?
+                    .map(|v: crate::model::Text| v.into()),
+                hand: self.hand.ok_or(ConstraintViolation::MissingHand)?,
+                changed_at: self
+                    .changed_at
+                    .ok_or(ConstraintViolation::MissingChangedAt)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+            })
+        }
+    }
+}
+/// See [`PutWaitInput`](crate::input::PutWaitInput).
+pub mod put_wait_input {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `wait_id` was not provided but it is required when building `PutWaitInput`.
+        MissingWaitId,
+        /// `issuer` was not provided but it is required when building `PutWaitInput`.
+        MissingIssuer,
+        /// `by` was not provided but it is required when building `PutWaitInput`.
+        MissingBy,
+        /// `n` was not provided but it is required when building `PutWaitInput`.
+        MissingN,
+        /// `kind` was not provided but it is required when building `PutWaitInput`.
+        MissingKind,
+        /// `hand` was not provided but it is required when building `PutWaitInput`.
+        MissingHand,
+        /// `changed_at` was not provided but it is required when building `PutWaitInput`.
+        MissingChangedAt,
+        /// `sent_at` was not provided but it is required when building `PutWaitInput`.
+        MissingSentAt,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingWaitId => write!(
+                    f,
+                    "`wait_id` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingIssuer => write!(
+                    f,
+                    "`issuer` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingBy => write!(
+                    f,
+                    "`by` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingN => write!(
+                    f,
+                    "`n` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingHand => write!(
+                    f,
+                    "`hand` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingChangedAt => write!(
+                    f,
+                    "`changed_at` was not provided but it is required when building `PutWaitInput`"
+                ),
+                ConstraintViolation::MissingSentAt => write!(
+                    f,
+                    "`sent_at` was not provided but it is required when building `PutWaitInput`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::input::PutWaitInput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWaitInput`](crate::input::PutWaitInput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) wait_id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) by: ::std::option::Option<::std::string::String>,
+        pub(crate) n: ::std::option::Option<i32>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) text: ::std::option::Option<::std::string::String>,
+        pub(crate) hand: ::std::option::Option<bool>,
+        pub(crate) changed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    }
+    impl Builder {
+        /// 送り手の決める id（roster は待ちを替える時に作る UUID）。
+        pub fn wait_id(mut self, input: ::std::string::String) -> Self {
+            self.wait_id = Some(input);
+            self
+        }
+        /// 出し手。`by` は出し手の中で引く。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 待ちを替えたセッション（鍵の付随する id）。
+        pub fn by(mut self, input: ::std::string::String) -> Self {
+            self.by = Some(input);
+            self
+        }
+        /// セッションごとの待ちの通し番号（1 から）。
+        pub fn n(mut self, input: i32) -> Self {
+            self.n = Some(input);
+            self
+        }
+        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 待ちの字。種類だけの時は付けない。
+        pub fn text(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.text = input;
+            self
+        }
+        /// Product Manager の手を待っているか。
+        pub fn hand(mut self, input: bool) -> Self {
+            self.hand = Some(input);
+            self
+        }
+        /// 送り手が待ちを替えた時刻（送り手の時計）。
+        pub fn changed_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.changed_at = Some(input);
+            self
+        }
+        /// 送り手の時刻。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWaitInput`](crate::input::PutWaitInput).
+        ///
+        /// The builder fails to construct a [`PutWaitInput`](crate::input::PutWaitInput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::input::PutWaitInput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::input::PutWaitInput, ConstraintViolation> {
+            Ok(crate::input::PutWaitInput {
+                wait_id: self.wait_id.ok_or(ConstraintViolation::MissingWaitId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                by: self.by.ok_or(ConstraintViolation::MissingBy)?,
+                n: self.n.ok_or(ConstraintViolation::MissingN)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                text: self.text,
+                hand: self.hand.ok_or(ConstraintViolation::MissingHand)?,
+                changed_at: self
+                    .changed_at
+                    .ok_or(ConstraintViolation::MissingChangedAt)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
             })
         }
     }

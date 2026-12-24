@@ -2552,6 +2552,171 @@ impl crate::constrained::Constrained for WorkTags {
     type Unconstrained = crate::unconstrained::work_tags_unconstrained::WorkTagsUnconstrained;
 }
 
+/// 待ちの通し番号（1 以上）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WaitSeq::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WaitSeq(pub(crate) i32);
+#[allow(dead_code)]
+impl WaitSeq {
+    /// Returns an immutable reference to the underlying [`i32`].
+    pub fn inner(&self) -> &i32 {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`i32`].
+    pub fn into_inner(self) -> i32 {
+        self.0
+    }
+}
+
+impl crate::constrained::Constrained for WaitSeq {
+    type Unconstrained = i32;
+}
+
+impl ::std::convert::From<i32> for crate::constrained::MaybeConstrained<crate::model::WaitSeq> {
+    fn from(value: i32) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WaitSeq {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WaitSeq> for i32 {
+    fn from(value: WaitSeq) -> Self {
+        value.into_inner()
+    }
+}
+impl WaitSeq {
+    fn check_range(
+        value: i32,
+    ) -> ::std::result::Result<(), crate::model::wait_seq_internal::ConstraintViolation> {
+        if 1 <= value {
+            Ok(())
+        } else {
+            Err(crate::model::wait_seq_internal::ConstraintViolation::Range(
+                value,
+            ))
+        }
+    }
+}
+impl ::std::convert::TryFrom<i32> for WaitSeq {
+    type Error = crate::model::wait_seq_internal::ConstraintViolation;
+
+    /// Constructs a `WaitSeq` from an [`i32`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: i32) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_range(value)?;
+
+        Ok(Self(value))
+    }
+}
+
+/// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`WaitKind::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct WaitKind(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl WaitKind {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl WaitKind {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::wait_kind_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::wait_kind_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(work|pm|tpm|review|lead|other)$"#).expect(r#"The regular expression ^(work|pm|tpm|review|lead|other)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for WaitKind {
+    type Error = crate::model::wait_kind_internal::ConstraintViolation;
+
+    /// Constructs a `WaitKind` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for WaitKind {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::WaitKind>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for WaitKind {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<WaitKind> for ::std::string::String {
+    fn from(value: WaitKind) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_wait_kind {
+    #[test]
+    fn regex_compiles() {
+        crate::model::WaitKind::compile_regex();
+    }
+}
+
 /// リクエストの間隔と cache の結果（2 種）: `hit`（cache を読めた）・`miss`（cache に書き直した）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -2935,6 +3100,102 @@ impl Link {
     }
 }
 
+/// 行に足す欄の名（`wait`）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`SessionInclude::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct SessionInclude(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl SessionInclude {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl SessionInclude {
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::session_include_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::session_include_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^(wait)$"#).expect(r#"The regular expression ^(wait)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for SessionInclude {
+    type Error = crate::model::session_include_internal::ConstraintViolation;
+
+    /// Constructs a `SessionInclude` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for SessionInclude {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::SessionInclude>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for SessionInclude {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<SessionInclude> for ::std::string::String {
+    fn from(value: SessionInclude) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_session_include {
+    #[test]
+    fn regex_compiles() {
+        crate::model::SessionInclude::compile_regex();
+    }
+}
+
 /// 一覧の 1 行（セッション）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct SessionRow {
@@ -2976,6 +3237,10 @@ pub struct SessionRow {
     pub url: ::std::string::String,
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub cli: ::std::option::Option<::std::string::String>,
+    /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
+    pub wait: ::std::option::Option<crate::model::SessionWait>,
+    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+    pub last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl SessionRow {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3060,6 +3325,14 @@ impl SessionRow {
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub fn cli(&self) -> ::std::option::Option<&str> {
         self.cli.as_deref()
+    }
+    /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
+    pub fn wait(&self) -> ::std::option::Option<&crate::model::SessionWait> {
+        self.wait.as_ref()
+    }
+    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+    pub fn last_active_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
+        self.last_active_at.as_ref()
     }
 }
 impl SessionRow {
@@ -3929,6 +4202,52 @@ impl FrameField {
     /// Creates a new builder-style object to manufacture [`FrameField`](crate::model::FrameField).
     pub fn builder() -> crate::model::frame_field::Builder {
         crate::model::frame_field::Builder::default()
+    }
+}
+
+/// セッションの最後の待ち（PutWait の行から）。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct SessionWait {
+    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    pub kind: ::std::string::String,
+    /// 待ちの字（送られた時だけ）。
+    pub text: ::std::option::Option<::std::string::String>,
+    /// Product Manager の手を待っているか。
+    pub hand: bool,
+    /// 送り手が待ちを替えた時刻。
+    pub changed_at: ::aws_smithy_types::DateTime,
+    /// `changedAt` が受けた時刻より 5 分を越えて後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。
+    pub skewed: bool,
+}
+impl SessionWait {
+    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 待ちの字（送られた時だけ）。
+    pub fn text(&self) -> ::std::option::Option<&str> {
+        self.text.as_deref()
+    }
+    /// Product Manager の手を待っているか。
+    pub fn hand(&self) -> bool {
+        self.hand
+    }
+    /// 送り手が待ちを替えた時刻。
+    pub fn changed_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.changed_at
+    }
+    /// `changedAt` が受けた時刻より 5 分を越えて後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。
+    pub fn skewed(&self) -> bool {
+        self.skewed
+    }
+}
+impl SessionWait {
+    /// Creates a new builder-style object to manufacture [`SessionWait`](crate::model::SessionWait).
+    pub fn builder() -> crate::model::session_wait::Builder {
+        crate::model::session_wait::Builder::default()
     }
 }
 
@@ -5113,6 +5432,46 @@ pub(crate) mod next_token_internal {
         }
     }
 }
+pub(crate) mod session_includes_internal {
+
+    #[allow(clippy::enum_variant_names)]
+    #[derive(Debug, PartialEq)]
+    pub(crate) enum ConstraintViolation {
+        /// Constraint violation error when an element doesn't satisfy its own constraints.
+        /// The first component of the tuple is the index in the collection where the
+        /// first constraint violation was found.
+        #[doc(hidden)]
+        Member(
+            usize,
+            crate::model::session_include_internal::ConstraintViolation,
+        ),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Member(index, failing_member) => format!(
+                    "Value at index {index} failed to satisfy constraint. {}",
+                    failing_member
+                ),
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                Self::Member(index, member_constraint_violation) => member_constraint_violation
+                    .as_validation_exception_field(path + "/" + &index.to_string()),
+            }
+        }
+    }
+}
 pub(crate) mod lineage_direction_internal {
 
     #[derive(Debug, PartialEq)]
@@ -5845,6 +6204,73 @@ pub(crate) mod work_tags_internal {
     Self::Member(index, member_constraint_violation) =>
                         member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
                     }
+        }
+    }
+}
+pub(crate) mod wait_seq_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        Range(i32),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "Value for `ai.castlist#WaitSeq`failed to satisfy constraint: Member must be greater than or equal to 1")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Range(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
+                            path,
+                        },
+                        }
+        }
+    }
+}
+pub(crate) mod wait_kind_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#WaitKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(work|pm|tpm|review|lead|other)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(work|pm|tpm|review|lead|other)$"#),
+                            path
+                        },
+                        }
         }
     }
 }
@@ -6645,6 +7071,45 @@ pub mod link {
         }
     }
 }
+pub(crate) mod session_include_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#SessionInclude` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^(wait)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(wait)$"#),
+                            path
+                        },
+                        }
+        }
+    }
+}
 /// See [`SessionRow`](crate::model::SessionRow).
 pub mod session_row {
 
@@ -6757,6 +7222,8 @@ pub mod session_row {
         pub(crate) effort: ::std::option::Option<::std::string::String>,
         pub(crate) url: ::std::option::Option<::std::string::String>,
         pub(crate) cli: ::std::option::Option<::std::string::String>,
+        pub(crate) wait: ::std::option::Option<crate::model::SessionWait>,
+        pub(crate) last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -6866,6 +7333,19 @@ pub mod session_row {
             self.cli = input;
             self
         }
+        /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
+        pub fn wait(mut self, input: ::std::option::Option<crate::model::SessionWait>) -> Self {
+            self.wait = input;
+            self
+        }
+        /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+        pub fn last_active_at(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::DateTime>,
+        ) -> Self {
+            self.last_active_at = input;
+            self
+        }
         /// Consumes the builder and constructs a [`SessionRow`](crate::model::SessionRow).
         ///
         /// The builder fails to construct a [`SessionRow`](crate::model::SessionRow) if you do not provide a value for all non-`Option`al members.
@@ -6900,6 +7380,8 @@ pub mod session_row {
                 effort: self.effort,
                 url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
                 cli: self.cli,
+                wait: self.wait,
+                last_active_at: self.last_active_at,
             })
         }
     }
@@ -8771,6 +9253,109 @@ pub mod frame_field {
                 term: self.term,
                 links: self.links,
                 value_notes: self.value_notes,
+            })
+        }
+    }
+}
+/// See [`SessionWait`](crate::model::SessionWait).
+pub mod session_wait {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `kind` was not provided but it is required when building `SessionWait`.
+        MissingKind,
+        /// `hand` was not provided but it is required when building `SessionWait`.
+        MissingHand,
+        /// `changed_at` was not provided but it is required when building `SessionWait`.
+        MissingChangedAt,
+        /// `skewed` was not provided but it is required when building `SessionWait`.
+        MissingSkewed,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingKind => write!(
+                    f,
+                    "`kind` was not provided but it is required when building `SessionWait`"
+                ),
+                ConstraintViolation::MissingHand => write!(
+                    f,
+                    "`hand` was not provided but it is required when building `SessionWait`"
+                ),
+                ConstraintViolation::MissingChangedAt => write!(
+                    f,
+                    "`changed_at` was not provided but it is required when building `SessionWait`"
+                ),
+                ConstraintViolation::MissingSkewed => write!(
+                    f,
+                    "`skewed` was not provided but it is required when building `SessionWait`"
+                ),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::model::SessionWait {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`SessionWait`](crate::model::SessionWait).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) text: ::std::option::Option<::std::string::String>,
+        pub(crate) hand: ::std::option::Option<bool>,
+        pub(crate) changed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) skewed: ::std::option::Option<bool>,
+    }
+    impl Builder {
+        /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 待ちの字（送られた時だけ）。
+        pub fn text(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.text = input;
+            self
+        }
+        /// Product Manager の手を待っているか。
+        pub fn hand(mut self, input: bool) -> Self {
+            self.hand = Some(input);
+            self
+        }
+        /// 送り手が待ちを替えた時刻。
+        pub fn changed_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.changed_at = Some(input);
+            self
+        }
+        /// `changedAt` が受けた時刻より 5 分を越えて後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。
+        pub fn skewed(mut self, input: bool) -> Self {
+            self.skewed = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`SessionWait`](crate::model::SessionWait).
+        ///
+        /// The builder fails to construct a [`SessionWait`](crate::model::SessionWait) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::model::SessionWait, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::model::SessionWait, ConstraintViolation> {
+            Ok(crate::model::SessionWait {
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                text: self.text,
+                hand: self.hand.ok_or(ConstraintViolation::MissingHand)?,
+                changed_at: self
+                    .changed_at
+                    .ok_or(ConstraintViolation::MissingChangedAt)?,
+                skewed: self.skewed.ok_or(ConstraintViolation::MissingSkewed)?,
             })
         }
     }

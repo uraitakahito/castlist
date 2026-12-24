@@ -243,6 +243,8 @@ pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
         model: a.model,
         effort: a.effort,
         cli: a.cli,
+        wait: None,
+        last_active_at: None,
     })
 }
 

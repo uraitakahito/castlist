@@ -6,7 +6,7 @@ use castlist_sdk::error::{
     GetSessionSettingAtError, GetTimelineError, GetToolUseFrameError, GetUsageFrameError,
     InternalError, ListEventsError, ListSessionSettingsError, ListSessionsError, ListSettingsError,
     ListUsageError, ListWorkError, PutEventError, PutLinkError, PutRequestIntervalError,
-    PutSettingError, PutUsageError, PutWorkError, ResolveSessionsError, Unavailable,
+    PutSettingError, PutUsageError, PutWaitError, PutWorkError, ResolveSessionsError, Unavailable,
     ValidationException,
 };
 
@@ -164,5 +164,6 @@ from_put_failure!(
     PutSettingError,
     PutUsageError,
     PutWorkError,
-    PutRequestIntervalError
+    PutRequestIntervalError,
+    PutWaitError
 );

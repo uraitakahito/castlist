@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 9] = [
+const RELEASED: [(&str, &str); 10] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -49,9 +49,13 @@ const RELEASED: [(&str, &str); 9] = [
         "0009_sessions.sql",
         "b983c45a819cd48134bef90df7c16514f10328521b4f857c083765074b9c98a3",
     ),
+    (
+        "0010_session_cli_usage_effort.sql",
+        "a73b249c504b032000c6d7ddbde65fcc051753a735676baaef8aeeb477c042f3",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0010_session_cli_usage_effort.sql"];
+const UNRELEASED: [&str; 1] = ["0011_waits.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -175,22 +179,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜10 を当てていない DB に、後の版 11 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜11 を当てていない DB に、後の版 12 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(11, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(12, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 11 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 12 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![11])
+        (vec!["_sqlx_migrations".to_owned()], vec![12])
     );
     common::remove_db(&path);
 }
@@ -327,7 +331,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -868,7 +872,7 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
         let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
             .fetch_all(db.read())
@@ -1204,7 +1208,7 @@ async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_bef
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
     // 足した列は、前の行では NULL（行は書き替えない）。
     let cli: Vec<Option<String>> = sqlx::query_scalar("select cli from sessions order by seq")
         .fetch_all(db.read())
@@ -1277,6 +1281,103 @@ async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_bef
     assert_eq!(status, StatusCode::OK, "{answer}");
     assert_eq!(answer["sessions"][0]["cli"], "claude", "{answer}");
     assert!(answer["usage"][0].get("effort").is_none(), "{answer}");
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0011（t-5f7p）: 0010 までの DB に、待ちの表（waits）を足すだけ。前の行は替わらず、前のセッションの待ちを足せて、
+/// 一覧の include=wait で読める（前のセッションの待ちの無い行は、wait の欄が無い）。
+#[tokio::test]
+async fn migration_0011_adds_the_waits_table_and_old_sessions_take_waits() {
+    use axum::http::StatusCode;
+    let path = temp_db("waits");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..10] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0010 まで当てる");
+    // 6.1.x の server が書いた形の行（セッション 2 つ）。
+    let se = "0193a000-0000-7000-8000-000000000001";
+    let other = "0193a000-0000-7000-8000-000000000002";
+    let setup = [
+        format!(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
+             values('{se}', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0, 'claude'),
+                   ('{other}', 'tpm', 'ai', 'se', 2, 'se.2', '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z', 0, null)"
+        ),
+        format!(
+            "insert into labels(session_id, key, value, received_at)
+             values('{se}', 'project', 'castlist', '2026-11-24T10:00:00.000Z'),
+                   ('{other}', 'project', 'castlist', '2026-11-24T10:01:00.000Z')"
+        ),
+        format!(
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
+             values('{se}', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z'),
+                   ('{other}', 'tpm', 'claude.session', 's-2', 1, '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z')"
+        ),
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0011 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    let waits: i64 = sqlx::query_scalar("select count(*) from waits")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    assert_eq!(waits, 0);
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "n": 1,
+        "kind": "work",
+        "text": "作業中",
+        "hand": false,
+        "changedAt": "2026-11-24T10:05:00Z",
+        "sentAt": "2026-11-24T10:05:00Z",
+    });
+    let (status, answer) = call(&app, common::put("/api/waits/a-1", &body)).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    assert_eq!(answer["sessionId"], se, "{answer}");
+    let (status, answer) = call(
+        &app,
+        common::get("/api/sessions?label=project%3Acastlist&include=wait"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let rows = answer["sessions"].as_array().expect("sessions");
+    let row = |id: &str| rows.iter().find(|r| r["id"] == id).expect("行");
+    assert_eq!(row(se)["wait"]["text"], "作業中", "{answer}");
+    assert!(row(other).get("wait").is_none(), "{answer}");
     db.close().await;
     common::remove_db(&path);
 }

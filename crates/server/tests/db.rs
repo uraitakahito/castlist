@@ -35,6 +35,11 @@ async fn filled() -> (App, String) {
         .await;
     app.tool_event_at("s-1", 1, "2026-11-24T10:00:00.000Z", &castlist::db::now())
         .await;
+    app.execute(&format!(
+        "insert into waits(id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew, body_hash)
+         values('a-1', 'tpm', '{id}', 1, 'work', '作業中', 0, '{now}', '{now}', '{now}', 0, 'x')"
+    ))
+    .await;
     (app, id)
 }
 
@@ -50,6 +55,7 @@ const TABLES: &[(&str, &str, &str)] = &[
     ("work", "seq", "sent_at"),
     ("request_intervals", "seq", "sent_at"),
     ("tool_events", "seq", "tool"),
+    ("waits", "seq", "sent_at"),
     ("models", "id", "name"),
     ("efforts", "id", "name"),
 ];
@@ -78,6 +84,7 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
             "table settings",
             "table tool_events",
             "table usage",
+            "table waits",
             "table work",
             "view session_current_bindings",
             "view session_current_settings",
@@ -87,7 +94,7 @@ async fn the_migration_makes_the_tables_and_views_of_the_ledger() {
     // 送り手の時刻の列は sent_at（0.4.x の server の 0003 の後の形）。送り手の時刻の at の列は無い
     // （request_intervals の at はリクエストの時刻で、送り手の時刻は sent_at）。
     for table in [
-        "sessions", "bindings", "links", "events", "settings", "usage", "work",
+        "sessions", "bindings", "links", "events", "settings", "usage", "work", "waits",
     ] {
         let columns: Vec<String> = app
             .column(&format!("select name from pragma_table_info('{table}')"))
@@ -243,6 +250,10 @@ async fn every_foreign_key_refuses_a_missing_parent() {
             "insert into work(id, issuer, session_id, kind, occurred_at, key, sent_at, received_at, clock_skew, body_hash) values('fk-6', 'tpm', 'missing', 'done', ?2, 't-1', ?2, ?2, 0, 'x')",
         ),
         (
+            "waits.session_id",
+            "insert into waits(id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew, body_hash) values('fk-8', 'tpm', 'missing', 1, 'work', null, 0, ?2, ?2, ?2, 0, 'x')",
+        ),
+        (
             "request_intervals.session_id",
             "insert into request_intervals(id, issuer, session_id, at, model, interval_ms, context_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash) values('fk-7', 'tpm', 'missing', ?2, 'm', 0, 0, 0, 0, 0, 'hit', 0, 0, ?2, ?2, 0, 'x')",
         ),
@@ -310,8 +321,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .unwrap();
     // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
     // 0006_cache_gaps.sql・0007_tool_events.sql・0008_request_intervals.sql・0009_sessions.sql・
-    // 0010_session_cli_usage_effort.sql の 10 こ。
-    assert_eq!((sessions, migrations), (1, 10));
+    // 0010_session_cli_usage_effort.sql・0011_waits.sql の 11 こ。
+    assert_eq!((sessions, migrations), (1, 11));
     db.close().await;
     remove_db(&path);
 }
@@ -344,6 +355,8 @@ async fn lookups_use_an_index_and_do_not_scan_a_big_table() {
         "request_interval_hash",
         "request_interval_window",
         "tool_use_window",
+        "wait",
+        "wait_hash",
     ] {
         assert!(names.contains(&want), "{want} が LOOKUPS に無い: {names:?}");
     }

@@ -40,6 +40,7 @@ mod tool_use_frame;
 mod usage;
 mod usage_frame;
 pub mod value_notes;
+mod wait;
 mod work;
 
 use std::sync::Arc;
@@ -166,6 +167,10 @@ pub fn app_with(db: Arc<Db>, config: Config) -> Router {
         .list_work({
             let db = db.clone();
             move |input| list_work::list_work(db.clone(), input)
+        })
+        .put_wait({
+            let db = db.clone();
+            move |input| wait::put_wait(db.clone(), input)
         })
         .put_request_interval({
             let db = db.clone();

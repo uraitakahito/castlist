@@ -380,6 +380,15 @@ operation GetSession {
             nextToken: "abc"
         }
     }
+    {
+        id: "ListSessionsIncludeWaitRequest"
+        documentation: "include=wait を付けた時だけ、行に待ちと最後に道具を呼んだ時刻を足す（6.2.0 から）"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/sessions"
+        queryParams: ["active=true", "include=wait"]
+        params: { active: true, include: ["wait"] }
+    }
 ])
 @httpResponseTests([
     {
@@ -411,6 +420,36 @@ operation GetSession {
                     model: "claude-opus-5-5"
                     effort: "high"
                     url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                }
+            ]
+        }
+    }
+    {
+        id: "ListSessionsResponseWithWait"
+        documentation: "include=wait の答えの行は、最後の待ち（wait）と、最後に道具を呼んだ時刻（lastActiveAt）を持つ"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"asOf":"2026-11-24T00:10:00Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":true,"inferred":false,"url":"/graph/network?session=019abcde-0000-7000-8000-000000000001","wait":{"kind":"work","text":"作業中: 計画を書く","hand":false,"changedAt":"2026-11-24T00:05:00Z","skewed":false},"lastActiveAt":"2026-11-24T00:08:00Z"}]}"""
+        bodyMediaType: "application/json"
+        params: {
+            asOf: 1795479000
+            sessions: [
+                {
+                    id: "019abcde-0000-7000-8000-000000000001"
+                    name: "se.1"
+                    kind: "ai"
+                    issuer: "tpm"
+                    sentAt: 1795478400
+                    receivedAt: 1795478401
+                    clockSkew: false
+                    labels: {}
+                    present: true
+                    inferred: false
+                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                    wait: { kind: "work", text: "作業中: 計画を書く", hand: false, changedAt: 1795478700, skewed: false }
+                    lastActiveAt: 1795478880
                 }
             ]
         }
@@ -487,6 +526,10 @@ operation ListSessions {
         /// 前の答えの `nextToken`。
         @httpQuery("nextToken")
         nextToken: NextToken
+
+        /// 行に足す欄（6.2.0 から）。`wait` で、最後の待ち（`wait`）と最後に道具を呼んだ時刻（`lastActiveAt`）を足す。付けなければ足さない。
+        @httpQuery("include")
+        include: SessionIncludes
     }
 
     output := {
@@ -923,6 +966,42 @@ structure SessionRow {
 
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     cli: Name
+
+    /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
+    wait: SessionWait
+
+    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。
+    /// ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+    lastActiveAt: DateTime
+}
+
+/// 行に足す欄の名（`wait`）。
+@pattern("^(wait)$")
+string SessionInclude
+
+list SessionIncludes {
+    member: SessionInclude
+}
+
+/// セッションの最後の待ち（PutWait の行から）。
+structure SessionWait {
+    @required
+    kind: WaitKind
+
+    /// 待ちの字（送られた時だけ）。
+    text: Text
+
+    /// Product Manager の手を待っているか。
+    @required
+    hand: Boolean
+
+    /// 送り手が待ちを替えた時刻。
+    @required
+    changedAt: DateTime
+
+    /// `changedAt` が受けた時刻より 5 分を越えて後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。
+    @required
+    skewed: Boolean
 }
 
 list SessionRows {

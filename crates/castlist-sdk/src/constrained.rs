@@ -39,6 +39,23 @@ pub(crate) mod label_filters_constrained {
         }
     }
 }
+pub(crate) mod session_includes_constrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct SessionIncludesConstrained(
+        pub(crate) std::vec::Vec<crate::model::SessionInclude>,
+    );
+
+    impl crate::constrained::Constrained for SessionIncludesConstrained {
+        type Unconstrained =
+            crate::unconstrained::session_includes_unconstrained::SessionIncludesUnconstrained;
+    }
+    impl ::std::convert::From<SessionIncludesConstrained> for ::std::vec::Vec<::std::string::String> {
+        fn from(v: SessionIncludesConstrained) -> Self {
+            v.0.into_iter().map(|item| item.into()).collect()
+        }
+    }
+}
 pub(crate) mod event_types_constrained {
 
     #[derive(Debug, Clone)]

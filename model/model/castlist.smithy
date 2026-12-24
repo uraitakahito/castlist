@@ -44,6 +44,7 @@ service Castlist {
         ListUsage
         PutWork
         ListWork
+        PutWait
         PutRequestInterval
         GetRequestIntervalFrame
         GetToolUseFrame
@@ -1967,6 +1968,215 @@ operation ListWork {
         Unavailable
         InternalError
     ]
+}
+
+/// メンバーの待ちを 1 行足す（6.2.0 から。t-5f7p）。待ちは、セッションが今何をしているか・何を待っているかの短い字（roster の `roster wait` などが替える）。
+/// 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。
+/// - `n` はセッションごとの待ちの通し番号（送り手が採る。1 から）。セッションの最後の待ちは、`n` のいちばん大きい行（受けた順ではない）。
+///   送り直しで古い待ちが後から届いても、最後の待ちは前に戻らない。同じセッションの同じ `n` が別の id で在れば 409。
+/// - `kind` は待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。`text` は待ちの字で、種類だけを送る時は付けない。
+/// - `hand` は Product Manager の手を待っているか。
+/// - `changedAt` は送り手が待ちを替えた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。先の時刻でも断らない
+///   （送り直しは長く遅れて届くため）。受けた時刻より 5 分を越えて後の物は、読む時に `skewed` を立てる。
+@idempotent
+@http(method: "PUT", uri: "/api/waits/{waitId}")
+@httpRequestTests([
+    {
+        id: "PutWaitRequest"
+        documentation: "id は道に、本文は camelCase。by は鍵の付随する id"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/waits/a-1"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","n":42,"kind":"work","text":"作業中: 計画を書く","hand":false,"changedAt":"2026-11-24T10:05:00Z","sentAt":"2026-11-24T10:05:01Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            waitId: "a-1"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            n: 42
+            kind: "work"
+            text: "作業中: 計画を書く"
+            hand: false
+            changedAt: 1795514700
+            sentAt: 1795514701
+        }
+    }
+    {
+        id: "PutWaitKindOnlyRequest"
+        documentation: "種類だけの待ちは text を付けない"
+        protocol: restJson1
+        method: "PUT"
+        uri: "/api/waits/a-2"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","by":"claude.session:s-1","n":43,"kind":"pm","hand":true,"changedAt":"2026-11-24T10:05:00Z","sentAt":"2026-11-24T10:05:01Z"}"""
+        bodyMediaType: "application/json"
+        params: {
+            waitId: "a-2"
+            issuer: "tpm"
+            by: "claude.session:s-1"
+            n: 43
+            kind: "pm"
+            hand: true
+            changedAt: 1795514700
+            sentAt: 1795514701
+        }
+    }
+])
+@httpResponseTests([
+    {
+        id: "PutWaitCreated"
+        documentation: "新しく足せば 201 で、足した行を返す"
+        protocol: restJson1
+        code: 201
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"a-1","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","n":42,"kind":"work","text":"作業中: 計画を書く","hand":false,"changedAt":"2026-11-24T10:05:00Z","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "a-1"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
+            issuer: "tpm"
+            n: 42
+            kind: "work"
+            text: "作業中: 計画を書く"
+            hand: false
+            changedAt: 1795514700
+            sentAt: 1795514701
+            receivedAt: 1795514702
+            clockSkew: false
+            status: 201
+        }
+    }
+    {
+        id: "PutWaitSame"
+        documentation: "同じ id で同じ本文なら 200 で、前の行を返す（text の無い行は欄が無い）"
+        protocol: restJson1
+        code: 200
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"id":"a-2","sessionId":"019abcde-0000-7000-8000-000000000001","issuer":"tpm","n":43,"kind":"pm","hand":true,"changedAt":"2026-11-24T10:05:00Z","sentAt":"2026-11-24T10:05:01Z","receivedAt":"2026-11-24T10:05:02Z","clockSkew":false}"""
+        bodyMediaType: "application/json"
+        params: {
+            id: "a-2"
+            sessionId: "019abcde-0000-7000-8000-000000000001"
+            issuer: "tpm"
+            n: 43
+            kind: "pm"
+            hand: true
+            changedAt: 1795514700
+            sentAt: 1795514701
+            receivedAt: 1795514702
+            clockSkew: false
+            status: 200
+        }
+    }
+])
+operation PutWait {
+    input := {
+        /// 送り手の決める id（roster は待ちを替える時に作る UUID）。
+        @required
+        @httpLabel
+        waitId: SenderId
+
+        /// 出し手。`by` は出し手の中で引く。
+        @required
+        issuer: Name
+
+        /// 待ちを替えたセッション（鍵の付随する id）。
+        @required
+        by: SessionRef
+
+        /// セッションごとの待ちの通し番号（1 から）。
+        @required
+        n: WaitSeq
+
+        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        @required
+        kind: WaitKind
+
+        /// 待ちの字。種類だけの時は付けない。
+        text: Text
+
+        /// Product Manager の手を待っているか。
+        @required
+        hand: Boolean
+
+        /// 送り手が待ちを替えた時刻（送り手の時計）。
+        @required
+        changedAt: DateTime
+
+        /// 送り手の時刻。
+        @required
+        sentAt: DateTime
+    }
+
+    output := with [WaitFields] {
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        @required
+        @httpResponseCode
+        status: Integer
+
+        /// 行のセッションの id。
+        @required
+        @clientOptional
+        sessionId: SessionId
+    }
+
+    errors: [
+        ValidationException
+        Conflict
+        Unavailable
+        InternalError
+    ]
+}
+
+/// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・
+/// `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+@pattern("^(work|pm|tpm|review|lead|other)$")
+string WaitKind
+
+/// 待ちの通し番号（1 以上）。
+@range(min: 1)
+integer WaitSeq
+
+/// 待ちの欄（PutWait の答え）。付けなかった欄は無い。
+@mixin
+structure WaitFields {
+    /// 送り手の id。
+    @required
+    id: SenderId
+
+    /// 出し手。
+    @required
+    issuer: Name
+
+    @required
+    n: WaitSeq
+
+    @required
+    kind: WaitKind
+
+    /// 待ちの字（送られた時だけ）。
+    text: Text
+
+    @required
+    hand: Boolean
+
+    /// 送り手が待ちを替えた時刻（ミリ秒まで）。
+    @required
+    changedAt: DateTime
+
+    @required
+    sentAt: DateTime
+
+    @required
+    receivedAt: DateTime
+
+    @required
+    clockSkew: Boolean
 }
 
 /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
