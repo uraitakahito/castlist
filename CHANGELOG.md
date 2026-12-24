@@ -2,6 +2,20 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.3.0
+
+使用量の frame で、役割 × CLI × effort × agent type を分けて見られるようにする版（ai の t-c45t）。列を足すだけで、前の読む側は壊れない。
+
+- **API（足した。使用量の frame の列）**: `GetUsageFrame` の使用量の表（`usage`）に、列 `cli`（セッションを動かした CLI。`GetSession` の `cli` と同じ決まりで、登録で送られなかったセッションは鍵の付随する id の種類から引く）と `effort`（区間の effort。`PutUsage` の `effort`）を、列 `agent` の後に足した。どちらも dimension の束ねの鍵（`key`）で、分からない・送られていない行は `（無し）`。
+- **API（替えた。値の解説）**: 列 `agent` の `valueNotes` に、窓の内の `<種類>:<名>` の形の agent type（roster が助手の名を添えた物。例 `general-purpose:code-review`）で、解説の file に無い値は、`:` の前の種類の解説を写して足す（file に値そのものの解説があればそれを使う。名の順に、`items` が 500 件になるまで）。
+- **定義（`model/`）**: 替えていない。frame の受け渡しの名（`heptascope/1`）と JSON Schema も替わっていない。
+- **DB の移行**: 無い（読むのは 6.1.0 の 0010 で在る `sessions.cli`・`usage.effort_id`）。6.2.0 の DB をそのまま開き、6.2.0 の image に戻しても開ける。
+- **SQL**: セッションの CLI を鍵から引く所（`cli_sql!`）を、初めの鍵を `min(seq)` で引く形にした（意味は同じ。frame の行ごとの問いが仮の並べ替えの表を作らないため）。
+- **読む側**: 替える要は無い。heptascope は新しい列をそのまま出す。roster・callboard・pagetray・artifact-shelf・lightboard は定義を留めたままでよい。
+- **試験**: `tests/usage_frame.rs` に列 `cli`・`effort`（鍵から引く・登録で送った CLI が先・どちらも無い）、`tests/value_notes.rs` に種類の解説の写し、中の試験に上限 500 で止まる事を足した。
+- **docs**: [API](docs/src/api.md) の `PutUsage`（1 行の区間の長さは送り手が決める・種類に `effort`・Claude Code か Codex CLI）・写しの組み方（Codex CLI の行も `agent` が無い）・`GetUsageFrame`（額の内訳の無い行を出さない・新しい列・解説の写し）、[DB](docs/src/db.md) の `usage`、[release](docs/src/release.md) の 8（版上げは、roster で動かす環境では DevOps Engineer メンバーが `roster castlist upgrade` でする）。
+- **動かし方**: image の版を替えて起こし直す（移行は流れない。[動かす](docs/src/run.md) の「版を上げる」）。
+
 ## 6.2.0
 
 メンバーの待ち（roster の `roster wait` などが替える、今何をしているか・何を待っているかの短い字）を残し、セッションの一覧から読める版（ai の t-5f7p。lightboard の盤面に、メンバーごとの待ちと止まっている時間を出すため）。操作と任意の欄を足すだけで、前の呼ぶ側は壊れない。
