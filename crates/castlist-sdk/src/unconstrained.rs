@@ -118,6 +118,47 @@ pub(crate) mod label_filters_unconstrained {
         }
     }
 }
+pub(crate) mod session_includes_unconstrained {
+
+    #[derive(Debug, Clone)]
+    pub(crate) struct SessionIncludesUnconstrained(pub(crate) std::vec::Vec<::std::string::String>);
+
+    impl From<SessionIncludesUnconstrained>
+        for crate::constrained::MaybeConstrained<
+            crate::constrained::session_includes_constrained::SessionIncludesConstrained,
+        >
+    {
+        fn from(value: SessionIncludesUnconstrained) -> Self {
+            Self::Unconstrained(value)
+        }
+    }
+    impl std::convert::TryFrom<SessionIncludesUnconstrained>
+        for crate::constrained::session_includes_constrained::SessionIncludesConstrained
+    {
+        type Error = crate::model::session_includes_internal::ConstraintViolation;
+        fn try_from(value: SessionIncludesUnconstrained) -> std::result::Result<Self, Self::Error> {
+            let res: ::std::result::Result<
+                ::std::vec::Vec<crate::model::SessionInclude>,
+                (
+                    usize,
+                    crate::model::session_include_internal::ConstraintViolation,
+                ),
+            > = value
+                .0
+                .into_iter()
+                .enumerate()
+                .map(|(idx, inner)| {
+                    inner
+                        .try_into()
+                        .map_err(|inner_violation| (idx, inner_violation))
+                })
+                .collect();
+            let inner =
+                res.map_err(|(idx, inner_violation)| Self::Error::Member(idx, inner_violation))?;
+            Ok(Self(inner))
+        }
+    }
+}
 pub(crate) mod session_refs_unconstrained {
 
     #[derive(Debug, Clone)]

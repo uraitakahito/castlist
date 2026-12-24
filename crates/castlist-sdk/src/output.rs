@@ -378,7 +378,7 @@ impl ResolveSessionsOutput {
 /// 出来事の欄（GetSession の出来事と、PutEvent の答えで同じ形）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -396,7 +396,7 @@ pub struct PutEventOutput {
     pub session_id: ::std::string::String,
 }
 impl PutEventOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -476,7 +476,7 @@ impl ListEventsOutput {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -494,7 +494,7 @@ pub struct PutLinkOutput {
     pub status: i32,
 }
 impl PutLinkOutput {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -1127,6 +1127,97 @@ impl ListWorkOutput {
     /// Creates a new builder-style object to manufacture [`ListWorkOutput`](crate::output::ListWorkOutput).
     pub fn builder() -> crate::output::list_work_output::Builder {
         crate::output::list_work_output::Builder::default()
+    }
+}
+
+/// 待ちの欄（PutWait の答え）。付けなかった欄は無い。
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub struct PutWaitOutput {
+    /// 送り手の id。
+    pub id: ::std::string::String,
+    /// 出し手。
+    pub issuer: ::std::string::String,
+    /// 待ちの通し番号（1 以上）。
+    pub n: i32,
+    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    pub kind: ::std::string::String,
+    /// 待ちの字（送られた時だけ）。
+    pub text: ::std::option::Option<::std::string::String>,
+    #[allow(missing_docs)] // documentation missing in model
+    pub hand: bool,
+    /// 送り手が待ちを替えた時刻（ミリ秒まで）。
+    pub changed_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub sent_at: ::aws_smithy_types::DateTime,
+    /// 時刻（RFC 3339）。
+    pub received_at: ::aws_smithy_types::DateTime,
+    #[allow(missing_docs)] // documentation missing in model
+    pub clock_skew: bool,
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub status: i32,
+    /// 行のセッションの id。
+    pub session_id: ::std::string::String,
+}
+impl PutWaitOutput {
+    /// 送り手の id。
+    pub fn id(&self) -> &str {
+        use std::ops::Deref;
+        self.id.deref()
+    }
+    /// 出し手。
+    pub fn issuer(&self) -> &str {
+        use std::ops::Deref;
+        self.issuer.deref()
+    }
+    /// 待ちの通し番号（1 以上）。
+    pub fn n(&self) -> i32 {
+        self.n
+    }
+    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    pub fn kind(&self) -> &str {
+        use std::ops::Deref;
+        self.kind.deref()
+    }
+    /// 待ちの字（送られた時だけ）。
+    pub fn text(&self) -> ::std::option::Option<&str> {
+        self.text.as_deref()
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn hand(&self) -> bool {
+        self.hand
+    }
+    /// 送り手が待ちを替えた時刻（ミリ秒まで）。
+    pub fn changed_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.changed_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.sent_at
+    }
+    /// 時刻（RFC 3339）。
+    pub fn received_at(&self) -> &::aws_smithy_types::DateTime {
+        &self.received_at
+    }
+    #[allow(missing_docs)] // documentation missing in model
+    pub fn clock_skew(&self) -> bool {
+        self.clock_skew
+    }
+    /// 新しく足せば 201、同じ id で同じ本文なら 200。
+    pub fn status(&self) -> i32 {
+        self.status
+    }
+    /// 行のセッションの id。
+    pub fn session_id(&self) -> &str {
+        use std::ops::Deref;
+        self.session_id.deref()
+    }
+}
+impl PutWaitOutput {
+    /// Creates a new builder-style object to manufacture [`PutWaitOutput`](crate::output::PutWaitOutput).
+    pub fn builder() -> crate::output::put_wait_output::Builder {
+        crate::output::put_wait_output::Builder::default()
     }
 }
 
@@ -2327,7 +2418,7 @@ pub mod put_event_output {
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -2530,7 +2621,7 @@ pub mod put_link_output {
         pub(crate) status: ::std::option::Option<i32>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -3688,6 +3779,173 @@ pub mod list_work_output {
                 work: self.work.ok_or(ConstraintViolation::MissingWork)?,
                 next_token: self.next_token,
                 sessions: self.sessions.ok_or(ConstraintViolation::MissingSessions)?,
+            })
+        }
+    }
+}
+/// See [`PutWaitOutput`](crate::output::PutWaitOutput).
+pub mod put_wait_output {
+
+    #[derive(::std::cmp::PartialEq, ::std::fmt::Debug)]
+    /// Holds one variant for each of the ways the builder can fail.
+    #[allow(clippy::enum_variant_names)]
+    pub enum ConstraintViolation {
+        /// `id` was not provided but it is required when building `PutWaitOutput`.
+        MissingId,
+        /// `issuer` was not provided but it is required when building `PutWaitOutput`.
+        MissingIssuer,
+        /// `n` was not provided but it is required when building `PutWaitOutput`.
+        MissingN,
+        /// `kind` was not provided but it is required when building `PutWaitOutput`.
+        MissingKind,
+        /// `hand` was not provided but it is required when building `PutWaitOutput`.
+        MissingHand,
+        /// `changed_at` was not provided but it is required when building `PutWaitOutput`.
+        MissingChangedAt,
+        /// `sent_at` was not provided but it is required when building `PutWaitOutput`.
+        MissingSentAt,
+        /// `received_at` was not provided but it is required when building `PutWaitOutput`.
+        MissingReceivedAt,
+        /// `clock_skew` was not provided but it is required when building `PutWaitOutput`.
+        MissingClockSkew,
+        /// `status` was not provided but it is required when building `PutWaitOutput`.
+        MissingStatus,
+        /// `session_id` was not provided but it is required when building `PutWaitOutput`.
+        MissingSessionId,
+    }
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            match self {
+                ConstraintViolation::MissingId => write!(f, "`id` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingIssuer => write!(f, "`issuer` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingN => write!(f, "`n` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingKind => write!(f, "`kind` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingHand => write!(f, "`hand` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingChangedAt => write!(f, "`changed_at` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingReceivedAt => write!(f, "`received_at` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingClockSkew => write!(f, "`clock_skew` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingStatus => write!(f, "`status` was not provided but it is required when building `PutWaitOutput`"),
+                ConstraintViolation::MissingSessionId => write!(f, "`session_id` was not provided but it is required when building `PutWaitOutput`"),
+            }
+        }
+    }
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ::std::convert::TryFrom<Builder> for crate::output::PutWaitOutput {
+        type Error = ConstraintViolation;
+
+        fn try_from(builder: Builder) -> ::std::result::Result<Self, Self::Error> {
+            builder.build()
+        }
+    }
+    /// A builder for [`PutWaitOutput`](crate::output::PutWaitOutput).
+    #[derive(::std::clone::Clone, ::std::default::Default, ::std::fmt::Debug)]
+    pub struct Builder {
+        pub(crate) id: ::std::option::Option<::std::string::String>,
+        pub(crate) issuer: ::std::option::Option<::std::string::String>,
+        pub(crate) n: ::std::option::Option<i32>,
+        pub(crate) kind: ::std::option::Option<::std::string::String>,
+        pub(crate) text: ::std::option::Option<::std::string::String>,
+        pub(crate) hand: ::std::option::Option<bool>,
+        pub(crate) changed_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) received_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) clock_skew: ::std::option::Option<bool>,
+        pub(crate) status: ::std::option::Option<i32>,
+        pub(crate) session_id: ::std::option::Option<::std::string::String>,
+    }
+    impl Builder {
+        /// 送り手の id。
+        pub fn id(mut self, input: ::std::string::String) -> Self {
+            self.id = Some(input);
+            self
+        }
+        /// 出し手。
+        pub fn issuer(mut self, input: ::std::string::String) -> Self {
+            self.issuer = Some(input);
+            self
+        }
+        /// 待ちの通し番号（1 以上）。
+        pub fn n(mut self, input: i32) -> Self {
+            self.n = Some(input);
+            self
+        }
+        /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+        pub fn kind(mut self, input: ::std::string::String) -> Self {
+            self.kind = Some(input);
+            self
+        }
+        /// 待ちの字（送られた時だけ）。
+        pub fn text(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.text = input;
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn hand(mut self, input: bool) -> Self {
+            self.hand = Some(input);
+            self
+        }
+        /// 送り手が待ちを替えた時刻（ミリ秒まで）。
+        pub fn changed_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.changed_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn sent_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.sent_at = Some(input);
+            self
+        }
+        /// 時刻（RFC 3339）。
+        pub fn received_at(mut self, input: ::aws_smithy_types::DateTime) -> Self {
+            self.received_at = Some(input);
+            self
+        }
+        #[allow(missing_docs)] // documentation missing in model
+        pub fn clock_skew(mut self, input: bool) -> Self {
+            self.clock_skew = Some(input);
+            self
+        }
+        /// 新しく足せば 201、同じ id で同じ本文なら 200。
+        pub fn status(mut self, input: i32) -> Self {
+            self.status = Some(input);
+            self
+        }
+        /// 行のセッションの id。
+        pub fn session_id(mut self, input: ::std::string::String) -> Self {
+            self.session_id = Some(input);
+            self
+        }
+        /// Consumes the builder and constructs a [`PutWaitOutput`](crate::output::PutWaitOutput).
+        ///
+        /// The builder fails to construct a [`PutWaitOutput`](crate::output::PutWaitOutput) if you do not provide a value for all non-`Option`al members.
+        ///
+        pub fn build(self) -> Result<crate::output::PutWaitOutput, ConstraintViolation> {
+            self.build_enforcing_required_and_enum_traits()
+        }
+        fn build_enforcing_required_and_enum_traits(
+            self,
+        ) -> Result<crate::output::PutWaitOutput, ConstraintViolation> {
+            Ok(crate::output::PutWaitOutput {
+                id: self.id.ok_or(ConstraintViolation::MissingId)?,
+                issuer: self.issuer.ok_or(ConstraintViolation::MissingIssuer)?,
+                n: self.n.ok_or(ConstraintViolation::MissingN)?,
+                kind: self.kind.ok_or(ConstraintViolation::MissingKind)?,
+                text: self.text,
+                hand: self.hand.ok_or(ConstraintViolation::MissingHand)?,
+                changed_at: self
+                    .changed_at
+                    .ok_or(ConstraintViolation::MissingChangedAt)?,
+                sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
+                received_at: self
+                    .received_at
+                    .ok_or(ConstraintViolation::MissingReceivedAt)?,
+                clock_skew: self
+                    .clock_skew
+                    .ok_or(ConstraintViolation::MissingClockSkew)?,
+                status: self.status.ok_or(ConstraintViolation::MissingStatus)?,
+                session_id: self
+                    .session_id
+                    .ok_or(ConstraintViolation::MissingSessionId)?,
             })
         }
     }

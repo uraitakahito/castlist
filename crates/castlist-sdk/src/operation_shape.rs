@@ -724,6 +724,44 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Lis
     }
 }
 
+/// メンバーの待ちを 1 行足す（6.2.0 から。t-5f7p）。待ちは、セッションが今何をしているか・何を待っているかの短い字（roster の `roster wait` などが替える）。 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。 - `n` はセッションごとの待ちの通し番号（送り手が採る。1 から）。セッションの最後の待ちは、`n` のいちばん大きい行（受けた順ではない）。 送り直しで古い待ちが後から届いても、最後の待ちは前に戻らない。同じセッションの同じ `n` が別の id で在れば 409。 - `kind` は待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。`text` は待ちの字で、種類だけを送る時は付けない。 - `hand` は Product Manager の手を待っているか。 - `changedAt` は送り手が待ちを替えた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。先の時刻でも断らない （送り直しは長く遅れて届くため）。受けた時刻より 5 分を越えて後の物は、読む時に `skewed` を立てる。
+pub struct PutWait;
+
+impl ::aws_smithy_http_server::operation::OperationShape for PutWait {
+    const ID: ::aws_smithy_http_server::shape_id::ShapeId =
+        ::aws_smithy_http_server::shape_id::ShapeId::new(
+            "ai.castlist#PutWait",
+            "ai.castlist",
+            "PutWait",
+        );
+
+    type Input = crate::input::PutWaitInput;
+    type Output = crate::output::PutWaitOutput;
+    type Error = crate::error::PutWaitError;
+}
+
+impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for PutWait {
+    type RequestFmt = ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::sensitivity::uri::MakeUri<
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+            ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        >,
+    >;
+    type ResponseFmt = ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt<
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+        ::aws_smithy_http_server::instrumentation::MakeIdentity,
+    >;
+
+    fn request_fmt() -> Self::RequestFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::RequestFmt::new()
+    }
+
+    fn response_fmt() -> Self::ResponseFmt {
+        ::aws_smithy_http_server::instrumentation::sensitivity::ResponseFmt::new()
+    }
+}
+
 /// リクエストの間隔と cache の行を 1 行足す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`/api/cache-gaps/{gapId}` から替えた）。 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。 - 1 行は、セッション 1 つの、API リクエスト 1 つ。前のリクエストからの間隔（`intervalMs`）と、prompt cache を読めたか（`result`）。 送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る。 - `agent` は subagent の種類の名。本会話のリクエストには付けない。 - `at` はリクエストの時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。castlist の受けた時刻より 5 分を越えて後なら 400 （同じ id かを見た後に見る）。 - 本文の写し（同じ本文かを見る物）は、前の名の鍵（`gapMs`）で組む（3.3 までに受けた行の送り直しも、同じ写しになる）。
 pub struct PutRequestInterval;
 

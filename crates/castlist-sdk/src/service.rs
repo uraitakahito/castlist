@@ -23,6 +23,7 @@ pub struct CastlistBuilder<Body, L, HttpPl, ModelPl> {
     put_request_interval: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_setting: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_usage: Option<::aws_smithy_http_server::routing::Route<Body>>,
+    put_wait: Option<::aws_smithy_http_server::routing::Route<Body>>,
     put_work: Option<::aws_smithy_http_server::routing::Route<Body>>,
     register_session: Option<::aws_smithy_http_server::routing::Route<Body>>,
     resolve_sessions: Option<::aws_smithy_http_server::routing::Route<Body>>,
@@ -3512,6 +3513,180 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
         self
     }
 
+    /// Sets the [`PutWait`](crate::operation_shape::PutWait) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutWaitInput) -> Result<output::PutWaitOutput, error::PutWaitError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let app = Castlist::builder(config)
+    ///     .put_wait(handler)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_wait<HandlerType, HandlerExtractors, UpgradeExtractors>(self, handler: HandlerType) -> Self
+                    where
+                        HandlerType: ::aws_smithy_http_server::operation::Handler<crate::operation_shape::PutWait, HandlerExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            ::aws_smithy_http_server::operation::IntoService<crate::operation_shape::PutWait, HandlerType>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::PutWait,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutWait::from_handler(handler);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#PutWait",
+                        "ai.castlist",
+                        "PutWait",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#PutWait",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_wait_custom(svc)
+    }
+
+    /// Sets the [`PutWait`](crate::operation_shape::PutWait) operation.
+    ///
+    /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
+    /// See the [operation module documentation](::aws_smithy_http_server::operation) for more information.
+    ///
+    /// # Example
+    ///
+    /// ```no_run
+    /// use castlist_sdk::{Castlist, CastlistConfig};
+    ///
+    /// use castlist_sdk::{input, output, error};
+    ///
+    /// async fn handler(input: input::PutWaitInput) -> Result<output::PutWaitOutput, error::PutWaitError> {
+    ///     todo!()
+    /// }
+    ///
+    /// let config = CastlistConfig::builder().build();
+    /// let svc = ::tower::util::service_fn(handler);
+    /// let app = Castlist::builder(config)
+    ///     .put_wait_service(svc)
+    ///     /* Set other handlers */
+    ///     .build()
+    ///     .unwrap();
+    /// # let app: Castlist<::aws_smithy_http_server::routing::RoutingService<::aws_smithy_http_server::protocol::rest::router::RestRouter<::aws_smithy_http_server::routing::Route>, ::aws_smithy_http_server::protocol::rest_json_1::RestJson1>> = app;
+    /// ```
+    ///
+                    pub fn put_wait_service<S, ServiceExtractors, UpgradeExtractors>(self, service: S) -> Self
+                    where
+                        S: ::aws_smithy_http_server::operation::OperationService<crate::operation_shape::PutWait, ServiceExtractors>,
+
+                        ModelPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            ::aws_smithy_http_server::operation::Normalize<crate::operation_shape::PutWait, S>
+                        >,
+                        ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            ModelPl::Output
+                        >,
+                        HttpPl: ::aws_smithy_http_server::plugin::Plugin<
+                            Castlist<L>,
+                            crate::operation_shape::PutWait,
+                            <
+                                ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>
+                                as ::aws_smithy_http_server::plugin::Plugin<
+                                    Castlist<L>,
+                                    crate::operation_shape::PutWait,
+                                    ModelPl::Output
+                                >
+                            >::Output
+                        >,
+
+                        HttpPl::Output: ::tower::Service<::http_1x::Request<Body>, Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>, Error = ::std::convert::Infallible> + Clone + Send + 'static,
+                        <HttpPl::Output as ::tower::Service<::http_1x::Request<Body>>>::Future: Send + 'static,
+
+{
+        use ::aws_smithy_http_server::operation::OperationShapeExt;
+        use ::aws_smithy_http_server::plugin::Plugin;
+        let svc = crate::operation_shape::PutWait::from_service(service);
+        let svc = self.model_plugin.apply(svc);
+        let svc = ::aws_smithy_http_server::operation::UpgradePlugin::<UpgradeExtractors>::new()
+            .with_request_body_read_timeout(
+                crate::service_config::service_config()
+                    .request_body
+                    .for_operation(&::aws_smithy_schema::ShapeId::from_parts(
+                        "ai.castlist#PutWait",
+                        "ai.castlist",
+                        "PutWait",
+                    ))
+                    .read_timeout
+                    .unwrap_or_default(),
+                "ai.castlist#PutWait",
+            )
+            .apply(svc);
+        let svc = self.http_plugin.apply(svc);
+        self.put_wait_custom(svc)
+    }
+
+    /// Sets the [`PutWait`](crate::operation_shape::PutWait) to a custom [`Service`](tower::Service).
+    /// not constrained by the Smithy contract.
+    fn put_wait_custom<S>(mut self, svc: S) -> Self
+    where
+        S: ::tower::Service<
+                ::http_1x::Request<Body>,
+                Response = ::http_1x::Response<::aws_smithy_http_server::body::BoxBody>,
+                Error = ::std::convert::Infallible,
+            > + Clone
+            + Send
+            + 'static,
+        S::Future: Send + 'static,
+    {
+        self.put_wait = Some(::aws_smithy_http_server::routing::Route::new(svc));
+        self
+    }
+
     /// Sets the [`PutWork`](crate::operation_shape::PutWork) operation.
     ///
     /// This should be an async function satisfying the [`Handler`](::aws_smithy_http_server::operation::Handler) trait.
@@ -4152,6 +4327,9 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 missing_operation_names
                     .insert(crate::operation_shape::PutUsage::ID, ".put_usage()");
             }
+            if self.put_wait.is_none() {
+                missing_operation_names.insert(crate::operation_shape::PutWait::ID, ".put_wait()");
+            }
             if self.put_work.is_none() {
                 missing_operation_names.insert(crate::operation_shape::PutWork::ID, ".put_work()");
             }
@@ -4192,7 +4370,9 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::WorkVerdict::compile_regex();
             crate::model::WorkTargetKind::compile_regex();
             crate::model::WorkIncidentType::compile_regex();
+            crate::model::WaitKind::compile_regex();
             crate::model::RequestIntervalResult::compile_regex();
+            crate::model::SessionInclude::compile_regex();
 
             ::aws_smithy_http_server::protocol::rest::router::RestRouter::from_iter([
                 (
@@ -4274,6 +4454,10 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
                 (
                     request_specs::put_usage(),
                     self.put_usage.expect(unexpected_error_msg),
+                ),
+                (
+                    request_specs::put_wait(),
+                    self.put_wait.expect(unexpected_error_msg),
                 ),
                 (
                     request_specs::put_work(),
@@ -4486,6 +4670,15 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             (
                 request_specs::put_usage(),
                 self.put_usage.unwrap_or_else(|| {
+                    let svc = ::aws_smithy_http_server::operation::MissingFailure::<
+                        ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
+                    >::default();
+                    ::aws_smithy_http_server::routing::Route::new(svc)
+                }),
+            ),
+            (
+                request_specs::put_wait(),
+                self.put_wait.unwrap_or_else(|| {
                     let svc = ::aws_smithy_http_server::operation::MissingFailure::<
                         ::aws_smithy_http_server::protocol::rest_json_1::RestJson1,
                     >::default();
@@ -4884,6 +5077,22 @@ mod request_specs {
                     ),
                 )
     }
+    pub(super) fn put_wait() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
+        ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
+                    ::http_1x::Method::PUT,
+                    ::aws_smithy_http_server::routing::request_spec::UriSpec::new(
+                        ::aws_smithy_http_server::routing::request_spec::PathAndQuerySpec::new(
+                            ::aws_smithy_http_server::routing::request_spec::PathSpec::from_vector_unchecked(vec![
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("api")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Literal(String::from("waits")),
+    ::aws_smithy_http_server::routing::request_spec::PathSegment::Label,
+]),
+                            ::aws_smithy_http_server::routing::request_spec::QuerySpec::from_vector_unchecked(vec![
+])
+                        )
+                    ),
+                )
+    }
     pub(super) fn put_work() -> ::aws_smithy_http_server::routing::request_spec::RequestSpec {
         ::aws_smithy_http_server::routing::request_spec::RequestSpec::new(
                     ::http_1x::Method::PUT,
@@ -4984,6 +5193,7 @@ impl Castlist<()> {
             put_request_interval: None,
             put_setting: None,
             put_usage: None,
+            put_wait: None,
             put_work: None,
             register_session: None,
             resolve_sessions: None,
@@ -5034,6 +5244,7 @@ impl Castlist<()> {
             put_request_interval: None,
             put_setting: None,
             put_usage: None,
+            put_wait: None,
             put_work: None,
             register_session: None,
             resolve_sessions: None,
@@ -5179,6 +5390,7 @@ pub enum Operation {
     PutRequestInterval,
     PutSetting,
     PutUsage,
+    PutWait,
     PutWork,
     RegisterSession,
     ResolveSessions,
@@ -5287,6 +5499,11 @@ impl Operation {
                 "ai.castlist#PutUsage",
                 "ai.castlist",
                 "PutUsage",
+            ),
+            Operation::PutWait => ::aws_smithy_http_server::shape_id::ShapeId::new(
+                "ai.castlist#PutWait",
+                "ai.castlist",
+                "PutWait",
             ),
             Operation::PutWork => ::aws_smithy_http_server::shape_id::ShapeId::new(
                 "ai.castlist#PutWork",
@@ -5414,6 +5631,11 @@ impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_sh
     for Castlist<L>
 {
     const VALUE: Operation = Operation::PutUsage;
+}
+impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutWait>
+    for Castlist<L>
+{
+    const VALUE: Operation = Operation::PutWait;
 }
 impl<L> ::aws_smithy_http_server::service::ContainsOperation<crate::operation_shape::PutWork>
     for Castlist<L>
@@ -5800,6 +6022,15 @@ macro_rules! scope {
                             scope! { @ $ name, $ contains (PutUsage $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
                         };
 
+                        // PutWait match found, pop from both `member` and `not_member`
+                        (@ $ name: ident, $ contains: ident (PutWait $($ member: ident)*) ($($ temp: ident)*) (PutWait $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
+                        };
+                        // PutWait match not found, pop from `not_member` into `temp` stack
+                        (@ $ name: ident, $ contains: ident (PutWait $($ member: ident)*) ($($ temp: ident)*) ($ other: ident $($ not_member: ident)*)) => {
+                            scope! { @ $ name, $ contains (PutWait $($ member)*) ($ other $($ temp)*) ($($ not_member)*) }
+                        };
+
                         // PutWork match found, pop from both `member` and `not_member`
                         (@ $ name: ident, $ contains: ident (PutWork $($ member: ident)*) ($($ temp: ident)*) (PutWork $($ not_member: ident)*)) => {
                             scope! { @ $ name, $ contains ($($ member)*) ($($ temp)*) ($($ not_member)*) }
@@ -5841,7 +6072,7 @@ macro_rules! scope {
                                 excludes: []
                             }
                         }
-                        scope! { @ $ name, False ($($ include)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
+                        scope! { @ $ name, False ($($ include)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWait PutWork RegisterSession ResolveSessions) }
                     };
                     (
                         $(#[$ attrs:meta])*
@@ -5858,6 +6089,6 @@ macro_rules! scope {
                                 excludes: [$($ exclude),*]
                             }
                         }
-                        scope! { @ $ name, True ($($ exclude)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWork RegisterSession ResolveSessions) }
+                        scope! { @ $ name, True ($($ exclude)*) () (GetGraph GetHealth GetRequestIntervalFrame GetSession GetSessionLineage GetSessionSettingAt GetTimeline GetToolUseFrame GetUsageFrame ListEvents ListSessions ListSessionSettings ListSettings ListUsage ListWork PutEvent PutLink PutRequestInterval PutSetting PutUsage PutWait PutWork RegisterSession ResolveSessions) }
                     };
                 }

@@ -39,6 +39,8 @@ pub(crate) mod shape_put_setting;
 
 pub(crate) mod shape_put_usage;
 
+pub(crate) mod shape_put_wait;
+
 pub(crate) mod shape_put_work;
 
 pub(crate) mod shape_register_session;
@@ -141,6 +143,10 @@ pub(crate) mod shape_put_usage_input;
 
 pub(crate) mod shape_put_usage_output;
 
+pub(crate) mod shape_put_wait_input;
+
+pub(crate) mod shape_put_wait_output;
+
 pub(crate) mod shape_put_work_input;
 
 pub(crate) mod shape_put_work_output;
@@ -214,6 +220,8 @@ pub(crate) mod shape_frame_link;
 pub(crate) mod shape_frame_text;
 
 pub(crate) mod shape_frame_value_notes;
+
+pub(crate) mod shape_session_wait;
 
 pub(crate) mod shape_frame_link_label;
 

@@ -24,7 +24,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 時間 | 1 つの問い合わせは 5 秒まで。過ぎれば 503。書く接続を 2 秒・読む接続を 3 秒待っても空かなければ 503「混んでいる」。どちらも、少し待ってから送り直す |
 | 前の名 | 4.1.0 で「アクター」の名を「セッション」（`session`）に替え、5.0.0 で前の名の操作・欄・引数を消した（下の「前の名の操作と欄（5.0.0 で消した）」） |
 
-名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。セッションの id は小文字の UUID（`SessionId`）。
+名の形: issuer・付随する id の種類・ラベルの鍵・model・effort は、英小文字・数字・`-`・`.` で 64 字まで（`Name`）。名の接頭辞は、英小文字・数字・`-` で 32 字まで。値は空でなく、制御文字の無い 256 字まで（`Text`）。送り手の id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）は、空白の無い ASCII の印字できる字で 128 字まで（`SenderId`）。セッションの id は小文字の UUID（`SessionId`）。
 
 ## 操作
 
@@ -49,6 +49,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | `ListUsage` | `GET /api/usage` | トークンの使用量の行を、セッションをまたいで読む（2.1.0 から） |
 | `PutWork` | `PUT /api/work/{workId}` | 仕事の出来事を 1 行足す（3.1.0 から） |
 | `ListWork` | `GET /api/work` | 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から） |
+| `PutWait` | `PUT /api/waits/{waitId}` | メンバーの待ちを 1 行足す（6.2.0 から）。読むのは `ListSessions` の `include=wait` |
 | `PutRequestInterval` | `PUT /api/request-intervals/{intervalId}` | リクエストの間隔と cache を 1 行足す（3.2.0 から） |
 | `GetRequestIntervalFrame` | `GET /api/frames/request-intervals` | リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から） |
 | `GetToolUseFrame` | `GET /api/frames/tool-use` | 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から） |
@@ -246,6 +247,37 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。`PutUsage` と同じく、同じかは id と本文の写しだけで決める。
 - 400: `by` のセッションを引けない・要る欄が無い・付けない欄が在る（訳に欄の名）・`targetKind` だけで `target` が無い・`occurredAt` が受けた時刻から 5 分より後（どれも `ValidationException` で、訳は `message`）。決まった字の外・`round` が 0・`tags` が空・要る欄（`kind`・`occurredAt`・`key` など）が無い、は生成した層の 400（欄の path と訳）。種類ごとの欄の決まりは、同じ id かを見るより先に見る（決まりを破る本文は、id が在っても 400）。`occurredAt` が先すぎるかは、受けた時刻を決めてから見るので、同じ id かと `by` を見た後（同じ id で同じ本文の送り直しは、後で送っても 200）。
 
+### `PutWait` メンバーの待ち
+
+メンバーの待ちを残す（6.2.0 から。t-5f7p）。待ちは、セッションが今何をしているか・何を待っているかの短い字で、roster の `roster wait` などが替えるたびに送る。1 行は、**セッション 1 つの、待ちの 1 つの替わり**。読むのは `ListSessions` に `include=wait` を付けた時だけ（下の「セッションの一覧の 1 行」）。
+
+```json
+{
+  "issuer": "tpm", "by": "claude.session:5f0c2a8e-…",
+  "n": 42, "kind": "work", "text": "作業中: 計画を書く", "hand": false,
+  "changedAt": "2026-11-24T10:05:00Z", "sentAt": "2026-11-24T10:05:01Z"
+}
+```
+
+```json
+{ "id": "a-1", "sessionId": "019a…", "issuer": "tpm", "n": 42, "kind": "work", "text": "作業中: 計画を書く", "hand": false, "changedAt": "…", "sentAt": "…", "receivedAt": "…", "clockSkew": false }
+```
+
+| 欄 | 中身 |
+|---|---|
+| `issuer`・`by` | `PutUsage` と同じ（`by` は鍵の付随する id。セッションに引き当てる） |
+| `n` | セッションごとの待ちの通し番号（1 以上。送り手が採る）。セッションの最後の待ちは `n` のいちばん大きい行で、受けた順ではない（送り直しで古い待ちが後から届いても、前に戻らない） |
+| `kind` | 待ちの種類。`work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか） |
+| `text` | 待ちの字（`Text`。1〜256 字・制御文字なし）。種類だけの待ちは付けない（空の字は 400） |
+| `hand` | Product Manager の手を待っているか（真偽） |
+| `changedAt` | 送り手が待ちを替えた時刻（送り手の時計）。ミリ秒まで残す（それより下は切る）。**先の時刻でも断らない**（送り直しは長く遅れて届く）。受けた時刻から 5 分より後なら、読む時に `wait.skewed` を立てる |
+| `sentAt` | 送り手の時刻。答えには `receivedAt`・`clockSkew` が付く（ほかの行と同じ。送り直しの遅れも `clockSkew` に入る） |
+
+- `text` を付けなかった待ちは、答えにも欄ごと無い。
+- 201: 新しく足した。200: 同じ id で同じ本文が既にある（`sentAt` も本文に入るので、送り直しは控えた本文をそのまま送る）。409: 同じ id で本文が違う・同じセッションの同じ `n` が別の id で既にある（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。
+- 400: `by` のセッションを引けない（`ValidationException`）。決まった字の外・`n` が 0・`text` が空か 256 字を越える・要る欄が無い、は生成した層の 400（欄の path と訳）。
+- 待ちの字は、castlist を読める者がみな読める（[動かす](run.md) の守り）。送り手の roster が、秘密の形を走査して伏せてから送る。台帳は足すだけなので、入れた字は消せない。
+
 ### `PutRequestInterval` リクエストの間隔と cache
 
 セッションのリクエストの間隔と、prompt cache を読めたかを残す（3.2.0 から。4.0.0 で名を `PutCacheGap`・`PUT /api/cache-gaps/{gapId}`・欄 `gapMs` から替えた。前の道は 404）。1 行は、**セッション 1 つの、リクエスト 1 つ**: 前のリクエストからの間隔（`intervalMs`）と、cache を読めたか（`result`）。送り手は、前のリクエストから 1 分以上空いたリクエストと、外れたリクエストだけを送る（1 分未満の当たりは送らない）。
@@ -339,7 +371,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 
 ### セッションの一覧の 1 行
 
-`ListSessions` の `sessions[]` と、`GetSessionLineage` の `nodes[]` は同じ形（`SessionRow`）。
+`ListSessions` の `sessions[]` と、`GetSessionLineage` の `nodes[]` は同じ形（`SessionRow`）。ただし `wait`・`lastActiveAt` は、`ListSessions` に `include=wait` を付けた時だけ在る（`GetSessionLineage` の点と、付けない一覧には無い）。
 
 ```json
 {
@@ -362,6 +394,8 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
 - `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
+- `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
 ### `ListSessions` セッションを探す
@@ -382,6 +416,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 | `sort` | `entered`（最初の登場・既定）か `exited`（最後の退場）。まだ無い者は、昇順で先・降順で後。同じ値は受けた順（同じ向き） |
 | `order` | `asc`（既定）か `desc` |
 | `maxResults`・`nextToken` | ページ |
+| `include=wait` | 行に `wait`・`lastActiveAt` を足す（6.2.0 から）。付けなければ足さない。知らない名は 400。絞りではない（索引で引ける条件には数えない） |
 
 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active=true`・`model`・`effort`・`launchedBy`・`skewed` のどれか）を 1 つ以上付ける。無ければ 400（セッションの表を端から読むことになるので。`kind` と `active=false` は数えない）。
 
@@ -712,13 +747,13 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB](db.md)）。決まり（足すだけの trigger・seq・外のキー）は表が持つ。
 - 台帳は足すだけで、書き替えも消しもしない。同じ id は 2 度足さない。
-- id の値（セッションの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache の送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
-- 「最新」は seq で決める。`receivedAt` は戻らない（書く transaction の中で、今と、どの表の最新の `receivedAt` の遅い方にする）。
+- id の値（セッションの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ちの送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
+- 「最新」は seq で決める（受けた順）。ただし、セッションの最後の待ち（`include=wait` の `wait`）は、送り手の通し番号 `n` の大きい方で決める。`receivedAt` は戻らない（書く transaction の中で、今と、どの表の最新の `receivedAt` の遅い方にする）。
 - 0.4.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済み）」）。0.4.x から移した行の送り手の時刻は送られた字のまま残り（時差の付いた字もある）、読む所が UTC に直して返す。
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。
 - 同じ id で同じ本文かを見る写し（`body_hash`）は、下の形で取る。0.4.x から移した行の写しは 0.4.x の本文の形の物なので、その行と同じ id を送り直すと 409 になる。特別な決まり（移した印で 200 にする）は置かない: 送り手の roster は 409 を「もう在るので済んだ」とみなす。
 - 写しの形（`crates/server/src/body.rs`。替えれば、前に受けた物の送り直しが 409 になる）:
-  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。`effort`（6.1.0 から）も、送られた時だけ入れる（同じ訳で、effort の無い本文の送り直しは 200 のまま。effort を足す・外す・替えると 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。リクエストの間隔と cache は `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（本会話なら欄ごと無い。`at` は DB に残す字（UTC・ミリ秒まで・24 字））。鍵 `gapMs` は前の名のまま: 4.0.0 で API の名を `intervalMs` に替えたが、写しは前の名の鍵で組み、値は `intervalMs` の値を入れる（3.3.x までに受けた行を新しい名で送り直しても、同じ写しになる）。
+  1. 本文の欄を、定義の名の JSON の物にする。道の id は入れない。出来事は `issuer`・`by`・`type`・`detail`・`sentAt`、線は `issuer`・`type`・`from`・`to`・`sentAt`、model と effort は `issuer`・`by`・`model`・`effort`・`source`・`sentAt`。トークンの使用量は `issuer`・`by`・`model`・`agent`（main の API リクエストなら欄ごと無い）・`speed`・`serviceTier`・`fromAt`・`toAt`・`turns`・`inputTokens`・`outputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`webSearchRequests`・`webFetchRequests`・`costMicroUsd`・`maxContext`・`buckets`・`sentAt`（`fromAt`・`toAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`buckets` は `bucket` の順に並べた物。同じ時刻の違う書き方と、段の並びの違いは、同じ本文）。額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・`cacheWrite1hCostMicroUsd`）は、送られた時だけ入れる（送られなければ欄ごと無い。内訳の入る前に受けた行の写しと同じ字になるので、前の形の本文の送り直しは 200 のまま。内訳を付けて送り直せば 409）。`effort`（6.1.0 から）も、送られた時だけ入れる（同じ訳で、effort の無い本文の送り直しは 200 のまま。effort を足す・外す・替えると 409）。鍵は前の名（`turns`・`maxContext`・段の `turns`）のまま: 3.0.0 で API の名を `apiRequestCount`・`peakTotalInputTokens`・段の `apiRequestCount` に替えたが、写しは前の名の鍵で組み、値は新しい名の欄の値を入れる（2.5.0 までに受けた行を新しい名で送り直しても、同じ写しになる）。仕事の出来事は `issuer`・`by`・`kind`・`occurredAt`・`key`・`sentAt` と、送られた時だけ `verdict`・`round`・`light`・`target`・`targetKind`・`incidentType`・`tags`（送られなければ欄ごと無い。`occurredAt` は DB に残す字（UTC・ミリ秒まで・24 字）、`tags` は送られた並びの字の配列なので、並びの違いは違う本文）。リクエストの間隔と cache は `issuer`・`by`・`at`・`model`・`gapMs`・`contextTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・`cacheWrite1hTokens`・`result`・`afterCompaction`・`writeCostMicroUsd`・`sentAt` と、送られた時だけ `agent`（本会話なら欄ごと無い。`at` は DB に残す字（UTC・ミリ秒まで・24 字））。鍵 `gapMs` は前の名のまま: 4.0.0 で API の名を `intervalMs` に替えたが、写しは前の名の鍵で組み、値は `intervalMs` の値を入れる（3.3.x までに受けた行を新しい名で送り直しても、同じ写しになる）。待ちは `issuer`・`by`・`n`・`kind`・`hand`・`changedAt`・`sentAt` と、送られた時だけ `text`（種類だけの待ちなら欄ごと無い。`changedAt` は DB に残す字（UTC・ミリ秒まで・24 字））。
   2. `detail` は、無ければ（JSON の null も）空の物 `{}`。`by`・`from`・`to` は送られた参照の字（`種類:値`）のまま。
   3. `sentAt` は DB に残す送り手の時刻と同じ字（UTC の RFC 3339。秒の下は要る桁だけ。例 `2026-11-24T00:00:00Z`・`2026-11-24T00:00:00.5Z`）。同じ時刻の違う書き方は同じ字になる。
   4. どの深さの物も鍵を UTF-8 の byte の順に並べ、空白を入れずに書く。字と数は serde_json の書き方（字は `"`・`\`・制御文字だけを escape する。小数は短い字）。

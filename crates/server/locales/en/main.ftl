@@ -69,6 +69,8 @@ work-occurred-in-future = occurredAt ({ $occurredAt }) is more than 5 minutes af
 
 ## Cache gaps (PutRequestInterval, GetRequestIntervalFrame)
 conflict-request-interval = A cache gap with the same id ({ $id }) already exists with different content
+conflict-wait = A wait with the same id ({ $id }) already exists with different content
+conflict-wait-n = The session { $by } already has wait number { $n } under another id
 request-interval-at-in-future = at ({ $at }) is more than 5 minutes after the time castlist received it ({ $receivedAt }); send the time of the request by the sender's clock, not a future time
 request-interval-span-too-long = from and to must be at most 31 days apart
 

@@ -35,6 +35,7 @@ where
         let mut order_seen = false;
         let mut skewed_seen = false;
         let mut sort_seen = false;
+        let mut include = Vec::new();
         let mut label = Vec::new();
         for (k, v) in pairs {
             if !active_seen && k == "active" {
@@ -118,10 +119,20 @@ where
                 )?);
                 sort_seen = true;
             }
-            if k == "label" {
+            if k == "include" {
+                let v = v.into_owned();
+                include.push(v);
+            } else if k == "label" {
                 let v = v.into_owned();
                 label.push(v);
             }
+        }
+        if !include.is_empty() {
+            input = input.set_include(Some(
+                crate::unconstrained::session_includes_unconstrained::SessionIncludesUnconstrained(
+                    include,
+                ),
+            ));
         }
         if !label.is_empty() {
             input = input.set_label(Some(

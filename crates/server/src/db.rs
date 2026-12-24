@@ -158,6 +158,11 @@ pub(crate) use work_sql;
 const WORK: &str = work_sql!(" where w.id = ?1");
 const WORK_HASH: &str = "select body_hash from work where id = ?1";
 
+/// 待ちの行（受けた順も。t-5f7p）。
+const WAIT: &str = "select seq, id, session_id, issuer, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew
+     from waits where id = ?1";
+const WAIT_HASH: &str = "select body_hash from waits where id = ?1";
+
 /// リクエストの間隔と cache の行（受けた順も）。
 const REQUEST_INTERVAL: &str = "select seq, id, session_id, issuer, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
             cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction, write_cost_micro_usd,
@@ -253,6 +258,8 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("usage_hash", USAGE_HASH),
     ("work", WORK),
     ("work_hash", WORK_HASH),
+    ("wait", WAIT),
+    ("wait_hash", WAIT_HASH),
     ("request_interval", REQUEST_INTERVAL),
     ("request_interval_hash", REQUEST_INTERVAL_HASH),
     ("request_interval_window", REQUEST_INTERVAL_WINDOW),
@@ -273,7 +280,8 @@ const CLOCK: &str = "select max(t) from (
        union all select (select received_at from usage order by seq desc limit 1)
        union all select (select received_at from work order by seq desc limit 1)
        union all select (select received_at from request_intervals order by seq desc limit 1)
-       union all select (select received_at from tool_events order by seq desc limit 1))";
+       union all select (select received_at from tool_events order by seq desc limit 1)
+       union all select (select received_at from waits order by seq desc limit 1))";
 
 pub struct Db {
     /// DB の file（バックアップの一時の file を、この隣に作る）。
@@ -422,6 +430,21 @@ pub struct NewWork<'a> {
     pub incident_type: Option<&'a str>,
     /// 送られた並び。
     pub tags: Option<&'a [String]>,
+    pub sent_at: OffsetDateTime,
+}
+
+/// 待ちの中身（形は定義が見てある。t-5f7p）。
+pub struct NewWait<'a> {
+    pub issuer: &'a str,
+    pub by: &'a Ref,
+    /// セッションごとの通し番号（1 から）。
+    pub n: i32,
+    pub kind: &'a str,
+    /// 種類だけの時は無い。
+    pub text: Option<&'a str>,
+    pub hand: bool,
+    /// 替えた時刻（DB に残す字。UTC・ミリ秒まで・24 字）。
+    pub changed_at: &'a str,
     pub sent_at: OffsetDateTime,
 }
 
@@ -597,6 +620,23 @@ pub struct Work {
     pub clock_skew: bool,
 }
 
+/// 待ちの行。
+#[derive(Clone, Debug, FromRow)]
+pub struct Wait {
+    pub seq: i64,
+    pub id: String,
+    pub session_id: String,
+    pub issuer: String,
+    pub n: i64,
+    pub kind: String,
+    pub text: Option<String>,
+    pub hand: bool,
+    pub changed_at: String,
+    pub sent_at: String,
+    pub received_at: String,
+    pub clock_skew: bool,
+}
+
 /// リクエストの間隔と cache の行。
 #[derive(Clone, Debug, FromRow)]
 pub struct RequestInterval {
@@ -752,7 +792,7 @@ fn skewed(sent: OffsetDateTime, received: &str) -> bool {
 }
 
 /// 起きた時刻（DB に残す字）が、受けた時刻から 5 分より後か（ちょうどなら後でない）。
-fn ahead(occurred: &str, received: &str) -> bool {
+pub(crate) fn ahead(occurred: &str, received: &str) -> bool {
     OffsetDateTime::parse(received, &Rfc3339).is_ok_and(|r| occurred > stamp(r + SKEW).as_str())
 }
 
@@ -1141,6 +1181,7 @@ enum Stored {
     Usage,
     Work,
     RequestInterval,
+    Wait,
 }
 
 impl Stored {
@@ -1154,6 +1195,7 @@ impl Stored {
             Stored::Usage => text_with("conflict-usage", id),
             Stored::Work => text_with("conflict-work", id),
             Stored::RequestInterval => text_with("conflict-request-interval", id),
+            Stored::Wait => text_with("conflict-wait", id),
         }
     }
 }
@@ -1525,6 +1567,66 @@ impl Db {
         let work = sqlx::query_as(WORK).bind(id).fetch_one(&mut *tx).await?;
         tx.commit().await?;
         Ok(Put::Created(work))
+    }
+
+    /// 待ちを 1 行足す（t-5f7p）。同じ id の扱いは出来事と同じ。同じセッションの同じ n が別の id で在れば Conflict
+    /// （同じ id かと、by を見た後）。替えた時刻は先でも受ける（送り直しは長く遅れて届く。先すぎる物は読む時に skewed）。
+    pub async fn put_wait(&self, id: &str, new: &NewWait<'_>) -> Result<Put<Wait>, WriteError> {
+        let sent_at = sent_text(new.sent_at)?;
+        let mut body = json!({
+            "issuer": new.issuer,
+            "by": new.by.to_string(),
+            "n": new.n,
+            "kind": new.kind,
+            "hand": new.hand,
+            "changedAt": new.changed_at,
+            "sentAt": sent_at,
+        });
+        // 字は、送られた時だけ入れる（種類だけの待ちは欄ごと無い）。
+        if let Some(text) = new.text {
+            body["text"] = json!(text);
+        }
+        let hash = body::hash(&body);
+        let mut tx = self.write.begin().await?;
+        if let Some(stored) = stored_hash(&mut tx, WAIT_HASH, id).await? {
+            return same_or_conflict(tx, stored, &hash, WAIT, id, Stored::Wait).await;
+        }
+        let session = must_resolve(&mut tx, new.issuer, new.by, "by").await?;
+        let received = received_at(&mut tx).await?;
+        let inserted = sqlx::query(
+            "insert into waits(id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew,
+                               body_hash)
+             values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)",
+        )
+        .bind(id)
+        .bind(new.issuer)
+        .bind(&session.id)
+        .bind(new.n)
+        .bind(new.kind)
+        .bind(new.text)
+        .bind(new.hand)
+        .bind(new.changed_at)
+        .bind(&sent_at)
+        .bind(&received)
+        .bind(skewed(new.sent_at, &received))
+        .bind(&hash)
+        .execute(&mut *tx)
+        .await;
+        match inserted {
+            // id は上で見てあるので、ここで当たる unique は (session_id, n)。
+            Err(sqlx::Error::Database(e)) if e.is_unique_violation() => {
+                return Err(WriteError::Conflict(text_with(
+                    "conflict-wait-n",
+                    &[("n", &new.n), ("by", &new.by)],
+                )));
+            }
+            other => {
+                other?;
+            }
+        }
+        let wait = sqlx::query_as(WAIT).bind(id).fetch_one(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(Put::Created(wait))
     }
 
     /// リクエストの間隔と cache の行を 1 行足す。同じ id の扱いは出来事と同じ。リクエストの時刻が、受けた時刻から 5 分より後なら中身の誤り

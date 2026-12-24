@@ -196,6 +196,7 @@
 //!        .put_request_interval(put_request_interval)
 //!        .put_setting(put_setting)
 //!        .put_usage(put_usage)
+//!        .put_wait(put_wait)
 //!        .put_work(put_work)
 //!        .register_session(register_session)
 //!        .resolve_sessions(resolve_sessions)
@@ -293,6 +294,10 @@
 //! }
 //!
 //! async fn put_usage(input: input::PutUsageInput) -> Result<output::PutUsageOutput, error::PutUsageError> {
+//!     todo!()
+//! }
+//!
+//! async fn put_wait(input: input::PutWaitInput) -> Result<output::PutWaitOutput, error::PutWaitError> {
 //!     todo!()
 //! }
 //!

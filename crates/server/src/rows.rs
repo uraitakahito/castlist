@@ -1,9 +1,9 @@
 //! DB の行を、答えの形に直す（GetSession の中の物と、Put… の答えと、図の点で同じ形。一覧の行は ListSessions と GetSessionLineage で同じ形。
 //! 探した出来事と model と effort の行は、その形にセッションの名を足した物）。直せなければ、その訳の字を返す（呼ぶ側が中の失敗にする）。
-use aws_smithy_types::{Document, Number};
+use aws_smithy_types::{DateTime, Document, Number};
 use castlist_sdk::model::{
-    Event, EventRow, GraphNode, Link, SessionRow, SessionState, Setting, SettingRow, TimelineEvent,
-    Usage, UsageBucket, UsageSession, Work, WorkSession,
+    Event, EventRow, GraphNode, Link, SessionRow, SessionState, SessionWait, Setting, SettingRow,
+    TimelineEvent, Usage, UsageBucket, UsageSession, Work, WorkSession,
 };
 
 use crate::datetime;
@@ -243,6 +243,36 @@ pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
         model: a.model,
         effort: a.effort,
         cli: a.cli,
+        wait: a.wait.map(session_wait).transpose()?,
+        last_active_at: a.last_active_at.as_deref().map(datetime).transpose()?,
+    })
+}
+
+/// 一覧の行の最後の待ちを、答えの形にする。替えた時刻が受けた時刻より 5 分を越えて後なら skewed。
+fn session_wait(w: search::SessionWaitItem) -> Result<SessionWait, String> {
+    Ok(SessionWait {
+        changed_at: datetime(&w.changed_at)?,
+        skewed: db::ahead(&w.changed_at, &w.received_at),
+        kind: w.kind,
+        text: w.text,
+        hand: w.hand,
+    })
+}
+
+/// 待ちの行を、PutWait の答えの欄にする（時刻を直す。直せなければ訳）。
+pub struct WaitRow {
+    pub row: db::Wait,
+    pub changed_at: DateTime,
+    pub sent_at: DateTime,
+    pub received_at: DateTime,
+}
+
+pub fn wait(row: db::Wait) -> Result<WaitRow, String> {
+    Ok(WaitRow {
+        changed_at: datetime(&row.changed_at)?,
+        sent_at: datetime(&row.sent_at)?,
+        received_at: datetime(&row.received_at)?,
+        row,
     })
 }
 
