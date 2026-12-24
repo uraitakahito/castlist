@@ -1,5 +1,5 @@
 //! ListEvents: 出来事を、セッションをまたいで探す（監査の検索）。値の形（種類は 10 種のどれか・session は SessionId・reason と source は
-//! 空でない 256 字まで）は定義（model/）が見てあるので、ここでは true だけの絞りと頁の印を見る。
+//! 空でない 256 字まで）は定義（model/）が見てあるので、ここでは true だけの絞りとページの印を見る。
 use std::sync::Arc;
 
 use castlist_sdk::error::{ListEventsError, ValidationException};
@@ -14,7 +14,7 @@ use crate::{datetime, only_true, rows, stored_time, token};
 
 const OPERATION: &str = "ListEvents";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// ページの印の頭（ほかの検索の印と分ける）。
 const TOKEN_KIND: &str = "events";
 
 fn invalid(message: impl Into<String>) -> ListEventsError {

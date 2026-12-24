@@ -1,4 +1,4 @@
-//! 頁の印（nextToken）: 中身の字を改行で繋ぎ、16 進にした物。中は読まずに、前の答えの物をそのまま渡してもらう。
+//! ページの印（nextToken）: 中身の字を改行で繋ぎ、16 進にした物。中は読まずに、前の答えの物をそのまま渡してもらう。
 //! 頭の字は検索の種類で、ほかの検索の印と分ける。
 
 use crate::i18n::text;
@@ -75,7 +75,7 @@ pub fn seq_token(kind: &str, seq: i64) -> String {
     encode(&[kind, &seq.to_string()])
 }
 
-/// 受けた順だけで続ける検索の印を読み、前の頁の最後の seq を返す。崩れた物・ほかの検索の物は、その訳。
+/// 受けた順だけで続ける検索の印を読み、前のページの最後の seq を返す。崩れた物・ほかの検索の物は、その訳。
 pub fn seq_after(token: &str, kind: &str, search: Search) -> Result<i64, String> {
     read(token, kind, 2, search)?[1]
         .parse()

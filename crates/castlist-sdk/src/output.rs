@@ -207,7 +207,7 @@ pub struct ListSessionsOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub sessions: ::std::vec::Vec<crate::model::SessionRow>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListSessionsOutput {
@@ -220,7 +220,7 @@ impl ListSessionsOutput {
         use std::ops::Deref;
         self.sessions.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -446,7 +446,7 @@ pub struct ListEventsOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub events: ::std::vec::Vec<crate::model::EventRow>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListEventsOutput {
@@ -459,7 +459,7 @@ impl ListEventsOutput {
         use std::ops::Deref;
         self.events.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -620,7 +620,7 @@ pub struct ListSettingsOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub settings: ::std::vec::Vec<crate::model::SettingRow>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
 }
 impl ListSettingsOutput {
@@ -633,7 +633,7 @@ impl ListSettingsOutput {
         use std::ops::Deref;
         self.settings.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
@@ -937,9 +937,9 @@ pub struct ListUsageOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub usage: ::std::vec::Vec<crate::model::Usage>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
-    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     pub sessions: ::std::vec::Vec<crate::model::UsageSession>,
 }
 impl ListUsageOutput {
@@ -952,11 +952,11 @@ impl ListUsageOutput {
         use std::ops::Deref;
         self.usage.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
-    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     pub fn sessions(&self) -> &[crate::model::UsageSession] {
         use std::ops::Deref;
         self.sessions.deref()
@@ -1098,9 +1098,9 @@ pub struct ListWorkOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// 受けた順。
     pub work: ::std::vec::Vec<crate::model::Work>,
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub next_token: ::std::option::Option<::std::string::String>,
-    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     pub sessions: ::std::vec::Vec<crate::model::WorkSession>,
 }
 impl ListWorkOutput {
@@ -1113,11 +1113,11 @@ impl ListWorkOutput {
         use std::ops::Deref;
         self.work.deref()
     }
-    /// 次の頁の印。終わりなら無い。
+    /// 次のページの印。終わりなら無い。
     pub fn next_token(&self) -> ::std::option::Option<&str> {
         self.next_token.as_deref()
     }
-    /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+    /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
     pub fn sessions(&self) -> &[crate::model::WorkSession] {
         use std::ops::Deref;
         self.sessions.deref()
@@ -1442,9 +1442,9 @@ pub struct GetUsageFrameOutput {
     /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     pub values:
         ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
-    /// 続きの印。窓の行がこの頁で終わりなら無い。
+    /// 続きの印。窓の行がこのページで終わりなら無い。
     pub next: ::std::option::Option<::std::string::String>,
-    /// 行を切ったか（頁に分けるので、いつも false）。
+    /// 行を切ったか（ページに分けるので、いつも false）。
     pub truncated: bool,
     /// 画面の手がかり（既定の軸と色・主の量・見せる画面・表どうしの結び・表の一覧）。
     pub hints: ::aws_smithy_types::Document,
@@ -1488,11 +1488,11 @@ impl GetUsageFrameOutput {
         use std::ops::Deref;
         self.values.deref()
     }
-    /// 続きの印。窓の行がこの頁で終わりなら無い。
+    /// 続きの印。窓の行がこのページで終わりなら無い。
     pub fn next(&self) -> ::std::option::Option<&str> {
         self.next.as_deref()
     }
-    /// 行を切ったか（頁に分けるので、いつも false）。
+    /// 行を切ったか（ページに分けるので、いつも false）。
     pub fn truncated(&self) -> bool {
         self.truncated
     }
@@ -1940,7 +1940,7 @@ pub mod list_sessions_output {
             self.sessions = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
@@ -2448,7 +2448,7 @@ pub mod list_events_output {
             self.events = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
@@ -2778,7 +2778,7 @@ pub mod list_settings_output {
             self.settings = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
@@ -3370,12 +3370,12 @@ pub mod list_usage_output {
             self.usage = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
         }
-        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+        /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         pub fn sessions(mut self, input: ::std::vec::Vec<crate::model::UsageSession>) -> Self {
             self.sessions = Some(input);
             self
@@ -3663,12 +3663,12 @@ pub mod list_work_output {
             self.work = Some(input);
             self
         }
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         pub fn next_token(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next_token = input;
             self
         }
-        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+        /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         pub fn sessions(mut self, input: ::std::vec::Vec<crate::model::WorkSession>) -> Self {
             self.sessions = Some(input);
             self
@@ -4354,12 +4354,12 @@ pub mod get_usage_frame_output {
             self.values = Some(input);
             self
         }
-        /// 続きの印。窓の行がこの頁で終わりなら無い。
+        /// 続きの印。窓の行がこのページで終わりなら無い。
         pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next = input;
             self
         }
-        /// 行を切ったか（頁に分けるので、いつも false）。
+        /// 行を切ったか（ページに分けるので、いつも false）。
         pub fn truncated(mut self, input: bool) -> Self {
             self.truncated = Some(input);
             self

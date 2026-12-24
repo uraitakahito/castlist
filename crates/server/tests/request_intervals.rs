@@ -451,7 +451,7 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
             frame[name]
         );
     }
-    // 頁に分けない。切っていない。
+    // ページに分けない。切っていない。
     assert!(frame["next"].is_null(), "{frame}");
     assert_eq!(frame["truncated"], false);
     assert_eq!(

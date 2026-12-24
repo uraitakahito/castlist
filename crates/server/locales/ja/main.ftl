@@ -34,7 +34,7 @@ sessions-need-filter = 絞る条件を 1 つ以上付ける（label・binding・
 sessions-at-needs-binding = at は binding と一緒に付ける（稼働した期間で探すなら activeFrom・activeTo）
 sessions-token-other-order = nextToken は、同じ sort と order の答えの物を渡す
 
-## 頁の印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
+## ページの印（src/token.rs）。検索の名は、言語で語順が違うので、検索ごとに文を分ける
 
 token-broken = nextToken が読めない（前の答えの nextToken を、そのまま渡す）
 token-other-sessions = nextToken が読めない（セッションの検索の nextToken ではない）

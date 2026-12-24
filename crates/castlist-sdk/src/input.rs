@@ -144,7 +144,7 @@ pub struct ListSessionsInput {
     pub sort: ::std::option::Option<::std::string::String>,
     /// `asc`（既定）か `desc`。
     pub order: ::std::option::Option<::std::string::String>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -202,7 +202,7 @@ impl ListSessionsInput {
     pub fn order(&self) -> ::std::option::Option<&str> {
         self.order.as_deref()
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -425,7 +425,7 @@ pub struct ListEventsInput {
     pub source: ::std::option::Option<::std::string::String>,
     /// 時刻ずれの行（true だけ）。
     pub skewed: ::std::option::Option<bool>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -457,7 +457,7 @@ impl ListEventsInput {
     pub fn skewed(&self) -> ::std::option::Option<bool> {
         self.skewed
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -624,7 +624,7 @@ pub struct ListSettingsInput {
     pub mismatch: ::std::option::Option<bool>,
     /// 時刻ずれの行（true だけ）。
     pub skewed: ::std::option::Option<bool>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -658,7 +658,7 @@ impl ListSettingsInput {
     pub fn skewed(&self) -> ::std::option::Option<bool> {
         self.skewed
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -947,7 +947,7 @@ pub struct ListUsageInput {
     pub to: ::aws_smithy_types::DateTime,
     /// ラベル（`鍵:値`）。重ねれば、どれも持つセッションの行。
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -967,7 +967,7 @@ impl ListUsageInput {
     pub fn label(&self) -> ::std::option::Option<&[::std::string::String]> {
         self.label.as_deref()
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -1110,7 +1110,7 @@ pub struct ListWorkInput {
     pub label: ::std::option::Option<::std::vec::Vec<::std::string::String>>,
     /// その種類の行。
     pub kind: ::std::option::Option<::std::string::String>,
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub max_results: ::std::option::Option<i32>,
     /// 前の答えの `nextToken`。
     pub next_token: ::std::option::Option<::std::string::String>,
@@ -1134,7 +1134,7 @@ impl ListWorkInput {
     pub fn kind(&self) -> ::std::option::Option<&str> {
         self.kind.as_deref()
     }
-    /// 1 頁の数（既定 100）。
+    /// 1 ページの数（既定 100）。
     pub fn max_results(&self) -> ::std::option::Option<i32> {
         self.max_results
     }
@@ -1341,7 +1341,7 @@ pub struct GetUsageFrameInput {
     pub to: ::aws_smithy_types::DateTime,
     /// 表の名（`usage`・`events`・`work`）。無ければ `usage`。
     pub table: ::std::option::Option<::std::string::String>,
-    /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す）。
     pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetUsageFrameInput {
@@ -1357,7 +1357,7 @@ impl GetUsageFrameInput {
     pub fn table(&self) -> ::std::option::Option<&str> {
         self.table.as_deref()
     }
-    /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す）。
     pub fn next(&self) -> ::std::option::Option<&str> {
         self.next.as_deref()
     }
@@ -2306,7 +2306,7 @@ pub(crate) mod list_sessions_input_internal {
             self.order = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -2540,7 +2540,7 @@ pub mod list_sessions_input {
             self.order = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -3949,7 +3949,7 @@ pub(crate) mod list_events_input_internal {
             self.skewed = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -4108,7 +4108,7 @@ pub mod list_events_input {
             self.skewed = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -5109,7 +5109,7 @@ pub(crate) mod list_settings_input_internal {
             self.skewed = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -5253,7 +5253,7 @@ pub mod list_settings_input {
             self.skewed = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -6958,7 +6958,7 @@ pub(crate) mod list_usage_input_internal {
             self.label = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -7106,7 +7106,7 @@ pub mod list_usage_input {
             self.label = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -7936,7 +7936,7 @@ pub(crate) mod list_work_input_internal {
             self.kind = input.map(|v| v.into());
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub(crate) fn set_max_results(
             mut self,
             input: Option<
@@ -8099,7 +8099,7 @@ pub mod list_work_input {
             self.kind = input;
             self
         }
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         pub fn max_results(mut self, input: ::std::option::Option<i32>) -> Self {
             self.max_results = input;
             self
@@ -9341,7 +9341,7 @@ pub(crate) mod get_usage_frame_input_internal {
             self.table = input.map(|v| v.into());
             self
         }
-        /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す）。
         pub(crate) fn set_next(
             mut self,
             input: Option<impl ::std::convert::Into<::std::string::String>>,
@@ -9427,7 +9427,7 @@ pub mod get_usage_frame_input {
             self.table = input;
             self
         }
-        /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す）。
         pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.next = input;
             self

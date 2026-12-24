@@ -5,7 +5,7 @@
 //!
 //! - 表は引数 `table`（`usage`・`events`・`work`。無ければ `usage`）で選ぶ。表の一覧は、手がかりの `tables` に出す。
 //! - 窓は `from <= 時刻 < to`（使用量は終わりの時刻、出来事は受けた時刻、仕事は起きた時刻）で、366 日まで。
-//! - 行は時刻と通し番号の順。答えが [`FRAME_MAX`]（3.5 MiB）を越える所で頁を切り、続きの印を `next` に返す。
+//! - 行は時刻と通し番号の順。答えが [`FRAME_MAX`]（3.5 MiB）を越える所でページを切り、続きの印を `next` に返す。
 //!   読み手は `next` を、同じ窓と表の問いにそのまま渡す。行を間引かないので、`truncated` はいつも false。
 
 use std::collections::{BTreeMap, HashSet};
@@ -39,7 +39,7 @@ const BUCKET: &str = "PT10M";
 pub(crate) const NO_NAME: &str = "（無し）";
 /// agent の無い行（主のやりとり）の字。
 const MAIN_AGENT: &str = "main";
-/// 1 度に読む行の数。頁が埋まるまで、この数ずつ読み足す（頁に入らない行を、まとめて読んでから捨てない）。
+/// 1 度に読む行の数。ページが埋まるまで、この数ずつ読み足す（ページに入らない行を、まとめて読んでから捨てない）。
 const CHUNK: i64 = 2000;
 /// DB の時刻の字の長さ（`2026-11-24T10:03:00.000Z`）。
 const STAMP_LEN: usize = 24;
@@ -87,7 +87,7 @@ impl Table {
         }
     }
 
-    /// 頁の印の頭の字（ほかの表・ほかの検索の印と分ける）。
+    /// ページの印の頭の字（ほかの表・ほかの検索の印と分ける）。
     fn token_kind(self) -> &'static str {
         match self {
             Table::Usage => "frame-usage",
@@ -105,7 +105,7 @@ impl Table {
     }
 }
 
-/// 頁の続きの位置（前の頁の最後の行の時刻と通し番号）。
+/// ページの続きの位置（前のページの最後の行の時刻と通し番号）。
 struct Cursor {
     time: String,
     seq: i64,
@@ -136,7 +136,7 @@ impl Cursor {
     }
 }
 
-/// 1 頁の行と、窓に続きの行が在るか。
+/// 1 ページの行と、窓に続きの行が在るか。
 #[derive(Default)]
 struct Page {
     lines: Vec<Line>,
@@ -487,7 +487,7 @@ async fn read(
     Ok(page)
 }
 
-/// 頁のセッションのラベル。
+/// ページのセッションのラベル。
 async fn labels<'a>(
     tx: &mut sqlx::SqliteConnection,
     sessions: impl Iterator<Item = &'a str>,
