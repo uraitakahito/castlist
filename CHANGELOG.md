@@ -2,6 +2,22 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.4.0
+
+使用量の行に、長い入力の割増（total input tokens が model の境を越えた API リクエストの、高い値段）の数・余分の額・境を残す版（ai の t-6pqc。lightboard が、25,000 刻みの段に頼らずに割増を出すため）。任意の欄を足すだけで、前の呼ぶ側は壊れない。
+
+- **API（足した。長い入力の割増）**: `PutUsage` の本文と答え・`ListUsage` の行に、`longRequestCount`（長い入力の値段で数えた API リクエストの数）・`longExtraCostMicroUsd`（割増で余分になった額。100 万分の 1 ドル）・`longThresholdTokens`（その model の境）を足した。どれも任意。数と額は 2 つとも付けるか付けない・境は 2 つと一緒・数は行の `apiRequestCount` まで・額は行の `costMicroUsd` まで・数が 0 なら額も 0・数が 1 以上なら境が要る（外れたら 400）。境と値段は送り手が持ち、castlist は持たない。送られた時だけ本文の写しに入れるので、前の形（欄無し）の送り直しは 200 のまま。同じ id に欄を足す・外す・替えると 409。
+- **定義（`model/` が替わる）**: `castlist.smithy` に上の 3 つの欄（`effort` の後の終わり）と型 `LongThreshold` を足した。作り直した `crates/castlist-sdk` の差も、この欄だけ。`common.smithy` は替えていない。frame の受け渡しの名（`heptascope/1`）と JSON Schema も替わっていない（`GetUsageFrame` には欄を足していない）。
+- **DB の移行 0012（`0012_usage_long.sql`）**: `usage` に列 `long_request_count`・`long_extra_cost_micro_usd`・`long_threshold_tokens`（どれも空を許す）を足すだけ。前の行は NULL のまま（行は書き替えない。前の行に後から足す道は無い）。**この版を当てた volume は、前の版（6.3.x）の image では開けない**（6.3.x は後の版の移行を当てた DB を断る）。0012 に戻す移行は無い。
+- **戻し方**: 上げる前に取ったバックアップからリストアし、6.3.0 の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
+- **SQL**: `ListUsage` の窓の問いで、ページの続きの `seq` を索引に選ばせない形（`+u.seq`）にした（意味は同じ。列を足すと、統計の無い DB で SQLite が窓の索引 `usage_to` でなく rowid の下限で表を辿る計画に替わるため。試験が止めた）。
+- **読む側**: 替える要は無い（欄を足しただけ。roster・lightboard の生成した client は、知らない欄を読み飛ばす）。割増を送る・読むには、roster・lightboard の定義の留めを 6.4.0 の物に替える。callboard・pagetray・artifact-shelf・heptascope は留めたままでよい（`common.smithy` と frame は替えていない）。
+- **送り手の順**: 割増を送る roster は、castlist を 6.4.0 に上げてから入れる（6.3.0 は欄を読み飛ばして写しに入れないので、6.3.0 が受けた欄付きの行を、上げた後に同じ本文で送り直すと 409 になる）。
+- **試験**: `tests/usage.rs` に欄の在る無し・決まりの 400・写しと 409・表の check、`tests/migrations.rs` に 0012 の試験（0011 までの DB に前の形の行を入れて当て、欄が空・前の形の送り直しが 200・欄を付けた送り直しが 409）を足し、0011 を出した移行の表に移し、「後の版の DB」の番号を 13 にした。
+- **docs**: [API](docs/src/api.md) の `PutUsage`（欄と、読む側が欄の在る行だけを足すこと）、[DB](docs/src/db.md) の `usage` の列と移行。
+- **docs・字（6.3.0 の後に入れた物。公開の本は、この release で出る）**: 用語の断片を glossary v18 から引き直した（`castlist.agent-type`。t-5pkn）。
+- **動かし方**: 上げる前に「DB のバックアップを取る」をし、image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げ、移行の足された版は TPM メンバーに相談してから `--migrate` で当てる）。
+
 ## 6.3.0
 
 使用量の frame で、役割 × CLI × effort × agent type を分けて見られるようにする版（ai の t-c45t）。列を足すだけで、前の読む側は壊れない。
