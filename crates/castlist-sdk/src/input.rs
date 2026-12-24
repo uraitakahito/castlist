@@ -814,9 +814,9 @@ pub struct PutUsageInput {
     pub sent_at: ::aws_smithy_types::DateTime,
     /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
     pub effort: ::std::option::Option<::std::string::String>,
-    /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい（読む側は、欄の在る行を「割増を数えた行」、無い行を前の行と見分ける）。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
+    /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
     pub long_request_count: ::std::option::Option<i64>,
-    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを割増でない 値段で数えた額を引いた物。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを長い入力の 割増でない値段（速いリクエストの倍は同じに掛ける）で数えた額を引いた物（長い入力の分だけ）。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
     pub long_extra_cost_micro_usd: ::std::option::Option<i64>,
     /// その行の model の長い入力の割増の境（6.4.0 から。total input tokens がこれを越えると割増）。境の無い model には付けない。 `longRequestCount` を付けた時だけ付けられ（無しに付ければ 400）、`longRequestCount` が 1 以上なら要る（無ければ 400）。 付けた時だけ、同じ id の本文の比べに入る。
     pub long_threshold_tokens: ::std::option::Option<i64>,
@@ -937,11 +937,11 @@ impl PutUsageInput {
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
-    /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい（読む側は、欄の在る行を「割増を数えた行」、無い行を前の行と見分ける）。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
+    /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
     pub fn long_request_count(&self) -> ::std::option::Option<i64> {
         self.long_request_count
     }
-    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを割増でない 値段で数えた額を引いた物。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを長い入力の 割増でない値段（速いリクエストの倍は同じに掛ける）で数えた額を引いた物（長い入力の分だけ）。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
     pub fn long_extra_cost_micro_usd(&self) -> ::std::option::Option<i64> {
         self.long_extra_cost_micro_usd
     }
@@ -6399,7 +6399,7 @@ pub(crate) mod put_usage_input_internal {
             self.effort = input.map(|v| v.into());
             self
         }
-        /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい（読む側は、欄の在る行を「割増を数えた行」、無い行を前の行と見分ける）。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
+        /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
         pub(crate) fn set_long_request_count(
             mut self,
             input: Option<
@@ -6409,7 +6409,7 @@ pub(crate) mod put_usage_input_internal {
             self.long_request_count = input.map(|v| v.into());
             self
         }
-        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを割増でない 値段で数えた額を引いた物。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを長い入力の 割増でない値段（速いリクエストの倍は同じに掛ける）で数えた額を引いた物（長い入力の分だけ）。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
         pub(crate) fn set_long_extra_cost_micro_usd(
             mut self,
             input: Option<
@@ -6962,12 +6962,12 @@ pub mod put_usage_input {
             self.effort = input;
             self
         }
-        /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい（読む側は、欄の在る行を「割増を数えた行」、無い行を前の行と見分ける）。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
+        /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
         pub fn long_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
             self.long_request_count = input;
             self
         }
-        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを割増でない 値段で数えた額を引いた物。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを長い入力の 割増でない値段（速いリクエストの倍は同じに掛ける）で数えた額を引いた物（長い入力の分だけ）。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。 付けた時だけ、同じ id の本文の比べに入る。
         pub fn long_extra_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
             self.long_extra_cost_micro_usd = input;
             self
