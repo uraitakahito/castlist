@@ -4,8 +4,8 @@
 //!
 //! - 時刻の条件は、castlist が受けた時刻（`received_at`）で比べる。ただし ListUsage は区間の終わりの `to_at`、ListWork は起きた時刻の `occurred_at` で比べる。問いの時刻は DB に残す字（[`crate::db::stamp`]）に直して渡す。
 //!   「最新」は seq の大きい方。
-//! - 頁は keyset で分ける（並べる値と seq か、seq だけを後ろから続ける）。辿る間に足されたセッションでは、穴も重なりも出ない。
-//!   ただし並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したセッションが辿る間に退場すると、次の頁で出直すことがある。
+//! - ページは keyset で分ける（並べる値と seq か、seq だけを後ろから続ける）。辿る間に足されたセッションでは、穴も重なりも出ない。
+//!   ただし並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したセッションが辿る間に退場すると、次のページで出直すことがある。
 //! - SQL は決まった欠片を繋ぎ、値は bind するだけ（[`plans`] の試験が、索引で引くことを見る）。 0.4.x の server（v0.4.0 の tag の src/search.rs）の SQL と同じ。
 use std::collections::{BTreeMap, HashSet};
 
@@ -16,7 +16,7 @@ use crate::db::{
     Db, Event, Link, Ref, Setting, Usage, Work, cli_sql, inferred_sql, usage_sql, work_sql,
 };
 
-/// 1 頁の既定。
+/// 1 ページの既定。
 pub const LIMIT: i64 = 100;
 /// 線を辿る段の上限（上りの既定）。
 pub const MAX_DEPTH: u32 = 20;
@@ -58,7 +58,7 @@ const SESSION_ITEM: &str = concat!(
     " as cli
      from sessions a where 1"
 );
-/// 頁のセッションのラベル（JSON の配列の id で）。
+/// ページのセッションのラベル（JSON の配列の id で）。
 pub(crate) const SESSION_LABELS: &str = "select session_id, key, value from labels
      where session_id in (select value from json_each(?1)) order by key";
 /// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
@@ -97,7 +97,7 @@ const EVENT_ROW: &str =
             e.sent_at, e.received_at, e.clock_skew
      from events e join sessions a on a.id = e.session_id";
 
-/// 頁に出てきたセッションの id と名と CLI（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
+/// ページに出てきたセッションの id と名と CLI（JSON の配列の id で）。ラベルは [`SESSION_LABELS`] で引く。
 const PAGE_SESSIONS: &str = concat!(
     "select a.id, a.name, ",
     cli_sql!("a"),
@@ -148,7 +148,7 @@ pub struct SessionQuery {
     pub ids: Option<String>,
     pub sort: Sort,
     pub desc: bool,
-    /// 前の頁の最後（並べる値・seq）。
+    /// 前のページの最後（並べる値・seq）。
     pub after: Option<(String, i64)>,
     /// 無ければ全部。
     pub limit: Option<i64>,
@@ -181,11 +181,11 @@ pub struct SessionItem {
     pub effort: Option<String>,
     /// セッションを動かす CLI の名（db.rs の cli_sql! の補いの後）。
     pub cli: Option<String>,
-    /// 並べる値（無ければ ''）。次の頁の印に入れる。
+    /// 並べる値（無ければ ''）。次のページの印に入れる。
     pub sort_key: String,
 }
 
-/// 1 頁と、次の頁があるか。
+/// 1 ページと、次のページがあるか。
 pub struct Page<T> {
     pub rows: Vec<T>,
     pub more: bool,
@@ -203,7 +203,7 @@ pub struct SettingQuery {
     /// 見た行が、同じセッションのその前の最新の頼んだ行と、model か effort で違う。
     pub mismatch: bool,
     pub skewed: bool,
-    /// 前の頁の最後の seq（無ければ 0）。
+    /// 前のページの最後の seq（無ければ 0）。
     pub after: i64,
     pub limit: i64,
 }
@@ -221,7 +221,7 @@ pub struct EventQuery {
     pub reason: Option<String>,
     pub source: Option<String>,
     pub skewed: bool,
-    /// 前の頁の最後の seq（無ければ 0）。
+    /// 前のページの最後の seq（無ければ 0）。
     pub after: i64,
     pub limit: i64,
 }
@@ -235,12 +235,12 @@ pub struct UsageQuery {
     /// ラベル（鍵・値）。どれも持つセッションの行。
     pub labels: Vec<(String, String)>,
     pub session: Option<String>,
-    /// 前の頁の最後の seq（無ければ 0）。
+    /// 前のページの最後の seq（無ければ 0）。
     pub after: i64,
     pub limit: i64,
 }
 
-/// 頁の行（トークンの使用量・仕事の出来事）に出てきたセッション。
+/// ページの行（トークンの使用量・仕事の出来事）に出てきたセッション。
 #[derive(Clone, Debug)]
 pub struct PageSession {
     pub id: String,
@@ -250,7 +250,7 @@ pub struct PageSession {
     pub cli: Option<String>,
 }
 
-/// トークンの使用量の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
+/// トークンの使用量の 1 ページと、そのページに出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct UsagePage {
     pub page: Page<Usage>,
     pub sessions: Vec<PageSession>,
@@ -266,12 +266,12 @@ pub struct WorkQuery {
     pub labels: Vec<(String, String)>,
     pub session: Option<String>,
     pub kind: Option<String>,
-    /// 前の頁の最後の seq（無ければ 0）。
+    /// 前のページの最後の seq（無ければ 0）。
     pub after: i64,
     pub limit: i64,
 }
 
-/// 仕事の出来事の 1 頁と、その頁に出てきたセッション（行に初めて出た順に 1 度ずつ）。
+/// 仕事の出来事の 1 ページと、そのページに出てきたセッション（行に初めて出た順に 1 度ずつ）。
 pub struct WorkPage {
     pub page: Page<Work>,
     pub sessions: Vec<PageSession>,
@@ -417,7 +417,7 @@ impl SessionQuery {
         }
         q.push(format!(" order by {key} {dir}, seq {dir}"));
         if let Some(limit) = self.limit {
-            // 次の頁があるかを見るため、1 つ多く読む。
+            // 次のページがあるかを見るため、1 つ多く読む。
             q.push(" limit ").push_bind(limit + 1);
         }
         q
@@ -453,7 +453,7 @@ impl SettingQuery {
         if self.skewed {
             q.push(" and s.clock_skew = 1");
         }
-        // 次の頁があるかを見るため、1 つ多く読む。
+        // 次のページがあるかを見るため、1 つ多く読む。
         q.push(" order by s.seq limit ").push_bind(self.limit + 1);
         q
     }
@@ -488,7 +488,7 @@ impl EventQuery {
         if self.skewed {
             q.push(" and e.clock_skew = 1");
         }
-        // 次の頁があるかを見るため、1 つ多く読む。
+        // 次のページがあるかを見るため、1 つ多く読む。
         q.push(" order by e.seq limit ").push_bind(self.limit + 1);
         q
     }
@@ -515,7 +515,7 @@ impl UsageQuery {
                 .push_bind(v.clone())
                 .push(")");
         }
-        // 次の頁があるかを見るため、1 つ多く読む。
+        // 次のページがあるかを見るため、1 つ多く読む。
         q.push(" order by u.seq limit ").push_bind(self.limit + 1);
         q
     }
@@ -544,7 +544,7 @@ impl WorkQuery {
                 .push_bind(v.clone())
                 .push(")");
         }
-        // 次の頁があるかを見るため、1 つ多く読む。
+        // 次のページがあるかを見るため、1 つ多く読む。
         q.push(" order by w.seq limit ").push_bind(self.limit + 1);
         q
     }
@@ -764,7 +764,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
     ]
 }
 
-/// 1 つ多く読んだ行を、頁に切る（limit が無ければ全部）。
+/// 1 つ多く読んだ行を、ページに切る（limit が無ければ全部）。
 fn page<T>(mut rows: Vec<T>, limit: Option<i64>) -> Page<T> {
     let limit = limit.and_then(|l| usize::try_from(l).ok());
     let more = limit.is_some_and(|l| rows.len() > l);
@@ -774,7 +774,7 @@ fn page<T>(mut rows: Vec<T>, limit: Option<i64>) -> Page<T> {
     Page { rows, more }
 }
 
-/// 条件に合うセッションの 1 頁を、同じ transaction の中で読み、ラベルを付ける。
+/// 条件に合うセッションの 1 ページを、同じ transaction の中で読み、ラベルを付ける。
 async fn session_page(
     tx: &mut Transaction<'_, Sqlite>,
     q: &SessionQuery,
@@ -926,7 +926,7 @@ impl Db {
         Ok(page(rows, Some(q.limit)))
     }
 
-    /// トークンの使用量の行を、セッションをまたいで読む（受けた順）。その頁に出てきたセッション（id・名・ラベル）も、
+    /// トークンの使用量の行を、セッションをまたいで読む（受けた順）。そのページに出てきたセッション（id・名・ラベル）も、
     /// 同じ読む transaction の中で引く。
     pub async fn search_usage(&self, q: &UsageQuery) -> Result<UsagePage, sqlx::Error> {
         let mut tx = self.read().begin().await?;
@@ -938,7 +938,7 @@ impl Db {
         Ok(UsagePage { page, sessions })
     }
 
-    /// 仕事の出来事の行を、セッションをまたいで読む（受けた順）。その頁に出てきたセッションも、同じ読む transaction の中で引く。
+    /// 仕事の出来事の行を、セッションをまたいで読む（受けた順）。そのページに出てきたセッションも、同じ読む transaction の中で引く。
     pub async fn search_work(&self, q: &WorkQuery) -> Result<WorkPage, sqlx::Error> {
         let mut tx = self.read().begin().await?;
         let rows: Vec<Work> = q.builder().build_query_as().fetch_all(&mut *tx).await?;
@@ -958,7 +958,7 @@ impl Db {
     }
 }
 
-/// 頁の行の指すセッション（id・名・ラベル・CLI）を、行に初めて出た順に 1 度ずつ引く。
+/// ページの行の指すセッション（id・名・ラベル・CLI）を、行に初めて出た順に 1 度ずつ引く。
 async fn page_sessions<'a>(
     tx: &mut Transaction<'_, Sqlite>,
     session_ids: impl Iterator<Item = &'a str>,

@@ -1,5 +1,5 @@
 //! ListUsage: トークンの使用量の行を、セッションをまたいで読む。値の形（時刻・`鍵:値`・SessionId）と、from と to が在ることは
-//! 定義（model/）が見てあるので、ここでは窓の長さと頁の印を見る。集計はしない（まとめるのは呼ぶ側）。
+//! 定義（model/）が見てあるので、ここでは窓の長さとページの印を見る。集計はしない（まとめるのは呼ぶ側）。
 use std::sync::Arc;
 
 use castlist_sdk::error::{ListUsageError, ValidationException};
@@ -15,7 +15,7 @@ use crate::{datetime, rows, stored_time, token};
 
 const OPERATION: &str = "ListUsage";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// ページの印の頭（ほかの検索の印と分ける）。
 const TOKEN_KIND: &str = "usage";
 
 /// 窓（`to - from`）の上限。

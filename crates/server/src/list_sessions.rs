@@ -1,4 +1,4 @@
-//! ListSessions: セッションを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせと頁の印を見る。
+//! ListSessions: セッションを条件で探す（監査の検索）。値の形は定義（model/）が見てあるので、ここでは組み合わせとページの印を見る。
 use std::sync::Arc;
 
 use castlist_sdk::error::{ListSessionsError, ValidationException};
@@ -14,7 +14,7 @@ use crate::{datetime, only_true, rows, stored_time, token};
 
 const OPERATION: &str = "ListSessions";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。前の名「アクター」の頃の字のまま（呼ぶ側が印の頭を照らしているので替えない）。
+/// ページの印の頭（ほかの検索の印と分ける）。前の名「アクター」の頃の字のまま（呼ぶ側が印の頭を照らしているので替えない）。
 const TOKEN_KIND: &str = "actors";
 
 fn invalid(message: impl Into<String>) -> ListSessionsError {
@@ -112,7 +112,7 @@ fn order_name(desc: bool) -> &'static str {
     if desc { "desc" } else { "asc" }
 }
 
-/// 次の頁の印（終わりなら無い）: 種類・sort・order・最後の行の並べる値と seq。ほかの条件は結ばない（0.4.x の server と同じ）。
+/// 次のページの印（終わりなら無い）: 種類・sort・order・最後の行の並べる値と seq。ほかの条件は結ばない（0.4.x の server と同じ）。
 fn next_token(query: &SessionQuery, page: &Page<SessionItem>) -> Option<String> {
     page.more.then(|| page.rows.last()).flatten().map(|last| {
         token::encode(&[
@@ -125,7 +125,7 @@ fn next_token(query: &SessionQuery, page: &Page<SessionItem>) -> Option<String> 
     })
 }
 
-/// 頁の印を読む（前の頁の最後の並べる値と seq）。崩れた物・ほかの検索の物・sort か order の違う物は 400。
+/// ページの印を読む（前のページの最後の並べる値と seq）。崩れた物・ほかの検索の物・sort か order の違う物は 400。
 fn after(token: &str, sort: Sort, desc: bool) -> Result<(String, i64), ListSessionsError> {
     let parts = token::read(token, TOKEN_KIND, 5, Search::Sessions).map_err(invalid)?;
     let [_, token_sort, token_order, value, seq] = &parts[..] else {

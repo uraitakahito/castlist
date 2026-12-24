@@ -169,7 +169,7 @@ integer LineageDepth
 /// - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。
 ///   前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。
 /// - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。
-/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "settings")
 @http(method: "GET", uri: "/api/settings")
@@ -261,7 +261,7 @@ operation ListSettings {
         @httpQuery("skewed")
         skewed: Boolean
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -279,7 +279,7 @@ operation ListSettings {
         @required
         settings: SettingRows
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
     }
 
@@ -294,7 +294,7 @@ operation ListSettings {
 /// - `type` は重ねれば、どれかの種類（OR）。`session` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。
 /// - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。
 /// - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。
-/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "events")
 @http(method: "GET", uri: "/api/events")
@@ -383,7 +383,7 @@ operation ListEvents {
         @httpQuery("skewed")
         skewed: Boolean
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -405,7 +405,7 @@ operation ListEvents {
         @required
         events: EventRows
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
     }
 
@@ -540,7 +540,7 @@ operation GetGraph {
 
 /// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のセッションの出来事
 /// （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、
-/// 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。
+/// 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。ページは分けない（並べる計算は、組の全部を 1 度に要る）。
 /// 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
 @readonly
 @http(method: "GET", uri: "/api/timeline")
@@ -1344,10 +1344,10 @@ operation PutUsage {
 /// - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from <= toAt < to`。始めは含み、終わりは含まない）。どちらも要る。
 ///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
 /// - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。
-/// - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+/// - `sessions` は、このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
 /// - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・
 ///   `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。
-/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "usage")
 @http(method: "GET", uri: "/api/usage")
@@ -1380,7 +1380,7 @@ operation PutUsage {
 @httpResponseTests([
     {
         id: "ListUsageResponse"
-        documentation: "行は PutUsage の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ"
+        documentation: "行は PutUsage の答えと同じ形。sessions は、ページに出てきたセッションを 1 度ずつ"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -1456,7 +1456,7 @@ operation ListUsage {
         @httpQuery("label")
         label: LabelFilters
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -1478,10 +1478,10 @@ operation ListUsage {
         @required
         usage: UsageRows
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
 
-        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+        /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         @required
         @clientOptional
         sessions: UsageSessions
@@ -1829,8 +1829,8 @@ operation PutWork {
 ///   `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。
 /// - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。
 ///   `kind` は、その種類の行。
-/// - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
-/// - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// - `sessions` は、このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+/// - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "work")
 @http(method: "GET", uri: "/api/work")
@@ -1865,7 +1865,7 @@ operation PutWork {
 @httpResponseTests([
     {
         id: "ListWorkResponse"
-        documentation: "行は PutWork の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ"
+        documentation: "行は PutWork の答えと同じ形。sessions は、ページに出てきたセッションを 1 度ずつ"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -1931,7 +1931,7 @@ operation ListWork {
         @httpQuery("kind")
         kind: WorkKind
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -1953,10 +1953,10 @@ operation ListWork {
         @required
         work: WorkRows
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
 
-        /// この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
+        /// このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。
         @required
         @clientOptional
         sessions: WorkSessions
@@ -2279,7 +2279,7 @@ structure RequestIntervalFields {
 /// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent
 ///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・
 ///   リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。
-/// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 @readonly
 @http(method: "GET", uri: "/api/frames/request-intervals")
 @httpRequestTests([
@@ -2403,7 +2403,7 @@ operation GetRequestIntervalFrame {
 /// - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・
 ///   本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の
 ///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
-/// - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 @readonly
 @http(method: "GET", uri: "/api/frames/tool-use")
 @httpRequestTests([
@@ -2536,9 +2536,9 @@ structure ToolUseNotes {
 /// - `from`・`to` は時刻の窓（`from <= 時刻 < to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の
 ///   終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。
 /// - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。
-/// - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を
+/// - ページに分ける。答えが 3.5 MiB を越える所でページを切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を
 ///   そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。
-///   頁を辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。
+///   ページを辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。
 /// - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
 @readonly
 @http(method: "GET", uri: "/api/frames/usage")
@@ -2626,7 +2626,7 @@ operation GetUsageFrame {
         @httpQuery("table")
         table: String
 
-        /// 続きの印（前の頁の答えの `next` を、そのまま渡す）。
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す）。
         @httpQuery("next")
         next: String
     }
@@ -2663,10 +2663,10 @@ operation GetUsageFrame {
         @required
         values: FrameColumns
 
-        /// 続きの印。窓の行がこの頁で終わりなら無い。
+        /// 続きの印。窓の行がこのページで終わりなら無い。
         next: String
 
-        /// 行を切ったか（頁に分けるので、いつも false）。
+        /// 行を切ったか（ページに分けるので、いつも false）。
         @required
         truncated: Boolean
 
@@ -2755,9 +2755,9 @@ structure FrameField {
     valueNotes: FrameValueNotes
 }
 
-/// 列の値の解説（1 行の文と、詳しい頁の URL）。
+/// 列の値の解説（1 行の文と、詳しいページの URL）。
 structure FrameValueNotes {
-    /// 解説の全体の頁（http(s) の絶対 URL）。
+    /// 解説の全体のページ（http(s) の絶対 URL）。
     page: String
 
     /// 値の字ごとの解説（200 件まで）。
@@ -2775,7 +2775,7 @@ structure FrameValueNote {
     @required
     text: FrameValueNoteText
 
-    /// 詳しい頁（http(s) の絶対 URL）。
+    /// 詳しいページ（http(s) の絶対 URL）。
     url: String
 }
 

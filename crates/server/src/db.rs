@@ -200,8 +200,8 @@ pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
      group by hour, hour_session_owner.session_id
      order by hour desc, hour_session_owner.session_id desc";
 
-/// GetUsageFrame の頁（使用量）。窓は終わりの時刻で、額の内訳のある行だけ。行は時刻と通し番号の順で、
-/// `?3`・`?4` は前の頁の最後の行（初めの頁は空の字と 0）。時刻の索引の順に読むので、並べ直さない（計画は試験が見る）。
+/// GetUsageFrame のページ（使用量）。窓は終わりの時刻で、額の内訳のある行だけ。行は時刻と通し番号の順で、
+/// `?3`・`?4` は前のページの最後の行（初めのページは空の字と 0）。時刻の索引の順に読むので、並べ直さない（計画は試験が見る）。
 pub(crate) const USAGE_FRAME_USAGE: &str = "select u.seq, u.to_at, u.session_id, a.name as session_name, m.name as model, u.agent,
             u.api_request_count, u.input_tokens, u.output_tokens, u.cache_read_tokens,
             u.cache_write_5m_tokens, u.cache_write_1h_tokens, u.cost_micro_usd,
@@ -213,14 +213,14 @@ pub(crate) const USAGE_FRAME_USAGE: &str = "select u.seq, u.to_at, u.session_id,
      where u.to_at >= ?1 and u.to_at < ?2 and (u.to_at, u.seq) > (?3, ?4)
        and u.input_cost_micro_usd is not null
      order by u.to_at, u.seq limit ?5";
-/// GetUsageFrame の頁（出来事）。窓は受けた時刻。
+/// GetUsageFrame のページ（出来事）。窓は受けた時刻。
 pub(crate) const USAGE_FRAME_EVENTS: &str =
     "select e.seq, e.received_at, e.session_id, a.name as session_name, e.type
      from events e
      join sessions a on a.id = e.session_id
      where e.received_at >= ?1 and e.received_at < ?2 and (e.received_at, e.seq) > (?3, ?4)
      order by e.received_at, e.seq limit ?5";
-/// GetUsageFrame の頁（仕事）。窓は起きた時刻。
+/// GetUsageFrame のページ（仕事）。窓は起きた時刻。
 pub(crate) const USAGE_FRAME_WORK: &str =
     "select w.seq, w.occurred_at, w.session_id, a.name as session_name, w.key, w.kind, w.verdict,
             w.round, w.target_kind

@@ -332,7 +332,7 @@ operation GetSession {
 /// - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。
 /// - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。
 ///   同じ値は受けた順（同じ向き）。
-/// - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。
+/// - ページは keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。
 ///   `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
 @readonly
 @paginated(inputToken: "nextToken", outputToken: "nextToken", pageSize: "maxResults", items: "sessions")
@@ -384,7 +384,7 @@ operation GetSession {
 @httpResponseTests([
     {
         id: "ListSessionsResponse"
-        documentation: "行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い"
+        documentation: "行は一覧の形（url はセッションの盤）。次のページが無ければ nextToken が無い"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -417,7 +417,7 @@ operation GetSession {
     }
     {
         id: "ListSessionsResponseWithNextToken"
-        documentation: "次の頁があれば nextToken を付ける"
+        documentation: "次のページがあれば nextToken を付ける"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -480,7 +480,7 @@ operation ListSessions {
         @httpQuery("order")
         order: SortOrder
 
-        /// 1 頁の数（既定 100）。
+        /// 1 ページの数（既定 100）。
         @httpQuery("maxResults")
         maxResults: MaxResults
 
@@ -497,7 +497,7 @@ operation ListSessions {
         @required
         sessions: SessionRows
 
-        /// 次の頁の印。終わりなら無い。
+        /// 次のページの印。終わりなら無い。
         nextToken: NextToken
     }
 
@@ -616,7 +616,7 @@ operation GetSessionLineage {
     ]
 }
 
-/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
+/// あるセッションの model と effort の行の全部（受けた順）。ページは分けない（1 つのセッションの行は少ない）。
 @readonly
 @http(method: "GET", uri: "/api/sessions/{sessionId}/settings")
 @httpRequestTests([

@@ -1,6 +1,6 @@
 //! GetUsageFrame（`GET /api/frames/usage`）: 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。
 //! 答えは heptascope の JSON Schema（`tests/heptascope-1.schema.json`。出どころは `request_intervals.rs` の頭）に合うこと、
-//! 列と値が hexascope（今の heptascope）の組み込みの翻訳（hexascope の `crates/core/src/bridge.rs`）と同じこと、頁（`next`）を継ぐと
+//! 列と値が hexascope（今の heptascope）の組み込みの翻訳（hexascope の `crates/core/src/bridge.rs`）と同じこと、ページ（`next`）を継ぐと
 //! 窓の行がみな 1 度ずつ出ることを見る。
 
 mod common;
@@ -13,7 +13,7 @@ use castlist::db::LOOKUPS;
 use common::{App, ai, at, error_type};
 use serde_json::{Value, json};
 
-/// 1 頁の答えの大きさの上限（3.5 MiB。`src/request_interval_frame.rs` の `FRAME_MAX` と同じ）。
+/// 1 ページの答えの大きさの上限（3.5 MiB。`src/request_interval_frame.rs` の `FRAME_MAX` と同じ）。
 const FRAME_MAX: usize = 3_670_016;
 /// ラベルの無い値の字（heptascope の翻訳と同じ）。
 const NO_NAME: &str = "（無し）";
@@ -759,7 +759,7 @@ fn bulk(table: &str, session: &str, last: usize) -> String {
     }
 }
 
-/// 頁を継ぐと、窓の行がみな 1 度ずつ出る。どの頁も 3.5 MiB に収まり、切った頁は上限の近くまで詰まっている。
+/// ページを継ぐと、窓の行がみな 1 度ずつ出る。どのページも 3.5 MiB に収まり、切ったページは上限の近くまで詰まっている。
 #[tokio::test]
 async fn following_next_reads_every_row_of_the_window_once() {
     for (table, total) in [
@@ -788,10 +788,10 @@ async fn following_next_reads_every_row_of_the_window_once() {
             };
             let (size, frame) = read_frame(&app, &query).await;
             pages += 1;
-            assert!(pages <= 16, "{table}: 頁が終わらない");
+            assert!(pages <= 16, "{table}: ページが終わらない");
             assert!(size <= FRAME_MAX, "{table}: {size} bytes");
             let rows = conforms(&frame);
-            assert!(rows > 0, "{table}: 空の頁");
+            assert!(rows > 0, "{table}: 空のページ");
             assert_eq!(frame["truncated"], false, "{table}");
             for time in column(&frame, "time") {
                 let time = time.as_str().expect("time").to_owned();
@@ -800,7 +800,7 @@ async fn following_next_reads_every_row_of_the_window_once() {
             }
             match &first {
                 None => first = Some(frame.clone()),
-                // 2 頁目からも、列と手がかりは 1 頁目と同じ。
+                // 2 ページ目からも、列と手がかりは 1 ページ目と同じ。
                 Some(first) => {
                     assert_eq!(frame["fields"], first["fields"], "{table}");
                     assert_eq!(frame["hints"], first["hints"], "{table}");
@@ -812,10 +812,10 @@ async fn following_next_reads_every_row_of_the_window_once() {
             }
             assert!(
                 size > FRAME_MAX * 9 / 10,
-                "{table}: 切った頁が {size} bytes"
+                "{table}: 切ったページが {size} bytes"
             );
         }
-        assert!(pages >= 2, "{table}: {pages} 頁");
+        assert!(pages >= 2, "{table}: {pages} ページ");
         assert_eq!(order.len(), total, "{table}");
         assert_eq!(seen.len(), total / 500, "{table}");
         assert!(seen.values().all(|n| *n == 500), "{table}");
@@ -923,7 +923,7 @@ async fn a_foreign_host_is_refused() {
     assert_eq!(status, StatusCode::FORBIDDEN);
 }
 
-/// 頁の SQL は、時刻の索引で窓を引く（表を端から読まない。並べ直しの一時の木も作らない）。
+/// ページの SQL は、時刻の索引で窓を引く（表を端から読まない。並べ直しの一時の木も作らない）。
 /// 見るのは、統計（`sqlite_stat1`）の無い DB の計画（castlist は統計を取らない。取り始めたら、統計の在る DB でも見る）。
 #[tokio::test]
 async fn the_page_lookups_use_the_time_index_without_sorting() {

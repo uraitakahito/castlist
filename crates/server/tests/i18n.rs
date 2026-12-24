@@ -211,7 +211,7 @@ async fn 引数を断る文も_頼みの言語で返す() {
 }
 
 #[tokio::test]
-async fn 頁の印を断る文は_検索ごとの文を_頼みの言語で返す() {
+async fn ページの印を断る文は_検索ごとの文を_頼みの言語で返す() {
     let app = App::start().await;
     // 崩れた印（16 進だが、字に戻せない）。
     let broken = "/api/sessions?label=project:castlist&nextToken=ff";

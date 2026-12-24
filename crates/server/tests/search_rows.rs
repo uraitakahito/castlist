@@ -19,7 +19,7 @@ async fn invalid(app: &App, uri: &str) -> String {
     answer["message"].as_str().unwrap_or_default().to_owned()
 }
 
-/// 頁の印の中身を、server と同じ形（16 進）にする（崩れた印を作る試験のため）。
+/// ページの印の中身を、server と同じ形（16 進）にする（崩れた印を作る試験のため）。
 fn token(text: &str) -> String {
     text.bytes().map(|b| format!("{b:02x}")).collect()
 }
@@ -377,9 +377,9 @@ async fn the_rows_with_a_skewed_sender_clock() {
     assert_eq!(answer["settings"], json!([]), "{answer}");
 }
 
-// --- 頁を分ける ---
+// --- ページを分ける ---
 
-/// maxResults=2 で nextToken を辿る。初めの 3 頁の間に行を足しても、元の組に穴も重なりも無く、足した行は後ろに続き、
+/// maxResults=2 で nextToken を辿る。初めの 3 ページの間に行を足しても、元の組に穴も重なりも無く、足した行は後ろに続き、
 /// 終わりで nextToken が無い。
 #[tokio::test]
 async fn walking_the_pages_of_events_and_settings_has_no_holes_or_overlaps() {
@@ -406,7 +406,7 @@ async fn walking_the_pages_of_events_and_settings_has_no_holes_or_overlaps() {
             let rows = answer[key].as_array().unwrap();
             assert!(rows.len() <= 2, "{answer}");
             seen.extend(rows.iter().map(Value::to_string));
-            // 頁の間に、登場するセッション（頼んだ行と、登場の出来事）を足す。
+            // ページの間に、登場するセッション（頼んだ行と、登場の出来事）を足す。
             if page < 3 {
                 let session = format!("s-new-{n}-{page}");
                 s.app
@@ -460,7 +460,7 @@ async fn max_results_defaults_to_100_and_cuts_the_page() {
     assert!(answer.get("nextToken").is_none(), "{answer}");
 }
 
-/// 頁の印は、同じ検索の答えの物だけを受ける。ほかの検索の物と、崩れた物は断る。
+/// ページの印は、同じ検索の答えの物だけを受ける。ほかの検索の物と、崩れた物は断る。
 #[tokio::test]
 async fn a_next_token_of_another_query_is_400() {
     let s = sample().await;
