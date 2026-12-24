@@ -135,7 +135,8 @@ macro_rules! usage_sql {
                     u.web_search_requests, u.web_fetch_requests, u.cost_micro_usd,
                     u.input_cost_micro_usd, u.output_cost_micro_usd, u.cache_read_cost_micro_usd,
                     u.cache_write_5m_cost_micro_usd, u.cache_write_1h_cost_micro_usd,
-                    u.peak_total_input_tokens, u.buckets, u.sent_at, u.received_at, u.clock_skew, e.name as effort
+                    u.peak_total_input_tokens, u.buckets, u.sent_at, u.received_at, u.clock_skew, e.name as effort,
+                    u.long_request_count, u.long_extra_cost_micro_usd, u.long_threshold_tokens
              from usage u join models m on m.id = u.model_id left join efforts e on e.id = u.effort_id",
             $tail
         )
@@ -394,6 +395,17 @@ pub struct CostParts {
     pub cache_write_1h: i64,
 }
 
+/// 長い入力の割増（送り手が値段の表で数えた物。組と上限は handler が見てある）。
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct LongInput {
+    /// 割増の値段で数えた API リクエストの数。
+    pub request_count: i64,
+    /// 割増で余分になった額（100 万分の 1 ドル）。
+    pub extra_cost_micro_usd: i64,
+    /// その model の境。境の無い model なら無い。
+    pub threshold_tokens: Option<i64>,
+}
+
 /// トークンの使用量の中身（形は定義が、区間と段と額の内訳の決まりは handler が見てある）。
 pub struct NewUsage<'a> {
     pub issuer: &'a str,
@@ -423,6 +435,8 @@ pub struct NewUsage<'a> {
     /// bucket の順。
     pub buckets: &'a [Bucket],
     pub sent_at: OffsetDateTime,
+    /// 長い入力の割増。送り手が送らなければ無い。
+    pub long: Option<LongInput>,
 }
 
 /// 仕事の出来事の中身（形は定義が、種類ごとの欄の決まりは handler が見てある）。
@@ -608,6 +622,10 @@ pub struct Usage {
     pub clock_skew: bool,
     /// その区間の effort。送り手が送らなかった行（0010 より前の行も）は無い。
     pub effort: Option<String>,
+    /// 長い入力の割増の数・余分の額・境。送り手が送らなかった行（0012 より前の行も）は無い。
+    pub long_request_count: Option<i64>,
+    pub long_extra_cost_micro_usd: Option<i64>,
+    pub long_threshold_tokens: Option<i64>,
 }
 
 /// 仕事の出来事の行。tags は JSON の配列の字。
@@ -1454,6 +1472,14 @@ impl Db {
         if let Some(effort) = new.effort {
             body["effort"] = json!(effort);
         }
+        // 長い入力の割増も、送られなければ欄ごと無い（割増の入る前に受けた行と、同じ写しになる。t-6pqc）。
+        if let Some(long) = new.long {
+            body["longRequestCount"] = json!(long.request_count);
+            body["longExtraCostMicroUsd"] = json!(long.extra_cost_micro_usd);
+            if let Some(threshold) = long.threshold_tokens {
+                body["longThresholdTokens"] = json!(threshold);
+            }
+        }
         let hash = body::hash(&body);
         let mut tx = self.write.begin().await?;
         if let Some(stored) = stored_hash(&mut tx, USAGE_HASH, id).await? {
@@ -1472,9 +1498,10 @@ impl Db {
                                web_search_requests, web_fetch_requests, cost_micro_usd,
                                input_cost_micro_usd, output_cost_micro_usd, cache_read_cost_micro_usd,
                                cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd,
-                               peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash, effort_id)
+                               peak_total_input_tokens, buckets, sent_at, received_at, clock_skew, body_hash, effort_id,
+                               long_request_count, long_extra_cost_micro_usd, long_threshold_tokens)
              values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22,
-                    ?23, ?24, ?25, ?26, ?27, ?28, ?29)",
+                    ?23, ?24, ?25, ?26, ?27, ?28, ?29, ?30, ?31, ?32)",
         )
         .bind(id)
         .bind(&session.id)
@@ -1505,6 +1532,9 @@ impl Db {
         .bind(skewed(new.sent_at, &received))
         .bind(&hash)
         .bind(effort_id)
+        .bind(new.long.map(|l| l.request_count))
+        .bind(new.long.map(|l| l.extra_cost_micro_usd))
+        .bind(new.long.and_then(|l| l.threshold_tokens))
         .execute(&mut *tx)
         .await?;
         let usage = sqlx::query_as(USAGE).bind(id).fetch_one(&mut *tx).await?;

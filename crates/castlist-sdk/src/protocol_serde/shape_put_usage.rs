@@ -459,6 +459,33 @@ pub(crate) fn de_put_usage(
                             builder = builder.set_issuer(v);
                         }
                     }
+                    "longExtraCostMicroUsd" => {
+                        builder = builder.set_long_extra_cost_micro_usd(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
+                    }
+                    "longRequestCount" => {
+                        builder = builder.set_long_request_count(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
+                    }
+                    "longThresholdTokens" => {
+                        builder = builder.set_long_threshold_tokens(
+                            ::aws_smithy_json::deserialize::token::expect_number_or_null(
+                                tokens.next(),
+                            )?
+                            .map(i64::try_from)
+                            .transpose()?,
+                        );
+                    }
                     "model" => {
                         if let Some(v) =
                             ::aws_smithy_json::deserialize::token::expect_string_or_null(

@@ -794,6 +794,12 @@ pub struct PutUsageOutput {
     pub session_id: ::std::string::String,
     /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub effort: ::std::option::Option<::std::string::String>,
+    /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+    pub long_request_count: ::std::option::Option<i64>,
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+    pub long_extra_cost_micro_usd: ::std::option::Option<i64>,
+    /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+    pub long_threshold_tokens: ::std::option::Option<i64>,
 }
 impl PutUsageOutput {
     /// 送り手の id。
@@ -921,6 +927,18 @@ impl PutUsageOutput {
     /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
+    }
+    /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+    pub fn long_request_count(&self) -> ::std::option::Option<i64> {
+        self.long_request_count
+    }
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+    pub fn long_extra_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.long_extra_cost_micro_usd
+    }
+    /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+    pub fn long_threshold_tokens(&self) -> ::std::option::Option<i64> {
+        self.long_threshold_tokens
     }
 }
 impl PutUsageOutput {
@@ -3186,6 +3204,9 @@ pub mod put_usage_output {
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
         pub(crate) effort: ::std::option::Option<::std::string::String>,
+        pub(crate) long_request_count: ::std::option::Option<i64>,
+        pub(crate) long_extra_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) long_threshold_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -3338,6 +3359,21 @@ pub mod put_usage_output {
             self.effort = input;
             self
         }
+        /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+        pub fn long_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_request_count = input;
+            self
+        }
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+        pub fn long_extra_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_extra_cost_micro_usd = input;
+            self
+        }
+        /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+        pub fn long_threshold_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_threshold_tokens = input;
+            self
+        }
         /// Consumes the builder and constructs a [`PutUsageOutput`](crate::output::PutUsageOutput).
         ///
         /// The builder fails to construct a [`PutUsageOutput`](crate::output::PutUsageOutput) if you do not provide a value for all non-`Option`al members.
@@ -3407,6 +3443,9 @@ pub mod put_usage_output {
                     .session_id
                     .ok_or(ConstraintViolation::MissingSessionId)?,
                 effort: self.effort,
+                long_request_count: self.long_request_count,
+                long_extra_cost_micro_usd: self.long_extra_cost_micro_usd,
+                long_threshold_tokens: self.long_threshold_tokens,
             })
         }
     }

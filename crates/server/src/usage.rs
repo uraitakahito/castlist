@@ -1,6 +1,6 @@
 //! PutUsage: セッションのトークンの使用量を 1 行足す。値の形（名・0 以上の数・段は 0〜40）は定義（model/）が見てあるので、
 //! ここでは区間（同じ UTC の時の内）と段の並び（同じ段は 1 度だけ・和が行の数と合う）と額の内訳（5 つみな在るか、みな無い・
-//! 和が行の額と合う）を見て DB に渡し、答えの形に直す。
+//! 和が行の額と合う）と長い入力の割増（数と額は 2 つとも在るか無いか・行の数と額を越えない・境は数と一緒）を見て DB に渡し、答えの形に直す。
 use std::collections::HashSet;
 use std::sync::Arc;
 
@@ -9,7 +9,7 @@ use castlist_sdk::input::PutUsageInput;
 use castlist_sdk::model::UsageBucket;
 use castlist_sdk::output::PutUsageOutput;
 
-use crate::db::{Bucket, CostParts, Db, NewUsage, Put, Ref};
+use crate::db::{Bucket, CostParts, Db, LongInput, NewUsage, Put, Ref};
 use crate::errors::{Failure, PutFailure};
 use crate::i18n::text_with;
 use crate::{rows, stored_time};
@@ -28,6 +28,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
     let (from_at, to_at) = span(&input).map_err(PutFailure::Invalid)?;
     let buckets = buckets(&input).map_err(PutFailure::Invalid)?;
     let cost_parts = cost_parts(&input).map_err(PutFailure::Invalid)?;
+    let long = long_input(&input).map_err(PutFailure::Invalid)?;
     let put = db
         .put_usage(
             &input.usage_id,
@@ -54,6 +55,7 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
                 peak_total_input_tokens: input.peak_total_input_tokens,
                 buckets: &buckets,
                 sent_at,
+                long,
             },
         )
         .await
@@ -93,8 +95,76 @@ async fn put(db: &Db, input: PutUsageInput) -> Result<PutUsageOutput, PutFailure
         received_at: u.received_at,
         clock_skew: u.clock_skew,
         effort: u.effort,
+        long_request_count: u.long_request_count,
+        long_extra_cost_micro_usd: u.long_extra_cost_micro_usd,
+        long_threshold_tokens: u.long_threshold_tokens,
         status,
     })
+}
+
+/// 長い入力の割増。数と額が 2 つとも無ければ無い（境だけの物は、その訳）。一方だけの物・数が行の apiRequestCount を越える物・
+/// 額が行の costMicroUsd を越える物・数が 0 なのに額が 0 でない物・数が 1 以上なのに境の無い物は、その訳。
+fn long_input(input: &PutUsageInput) -> Result<Option<LongInput>, String> {
+    let (count, extra) = match (input.long_request_count, input.long_extra_cost_micro_usd) {
+        (Some(count), Some(extra)) => (count, extra),
+        (None, None) => {
+            if input.long_threshold_tokens.is_some() {
+                return Err(text_with("usage-long-threshold-alone", &[]));
+            }
+            return Ok(None);
+        }
+        (Some(_), None) => {
+            return Err(text_with(
+                "usage-long-partial",
+                &[("missing", &"longExtraCostMicroUsd")],
+            ));
+        }
+        (None, Some(_)) => {
+            return Err(text_with(
+                "usage-long-partial",
+                &[("missing", &"longRequestCount")],
+            ));
+        }
+    };
+    if count > input.api_request_count {
+        return Err(text_with(
+            "usage-long-over-row",
+            &[
+                ("name", &"longRequestCount"),
+                ("value", &count),
+                ("rowName", &"apiRequestCount"),
+                ("row", &input.api_request_count),
+            ],
+        ));
+    }
+    if extra > input.cost_micro_usd {
+        return Err(text_with(
+            "usage-long-over-row",
+            &[
+                ("name", &"longExtraCostMicroUsd"),
+                ("value", &extra),
+                ("rowName", &"costMicroUsd"),
+                ("row", &input.cost_micro_usd),
+            ],
+        ));
+    }
+    if count == 0 && extra != 0 {
+        return Err(text_with(
+            "usage-long-extra-without-count",
+            &[("extra", &extra)],
+        ));
+    }
+    if count > 0 && input.long_threshold_tokens.is_none() {
+        return Err(text_with(
+            "usage-long-threshold-missing",
+            &[("count", &count)],
+        ));
+    }
+    Ok(Some(LongInput {
+        request_count: count,
+        extra_cost_micro_usd: extra,
+        threshold_tokens: input.long_threshold_tokens,
+    }))
 }
 
 /// 区間の始めと終わりを、DB に残す字（UTC・ミリ秒まで・24 字。字の順が時刻の順）にする。始めが終わりより後の物と、

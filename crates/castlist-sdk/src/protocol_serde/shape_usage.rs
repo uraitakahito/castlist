@@ -161,5 +161,23 @@ pub fn ser_usage(
     if let Some(var_11) = &input.effort {
         object.key("effort").string(var_11.as_str());
     }
+    if let Some(var_12) = &input.long_request_count {
+        object.key("longRequestCount").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_12).into()),
+        );
+    }
+    if let Some(var_13) = &input.long_extra_cost_micro_usd {
+        object.key("longExtraCostMicroUsd").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_13).into()),
+        );
+    }
+    if let Some(var_14) = &input.long_threshold_tokens {
+        object.key("longThresholdTokens").number(
+            #[allow(clippy::useless_conversion)]
+            ::aws_smithy_types::Number::NegInt((*var_14).into()),
+        );
+    }
     Ok(())
 }

@@ -2047,6 +2047,75 @@ impl crate::constrained::Constrained for UsageBuckets {
         crate::unconstrained::usage_buckets_unconstrained::UsageBucketsUnconstrained;
 }
 
+/// 長い入力の割増の境（total input tokens。これを越えた API リクエストが割増）。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`LongThreshold::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct LongThreshold(pub(crate) i64);
+#[allow(dead_code)]
+impl LongThreshold {
+    /// Returns an immutable reference to the underlying [`i64`].
+    pub fn inner(&self) -> &i64 {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`i64`].
+    pub fn into_inner(self) -> i64 {
+        self.0
+    }
+}
+
+impl crate::constrained::Constrained for LongThreshold {
+    type Unconstrained = i64;
+}
+
+impl ::std::convert::From<i64>
+    for crate::constrained::MaybeConstrained<crate::model::LongThreshold>
+{
+    fn from(value: i64) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for LongThreshold {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<LongThreshold> for i64 {
+    fn from(value: LongThreshold) -> Self {
+        value.into_inner()
+    }
+}
+impl LongThreshold {
+    fn check_range(
+        value: i64,
+    ) -> ::std::result::Result<(), crate::model::long_threshold_internal::ConstraintViolation> {
+        if 1 <= value {
+            Ok(())
+        } else {
+            Err(crate::model::long_threshold_internal::ConstraintViolation::Range(value))
+        }
+    }
+}
+impl ::std::convert::TryFrom<i64> for LongThreshold {
+    type Error = crate::model::long_threshold_internal::ConstraintViolation;
+
+    /// Constructs a `LongThreshold` from an [`i64`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: i64) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_range(value)?;
+
+        Ok(Self(value))
+    }
+}
+
 /// 仕事の出来事の種類（4 種）: `review`（レビューを返した）・`done`（仕事を終えた）・`merged`（merge した）・`incident`（台帳の件を起こした）。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
@@ -3728,6 +3797,12 @@ pub struct Usage {
     pub session_id: ::std::string::String,
     /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub effort: ::std::option::Option<::std::string::String>,
+    /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+    pub long_request_count: ::std::option::Option<i64>,
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+    pub long_extra_cost_micro_usd: ::std::option::Option<i64>,
+    /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+    pub long_threshold_tokens: ::std::option::Option<i64>,
 }
 impl Usage {
     /// 送り手の id。
@@ -3851,6 +3926,18 @@ impl Usage {
     /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
+    }
+    /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+    pub fn long_request_count(&self) -> ::std::option::Option<i64> {
+        self.long_request_count
+    }
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+    pub fn long_extra_cost_micro_usd(&self) -> ::std::option::Option<i64> {
+        self.long_extra_cost_micro_usd
+    }
+    /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+    pub fn long_threshold_tokens(&self) -> ::std::option::Option<i64> {
+        self.long_threshold_tokens
     }
 }
 impl Usage {
@@ -5974,6 +6061,34 @@ pub(crate) mod usage_buckets_internal {
     Self::Member(index, member_constraint_violation) =>
                         member_constraint_violation.as_validation_exception_field(path + "/" + &index.to_string())
                     }
+        }
+    }
+}
+pub(crate) mod long_threshold_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        Range(i64),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            write!(f, "Value for `ai.castlist#LongThreshold`failed to satisfy constraint: Member must be greater than or equal to 1")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Range(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must be greater than or equal to 1", &path),
+                            path,
+                        },
+                        }
         }
     }
 }
@@ -8371,6 +8486,9 @@ pub mod usage {
         pub(crate) total_input_tokens: ::std::option::Option<i64>,
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
         pub(crate) effort: ::std::option::Option<::std::string::String>,
+        pub(crate) long_request_count: ::std::option::Option<i64>,
+        pub(crate) long_extra_cost_micro_usd: ::std::option::Option<i64>,
+        pub(crate) long_threshold_tokens: ::std::option::Option<i64>,
     }
     impl Builder {
         /// 送り手の id。
@@ -8518,6 +8636,21 @@ pub mod usage {
             self.effort = input;
             self
         }
+        /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+        pub fn long_request_count(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_request_count = input;
+            self
+        }
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+        pub fn long_extra_cost_micro_usd(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_extra_cost_micro_usd = input;
+            self
+        }
+        /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+        pub fn long_threshold_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
+            self.long_threshold_tokens = input;
+            self
+        }
         /// Consumes the builder and constructs a [`Usage`](crate::model::Usage).
         ///
         /// The builder fails to construct a [`Usage`](crate::model::Usage) if you do not provide a value for all non-`Option`al members.
@@ -8586,6 +8719,9 @@ pub mod usage {
                     .session_id
                     .ok_or(ConstraintViolation::MissingSessionId)?,
                 effort: self.effort,
+                long_request_count: self.long_request_count,
+                long_extra_cost_micro_usd: self.long_extra_cost_micro_usd,
+                long_threshold_tokens: self.long_threshold_tokens,
             })
         }
     }

@@ -476,6 +476,177 @@ async fn the_same_id_compares_the_effort_only_when_it_was_sent() {
     );
 }
 
+/// 本文に、長い入力の割増の 3 つを足す（境は無ければ付けない）。
+fn with_long(mut body: Value, count: i64, extra: i64, threshold: Option<i64>) -> Value {
+    body["longRequestCount"] = json!(count);
+    body["longExtraCostMicroUsd"] = json!(extra);
+    if let Some(threshold) = threshold {
+        body["longThresholdTokens"] = json!(threshold);
+    }
+    body
+}
+
+/// 長い入力の割増（t-6pqc）: 送られた行は、答えと一覧の行に 3 つ（境の無い model は 2 つ）が返る。送られない行には欄が無い。
+#[tokio::test]
+async fn the_long_input_surcharge_is_stored_and_returned_and_rows_without_it_have_none() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let long = created(
+        &app,
+        "u-1",
+        &with_long(usage(SE1, T1, T2), 2, 150_000, Some(100_000)),
+    )
+    .await;
+    assert_eq!(long["longRequestCount"], 2, "{long}");
+    assert_eq!(long["longExtraCostMicroUsd"], 150_000, "{long}");
+    assert_eq!(long["longThresholdTokens"], 100_000, "{long}");
+    // 境の無い model の行は 0 と 0 で、境は無い。
+    let none = created(&app, "u-2", &with_long(usage(SE1, T1, T2), 0, 0, None)).await;
+    assert_eq!(none["longRequestCount"], 0, "{none}");
+    assert_eq!(none["longExtraCostMicroUsd"], 0, "{none}");
+    assert!(none.get("longThresholdTokens").is_none(), "{none}");
+    // 境の在る model で、越えたリクエストが無い行は 0 と 0 と境。
+    let under = created(
+        &app,
+        "u-3",
+        &with_long(usage(SE1, T1, T2), 0, 0, Some(272_000)),
+    )
+    .await;
+    assert_eq!(under["longThresholdTokens"], 272_000, "{under}");
+    let plain = created(&app, "u-4", &usage(SE1, T1, T2)).await;
+    for field in [
+        "longRequestCount",
+        "longExtraCostMicroUsd",
+        "longThresholdTokens",
+    ] {
+        assert!(plain.get(field).is_none(), "{field}: {plain}");
+    }
+    let list = ok(&app, &format!("/api/usage?{DAY}")).await;
+    let rows: Vec<[Value; 3]> = list["usage"]
+        .as_array()
+        .expect("usage")
+        .iter()
+        .map(|row| {
+            [
+                "longRequestCount",
+                "longExtraCostMicroUsd",
+                "longThresholdTokens",
+            ]
+            .map(|f| row.get(f).cloned().unwrap_or_default())
+        })
+        .collect();
+    assert_eq!(
+        rows,
+        [
+            [json!(2), json!(150_000), json!(100_000)],
+            [json!(0), json!(0), Value::Null],
+            [json!(0), json!(0), json!(272_000)],
+            [Value::Null, Value::Null, Value::Null],
+        ],
+        "{list}"
+    );
+}
+
+/// 長い入力の割増の決まり: 数と額は 2 つとも付けるか付けない・境は 2 つと一緒・数は行の数まで・額は行の額まで・数が 0 なら額も 0・
+/// 数が 1 以上なら境が要る。外れたら 400 で、行は足さない。
+#[tokio::test]
+async fn long_input_surcharges_that_break_the_rules_are_400() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut only_count = usage(SE1, T1, T2);
+    only_count["longRequestCount"] = json!(1);
+    only_count["longThresholdTokens"] = json!(100_000);
+    let mut only_extra = usage(SE1, T1, T2);
+    only_extra["longExtraCostMicroUsd"] = json!(1);
+    let mut only_threshold = usage(SE1, T1, T2);
+    only_threshold["longThresholdTokens"] = json!(100_000);
+    let mut zero_threshold = with_long(usage(SE1, T1, T2), 1, 1, None);
+    zero_threshold["longThresholdTokens"] = json!(0);
+    let mut negative = with_long(usage(SE1, T1, T2), 1, 1, Some(100_000));
+    negative["longRequestCount"] = json!(-1);
+    for (body, says) in [
+        (only_count, "longExtraCostMicroUsd"),
+        (only_extra, "longRequestCount"),
+        (only_threshold, "longThresholdTokens"),
+        (
+            with_long(usage(SE1, T1, T2), 4, 1, Some(100_000)),
+            "apiRequestCount",
+        ),
+        (
+            with_long(usage(SE1, T1, T2), 1, 250_001, Some(100_000)),
+            "costMicroUsd",
+        ),
+        (
+            with_long(usage(SE1, T1, T2), 0, 1, Some(100_000)),
+            "longExtraCostMicroUsd",
+        ),
+        (
+            with_long(usage(SE1, T1, T2), 1, 1, None),
+            "longThresholdTokens",
+        ),
+        (zero_threshold, "longThresholdTokens"),
+        (negative, "longRequestCount"),
+    ] {
+        let message = invalid(&app, "u-1", &body).await;
+        assert!(message.contains(says), "{says}: {message}");
+    }
+    assert_eq!(app.count("usage").await, 0);
+    // 上限ちょうど（行の数・行の額）は受ける。
+    created(
+        &app,
+        "u-1",
+        &with_long(usage(SE1, T1, T2), 3, 250_000, Some(1)),
+    )
+    .await;
+}
+
+/// 長い入力の割増は、送られた時だけ同じ id の本文の比べに入る: 欄の無い本文の写しは前の版と同じ（送り直しは 200）、
+/// 欄を足す・外す・替えると 409（前の行は替わらない）。
+#[tokio::test]
+async fn the_same_id_compares_the_long_input_surcharge_only_when_it_was_sent() {
+    let app = App::start().await;
+    app.register(&ai("se", "s-1")).await;
+    let mut body = usage(SE1, T1, T2);
+    body["sentAt"] = json!("2026-11-24T11:00:00Z");
+    let long = with_long(body.clone(), 2, 150_000, Some(100_000));
+    created(&app, "u-1", &body).await;
+    let (status, _) = put(&app, "u-1", &body).await;
+    assert_eq!(status, StatusCode::OK);
+    conflict(&app, "u-1", &long).await;
+    let first = created(&app, "u-2", &long).await;
+    let (status, again) = put(&app, "u-2", &long).await;
+    assert_eq!(status, StatusCode::OK, "{again}");
+    assert_eq!(again, first);
+    conflict(&app, "u-2", &body).await;
+    conflict(
+        &app,
+        "u-2",
+        &with_long(body.clone(), 2, 150_001, Some(100_000)),
+    )
+    .await;
+    conflict(&app, "u-2", &with_long(body.clone(), 0, 0, None)).await;
+    conflict(
+        &app,
+        "u-2",
+        &with_long(body.clone(), 2, 150_000, Some(272_000)),
+    )
+    .await;
+    let stored: (i64, i64, i64) = sqlx::query_as(
+        "select long_request_count, long_extra_cost_micro_usd, long_threshold_tokens from usage where id = 'u-2'",
+    )
+    .fetch_one(app.db.write())
+    .await
+    .expect("u-2");
+    assert_eq!(stored, (2, 150_000, 100_000));
+    assert_eq!(app.count("usage").await, 2);
+    // 欄の無い本文の写しは、割増の入る前と同じ（前に受けた行の送り直しが 200 のまま。effort の試験と同じ値）。
+    let hash: String = scalar(&app, "select body_hash from usage where id = 'u-1'").await;
+    assert_eq!(
+        hash,
+        "c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5"
+    );
+}
+
 /// 同じ id かは、by を引くより先に見る。
 #[tokio::test]
 async fn the_same_id_is_checked_before_by_is_resolved() {
@@ -1024,7 +1195,7 @@ async fn the_list_uses_the_light_read_connections() {
 // --- DB の決まり（足すだけ・外のキー・trigger の一覧は tests/db.rs、移行の file は tests/migrations.rs） ---
 
 /// usage の表の列（seq のほか）。
-const COLUMNS: [&str; 29] = [
+const COLUMNS: [&str; 32] = [
     "id",
     "session_id",
     "model_id",
@@ -1054,6 +1225,9 @@ const COLUMNS: [&str; 29] = [
     "clock_skew",
     "body_hash",
     "effort_id",
+    "long_request_count",
+    "long_extra_cost_micro_usd",
+    "long_threshold_tokens",
 ];
 
 /// 表の CHECK: 数（額の内訳も）は 0 以上（API リクエストの数は 1 以上）、段の並びは JSON の配列。
@@ -1105,6 +1279,11 @@ async fn the_table_refuses_negative_numbers_and_buckets_that_are_not_a_json_arra
         ("buckets", "'not json'"),
         ("agent", "''"),
         ("clock_skew", "2"),
+        ("long_request_count", "-1"),
+        ("long_request_count", "api_request_count + 1"),
+        ("long_extra_cost_micro_usd", "-1"),
+        ("long_extra_cost_micro_usd", "cost_micro_usd + 1"),
+        ("long_threshold_tokens", "0"),
     ] {
         let sql = insert(column, value);
         let refused = sqlx::query(sqlx::AssertSqlSafe(sql.clone()))

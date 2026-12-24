@@ -1076,6 +1076,8 @@ operation PutSetting {
 /// - 額の内訳（`inputCostMicroUsd`・`outputCostMicroUsd`・`cacheReadCostMicroUsd`・`cacheWrite5mCostMicroUsd`・
 ///   `cacheWrite1hCostMicroUsd`）は、5 つみな付けるか、みな付けない（一部だけなら 400）。付ければ、和は行の
 ///   `costMicroUsd` と合う（違えば 400）。付けない行は、答えにも欄ごと無い。読む側は、在る行の内訳だけを足す。
+/// - 長い入力の割増（6.4.0 から。`longRequestCount`・`longExtraCostMicroUsd`・`longThresholdTokens`）は、送り手が値段の表で数えた物。
+///   castlist は境と値段を持たず、上の欄の決まり（組・上限）だけを見る。前の行に後から足す道は無い（行は書き替えない）。
 /// - 知らない model の名は、初めて来た時に一覧に足す。
 @idempotent
 @http(method: "PUT", uri: "/api/usage/{usageId}")
@@ -1308,6 +1310,25 @@ operation PutUsage {
         /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
         /// 欄の並びを替えないよう、終わりに置く。
         effort: Name
+
+        /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が
+        /// model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の
+        /// 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。
+        /// `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。
+        /// 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、
+        /// 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。
+        /// 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
+        longRequestCount: Amount
+
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）: 割増のリクエストの額から、同じリクエストを長い入力の
+        /// 割増でない値段（速いリクエストの倍は同じに掛ける）で数えた額を引いた物（長い入力の分だけ）。`costMicroUsd` 以下（越えれば 400）。`longRequestCount` が 0 なら 0（違えば 400）。
+        /// 付けた時だけ、同じ id の本文の比べに入る。
+        longExtraCostMicroUsd: Amount
+
+        /// その行の model の長い入力の割増の境（6.4.0 から。total input tokens がこれを越えると割増）。境の無い model には付けない。
+        /// `longRequestCount` を付けた時だけ付けられ（無しに付ければ 400）、`longRequestCount` が 1 以上なら要る（無ければ 400）。
+        /// 付けた時だけ、同じ id の本文の比べに入る。
+        longThresholdTokens: LongThreshold
     }
 
     output := with [UsageFields] {
@@ -1331,6 +1352,16 @@ operation PutUsage {
         /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。
         /// 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         effort: Name
+
+        /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。
+        /// 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+        longRequestCount: Amount
+
+        /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+        longExtraCostMicroUsd: Amount
+
+        /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+        longThresholdTokens: LongThreshold
     }
 
     errors: [
@@ -1507,6 +1538,10 @@ long ApiRequestCount
 @range(min: 0, max: 40)
 integer UsageBucketIndex
 
+/// 長い入力の割増の境（total input tokens。これを越えた API リクエストが割増）。
+@range(min: 1)
+long LongThreshold
+
 /// total input tokens の段 1 つの、API リクエストの数と額。
 structure UsageBucket {
     @required
@@ -1544,6 +1579,16 @@ structure Usage with [UsageFields] {
     /// その区間の effort（6.1.0 から）。送り手が送らなかった行（6.1.0 より前に受けた行も）には無い。
     /// 欄の並びを替えないよう、totalInputTokens と同じく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     effort: Name
+
+    /// 長い入力の割増の値段で数えた API リクエストの数（6.4.0 から）。送り手が送らなかった行（6.4.0 より前に受けた行も）には無い。
+    /// 在る行は、割増の無い model でも在る（0）。`longExtraCostMicroUsd` と 2 つとも在るか、2 つとも無い（2 つで同じ記述）。
+    longRequestCount: Amount
+
+    /// 長い入力の割増で余分になった額（6.4.0 から。100 万分の 1 ドル）。在る無しは `longRequestCount` と同じ（2 つで同じ記述）。
+    longExtraCostMicroUsd: Amount
+
+    /// その行の model の長い入力の割増の境（6.4.0 から）。境の無い model の行と、送り手が送らなかった行には無い（2 つで同じ記述）。
+    longThresholdTokens: LongThreshold
 }
 
 /// トークンの使用量の欄（PutUsage の答えと、ListUsage の行で同じ形。2.4.0 で足した totalInputTokens は、2 つの終わりに別に置く）。
