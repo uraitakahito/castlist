@@ -132,6 +132,56 @@ async fn the_notes_are_on_the_agent_column_of_the_usage_table_only() {
     }
 }
 
+/// 額の内訳のある使用量の行を、agent type `agent` で 1 つ足す（数は決め打ち）。
+async fn usage_of(app: &App, id: &str, session: &str, to_at: &str, agent: &str) {
+    app.execute(&format!(
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '{to_at}') on conflict(name) do nothing"
+    ))
+    .await;
+    app.execute(&format!(
+        "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
+           input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+           web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets,
+           sent_at, received_at, clock_skew, body_hash, agent, input_cost_micro_usd, output_cost_micro_usd,
+           cache_read_cost_micro_usd, cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd)
+         values('{id}', '{session}', (select id from models where name = 'claude-opus-5-5'), 'standard', 'standard',
+           '{to_at}', '{to_at}', 1, 1, 1, 0, 0, 0, 0, 0, 5, 1,
+           '[{{\"apiRequestCount\":1,\"bucket\":0,\"costMicroUsd\":5}}]',
+           '{to_at}', '{to_at}', 0, 'x', '{agent}', 1, 4, 0, 0, 0)"
+    ))
+    .await;
+}
+
+/// roster が助手の名を添えた agent type（`<種類>:<名>`）にも、`:` の前の種類の解説が付く（t-c45t）。
+/// file に値そのものの解説があればそれを使い、種類の解説が無い値と、窓の外の値には足さない。
+#[tokio::test]
+async fn a_named_agent_type_gets_the_note_of_its_kind() {
+    let site = Site::start().await;
+    let coder = json!({ "text": { "ja": "書く" } });
+    let own = json!({ "text": { "ja": "自分の解説" } });
+    let body = json!({ "version": 1, "items": { "coder": coder, "coder:own": own } });
+    site.answers("200 OK", "", &body.to_string());
+    let notes = ValueNotes::default();
+    let app = start(&notes).await;
+    Reader::new(site.url(), notes).read().await.expect("読める");
+    let session = app.register(&common::ai("se", "s-1")).await["session"]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    for (id, at, agent) in [
+        ("u-1", "2026-11-24T01:00:00.000Z", "coder:review"),
+        ("u-2", "2026-11-24T02:00:00.000Z", "coder:own"),
+        ("u-3", "2026-11-24T03:00:00.000Z", "other:x"),
+        ("u-4", "2026-11-25T01:00:00.000Z", "coder:later"),
+    ] {
+        usage_of(&app, id, &session, at, agent).await;
+    }
+    assert_eq!(
+        notes_of(&app).await,
+        json!({ "items": { "coder": coder, "coder:own": own, "coder:review": coder } })
+    );
+}
+
 #[tokio::test]
 async fn the_request_carries_no_more_than_it_needs() {
     let site = Site::start().await;

@@ -13,12 +13,14 @@ use std::sync::Arc;
 
 use castlist_sdk::error::{GetUsageFrameError, ValidationException};
 use castlist_sdk::input::GetUsageFrameInput;
-use castlist_sdk::model::{FrameField, FrameSource};
+use castlist_sdk::model::{FrameField, FrameSource, FrameValueNotes};
 use castlist_sdk::output::GetUsageFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::db::{self, Db, USAGE_FRAME_EVENTS, USAGE_FRAME_USAGE, USAGE_FRAME_WORK};
+use crate::db::{
+    self, Db, USAGE_FRAME_EVENTS, USAGE_FRAME_NAMED_AGENTS, USAGE_FRAME_USAGE, USAGE_FRAME_WORK,
+};
 use crate::errors::Failure;
 use crate::frame_settings::FrameSettings;
 use crate::i18n::text;
@@ -39,6 +41,8 @@ const BUCKET: &str = "PT10M";
 pub(crate) const NO_NAME: &str = "（無し）";
 /// agent の無い行（主のやりとり）の字。
 const MAIN_AGENT: &str = "main";
+/// 値の解説の数の上限（heptascope/1 の `valueNotes.items` の `maxProperties`）。
+const NOTES_ITEMS_MAX: usize = 500;
 /// 1 度に読む行の数。ページが埋まるまで、この数ずつ読み足す（ページに入らない行を、まとめて読んでから捨てない）。
 const CHUNK: i64 = 2000;
 /// DB の時刻の字の長さ（`2026-11-24T10:03:00.000Z`）。
@@ -176,7 +180,18 @@ pub async fn get_usage_frame(
     if table == Table::Usage
         && let Some(agent) = fields.iter_mut().find(|f| f.name == "agent")
     {
-        agent.value_notes = notes.get();
+        agent.value_notes = match notes.get() {
+            Some(file) if from < to => {
+                let named: Vec<String> = sqlx::query_scalar(USAGE_FRAME_NAMED_AGENTS)
+                    .bind(&from)
+                    .bind(&to)
+                    .fetch_all(db.heavy())
+                    .await
+                    .map_err(|e| Failure::db(OPERATION, e))?;
+                Some(with_kind_notes(file, named))
+            }
+            other => other,
+        };
     }
     let hints = hints(table);
     let page = if from < to {
@@ -264,6 +279,8 @@ struct UsageRow {
     session_name: String,
     model: String,
     agent: Option<String>,
+    cli: Option<String>,
+    effort: Option<String>,
     api_request_count: i64,
     input_tokens: i64,
     output_tokens: i64,
@@ -277,6 +294,28 @@ struct UsageRow {
     cache_write_5m_cost_micro_usd: i64,
     cache_write_1h_cost_micro_usd: i64,
     peak_total_input_tokens: i64,
+}
+
+/// 値の解説に、`<種類>:<名>` の形の agent type（roster が助手の名を添えた物。例 `general-purpose:code-review`）の解説を足す。
+/// 解説の file に無い値は、`:` の前の種類の解説を写す（file に値そのものの解説があれば、それを使う）。
+/// 足すのは名の順に、[`NOTES_ITEMS_MAX`] まで。`named` は窓の内の値なので、同じ窓のどのページでも同じ解説になる。
+fn with_kind_notes(mut notes: FrameValueNotes, mut named: Vec<String>) -> FrameValueNotes {
+    named.sort();
+    for value in named {
+        if notes.items.len() >= NOTES_ITEMS_MAX {
+            break;
+        }
+        if notes.items.contains_key(&value) {
+            continue;
+        }
+        let Some((kind, _)) = value.split_once(':') else {
+            continue;
+        };
+        if let Some(note) = notes.items.get(kind).cloned() {
+            notes.items.insert(value, note);
+        }
+    }
+    notes
 }
 
 /// micro USD を USD にする。
@@ -311,6 +350,8 @@ impl UsageRow {
             json!(self.session_name),
             json!(self.session_id),
             json!(self.agent.as_deref().unwrap_or(MAIN_AGENT)),
+            json!(self.cli.as_deref().unwrap_or(NO_NAME)),
+            json!(self.effort.as_deref().unwrap_or(NO_NAME)),
             usd(self.cost_micro_usd),
             // 比の列は、束ねる時に分子と分母から出す。行は値を持たない。
             Value::Null,
@@ -598,6 +639,20 @@ fn usage_fields() -> Vec<FrameField> {
         session_field(),
         session_id_field(),
         Column::dimension("agent", ("agent type", "Agent type")).key().0,
+        Column::dimension("cli", ("CLI", "CLI"))
+            .key()
+            .describe(
+                "セッションを動かした CLI（claude は Claude Code、codex は Codex CLI）。登録で送られなかったセッションは、鍵の付随する id の種類から引く。分からなければ（無し）",
+                "The CLI that ran the session (claude is Claude Code, codex is Codex CLI). For sessions registered without it, taken from the kind of the key's attached id. （無し） when unknown",
+            )
+            .0,
+        Column::dimension("effort", ("effort", "Effort"))
+            .key()
+            .describe(
+                "その区間の API リクエストの effort。castlist 6.1.0 より前に受けた行と、effort を送らない送り手の行は（無し）",
+                "The effort of the API requests in the interval. （無し） for rows received before castlist 6.1.0 and from senders that do not send it",
+            )
+            .0,
         Column::usd("cost", ("金額 (USD)", "Cost (USD)"), 0.001, 2, 4).log().0,
         Column::usd("costPerResponse", ("1 リクエストあたりの金額 (USD)", "Cost/request (USD)"), 0.0001, 3, 4)
             .log()
@@ -851,6 +906,8 @@ mod tests {
             session_name: "n".to_owned(),
             model: "m".to_owned(),
             agent: None,
+            cli: None,
+            effort: None,
             api_request_count: 1,
             input_tokens: 1,
             output_tokens: 1,
@@ -865,6 +922,31 @@ mod tests {
             cache_write_1h_cost_micro_usd: 1,
             peak_total_input_tokens: 1,
         }
+    }
+
+    /// 種類の解説を写すのは、名の順に items が NOTES_ITEMS_MAX 件になるまで（heptascope/1 の maxProperties を越えない）。
+    #[test]
+    fn the_kind_notes_stop_at_the_limit() {
+        use castlist_sdk::model::{FrameValueNote, FrameValueNoteText};
+        let note = FrameValueNote {
+            text: FrameValueNoteText {
+                ja: Some("書く".to_owned()),
+                en: None,
+            },
+            url: None,
+        };
+        let mut items: std::collections::HashMap<String, FrameValueNote> = (1..NOTES_ITEMS_MAX)
+            .map(|n| (format!("v{n}"), note.clone()))
+            .collect();
+        items.insert("coder".to_owned(), note.clone());
+        assert_eq!(items.len(), NOTES_ITEMS_MAX);
+        items.remove("v1");
+        let notes = FrameValueNotes { page: None, items };
+        let named = vec!["coder:b".to_owned(), "coder:a".to_owned()];
+        let out = with_kind_notes(notes, named);
+        assert_eq!(out.items.len(), NOTES_ITEMS_MAX);
+        assert!(out.items.contains_key("coder:a"));
+        assert!(!out.items.contains_key("coder:b"));
     }
 
     /// 和が i64 を越える行は、黙って回り込ませず、直せない行として返す。
