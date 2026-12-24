@@ -61,6 +61,16 @@ const SESSION_ITEM: &str = concat!(
 /// 頁のセッションのラベル（JSON の配列の id で）。
 pub(crate) const SESSION_LABELS: &str = "select session_id, key, value from labels
      where session_id in (select value from json_each(?1)) order by key";
+/// 頁のセッションの最後の待ち（n のいちばん大きい行。JSON の配列の id で。t-5f7p）。
+pub(crate) const SESSION_WAITS: &str =
+    "select w.session_id, w.kind, w.text, w.hand, w.changed_at, w.received_at
+     from json_each(?1) join waits w on w.session_id = json_each.value
+       and w.n = (select max(m.n) from waits m where m.session_id = json_each.value)";
+/// 頁のセッションの、最後に道具を呼んだ時刻（鍵の claude.session の道具の呼びのうち kind が tool の最後の at。t-5f7p）。
+pub(crate) const SESSION_LAST_ACTIVE: &str = "select json_each.value,
+            (select max(t.at) from bindings b join tool_events t on t.claude_session_id = b.value and t.kind = 'tool'
+             where b.session_id = json_each.value and b.type = 'claude.session' and b.is_key = 1)
+     from json_each(?1)";
 /// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
 const SESSION_KIND: &str = "select kind from sessions where id = ?1";
 /// 上る線（そのセッションを起こした・継がせた線）と、下る線。
@@ -152,6 +162,18 @@ pub struct SessionQuery {
     pub after: Option<(String, i64)>,
     /// 無ければ全部。
     pub limit: Option<i64>,
+    /// 行に最後の待ちと最後に道具を呼んだ時刻を付けるか（ListSessions の include=wait。系譜の点には付けない）。
+    pub include_wait: bool,
+}
+
+/// 頁の行に付ける最後の待ち（時刻は DB の字）。
+#[derive(Clone, Debug)]
+pub struct SessionWaitItem {
+    pub kind: String,
+    pub text: Option<String>,
+    pub hand: bool,
+    pub changed_at: String,
+    pub received_at: String,
 }
 
 /// 一覧の 1 行。時刻は DB の字。ラベルは別の SQL で引いて入れる。
@@ -183,6 +205,12 @@ pub struct SessionItem {
     pub cli: Option<String>,
     /// 並べる値（無ければ ''）。次の頁の印に入れる。
     pub sort_key: String,
+    /// 最後の待ち（include_wait の時だけ引く）。
+    #[sqlx(skip)]
+    pub wait: Option<SessionWaitItem>,
+    /// 最後に道具を呼んだ時刻（include_wait の時だけ引く）。
+    #[sqlx(skip)]
+    pub last_active_at: Option<String>,
 }
 
 /// 1 頁と、次の頁があるか。
@@ -659,6 +687,7 @@ pub fn plans() -> Vec<(&'static str, String)> {
                     desc: true,
                     after: Some(("x".into(), 1)),
                     limit: Some(LIMIT),
+                    include_wait: true,
                 }
             }),
         ),
@@ -667,6 +696,8 @@ pub fn plans() -> Vec<(&'static str, String)> {
             sessions(|q| (q.ids, q.limit) = (x(), None)),
         ),
         ("session_labels", SESSION_LABELS.to_owned()),
+        ("session_waits", SESSION_WAITS.to_owned()),
+        ("session_last_active", SESSION_LAST_ACTIVE.to_owned()),
         ("lineage_kind", SESSION_KIND.to_owned()),
         ("lineage_up", LINEAGE_UP.to_owned()),
         ("lineage_down", LINEAGE_DOWN.to_owned()),
@@ -784,7 +815,7 @@ async fn session_page(
     let Page { mut rows, more } = page(rows, q.limit);
     let ids = Value::from(rows.iter().map(|a| a.id.clone()).collect::<Vec<_>>()).to_string();
     let labels: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
-        .bind(ids)
+        .bind(&ids)
         .fetch_all(&mut **tx)
         .await?;
     let mut by_session: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
@@ -793,6 +824,37 @@ async fn session_page(
     }
     for item in &mut rows {
         item.labels = by_session.remove(&item.id).unwrap_or_default();
+    }
+    if q.include_wait {
+        let waits: Vec<(String, String, Option<String>, bool, String, String)> =
+            sqlx::query_as(SESSION_WAITS)
+                .bind(&ids)
+                .fetch_all(&mut **tx)
+                .await?;
+        let mut waits: BTreeMap<String, SessionWaitItem> = waits
+            .into_iter()
+            .map(|(session, kind, text, hand, changed_at, received_at)| {
+                (
+                    session,
+                    SessionWaitItem {
+                        kind,
+                        text,
+                        hand,
+                        changed_at,
+                        received_at,
+                    },
+                )
+            })
+            .collect();
+        let active: Vec<(String, Option<String>)> = sqlx::query_as(SESSION_LAST_ACTIVE)
+            .bind(&ids)
+            .fetch_all(&mut **tx)
+            .await?;
+        let mut active: BTreeMap<String, Option<String>> = active.into_iter().collect();
+        for item in &mut rows {
+            item.wait = waits.remove(&item.id);
+            item.last_active_at = active.remove(&item.id).flatten();
+        }
     }
     Ok(Page { rows, more })
 }

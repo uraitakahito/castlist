@@ -322,6 +322,16 @@ const JA: &[Copied] = &[
         "同じ id（g-1）のリクエストの間隔と cache の行が、違う中身で既にある",
     ),
     (
+        "conflict-wait",
+        &[("id", "a-1")],
+        "同じ id（a-1）の待ちが、違う中身で既にある",
+    ),
+    (
+        "conflict-wait-n",
+        &[("by", "claude.session:s-1"), ("n", "7")],
+        "セッション claude.session:s-1 の待ちの番号 7 は、別の id で既にある",
+    ),
+    (
         "request-interval-at-in-future",
         &[
             ("at", "2026-11-24T10:11:00.000Z"),

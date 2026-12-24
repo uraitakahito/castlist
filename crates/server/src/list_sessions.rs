@@ -98,6 +98,10 @@ fn query(input: ListSessionsInput, as_of: &str) -> Result<SessionQuery, ListSess
         desc,
         after,
         limit: Some(input.max_results.map_or(LIMIT, i64::from)),
+        include_wait: input
+            .include
+            .as_ref()
+            .is_some_and(|names| names.iter().any(|n| n == "wait")),
     })
 }
 
@@ -166,6 +170,8 @@ mod tests {
                 effort: None,
                 cli: None,
                 sort_key: "2026-11-22T00:00:00.000Z".into(),
+                wait: None,
+                last_active_at: None,
             }],
             more: true,
         };

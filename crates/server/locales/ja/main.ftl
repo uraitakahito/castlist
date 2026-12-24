@@ -69,6 +69,8 @@ work-occurred-in-future = occurredAt（{ $occurredAt }）が、castlist の受�
 
 ## リクエストの間隔と cache（PutRequestInterval・GetRequestIntervalFrame）
 conflict-request-interval = 同じ id（{ $id }）のリクエストの間隔と cache の行が、違う中身で既にある
+conflict-wait = 同じ id（{ $id }）の待ちが、違う中身で既にある
+conflict-wait-n = セッション { $by } の待ちの番号 { $n } は、別の id で既にある
 request-interval-at-in-future = at（{ $at }）が、castlist の受けた時刻（{ $receivedAt }）より 5 分を越えて後（リクエストの時刻は、送り手の時計の今までの時刻にする）
 request-interval-span-too-long = from から to までは 31 日まで
 
