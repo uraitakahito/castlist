@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 10] = [
+const RELEASED: [(&str, &str); 11] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -53,9 +53,13 @@ const RELEASED: [(&str, &str); 10] = [
         "0010_session_cli_usage_effort.sql",
         "a73b249c504b032000c6d7ddbde65fcc051753a735676baaef8aeeb477c042f3",
     ),
+    (
+        "0011_waits.sql",
+        "6f50882a6043f064168a71cdae7cfe57027c4283647385f8a9fccb815808c5f3",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0011_waits.sql"];
+const UNRELEASED: [&str; 1] = ["0012_usage_long.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -179,22 +183,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜11 を当てていない DB に、後の版 12 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜12 を当てていない DB に、後の版 13 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(12, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(13, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 12 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 13 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![12])
+        (vec!["_sqlx_migrations".to_owned()], vec![13])
     );
     common::remove_db(&path);
 }
@@ -331,7 +335,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -872,16 +876,21 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
         let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
             .fetch_all(db.read())
             .await
             .unwrap();
-        // 0010（AI-82）が終わりに足す列のほかは、0009 の後の列と同じ。
+        // 0010（AI-82）と 0012（t-6pqc）が終わりに足す列のほかは、0009 の後の列と同じ。
         let added: &[&str] = match *table {
             "sessions" => &["cli"],
-            "usage" => &["effort_id"],
+            "usage" => &[
+                "effort_id",
+                "long_request_count",
+                "long_extra_cost_micro_usd",
+                "long_threshold_tokens",
+            ],
             _ => &[],
         };
         let want: Vec<String> = columns
@@ -1208,7 +1217,7 @@ async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_bef
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     // 足した列は、前の行では NULL（行は書き替えない）。
     let cli: Vec<Option<String>> = sqlx::query_scalar("select cli from sessions order by seq")
         .fetch_all(db.read())
@@ -1348,7 +1357,7 @@ async fn migration_0011_adds_the_waits_table_and_old_sessions_take_waits() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
     let waits: i64 = sqlx::query_scalar("select count(*) from waits")
         .fetch_one(db.read())
         .await
@@ -1378,6 +1387,144 @@ async fn migration_0011_adds_the_waits_table_and_old_sessions_take_waits() {
     let row = |id: &str| rows.iter().find(|r| r["id"] == id).expect("行");
     assert_eq!(row(se)["wait"]["text"], "作業中", "{answer}");
     assert!(row(other).get("wait").is_none(), "{answer}");
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0012（t-6pqc）: 0011 までの DB に、使用量の長い入力の割増の列（usage.long_request_count・long_extra_cost_micro_usd・
+/// long_threshold_tokens）を足すだけ。前の行は替わらず（足した列は NULL）、一覧の行に欄が無い。前の形の送り直しは 200、
+/// 割増を付けた送り直しは 409（前の行は替わらない）。新しい行には割増を付けられる。
+#[tokio::test]
+async fn migration_0012_adds_the_long_input_columns_and_old_rows_read_as_before() {
+    use axum::http::StatusCode;
+    let path = temp_db("usage-long");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..11] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0011 まで当てる");
+    // 6.3.x の server が書いた形の行。使用量の行の写しは、0010 の試験と同じ本文の物（effort は無い）。
+    let se = "0193a000-0000-7000-8000-000000000001";
+    let setup = [
+        format!(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
+             values('{se}', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0, 'claude')"
+        ),
+        format!(
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
+             values('{se}', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z')"
+        ),
+        "insert into models(name, first_seen_at) values('claude-opus-5-5', '2026-11-24T10:00:00.000Z')".to_owned(),
+        format!(
+            "insert into usage(id, session_id, model_id, speed, service_tier, from_at, to_at, api_request_count,
+                               input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
+                               web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets,
+                               sent_at, received_at, clock_skew, body_hash)
+             values('u-old', '{se}', 1, 'standard', 'standard', '2026-11-24T10:05:00.000Z', '2026-11-24T10:55:00.000Z', 3,
+                    30, 1200, 90000, 0, 4000, 2, 5, 250000, 61000,
+                    '[{{\"apiRequestCount\":1,\"bucket\":1,\"costMicroUsd\":50000}},{{\"apiRequestCount\":2,\"bucket\":2,\"costMicroUsd\":200000}}]',
+                    '2026-11-24T11:00:00Z', '2026-11-24T11:00:01.000Z', 0,
+                    'c43ccd2a59ca41d857f17c1645450cc7783043eec8a7360fa4e06d3dccad12c5')"
+        ),
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0012 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    let long_of_old_row = async || -> (Option<i64>, Option<i64>, Option<i64>) {
+        sqlx::query_as(
+            "select long_request_count, long_extra_cost_micro_usd, long_threshold_tokens from usage where id = 'u-old'",
+        )
+        .fetch_one(db.read())
+        .await
+        .unwrap()
+    };
+    assert_eq!(long_of_old_row().await, (None, None, None));
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "model": "claude-opus-5-5",
+        "speed": "standard",
+        "serviceTier": "standard",
+        "fromAt": "2026-11-24T10:05:00Z",
+        "toAt": "2026-11-24T10:55:00Z",
+        "apiRequestCount": 3,
+        "inputTokens": 30,
+        "outputTokens": 1200,
+        "cacheReadTokens": 90000,
+        "cacheWrite5mTokens": 0,
+        "cacheWrite1hTokens": 4000,
+        "webSearchRequests": 2,
+        "webFetchRequests": 5,
+        "costMicroUsd": 250_000,
+        "peakTotalInputTokens": 61000,
+        "buckets": [
+            { "bucket": 1, "apiRequestCount": 1, "costMicroUsd": 50000 },
+            { "bucket": 2, "apiRequestCount": 2, "costMicroUsd": 200_000 },
+        ],
+        "sentAt": "2026-11-24T11:00:00Z",
+    });
+    let (status, answer) = call(&app, common::put("/api/usage/u-old", &body)).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert!(answer.get("longRequestCount").is_none(), "{answer}");
+    let mut with_long = body.clone();
+    with_long["longRequestCount"] = serde_json::json!(0);
+    with_long["longExtraCostMicroUsd"] = serde_json::json!(0);
+    let (status, answer) = call(&app, common::put("/api/usage/u-old", &with_long)).await;
+    assert_eq!(status, StatusCode::CONFLICT, "{answer}");
+    assert_eq!(
+        long_of_old_row().await,
+        (None, None, None),
+        "409 の後も前の行は替わらない"
+    );
+    let (status, answer) = call(&app, common::put("/api/usage/u-new", &with_long)).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    let (status, answer) = call(
+        &app,
+        common::get("/api/usage?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let rows = answer["usage"].as_array().expect("usage");
+    assert_eq!(rows.len(), 2, "{answer}");
+    for field in [
+        "longRequestCount",
+        "longExtraCostMicroUsd",
+        "longThresholdTokens",
+    ] {
+        assert!(rows[0].get(field).is_none(), "{field}: {answer}");
+    }
+    assert_eq!(rows[1]["longRequestCount"], 0, "{answer}");
     db.close().await;
     common::remove_db(&path);
 }

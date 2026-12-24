@@ -530,13 +530,15 @@ impl EventQuery {
 impl UsageQuery {
     /// 窓は区間の終わりの時刻（to_at）で、usage(to_at) の索引で引く（セッションを名指した時は usage(session_id, seq)）。
     /// ラベルの条件は、索引を選ばせない形（`+u.session_id`）で書く: 広いラベル（project など）のセッションの行を初めから全部辿らせず、
-    /// 窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで）。
+    /// 窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで）。ページの続き（`seq` の下限）も、索引を選ばせない形（`+u.seq`）で書く:
+    /// 統計（ANALYZE）の無い DB では、行の列が増えると、SQLite が窓の索引でなく `seq`（rowid）の下限で表を辿る形を選ぶことがある
+    /// （初めのページは下限が 0 なので、表を端から読む。6.4.0 で列を 3 つ足した時に、試験の計画がそう替わった。t-6pqc）。
     fn builder(&self) -> QueryBuilder<Sqlite> {
         let mut q = QueryBuilder::new(usage_sql!(" where u.to_at >= "));
         q.push_bind(self.from.clone())
             .push(" and u.to_at < ")
             .push_bind(self.to.clone())
-            .push(" and u.seq > ")
+            .push(" and +u.seq > ")
             .push_bind(self.after);
         if let Some(session) = &self.session {
             q.push(" and u.session_id = ").push_bind(session.clone());

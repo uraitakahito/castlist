@@ -321,8 +321,8 @@ async fn opening_again_keeps_the_rows_and_does_not_migrate_twice() {
         .unwrap();
     // 移行は 0001_init.sql・0002_usage.sql・0003_usage_costs.sql・0004_usage_names.sql・0005_work.sql・
     // 0006_cache_gaps.sql・0007_tool_events.sql・0008_request_intervals.sql・0009_sessions.sql・
-    // 0010_session_cli_usage_effort.sql・0011_waits.sql の 11 こ。
-    assert_eq!((sessions, migrations), (1, 11));
+    // 0010_session_cli_usage_effort.sql・0011_waits.sql・0012_usage_long.sql の 12 こ。
+    assert_eq!((sessions, migrations), (1, 12));
     db.close().await;
     remove_db(&path);
 }

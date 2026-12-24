@@ -214,6 +214,36 @@ const JA: &[Copied] = &[
         "額の内訳の和（250001）が、行の costMicroUsd（250000）と合わない",
     ),
     (
+        "usage-long-partial",
+        &[("missing", "longExtraCostMicroUsd")],
+        "長い入力の割増（longRequestCount・longExtraCostMicroUsd）は、2 つとも付けるか、2 つとも付けない（無い物: longExtraCostMicroUsd）",
+    ),
+    (
+        "usage-long-threshold-alone",
+        &[],
+        "longThresholdTokens は、longRequestCount・longExtraCostMicroUsd と一緒にだけ付ける",
+    ),
+    (
+        "usage-long-over-row",
+        &[
+            ("name", "longRequestCount"),
+            ("value", "4"),
+            ("rowName", "apiRequestCount"),
+            ("row", "3"),
+        ],
+        "longRequestCount（4）が、行の apiRequestCount（3）を越える",
+    ),
+    (
+        "usage-long-extra-without-count",
+        &[("extra", "1")],
+        "longRequestCount が 0 の行の longExtraCostMicroUsd（1）は 0 にする",
+    ),
+    (
+        "usage-long-threshold-missing",
+        &[("count", "2")],
+        "longRequestCount が 1 以上（2）の行には、longThresholdTokens が要る",
+    ),
+    (
         "setting-time-range",
         &[],
         "time は 0001 年から 9999 年までの時刻",

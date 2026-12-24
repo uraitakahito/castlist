@@ -96,6 +96,9 @@ pub fn usage(u: db::Usage) -> Result<Usage, String> {
         buckets,
         clock_skew: u.clock_skew,
         effort: u.effort,
+        long_request_count: u.long_request_count,
+        long_extra_cost_micro_usd: u.long_extra_cost_micro_usd,
+        long_threshold_tokens: u.long_threshold_tokens,
     })
 }
 

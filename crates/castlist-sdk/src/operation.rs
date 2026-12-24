@@ -4188,6 +4188,9 @@ mod put_usage_test {
                                 1795518000, 0_f64,
                             ),
                             effort: ::std::option::Option::None,
+                            long_request_count: ::std::option::Option::None,
+                            long_extra_cost_micro_usd: ::std::option::Option::None,
+                            long_threshold_tokens: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::PutUsageOutput {
@@ -4223,6 +4226,9 @@ mod put_usage_test {
                             cache_write1h_cost_micro_usd: ::std::option::Option::None,
                             total_input_tokens: ::std::option::Option::None,
                             effort: ::std::option::Option::None,
+                            long_request_count: ::std::option::Option::None,
+                            long_extra_cost_micro_usd: ::std::option::Option::None,
+                            long_threshold_tokens: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -4290,6 +4296,9 @@ mod put_usage_test {
             status: 201,
             agent: ::std::option::Option::None,
             effort: ::std::option::Option::None,
+            long_request_count: ::std::option::Option::None,
+            long_extra_cost_micro_usd: ::std::option::Option::None,
+            long_threshold_tokens: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -4356,6 +4365,9 @@ mod put_usage_test {
             cache_write5m_cost_micro_usd: ::std::option::Option::None,
             cache_write1h_cost_micro_usd: ::std::option::Option::None,
             effort: ::std::option::Option::None,
+            long_request_count: ::std::option::Option::None,
+            long_extra_cost_micro_usd: ::std::option::Option::None,
+            long_threshold_tokens: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -4604,6 +4616,9 @@ mod list_usage_test {
                 cache_write5m_cost_micro_usd: ::std::option::Option::None,
                 cache_write1h_cost_micro_usd: ::std::option::Option::None,
                 effort: ::std::option::Option::None,
+                long_request_count: ::std::option::Option::None,
+                long_extra_cost_micro_usd: ::std::option::Option::None,
+                long_threshold_tokens: ::std::option::Option::None,
             }],
             sessions: vec![crate::model::UsageSession {
                 id: "019abcde-0000-7000-8000-000000000001".to_owned(),
