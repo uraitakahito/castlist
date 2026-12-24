@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use axum::body::Body;
 use axum::http::{Request, StatusCode, header};
 use castlist::db::LOOKUPS;
-use common::{App, ai, at, error_type};
+use common::{App, ai, at, error_type, human};
 use serde_json::{Value, json};
 
 /// 1 ページの答えの大きさの上限（3.5 MiB。`src/request_interval_frame.rs` の `FRAME_MAX` と同じ）。
@@ -111,6 +111,22 @@ async fn session(app: &App, prefix: &str, key: &str, labels: Value) -> (String, 
 
 /// 額の内訳のある使用量の行を 1 つ足す（数は決め打ち）。`agent` は SQL の字（`null` か `'名'`）。
 async fn usage_row(app: &App, id: &str, session: &str, to_at: &str, agent: &str) {
+    usage_row_with(app, id, session, to_at, agent, None).await;
+}
+
+/// [`usage_row`] に、区間の effort の名を添える（行は書き替えられないので、足す時に入れる）。
+async fn usage_row_with(
+    app: &App,
+    id: &str,
+    session: &str,
+    to_at: &str,
+    agent: &str,
+    effort: Option<&str>,
+) {
+    let effort = effort.map_or_else(
+        || "null".to_owned(),
+        |name| format!("(select id from efforts where name = '{name}')"),
+    );
     app.execute(&format!(
         "insert into models(name, first_seen_at) values('claude-opus-5-5', '{to_at}') on conflict(name) do nothing"
     ))
@@ -120,11 +136,11 @@ async fn usage_row(app: &App, id: &str, session: &str, to_at: &str, agent: &str)
            input_tokens, output_tokens, cache_read_tokens, cache_write_5m_tokens, cache_write_1h_tokens,
            web_search_requests, web_fetch_requests, cost_micro_usd, peak_total_input_tokens, buckets,
            sent_at, received_at, clock_skew, body_hash, agent, input_cost_micro_usd, output_cost_micro_usd,
-           cache_read_cost_micro_usd, cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd)
+           cache_read_cost_micro_usd, cache_write_5m_cost_micro_usd, cache_write_1h_cost_micro_usd, effort_id)
          values('{id}', '{session}', (select id from models where name = 'claude-opus-5-5'), 'standard', 'standard',
            '{to_at}', '{to_at}', 3, 100, 200, 300, 40, 60, 0, 0, 1500000, 450,
            '[{{\"apiRequestCount\":3,\"bucket\":0,\"costMicroUsd\":1500000}}]',
-           '{to_at}', '{to_at}', 0, 'x', {agent}, 100000, 200000, 300000, 400000, 500000)"
+           '{to_at}', '{to_at}', 0, 'x', {agent}, 100000, 200000, 300000, 400000, 500000, {effort})"
     ))
     .await;
 }
@@ -183,6 +199,8 @@ async fn the_usage_table_is_the_default_and_carries_the_translated_rows() {
             "session",
             "sessionId",
             "agent",
+            "cli",
+            "effort",
             "cost",
             "costPerResponse",
             "cacheReadCost",
@@ -210,6 +228,9 @@ async fn the_usage_table_is_the_default_and_carries_the_translated_rows() {
         ("session", json!(a_name)),
         ("sessionId", json!(a)),
         ("agent", json!("main")),
+        // 登録で CLI を送っていないセッションは、鍵の種類（claude.session）から引く。effort を送らない行は（無し）。
+        ("cli", json!("claude")),
+        ("effort", json!(NO_NAME)),
         ("cost", json!(1.5)),
         ("costPerResponse", Value::Null),
         ("cacheReadCost", json!(0.3)),
@@ -239,9 +260,72 @@ async fn the_usage_table_is_the_default_and_carries_the_translated_rows() {
     assert_eq!(second["session"], json!(b_name));
     assert_eq!(second["agent"], "reviewer");
 
+    assert_eq!(second["cli"], "claude");
+
     // table=usage と書いても同じ。
     let (_, named) = read_frame(&app, &format!("{}&table=usage", window())).await;
     assert_eq!(named["values"], frame["values"]);
+}
+
+#[tokio::test]
+async fn the_usage_table_carries_the_cli_and_the_effort_of_each_row() {
+    let app = App::start().await;
+    let mut body = ai("se", "x-1");
+    body["bindings"] = json!([{ "type": "codex.session", "value": "x-1" }]);
+    let codex = app.register(&body).await["session"]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    // 登録で送った CLI は、鍵の種類より先。
+    let mut body = ai("se", "x-2");
+    body["cli"] = json!("claude");
+    body["bindings"] = json!([{ "type": "codex.session", "value": "x-2" }]);
+    let named = app.register(&body).await["session"]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    let unknown = app.register(&human("pm")).await["session"]["id"]
+        .as_str()
+        .expect("id")
+        .to_owned();
+    usage_row_with(
+        &app,
+        "u-1",
+        &codex,
+        "2026-11-24T01:00:00.000Z",
+        "null",
+        Some("high"),
+    )
+    .await;
+    usage_row_with(
+        &app,
+        "u-2",
+        &named,
+        "2026-11-24T02:00:00.000Z",
+        "null",
+        Some("max"),
+    )
+    .await;
+    usage_row(&app, "u-3", &unknown, "2026-11-24T03:00:00.000Z", "null").await;
+
+    let (_, frame) = read_frame(&app, &window()).await;
+    assert_eq!(conforms(&frame), 3, "{frame}");
+    // 鍵の種類から引く・登録で送った CLI・どちらも無い。effort は区間の名で、無い行は（無し）。
+    assert_eq!(
+        column(&frame, "cli"),
+        &[json!("codex"), json!("claude"), json!(NO_NAME)]
+    );
+    assert_eq!(
+        column(&frame, "effort"),
+        &[json!("high"), json!("max"), json!(NO_NAME)]
+    );
+    // どちらも束ねの鍵（CLI か effort の違う行を、1 つの点に混ぜない）。
+    for name in ["cli", "effort"] {
+        let f = field(&frame, name);
+        assert_eq!(f["role"], "dimension", "{name}");
+        assert_eq!(f["key"], true, "{name}");
+        assert!(f["description"]["ja"].is_string(), "{name}");
+    }
 }
 
 #[tokio::test]

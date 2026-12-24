@@ -48,15 +48,17 @@ const RESOLVE: &str =
 /// セッションを動かす CLI の名。列 `cli` が空（0010 より前に作った行・登録で送られなかった行）なら、
 /// 鍵の付随する id の種類（`claude.session`・`codex.session`）から引く（DB の行は書き替えない）。
 /// `$session` は sessions の表の別名（一覧（search.rs）でも同じ決まりを使う）。
+/// 初めの鍵は、通し番号のいちばん小さい鍵（`min` は索引 `bindings_session_type` の範囲を読むだけで、並べ替えない。
+/// 行ごとに引く frame の問いが、仮の並べ替えの表を作らないため）。
 macro_rules! cli_sql {
     ($session:literal) => {
         concat!(
             "coalesce(",
             $session,
             ".cli, (select case k.type when 'claude.session' then 'claude' when 'codex.session' then 'codex' end
-             from bindings k where k.session_id = ",
+             from bindings k where k.seq = (select min(j.seq) from bindings j where j.session_id = ",
             $session,
-            ".id and k.is_key = 1 order by k.seq limit 1))"
+            ".id and j.is_key = 1)))"
         )
     };
 }
@@ -207,7 +209,11 @@ pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
 
 /// GetUsageFrame のページ（使用量）。窓は終わりの時刻で、額の内訳のある行だけ。行は時刻と通し番号の順で、
 /// `?3`・`?4` は前のページの最後の行（初めのページは空の字と 0）。時刻の索引の順に読むので、並べ直さない（計画は試験が見る）。
-pub(crate) const USAGE_FRAME_USAGE: &str = "select u.seq, u.to_at, u.session_id, a.name as session_name, m.name as model, u.agent,
+/// CLI は [`cli_sql!`]（列が空なら鍵の付随する id の種類から引く）、effort は区間の effort（6.1.0 より前に受けた行は無い）。
+pub(crate) const USAGE_FRAME_USAGE: &str = concat!(
+    "select u.seq, u.to_at, u.session_id, a.name as session_name, m.name as model, u.agent, ",
+    cli_sql!("a"),
+    " as cli, e.name as effort,
             u.api_request_count, u.input_tokens, u.output_tokens, u.cache_read_tokens,
             u.cache_write_5m_tokens, u.cache_write_1h_tokens, u.cost_micro_usd,
             u.input_cost_micro_usd, u.output_cost_micro_usd, u.cache_read_cost_micro_usd,
@@ -215,9 +221,15 @@ pub(crate) const USAGE_FRAME_USAGE: &str = "select u.seq, u.to_at, u.session_id,
      from usage u
      join sessions a on a.id = u.session_id
      join models m on m.id = u.model_id
+     left join efforts e on e.id = u.effort_id
      where u.to_at >= ?1 and u.to_at < ?2 and (u.to_at, u.seq) > (?3, ?4)
        and u.input_cost_micro_usd is not null
-     order by u.to_at, u.seq limit ?5";
+     order by u.to_at, u.seq limit ?5"
+);
+/// GetUsageFrame の、窓の内の agent type のうち `<種類>:<名>` の形の物（解説を `:` の前の種類からも引くため。額の内訳のある行だけ）。
+pub(crate) const USAGE_FRAME_NAMED_AGENTS: &str = "select distinct u.agent from usage u
+     where u.to_at >= ?1 and u.to_at < ?2 and u.agent like '%:%'
+       and u.input_cost_micro_usd is not null";
 /// GetUsageFrame のページ（出来事）。窓は受けた時刻。
 pub(crate) const USAGE_FRAME_EVENTS: &str =
     "select e.seq, e.received_at, e.session_id, a.name as session_name, e.type
