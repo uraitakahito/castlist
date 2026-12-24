@@ -924,6 +924,31 @@ mod tests {
         }
     }
 
+    /// 種類の解説を写すのは、名の順に items が NOTES_ITEMS_MAX 件になるまで（heptascope/1 の maxProperties を越えない）。
+    #[test]
+    fn the_kind_notes_stop_at_the_limit() {
+        use castlist_sdk::model::{FrameValueNote, FrameValueNoteText};
+        let note = FrameValueNote {
+            text: FrameValueNoteText {
+                ja: Some("書く".to_owned()),
+                en: None,
+            },
+            url: None,
+        };
+        let mut items: std::collections::HashMap<String, FrameValueNote> = (1..NOTES_ITEMS_MAX)
+            .map(|n| (format!("v{n}"), note.clone()))
+            .collect();
+        items.insert("coder".to_owned(), note.clone());
+        assert_eq!(items.len(), NOTES_ITEMS_MAX);
+        items.remove("v1");
+        let notes = FrameValueNotes { page: None, items };
+        let named = vec!["coder:b".to_owned(), "coder:a".to_owned()];
+        let out = with_kind_notes(notes, named);
+        assert_eq!(out.items.len(), NOTES_ITEMS_MAX);
+        assert!(out.items.contains_key("coder:a"));
+        assert!(!out.items.contains_key("coder:b"));
+    }
+
     /// 和が i64 を越える行は、黙って回り込ませず、直せない行として返す。
     #[test]
     fn a_usage_row_whose_sums_overflow_is_an_error() {
