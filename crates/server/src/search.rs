@@ -67,9 +67,14 @@ pub(crate) const SESSION_WAITS: &str =
      from json_each(?1) join waits w on w.session_id = json_each.value
        and w.n = (select max(m.n) from waits m where m.session_id = json_each.value)";
 /// ページのセッションの、最後に道具を呼んだ時刻（鍵の claude.session の道具の呼びのうち kind が tool の最後の at。t-5f7p）。
+/// 道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（出し手をまたいで seq の最も小さい鍵。
+/// 道具の呼びの frame（db.rs の TOOL_USE_WINDOW）と同じ当て方。鍵は出し手ごとに 1 つなので、別の出し手が同じ値を後から鍵にしても、
+/// 後のセッションには当てない。t-5f7p の review-10 の指摘 1）。
 pub(crate) const SESSION_LAST_ACTIVE: &str = "select json_each.value,
             (select max(t.at) from bindings b join tool_events t on t.claude_session_id = b.value and t.kind = 'tool'
-             where b.session_id = json_each.value and b.type = 'claude.session' and b.is_key = 1)
+             where b.session_id = json_each.value and b.type = 'claude.session' and b.is_key = 1
+               and not exists (select 1 from bindings p
+                               where p.type = 'claude.session' and p.value = b.value and p.is_key = 1 and p.seq < b.seq))
      from json_each(?1)";
 /// セッションの種類（無ければ行が無い）。線を上る時に、人で止める。
 const SESSION_KIND: &str = "select kind from sessions where id = ?1";

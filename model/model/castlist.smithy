@@ -3037,7 +3037,7 @@ list FrameColumns {
     member: FrameColumn
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
 @pattern("^[\\x21-\\x7E]{1,128}$")
 string SenderId
 

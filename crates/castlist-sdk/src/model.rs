@@ -1360,7 +1360,7 @@ impl crate::constrained::Constrained for SessionRefs {
     type Unconstrained = crate::unconstrained::session_refs_unconstrained::SessionRefsUnconstrained;
 }
 
-/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+/// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`SenderId::try_from`] to construct values of this type.
@@ -2984,7 +2984,7 @@ impl SessionBinding {
 /// 出来事 1 つ（欄は EventFields）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -3000,7 +3000,7 @@ pub struct Event {
     pub session_id: ::std::string::String,
 }
 impl Event {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -3044,7 +3044,7 @@ impl Event {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 線の種類: 起こした（`launched`）・後を継いだ（`continued`）。
     pub r#type: ::std::string::String,
@@ -3060,7 +3060,7 @@ pub struct Link {
     pub clock_skew: bool,
 }
 impl Link {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -3239,7 +3239,7 @@ pub struct SessionRow {
     pub cli: ::std::option::Option<::std::string::String>,
     /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
     pub wait: ::std::option::Option<crate::model::SessionWait>,
-    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
 }
 impl SessionRow {
@@ -3330,7 +3330,7 @@ impl SessionRow {
     pub fn wait(&self) -> ::std::option::Option<&crate::model::SessionWait> {
         self.wait.as_ref()
     }
-    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+    /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub fn last_active_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.last_active_at.as_ref()
     }
@@ -3373,7 +3373,7 @@ impl SessionResolution {
 /// 探した出来事の 1 行（出来事の欄に、セッションの名を足した物）。
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub id: ::std::string::String,
     /// 出来事の種類（10 種）。 居る・居ないを替えるのは entered・reentered・forked（居る）と cleared・exited・closed（居ない）。
     pub r#type: ::std::string::String,
@@ -3391,7 +3391,7 @@ pub struct EventRow {
     pub session_name: ::std::string::String,
 }
 impl EventRow {
-    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+    /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
     pub fn id(&self) -> &str {
         use std::ops::Deref;
         self.id.deref()
@@ -6871,7 +6871,7 @@ pub mod event {
         pub(crate) session_id: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -7010,7 +7010,7 @@ pub mod link {
         pub(crate) clock_skew: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self
@@ -7338,7 +7338,7 @@ pub mod session_row {
             self.wait = input;
             self
         }
-        /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
+        /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
         pub fn last_active_at(
             mut self,
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
@@ -7534,7 +7534,7 @@ pub mod event_row {
         pub(crate) session_name: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache）: 空白の無い ASCII の印字できる字で 128 字まで。
+        /// 送り手が付ける id（出来事・線・model と effort・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ち）: 空白の無い ASCII の印字できる字で 128 字まで。
         pub fn id(mut self, input: ::std::string::String) -> Self {
             self.id = Some(input);
             self

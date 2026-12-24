@@ -971,6 +971,7 @@ structure SessionRow {
     wait: SessionWait
 
     /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。
+    /// 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。
     /// ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     lastActiveAt: DateTime
 }

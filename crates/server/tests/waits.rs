@@ -367,6 +367,31 @@ async fn last_active_at_is_the_latest_tool_call_and_ignores_requests() {
     assert_eq!(row(&rows, &se2)["lastActiveAt"], "2026-11-24T09:00:00Z");
 }
 
+/// 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（道具の呼びの frame と同じ）。別の出し手が同じ値を後から
+/// 鍵にしたセッションには、lastActiveAt が付かない（review-10 の指摘 1）。
+#[tokio::test]
+async fn last_active_at_goes_only_to_the_first_session_that_took_the_key() {
+    let app = App::start().await;
+    let first = id(&app.register(&ai("se", "s-1")).await);
+    let mut other = ai("se", "s-1");
+    other["issuer"] = json!("other");
+    let later = id(&app.register(&other).await);
+    app.tool_event_at("s-1", 1, "2026-11-24T10:06:00.000Z", &castlist::db::now())
+        .await;
+    let rows = listed(&app, "&include=wait").await;
+    assert_eq!(row(&rows, &first)["lastActiveAt"], "2026-11-24T10:06:00Z");
+    assert!(row(&rows, &later).get("lastActiveAt").is_none(), "{rows:?}");
+    // 後のセッションだけのページでも付かない（ページの中で初めの鍵を探さない）。
+    let (status, _, answer) = app
+        .get("/api/sessions?binding=claude.session%3As-1&include=wait")
+        .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let only = answer["sessions"].as_array().expect("sessions");
+    assert_eq!(only.len(), 1, "{answer}");
+    assert_eq!(only[0]["id"], later, "{answer}");
+    assert!(only[0].get("lastActiveAt").is_none(), "{answer}");
+}
+
 /// 替えた時刻が受けた時刻より 5 分を越えて後なら skewed（送り手の時計が進んでいる。止まっている時間は分からない）。5 分ちょうどは立てない。
 #[tokio::test]
 async fn a_wait_changed_more_than_5_minutes_after_it_was_received_is_skewed() {
