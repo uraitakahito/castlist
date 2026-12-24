@@ -430,7 +430,7 @@ async fn the_lineage_nodes_have_no_wait_fields() {
 
 // --- 索引 ---
 
-/// 書く口の SQL と、一覧の頁に待ちと時刻を付ける SQL は、索引で引く（大きな表を端から読まない。頁の id の JSON だけは端から読む）。
+/// 書く口の SQL と、一覧のページに待ちと時刻を付ける SQL は、索引で引く（大きな表を端から読まない。ページの id の JSON だけは端から読む）。
 #[tokio::test]
 async fn the_wait_sql_uses_an_index_and_does_not_scan_a_big_table() {
     let app = App::start().await;

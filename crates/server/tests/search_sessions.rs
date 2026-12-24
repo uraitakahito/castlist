@@ -18,7 +18,7 @@ async fn invalid(app: &App, uri: &str) -> String {
     answer["message"].as_str().unwrap_or_default().to_owned()
 }
 
-/// 頁の印の中身を、server と同じ形（16 進）にする（ほかの検索の印を作る試験のため）。
+/// ページの印の中身を、server と同じ形（16 進）にする（ほかの検索の印を作る試験のため）。
 fn token(text: &str) -> String {
     text.bytes().map(|b| format!("{b:02x}")).collect()
 }
@@ -476,9 +476,9 @@ async fn query_times_are_compared_in_the_stored_form() {
     assert_eq!(answer["sessions"], json!([]), "{answer}");
 }
 
-// --- 頁を分ける ---
+// --- ページを分ける ---
 
-/// maxResults=1 で nextToken を辿る。頁の間に新しいセッションを足しても、元の組に穴も重なりも無く、終わりで nextToken が無い。
+/// maxResults=1 で nextToken を辿る。ページの間に新しいセッションを足しても、元の組に穴も重なりも無く、終わりで nextToken が無い。
 async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
     let mut seen = Vec::new();
     let mut token: Option<String> = None;
@@ -495,7 +495,7 @@ async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
                 .iter()
                 .map(|a| a["id"].as_str().unwrap().to_owned()),
         );
-        // 頁の間に、登場する者と、まだ登場しない者を足す。
+        // ページの間に、登場する者と、まだ登場しない者を足す。
         if page < 6 {
             let session = format!("s-new-{insert_from}-{page}");
             app.register(&member("new", &session, "software-engineer", "workspace:9"))
@@ -523,7 +523,7 @@ async fn walk(app: &App, query: &str, insert_from: usize) -> Vec<String> {
             }
         }
     }
-    panic!("100 頁で終わらない");
+    panic!("100 ページで終わらない");
 }
 
 #[tokio::test]
@@ -570,7 +570,7 @@ async fn max_results_defaults_to_100_and_cuts_the_page() {
     assert_eq!(answer["nextToken"], Value::Null);
 }
 
-/// 頁の印は、同じ sort と order の答えの物だけを受ける。崩れた物と、ほかの検索の物も断る。
+/// ページの印は、同じ sort と order の答えの物だけを受ける。崩れた物と、ほかの検索の物も断る。
 #[tokio::test]
 async fn a_next_token_of_another_sort_order_or_query_is_400() {
     let s: Sample = sample().await;

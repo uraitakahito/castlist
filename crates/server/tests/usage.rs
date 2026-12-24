@@ -917,7 +917,7 @@ async fn rows_are_narrowed_by_labels_and_by_the_session() {
     assert!(ids(&answer).is_empty(), "{answer}");
 }
 
-/// 答えの sessions は、その頁に出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
+/// 答えの sessions は、そのページに出てきたセッションを 1 度ずつ（行に初めて出た順。id・名・ラベル）。
 #[tokio::test]
 async fn the_answer_has_each_session_of_the_page_once() {
     let (app, [a, b, c]) = members().await;
@@ -933,7 +933,7 @@ async fn the_answer_has_each_session_of_the_page_once() {
         ]),
         "{all}"
     );
-    // 頁に出てこないセッションは入らない。
+    // ページに出てこないセッションは入らない。
     let page = ok(&app, &format!("/api/usage?{DAY}&maxResults=1")).await;
     assert_eq!(ids(&page), ["u-a1"]);
     assert_eq!(
@@ -961,7 +961,7 @@ async fn max_results_and_next_token_walk_the_pages_in_the_order_received() {
     let second = ok(&app, &format!("{path}&nextToken={token}")).await;
     assert_eq!(ids(&second), ["u-c1", "u-late"], "{second}");
     assert!(second.get("nextToken").is_none(), "{second}");
-    // ちょうど 1 頁で終わる時は、nextToken が無い。
+    // ちょうど 1 ページで終わる時は、nextToken が無い。
     let exact = ok(&app, &format!("/api/usage?{DAY}&maxResults=5")).await;
     assert_eq!(ids(&exact).len(), 5);
     assert!(exact.get("nextToken").is_none(), "{exact}");

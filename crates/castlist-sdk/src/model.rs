@@ -903,7 +903,7 @@ mod test_sort_order {
     }
 }
 
-/// 1 頁の数。
+/// 1 ページの数。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`MaxResults::try_from`] to construct values of this type.
@@ -970,7 +970,7 @@ impl ::std::convert::TryFrom<i32> for MaxResults {
     }
 }
 
-/// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+/// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`NextToken::try_from`] to construct values of this type.
@@ -4321,16 +4321,16 @@ impl ::std::convert::TryFrom<i32> for UsageBucketIndex {
     }
 }
 
-/// 列の値の解説（1 行の文と、詳しい頁の URL）。
+/// 列の値の解説（1 行の文と、詳しいページの URL）。
 #[derive(::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct FrameValueNotes {
-    /// 解説の全体の頁（http(s) の絶対 URL）。
+    /// 解説の全体のページ（http(s) の絶対 URL）。
     pub page: ::std::option::Option<::std::string::String>,
     /// 値の字ごとの解説（200 件まで）。
     pub items: ::std::collections::HashMap<::std::string::String, crate::model::FrameValueNote>,
 }
 impl FrameValueNotes {
-    /// 解説の全体の頁（http(s) の絶対 URL）。
+    /// 解説の全体のページ（http(s) の絶対 URL）。
     pub fn page(&self) -> ::std::option::Option<&str> {
         self.page.as_deref()
     }
@@ -4416,7 +4416,7 @@ impl FrameLinkLabel {
 pub struct FrameValueNote {
     /// 解説の 1 行（言語ごとの字。どちらか 1 つは在る）。
     pub text: crate::model::FrameValueNoteText,
-    /// 詳しい頁（http(s) の絶対 URL）。
+    /// 詳しいページ（http(s) の絶対 URL）。
     pub url: ::std::option::Option<::std::string::String>,
 }
 impl FrameValueNote {
@@ -4424,7 +4424,7 @@ impl FrameValueNote {
     pub fn text(&self) -> &crate::model::FrameValueNoteText {
         &self.text
     }
-    /// 詳しい頁（http(s) の絶対 URL）。
+    /// 詳しいページ（http(s) の絶対 URL）。
     pub fn url(&self) -> ::std::option::Option<&str> {
         self.url.as_deref()
     }
@@ -9425,7 +9425,7 @@ pub mod frame_value_notes {
         >,
     }
     impl Builder {
-        /// 解説の全体の頁（http(s) の絶対 URL）。
+        /// 解説の全体のページ（http(s) の絶対 URL）。
         pub fn page(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.page = input;
             self
@@ -9604,7 +9604,7 @@ pub mod frame_value_note {
             self.text = Some(input);
             self
         }
-        /// 詳しい頁（http(s) の絶対 URL）。
+        /// 詳しいページ（http(s) の絶対 URL）。
         pub fn url(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.url = input;
             self

@@ -3,11 +3,11 @@ $version: "2"
 // pagetray と castlist が共に使う形（共通の名前空間）。castlist の repo に置き、pagetray と roster は release の tag で固めて取る。
 namespace ai.common
 
-/// 次の頁の印。中は読まず、前の答えの `nextToken` をそのまま渡す。
+/// 次のページの印。中は読まず、前の答えの `nextToken` をそのまま渡す。
 @length(min: 1, max: 512)
 string NextToken
 
-/// 1 頁の数。
+/// 1 ページの数。
 @range(min: 1, max: 1000)
 integer MaxResults
 

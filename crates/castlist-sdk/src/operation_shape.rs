@@ -116,7 +116,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つセッション。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。 登場していないセッションは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。 - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - 頁は keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
+/// セッションを条件で探す（監査の検索）。条件はどれも AND。時刻の条件は、どれも castlist が受けた時刻（`receivedAt`）で比べる。 索引で引ける条件（`label`・`binding`・`activeFrom`・`activeTo`・`active` が true・`model`・`effort`・`launchedBy`・`skewed`）が 1 つも無ければ 400（`kind` と `active` が false は、それだけでは数えない）。 - `label` は `鍵:値`。重ねれば、どれも持つセッション。 - `binding` は `種類:値`。`at`（既定は `asOf`）までに受けた、その値の付随する id の最新の行（出し手と鍵かを問わない）のセッション 1 つ。 `at` は `binding` と一緒にだけ付ける（無ければ 400）。 - `activeFrom`・`activeTo` は稼働した期間（初めの登場から最後の退場まで。稼働中なら今まで）が窓に掛かるセッション（両端を含む）。 登場していないセッションは入らない。 - `active` は今稼働中か。`model`・`effort` は、その名の model か effort の行を 1 つでも持つ。`launchedBy` は、そのセッションが起こした（launched）。 - `skewed` は時刻ずれの行（セッション・出来事・model と effort）を持つ。true だけを受ける（false は 400。絞らないなら付けない）。 - 並びは `sort`（`entered` は初めの登場・`exited` は最後の退場。既定 `entered`）と `order`（既定 `asc`）。値の無いセッションは昇順で先・降順で後。 同じ値は受けた順（同じ向き）。 - ページは keyset で分ける（並べる値と受けた順で後ろから続けるので、辿る間に行が足されても、元の組に穴も重なりも出ない）。 `nextToken` は同じ `sort` と `order` の答えの物を渡す（違えば 400。ほかの条件は見ない）。
 pub struct ListSessions;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListSessions {
@@ -192,7 +192,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// あるセッションの model と effort の行の全部（受けた順）。頁は分けない（1 つのセッションの行は少ない）。
+/// あるセッションの model と effort の行の全部（受けた順）。ページは分けない（1 つのセッションの行は少ない）。
 pub struct ListSessionSettings;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListSessionSettings {
@@ -344,7 +344,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`session` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 出来事を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `type` は重ねれば、どれかの種類（OR）。`session` はそのセッションの出来事。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `reason`・`source` は `detail` の同じ名の欄が、その字と等しい出来事。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListEvents;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListEvents {
@@ -458,7 +458,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// model と effort の行を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// model と effort の行を、セッションをまたいで探す（監査の検索）。条件はどれも AND で、無くてもよい。並びは受けた順。 - `model`・`effort`・`source` はその名・出の行。`from`・`to` は受けた時刻（`receivedAt`）の窓（両端を含む）。 - `mismatch` は、見た（`observed`）行のうち、同じセッションのそれより前の最新の頼んだ（`requested`）行と、model か effort が違う物。 前に頼んだ行の無い見た行は入らない。true だけを受ける（false は 400。絞らないなら付けない）。 - `skewed` は時刻ずれの行。true だけを受ける（false は 400）。 - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListSettings;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListSettings {
@@ -534,7 +534,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のセッションの出来事 （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）。 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
+/// タイムラインを描く元の値。点と線は GetGraph と同じ組（同じ引数・同じ絞り・同じ順）で、その点のセッションの出来事 （帯と印に要る欄だけ。受けた順）と、model と effort の行の全部（受けた順）を足す。1 つの読む transaction の中で読むので、 4 つの並びは揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。ページは分けない（並べる計算は、組の全部を 1 度に要る）。 重い読みの接続（2 本）だけを使う。1.1.0 で足した操作。
 pub struct GetTimeline;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetTimeline {
@@ -610,7 +610,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// トークンの使用量の行を、セッションをまたいで読む（2.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、区間の終わりの時刻（`toAt`）の窓（`from &lt;= toAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 - `sessions` は、このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数（`apiRequestCount`・トークンの数・web の検索と取得の回数・`costMicroUsd`・ `buckets` の段ごとの数）を足し、`peakTotalInputTokens` は大きい方を取る。 - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListUsage;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListUsage {
@@ -686,7 +686,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 `kind` は、その種類の行。 - `sessions` は、この頁の行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - 頁は受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
+/// 仕事の出来事の行を、セッションをまたいで読む（3.1.0 から）。条件はどれも AND。並びは受けた順。集計はしない（まとめるのは呼ぶ側）。 - `from`・`to` は、起きた時刻（`occurredAt`）の窓（`from &lt;= occurredAt &lt; to`。始めは含み、終わりは含まない）。どちらも要る。 `to - from` は 31 日まで（越えれば 400）。受けた時刻（`receivedAt`）とは比べない。 - `label` は `鍵:値`（ListSessions の `label` と同じ）。重ねれば、どれも持つセッションの行。`sessionId` は、そのセッションの行。 `kind` は、その種類の行。 - `sessions` は、このページの行に出てきたセッションを 1 度ずつ（行に初めて出た順）。 - ページは受けた順で後ろから続ける（辿る間に行が足されても、元の組に穴も重なりも出ない）。`nextToken` はこの検索の答えの物を渡す（違えば 400）。
 pub struct ListWork;
 
 impl ::aws_smithy_http_server::operation::OperationShape for ListWork {
@@ -800,7 +800,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。heptascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。heptascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。 - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 pub struct GetRequestIntervalFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetRequestIntervalFrame {
@@ -840,7 +840,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity
     }
 }
 
-/// 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から）。 heptascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。 当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - 頁に分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から）。 heptascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。 当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 pub struct GetToolUseFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetToolUseFrame {
@@ -878,7 +878,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Get
     }
 }
 
-/// 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（5.1.0 から）。heptascope が外のデータソース （`castlist`）として読む。列・見せる名・手がかりは、hexascope（今の heptascope）が組み込みの翻訳で作っていた 3 つの表と同じ。 - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。 - `from`・`to` は時刻の窓（`from &lt;= 時刻 &lt; to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の 終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。 - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。 - 頁に分ける。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。 頁を辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。 - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
+/// 使用量・出来事・仕事の表を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（5.1.0 から）。heptascope が外のデータソース （`castlist`）として読む。列・見せる名・手がかりは、hexascope（今の heptascope）が組み込みの翻訳で作っていた 3 つの表と同じ。 - `table` は表の名（`usage`（使用量）・`events`（出来事）・`work`（仕事））。無ければ `usage`。ほかの名は 400。 - `from`・`to` は時刻の窓（`from &lt;= 時刻 &lt; to`）。どちらも要る。`to - from` は 366 日まで（越えれば 400）。時刻は、使用量は区間の 終わり（`toAt`）、出来事は castlist が受けた時刻（`receivedAt`）、仕事は起きた時刻（`occurredAt`）。 - 1 行は、使用量の行（額の内訳を持つ行だけ）・出来事・仕事の出来事の 1 つで、時刻の順（同じ時刻は受けた順）。 - ページに分ける。答えが 3.5 MiB を越える所でページを切り、続きの印を `next` に返す。続きは、同じ `table`・`from`・`to` に `next` を そのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない（`truncated` はいつも false）。 ページを辿る間に届いた行は、出ないことがある（使用量と仕事の時刻は送り手が決めるので、読み終えた所より前に入りうる。読み直せば出る）。 - `hints.tables` は、この口が持つ表の一覧（初めが既定の表）。
 pub struct GetUsageFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetUsageFrame {

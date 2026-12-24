@@ -61,7 +61,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 - 前の名の操作の道は 404（`UnknownOperationException`）。答えに、前の名の欄は無い。
 - 前の名の引数（`ListEvents` の `actor`、`ListUsage`・`ListWork` の `actorId`）は、ほかの知らない引数と違い、400 `ValidationException` で断る（訳に新しい名 `session`・`sessionId` を書く）。読み飛ばすと、前の名で絞ったつもりの呼び手が、絞らない全件を誤りなく受け取るため。
-- 頁の印（`nextToken`）の中身は替えていない。4.1.x で受けた印も、そのまま使える。
+- ページの印（`nextToken`）の中身は替えていない。4.1.x で受けた印も、そのまま使える。
 - `GetRequestIntervalFrame`・`GetToolUseFrame` の列は、4.1.0 から `session`・`sessionId`（`entity` は `session`）。
 - 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。
 - DB の表と列の名も、5.0.0 の移行 0009 でセッションの名にした（[DB](db.md) の「表」）。
@@ -366,7 +366,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `maxResults` は 1 ページの数（既定 100・1000 まで）。
 - 答えの `nextToken` を、次の要求の `nextToken` にそのまま渡す（中は読まない）。終わりでは `nextToken` が無い。
 - 並べる値と `seq` の続きから読む（keyset）ので、辿る間に行が足されても、元からあった行に穴も重なりも出ない（足された行は、並べ方によって後ろに出るか、もう過ぎた所に入って出ない）。
-- `ListSessions` の頁の印は、検索の種類・`sort`・`order`・最後の行の並べる値と seq を 16 進にした字。`ListSettings`・`ListEvents`・`ListUsage`・`ListWork` の物は、検索の種類と最後の行の seq を 16 進にした字。崩れた物・ほかの検索の物・`sort` か `order` の違う物は 400。ほかの条件は結ばない。
+- `ListSessions` のページの印は、検索の種類・`sort`・`order`・最後の行の並べる値と seq を 16 進にした字。`ListSettings`・`ListEvents`・`ListUsage`・`ListWork` の物は、検索の種類と最後の行の seq を 16 進にした字。崩れた物・ほかの検索の物・`sort` か `order` の違う物は 400。ほかの条件は結ばない。
 - `ListSessions` の並べる値（初めの登場・最後の退場）は出来事で動くので、もう出したセッションが辿る間に退場すると出直すことがある（動かない値で分けるなら並べ方の意味が変わるので、別の課題）。
 
 ### セッションの一覧の 1 行
@@ -464,7 +464,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `ListSessionSettings`・`GetSessionSettingAt` X の model と effort
 
-- `ListSessionSettings`（`GET /api/sessions/{sessionId}/settings`）: そのセッションの model と effort の全部を受けた順に返す（`settings`）。頁は分けない（1 つのセッションの行は少ない）。行は `GetSession` の model と effort と同じ形（`Setting`。セッションの名は付けない）。
+- `ListSessionSettings`（`GET /api/sessions/{sessionId}/settings`）: そのセッションの model と effort の全部を受けた順に返す（`settings`）。ページは分けない（1 つのセッションの行は少ない）。行は `GetSession` の model と effort と同じ形（`Setting`。セッションの名は付けない）。
 - `GetSessionSettingAt`（`GET /api/sessions/{sessionId}/settings/at?time=…`）: 時刻 `time`（castlist の時計 `receivedAt` での時刻。送り手の時刻 `sentAt` ではない）に効いていた 1 行。受けた時刻が `time` まで（含む）の行の最新（seq で）1 つを `setting` に、比べた形（UTC・ミリ秒まで）に直した `time` を `at` に返す。行が無ければ `setting` は欄ごと無い。`time` は要る（無ければ 400）。`at` は 0001 年からしか書けないので、0000 年の `time` は 400。
 
 ```json
@@ -548,7 +548,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ```
 
 - 行（`Usage`）は `PutUsage` の答えと同じ形（mixin の `UsageFields`）。セッションは `sessionId` で指す。
-- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`・`cli`。`cli` は 6.1.0 から、`GetSession` と同じ値）。次の頁には、その頁のセッションがまた付く。
+- `sessions` は、**そのページの行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`・`cli`。`cli` は 6.1.0 から、`GetSession` と同じ値）。次のページには、そのページのセッションがまた付く。
 - **同じセッション・同じ時・同じ種類の行は、2 つ以上在りうる。読む側は、数を足し、`peakTotalInputTokens` は大きい方を取る**（上の `PutUsage`）。
 - `from > to` の窓と、行の無い窓は、空の答え（`usage` も `sessions` も空）。
 - 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のセッションの行: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist`
@@ -576,7 +576,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 ```
 
 - 行（`Work`）は `PutWork` の答えと同じ形（mixin の `WorkFields`）。セッションは `sessionId` で指す。
-- `sessions` は、**その頁の行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次の頁には、その頁のセッションがまた付く。
+- `sessions` は、**そのページの行に出てきたセッションを 1 度ずつ**（行に初めて出た順。`id`・`name`・`labels`）。次のページには、そのページのセッションがまた付く。
 - `from > to` の窓と、行の無い窓は、空の答え（`work` も `sessions` も空）。
 - 2026-11-24 の 1 日（UTC）の、ラベル `project:castlist` のセッションのレビュー: `?from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z&label=project:castlist&kind=review`
 
@@ -629,7 +629,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `missRatio` | `number`・measure | 外れの割合（`agg` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
 
 - `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.defaults.space` は、空間の初めの割り当て（X に model・Y にセッション・Z と色と大きさに間隔。5.2.0 から）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`agg` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
-- 頁に分けない（`next` は無い。heptascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
+- ページに分けない（`next` は無い。heptascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）で試験が見る（[作る](development.md)）。
 
@@ -685,7 +685,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   数の列（`requests`〜`resultBytes`）の `agg` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
 - 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
 - `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.defaults.space` は、空間の初めの割り当て（6.0.0 から。X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
-- 頁に分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
+- ページに分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
 - 答えの形は、`GetRequestIntervalFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
 
@@ -699,9 +699,9 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 |---|---|
 | `from`・`to` | 時刻の窓（使用量は終わりの時刻、出来事は受けた時刻、仕事は起きた時刻）。**始めは含み、終わりは含まない**。どちらも要る（無ければ 400）。`to − from` は 366 日まで（越えれば 400 `ValidationException`） |
 | `table` | 表の名 `usage`（使用量）・`events`（出来事）・`work`（仕事）。無ければ `usage`。ほかの名は 400 |
-| `next` | 続きの頁の印（前の頁の答えの `next`）。同じ窓と表の問いに、そのまま渡す。壊れた印・ほかの表の印は 400 |
+| `next` | 続きのページの印（前のページの答えの `next`）。同じ窓と表の問いに、そのまま渡す。壊れた印・ほかの表の印は 400 |
 
-- 行は時刻と通し番号の順。答えが 3.5 MiB を越える所で頁を切り、続きの印を `next` に返す（終わりの頁には `next` が無い）。行は間引かないので、`truncated` はいつも false。
+- 行は時刻と通し番号の順。答えが 3.5 MiB を越える所でページを切り、続きの印を `next` に返す（終わりのページには `next` が無い）。行は間引かないので、`truncated` はいつも false。
 - 列には、みな日本語と英語の名（`label` の `ja` と `en`）が付く（5.2.0 から。ラベルの列 `label_<鍵>` は、どちらも鍵の字）。
 - 表の一覧は、どの表の答えにも手がかりの `hints.tables`（`[{ "name": "usage", "label": { "ja": "使用量", "en": "Usage" } }, …]`）に出す。
 - 行のセッションの id の列 `sessionId` は、3 つの表みなに在る（`key`・`entity` は `session`・`hidden`）。`hints.joined` は、この列で表を結ぶ見え方。
@@ -712,12 +712,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 |---|---|---|
 | `CASTLIST_FRAME_GLOSSARY_URL` | 列の `term` | 用語集に項の在る列（`totalInputTokens`・`peakTotalInputTokens`・`totalInputTokensPerRequest`・`apiRequestCount`・`inputTokens`・`cacheReadTokens`・`cacheWriteTokens`・`outputTokens`・`agent`・`session`）に、項の URL `<設定の値>/glossary/castlist.<項>` |
 | `CASTLIST_FRAME_LINKS` | 列の `links` | 設定に書いた列に、値からの link（`url`・`label`・`except`）。`except` の後ろに、名の無い行の値「（無し）」を足す（書いてあれば足さない） |
-| `CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL） | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から。5.2.x までは、使用量の表の手がかり `hints.explain` にも URL を書いた。6.0.0 で消した） | file から読んだ、値ごとの解説。`{ "page": "<全体の頁>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しい頁>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
+| `CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL） | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から。5.2.x までは、使用量の表の手がかり `hints.explain` にも URL を書いた。6.0.0 で消した） | file から読んだ、値ごとの解説。`{ "page": "<全体のページ>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しいページ>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
 
 ## 図と画面
 
 - `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の callboard の相関図は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
-- `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。頁は分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
+- `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。ページは分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
 - 点（`GraphNode`）は登録の欄と、`state`（`GetSession` の `state` と同じ形）と、`currentSettings`（`GetSession` の物と同じ形。無ければ無い）。線は `GetSession` の線と同じ形。
 
 ```json

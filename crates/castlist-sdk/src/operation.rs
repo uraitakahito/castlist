@@ -1097,7 +1097,7 @@ mod list_sessions_test {
         );
     }
 
-    /// 行は一覧の形（url はセッションの盤）。次の頁が無ければ nextToken が無い
+    /// 行は一覧の形（url はセッションの盤）。次のページが無ければ nextToken が無い
     /// Test ID: ListSessionsResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -1225,7 +1225,7 @@ mod list_sessions_test {
         );
     }
 
-    /// 次の頁があれば nextToken を付ける
+    /// 次のページがあれば nextToken を付ける
     /// Test ID: ListSessionsResponseWithNextToken
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -4554,7 +4554,7 @@ mod list_usage_test {
         );
     }
 
-    /// 行は PutUsage の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ
+    /// 行は PutUsage の答えと同じ形。sessions は、ページに出てきたセッションを 1 度ずつ
     /// Test ID: ListUsageResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -5241,7 +5241,7 @@ mod list_work_test {
         );
     }
 
-    /// 行は PutWork の答えと同じ形。sessions は、頁に出てきたセッションを 1 度ずつ
+    /// 行は PutWork の答えと同じ形。sessions は、ページに出てきたセッションを 1 度ずつ
     /// Test ID: ListWorkResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]

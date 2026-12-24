@@ -1,5 +1,5 @@
 //! GetRequestIntervalFrame: リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。値の形（時刻）と、from と to が
-//! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。頁に分けず、答えが
+//! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。ページに分けず、答えが
 //! [`FRAME_MAX`] を越える所で古い方の行を切る。
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::sync::Arc;

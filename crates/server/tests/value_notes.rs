@@ -246,7 +246,7 @@ async fn a_site_that_is_down_is_an_error_not_a_stop() {
     task.abort();
 }
 
-/// 頁の大きさの勘定（頭の byte）に、解説の分が入る: 上限に近い解説が付いても、どの頁も 3.5 MiB に収まる。
+/// ページの大きさの勘定（頭の byte）に、解説の分が入る: 上限に近い解説が付いても、どのページも 3.5 MiB に収まる。
 #[tokio::test]
 async fn a_page_with_notes_stays_under_the_limit() {
     let site = Site::start().await;
@@ -289,7 +289,7 @@ async fn a_page_with_notes_stays_under_the_limit() {
     let (status, _, bytes) = app.send_bytes(common::get(uri)).await;
     assert_eq!(status, 200);
     let first: Value = serde_json::from_slice(&bytes).expect("JSON");
-    assert!(first["next"].is_string(), "1 頁に収まってしまった");
+    assert!(first["next"].is_string(), "1 ページに収まってしまった");
     assert!(bytes.len() <= 3_670_016, "{} bytes", bytes.len());
     assert!(bytes.len() > 3_670_016 * 9 / 10, "{} bytes", bytes.len());
 }

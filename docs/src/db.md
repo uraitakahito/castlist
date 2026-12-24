@@ -483,7 +483,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 | 索引 | 使う所 |
 |---|---|
-| `waits(session_id, n)` | `unique` の自動の索引（`sqlite_autoindex_waits_2`）。同じセッションの同じ番号を 2 度足さないためと、一覧の頁のセッションごとに、`n` のいちばん大きい待ちを引くため。最後に道具を呼んだ時刻（`lastActiveAt`）は、`bindings(session_id, type, seq)` で鍵の `claude.session` を引き、`tool_events(claude_session_id, at, event_seq, kind)` で引く |
+| `waits(session_id, n)` | `unique` の自動の索引（`sqlite_autoindex_waits_2`）。同じセッションの同じ番号を 2 度足さないためと、一覧のページのセッションごとに、`n` のいちばん大きい待ちを引くため。最後に道具を呼んだ時刻（`lastActiveAt`）は、`bindings(session_id, type, seq)` で鍵の `claude.session` を引き、`tool_events(claude_session_id, at, event_seq, kind)` で引く |
 
 ほかの検索の条件は、上の索引で引く: ラベル（`labels(key, value, session_id)`）・時刻での付随する id（`bindings(type, value, received_at)`）・稼働した期間の窓（`events(type, received_at)`）・セッションごとの最初の登場と最後の退場（`events(session_id, type, seq)`）・起動したセッションと線の上下（`links(from_session, type, seq)`・`links(to_session, type)`）・model と effort の名（`settings(model_id, received_at)`・`settings(effort_id, received_at)`）・その時の model と effort（`settings(session_id, seq)`）。
 

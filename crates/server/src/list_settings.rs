@@ -1,5 +1,5 @@
 //! ListSettings: model と effort の行を、セッションをまたいで探す（監査の検索）。値の形は定義（model/）が見てあるので、
-//! ここでは true だけの絞りと頁の印を見る。
+//! ここでは true だけの絞りとページの印を見る。
 use std::sync::Arc;
 
 use castlist_sdk::error::{ListSettingsError, ValidationException};
@@ -14,7 +14,7 @@ use crate::{datetime, only_true, rows, stored_time, token};
 
 const OPERATION: &str = "ListSettings";
 
-/// 頁の印の頭（ほかの検索の印と分ける）。
+/// ページの印の頭（ほかの検索の印と分ける）。
 const TOKEN_KIND: &str = "settings";
 
 fn invalid(message: impl Into<String>) -> ListSettingsError {
