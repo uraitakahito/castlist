@@ -99,7 +99,7 @@ use smithy.test#httpResponseTests
 ])
 operation RegisterSession {
     input := {
-        /// 出し手（tpm・pagetray など）。名の番号と鍵は、出し手ごとに分かれる。
+        /// 出し手（tpm など）。名の番号と鍵は、出し手ごとに分かれる。
         @required
         issuer: Name
 
