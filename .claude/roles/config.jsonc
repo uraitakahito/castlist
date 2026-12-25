@@ -58,7 +58,7 @@
   "infra": {
     // セッションの台帳（castlist の container と、DB を置く volume）。起こす・止める・volume を消すのは
     // CEO だけ（「AI向けのprofileサーバーの起動と停止は私だけができるものとします。」
-    // 「profileサーバーのdataのvolume削除も私だけとします」）。どのメンバーも打てない（pm-only）。
+    // 「profileサーバーのdataのvolume削除も私だけとします」）。どのメンバーも打てない（ceo-only）。
     // CEO が自分の terminal で直に打つ。メンバーは、打ってほしい 1 行を確認のページに書いて roster ask pm で送る。
     // container の名は castlist.box（0.1.1 から。同じ network の container が DNS の domain box で名で引く）。
     // 前の名 castlist の項目も残す（0.1.0 の docs の名で動かしている間と、前の名で起こし直す試みを止めるため）。
@@ -71,7 +71,7 @@
     //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る（roster の t-d37r）。
     // 裸の castlist-data は項目にしない（命令の字に含まれれば止まるので、volume の名を grep する読む命令まで止めるため）。
     "castlist": {
-      "guard": "pm-only",
+      "guard": "ceo-only",
       "match": [
         "--name castlist.box",
         "container start castlist.box",
@@ -94,7 +94,7 @@
         "container v rm castlist-data*",
       ],
     },
-    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の pm-only の
+    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の ceo-only の
     // container の命令を打たずに（命令の中から）する。打てるのは DevOps Engineer メンバーだけ（roster の guard が役割で止める）。
     // 手続きは「TPM に相談」（依頼書か【ask-tpm】の答えを得てから）。手順は roster の docs-site の運用のページの「castlist の版を上げる」。
     "castlist-upgrade": {
