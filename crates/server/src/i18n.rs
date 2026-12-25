@@ -43,7 +43,7 @@ pub enum Lang {
     Ja,
 }
 
-/// 言語を付けない頼みに返す言語（Product Manager の決め。AI-48）。
+/// 言語を付けない頼みに返す言語（CEO の決め。AI-48）。
 pub const DEFAULT: Lang = Lang::En;
 
 impl Lang {

@@ -112,6 +112,15 @@ async fn a_new_wait_is_201_and_the_stored_row_reads_back() {
     assert_eq!(answer["hand"], true);
     let text: Option<String> = scalar(&app, "select text from waits where id = 'a-2'").await;
     assert_eq!(text, None);
+    // ceo（6.5.0 から。CEO の答え待ち。pm は同じ意味の前の名で、どちらも受ける）。
+    let ceo = with(
+        &wait(SE1, 3, Some("回答待ち(CEO): 計画の承認")),
+        &[("kind", json!("ceo"))],
+    );
+    let answer = created(&app, "a-3", &ceo).await;
+    assert_eq!(answer["kind"], "ceo");
+    let kind: String = scalar(&app, "select kind from waits where id = 'a-3'").await;
+    assert_eq!(kind, "ceo");
 }
 
 /// 同じ id で同じ本文（送り手の時刻も同じ。roster は控えた本文をそのまま送り直す）なら 200（足さない）。違う本文なら 409。

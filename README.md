@@ -6,6 +6,6 @@ v6.4.0 を出した（image は `ghcr.io/uraitakahito/castlist:v6.4.0`。使用�
 
 - 本: https://uraitakahito.github.io/castlist/ （release の後に出る。原文は [docs/src/](docs/src/)）
 - API: [docs/src/api.md](docs/src/api.md)・DB: [docs/src/db.md](docs/src/db.md)・画面: lightboard の docs の「[画面](https://uraitakahito.github.io/lightboard/screens.html)」
-- 動かす（Product Manager だけ）: [docs/src/run.md](docs/src/run.md)・release を出す: [docs/src/release.md](docs/src/release.md)
+- 動かす（CEO だけ）: [docs/src/run.md](docs/src/run.md)・release を出す: [docs/src/release.md](docs/src/release.md)
 - 開発のしかた: [docs/src/development.md](docs/src/development.md)
 - license: MIT（[LICENSE](LICENSE)）

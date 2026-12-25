@@ -3,9 +3,9 @@
 Apple Container（`container` CLI）で、release の image を動かす。host（castlist を動かす環境）の `127.0.0.1` だけに出し、LAN にもインターネットにも開かない。
 
 > [!WARNING]
-> castlist の container を起こす・止める・消すのと、data の volume（`castlist-data-v1`）を消すのは、**Product Manager だけ**がする。この章の命令は、Product Manager が自分の terminal で直に打つ。
+> castlist の container を起こす・止める・消すのと、data の volume（`castlist-data-v1`）を消すのは、**CEO だけ**がする。この章の命令は、CEO が自分の terminal で直に打つ。
 >
-> AI のメンバーは、この章の命令を打てない（repo の `.claude/roles/config.jsonc` の `infra.castlist` は `pm-only` で、`--name castlist.box`・`container start castlist.box`・`container stop castlist.box` などに当たる命令は、どのメンバーにも断られる）。メンバーは、打ってほしい 1 行を確認のページに書いて、`roster ask pm` で Product Manager に送る。
+> AI のメンバーは、この章の命令を打てない（repo の `.claude/roles/config.jsonc` の `infra.castlist` は `pm-only` で、`--name castlist.box`・`container start castlist.box`・`container stop castlist.box` などに当たる命令は、どのメンバーにも断られる）。メンバーは、打ってほしい 1 行を確認のページに書いて、`roster ask pm` で CEO に送る。
 
 | 物 | 値 |
 |---|---|
@@ -19,7 +19,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 ## container の名と、届く所
 
 - 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（message-records）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`MESSAGE_RECORDS_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
-- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、Product Manager が `sudo container system dns create box` で作る。
+- domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、CEO が `sudo container system dns create box` で作る。
 - 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「版を上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
 
 ### 同じ network の container からは届く
@@ -80,7 +80,7 @@ container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:
 ```
 
 - domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の artifact-shelf・メッセージの記録の message-records・画面の lightboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
-- roster を使う環境なら、roster の `roster setup`（[運用の「新しい環境の準備」](https://uraitakahito.github.io/roster/operations/#新しい環境の準備roster-setup)）が、domain `box` から順に、castlist と roster の要るほかの container も作る（打つのは Product Manager。管理者のパスワードを聞くのは box が無い時だけ）。
+- roster を使う環境なら、roster の `roster setup`（[運用の「新しい環境の準備」](https://uraitakahito.github.io/roster/operations/#新しい環境の準備roster-setup)）が、domain `box` から順に、castlist と roster の要るほかの container も作る（打つのは CEO。管理者のパスワードを聞くのは box が無い時だけ）。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
 - 起きる時に、まだ当てていない移行の SQL（`crates/server/migrations/`）を DB に当てる。
@@ -195,4 +195,4 @@ container start castlist.box
 > [!CAUTION]
 > `container volume delete castlist-data-v1` は、**台帳（セッション・出来事・線・model と effort のすべて）を消す**。足すだけの記録なので、ほかに控えは無い。リストアできるのは、前に取ったバックアップからだけ。
 >
-> volume を消すのは Product Manager だけで、消す前に「DB のバックアップを取る」をする。AI のメンバーは消さない（`pm-only` で断られる）。
+> volume を消すのは CEO だけで、消す前に「DB のバックアップを取る」をする。AI のメンバーは消さない（`pm-only` で断られる）。
