@@ -104,7 +104,7 @@ container start castlist.box
 3. `lsof -nP -iTCP:8802 -sTCP:LISTEN` が `127.0.0.1:8802` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs castlist.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`castlist <version> listen=0.0.0.0:8080 db=/data/castlist.db` で終わる行（0.3.0 から、どの行も頭に時刻と `INFO` などの重さが付く）。
 5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、セッションは lightboard の相関図（`http://127.0.0.1:8803/graph/network`）で見る。
-6. ほかの container から名 `castlist.box` が引ける（Apple Container の時。名で呼ぶ artifact-shelf・message-records・lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に artifact-shelf を 2.2.0 に上げた時は約 76 秒。その間、lightboard から artifact-shelf の名が引けず、lightboard の `/api/pages` が 503 だった）。下の 2 行目が、`container list` に出る `castlist.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、`container system dns list` に `box` が在るかを見る。在るのに返らなければ、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして扱う（roster を使う host では `roster ask tpm` で知らせる）。
+6. ほかの container から名 `castlist.box` が引ける（Apple Container の時。名で呼ぶ artifact-shelf・message-records・lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `castlist.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、版は戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
 
    ```sh
    container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
@@ -178,7 +178,7 @@ roster で動かす環境では、roster の DevOps Engineer メンバーが `ro
 
    0.1.0 の docs の名（`castlist`）で動かしていた時は、初めの 2 行の名を `castlist.box` でなく前の名にして打つ（止めて消すのは前の名の container）。3 行目からは新しい名。
 
-   作り直した container の名 `castlist.box` が、ほかの container から引ける DNS に新しい IP で載るまで、1 分ほどかかる（2026-12-05 に 2 度とも約 1 分。台帳 #1061）。その間、castlist を名で呼ぶ置き場（artifact-shelf）は castlist につながらず、roster の `page put`・`ask review` が 503 で止まる。5 の「確かめる」の 6 で、名が新しい IP を返すまで待つ。
+   作り直した container の名 `castlist.box` が、ほかの container から引ける DNS に新しい IP で載るまで、1 分ほど、長いと 1 分を超えてかかる（2026-12-05 に 2 度とも約 1 分。台帳 #1061）。その間、castlist を名で呼ぶ置き場（artifact-shelf）は castlist につながらず、roster の `page put`・`ask review` が 503 で止まる。5 の「確かめる」の 6 で、名が新しい IP を返すまで待つ。
 
 5. 「確かめる」をする。駄目なら、`container stop castlist.box`・`container rm castlist.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップからリストアする）。1.0.0 より前の版へは戻せない（[release を出す](release.md) の「切り替え（済み）」）。
 6. 古い image は `container image delete` で消す。
