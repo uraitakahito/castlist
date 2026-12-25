@@ -395,7 +395,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetSession` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は lightboard が出す（[lightboard の画面](https://github.com/uraitakahito/lightboard/blob/main/docs/screens.md)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
 - `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
 - `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
