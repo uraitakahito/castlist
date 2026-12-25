@@ -1,7 +1,7 @@
-<!-- glossary: castlist.session 版 1.6 sha256:6f56c5f12f8b（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.session 版 1.9 sha256:0b4245d23743（書き出した物。直すのは OpenMetadata で） -->
 ## セッション {#session}
 
-castlist の台帳に載る、動き手の 1 つ。AI のセッションは Claude Code の session 1 つ（起動 1 回）で、`/clear` と fork で新しいセッションに替わり、resume（続きから開く）では同じセッションが続く。人（Product Manager）も 1 つのセッション。本当の id（UUID）と名（接頭辞と番号を `.` でつないだ形。例: `se.1`・`pm.1`）は castlist が出す。英語は session。
+castlist の台帳に載る、動き手の 1 つ。AI のセッションは Claude Code の session 1 つ（起動 1 回）で、`/clear` と fork で新しいセッションに替わり、resume（続きから開く）では同じセッションが続く。人（CEO）も 1 つのセッション。本当の id（UUID）と名（接頭辞と番号を `.` でつないだ形。例: `se.1`・`ceo.1`）は castlist が出す。英語は session。
 
 - **メンバー 1 人が、いくつものセッションをこなす**: roster が起こして役割を 1 つ受け持つ [メンバー](https://uraitakahito.github.io/roster/glossary/#member)は、`/clear` や起こし直しのたびに新しいセッションになる。だから 1 人のメンバーの仕事は、時とともにいくつものセッションに分かれて台帳に載る。
 - **替わった時は線でつなぐ**: `/clear` と fork の後の新しいセッションには、前のセッションから「引き継いだ」（`continued`）の線が引かれる。roster は、引き継いだセッションにも同じ課題・同じ役割のラベルを付けて登録するので、ラベルでまとめて引ける。
