@@ -3,7 +3,7 @@
 API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols#restJson1` で、本文はどれも JSON。道は `/api/` の下で、`/healthz` だけは外。host（castlist を動かす環境）の外からは届かない。`Host` が `127.0.0.1`・`localhost` でない要求と、`Origin` の付いた書く要求は 403（browser で開いたほかのページからの読み書きを断る物。同じ network の container は `Host: 127.0.0.1` で読み書きできる。[動かす](run.md) の「同じ network の container からは届く」）。
 
 - セッションは、鍵の付随する id（`種類:値`。例 `claude.session:5f0c…`・`tpm.person:pm`）で指す。本当の id への引き当ては castlist がする。値には `:` があってよい（初めの `:` で分ける）。
-- 定義の形の名は `ai.castlist`（castlist の操作）と `ai.common`（`model/model/common.smithy`。pagetray と共に使う誤り・時刻・ページ送りの形）。
+- 定義の形の名は `ai.castlist`（castlist の操作）と `ai.common`（`model/model/common.smithy`。artifact-shelf・message-records（前の名 pagetray）と共に使う誤り・時刻・ページ送りの形）。
 
 ## 共通の決まり
 
@@ -12,7 +12,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 | 欄の名 | camelCase（`sentAt`・`receivedAt`・`clockSkew`・`asOf`・`sessionId`・`namePrefix`） |
 | 時刻 | RFC 3339 の UTC（末尾 `Z`。`ai.common#DateTime`）。Smithy の `date-time` は時差の付いた時刻（`+09:00`）を受けず、400 `SerializationException` で断る。送り手の時刻（`sentAt`）は UTC に直して残す。castlist が受けた時刻（`receivedAt`）は UTC・ミリ秒まで。答えの時刻はマイクロ秒まで書ける形（Smithy の `date-time` の書き方。残す字は切らない） |
 | 誤り | 誤りの種類は header `X-Amzn-Errortype`（定義の型の名）で、訳は本文の `message`。定義に書いた型だけ: 400 `ValidationException`（欄の path と訳）・404 `NotFound`・409 `Conflict`・500 `InternalError`（server の中の失敗。訳は記録に書き、答えは決まった字。送り直しても直らないので `@retryable` は付けない）・503 `Unavailable`（混んでいる・時間切れ。`@retryable`）。読めない本文と時刻は、生成した層が 400 `SerializationException`。知らない道は、生成した層が 404 `UnknownOperationException`（道は在るが method の違う物は 405）。守りの層が断る 403 `Forbidden`・413 `PayloadTooLarge`・503 `Unavailable`（時間切れ）は、service の `errors` に置き、どの操作の誤りにも入る（下の「守りの層」） |
-| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.2.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語。**日本語で受けるには `Accept-Language: ja` を付ける（roster と callboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。呼ぶ側は、`message` の字で分けない（字は、言語と版で変わる）。守りの層が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る |
+| 誤りの文の言語 | 誤りの `message` は、頼みの `Accept-Language` の言語で返す（2.2.0 から）。言語は日本語（`ja`）と英語（`en`）。並びを前から見て、初めに当たった物を選ぶ（`ja-JP` は `ja`。重み `;q=` と `q=0` は見ない。header の行が 2 つあれば、初めの行だけを見る）。**header が無い・`*`・どちらでもない言語（`fr` など）は、英語。**日本語で受けるには `Accept-Language: ja` を付ける（roster と lightboard は、いつも言語を付ける）。誤りの種類（`X-Amzn-Errortype`）と状態の数は、言語で変わらない。呼ぶ側は、`message` の字で分けない（字は、言語と版で変わる）。守りの層が断る文も、同じ決まりで返す。生成した層が自分で返す文（定義の形の検査の 400・生成した層が読めない本文・知らない道）は、いつも英語（同じ 400 `SerializationException` でも、守りの層が本文を読み切れない時の文は、頼みの言語）。文は `crates/server/locales/{en,ja}/main.ftl` に在る |
 | 書いて足す操作 | 呼ぶ側が id を決める物は `PUT`（`PUT /api/events/{eventId}` など。`@idempotent`）。同じ id・同じ本文は 200、新しく足せば 201、同じ id で本文が違えば 409（前の行はそのまま）。状態の数は `@httpResponseCode` で返し、本文は足した行（同じなら前の行）を GetSession の中の物と同じ形で返す。同じ id かは、本文のセッションを引くより先に見る（引けないセッションでも、同じ id なら 409） |
 | 引けないセッション | 本文の `by`・`from`・`to` が出し手の中の鍵で引けない時と、線の `from` と `to` が同じセッションの時は、400 `ValidationException`（訳は `message`） |
 | ページ送り | `@paginated`。`maxResults`（1〜1000。既定 100）と、前の答えの `nextToken` をそのまま渡す（中は読まない）。終わりでは `nextToken` が無い |
@@ -66,7 +66,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。
 - DB の表と列の名も、5.0.0 の移行 0009 でセッションの名にした（[DB](db.md) の「表」）。
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、この API を通して [callboard](https://github.com/uraitakahito/callboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 503 `Unavailable`・500 `InternalError`。`(umask 077 && curl -fsS -o ~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup)`（置き場と mode は [動かす](run.md) の「DB のバックアップを取る」）。
 - `GET /api/logs`: 残した記録（終わり方の印と、時刻つきの行）を、古い順の字で返す（`text/plain; charset=utf-8`。多くて 4 MiB と 64 KiB）。`curl -s http://127.0.0.1:8802/api/logs`。castlist を止めずに、落ちた後の調べに使う。中身の file と行の読み方は [動かす](run.md) の「落ちた後に調べる」。行の形は、この API の決まりに入らない（人が読むための字）。記録の置き場を付けた時（binary）だけ在り、無い時（Router を直に呼ぶ試験）は生成した層の 404。
@@ -121,7 +121,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 `type` は次の 10 のどれか: `entered`・`reentered`・`forked`・`compacted`・`cleared`・`exited`・`closed`・`reported_in`・`model_unreadable`・`retracted`。`detail` は JSON の物（`{…}`。無ければ `{}`）で、ほかの形は 400。答えの `detail` は送られた物と同じ中身（鍵の順は送られた物と同じとは限らない）。
 
-推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのセッション」と「セッションの一覧の 1 行」）と、画面（callboard）の推しの帯と「停止（推し）」に使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
+推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのセッション」と「セッションの一覧の 1 行」）と、画面（lightboard の相関図）が、セッションの状態を推しと出すのに使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
 
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。400: `by` のセッションを引けない・`type` が決まりの外・`detail` が物でない。
 
@@ -395,7 +395,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetSession` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は callboard が出す（[callboard の画面](https://uraitakahito.github.io/callboard/ui.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
 - `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
 - `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
@@ -720,7 +720,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## 図と画面
 
-- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の callboard の相関図は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
+- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の lightboard の相関図は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
 - `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。ページは分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
 - 点（`GraphNode`）は登録の欄と、`state`（`GetSession` の `state` と同じ形）と、`currentSettings`（`GetSession` の物と同じ形。無ければ無い）。線は `GetSession` の線と同じ形。
 
@@ -732,7 +732,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 }
 ```
 
-- 画面は castlist に無い（2.0.0 で外した）。図を描くのは callboard で、相関図は `ListSessions` と `GetTimeline` の答えから描く（額は `ListUsage`）。
+- 画面は castlist に無い（2.0.0 で外した）。図を描くのは lightboard で、相関図は `ListSessions` と `GetTimeline` の答えから描く（額は `ListUsage`）。
 
 ## 守りの層
 
@@ -751,7 +751,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 - DB は SQLite で、表は `crates/server/migrations/` の SQL で作る（[DB](db.md)）。決まり（足すだけの trigger・seq・外のキー）は表が持つ。
 - 台帳は足すだけで、書き替えも消しもしない。同じ id は 2 度足さない。
-- id の値（セッションの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ちの送り手の id）は変えない（pagetray の送り手と roster が、同じ id を送り続けるため）。
+- id の値（セッションの UUID v7・出来事・線・設定・トークンの使用量・仕事の出来事・リクエストの間隔と cache・待ちの送り手の id）は変えない（artifact-shelf・message-records（前の名 pagetray）の送り手と roster が、同じ id を送り続けるため）。
 - 「最新」は seq で決める（受けた順）。ただし、セッションの最後の待ち（`include=wait` の `wait`）は、送り手の通し番号 `n` の大きい方で決める。`receivedAt` は戻らない（書く transaction の中で、今と、どの表の最新の `receivedAt` の遅い方にする）。
 - 0.4.x の DB は、v1.0.0 の image の `migrate` で新しい volume へ移した（AI-36 の切り替え。手順と照らしは [release を出す](release.md) の「切り替え（済み）」）。0.4.x から移した行の送り手の時刻は送られた字のまま残り（時差の付いた字もある）、読む所が UTC に直して返す。
 - server（`Db::open` と binary）は、後の版（移行を足した版）が書いた DB（`_sqlx_migrations` に、この server の最も新しい版より後の版がある物）を、移行を当てずに断る（訳は「この server より新しい版の DB。…書いた版の image で起こす」）。記録の置き場（`logs/`）と WAL の file（`-wal`・`-shm`）は書く。ほかの合わない移行（中身の写しの違う版など）も、移行を当てずに「DB の移行に落ちた」で断る。binary は 1 で終わる。試験は `crates/server/tests/migrations.rs`（出した migrations の中身が 1 byte も替わっていないことも見る）。

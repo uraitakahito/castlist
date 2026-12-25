@@ -5,7 +5,7 @@
 # 画面の字の決まり（稼働中・停止など）は、画面と一緒に callboard に移した（callboard の ci/check-wording.sh）。
 # データの名は「トークンの使用量」。前の呼び方の「費え」は書かない（Product Manager の答え。t-5dhg）。
 # 「費え」は、出した版の記録（CHANGELOG.md の前の節と、替えたことを書く節）に残るので、CHANGELOG.md では見ず、
-# 言い替えの元の定義（model/model。コメントが SDK と、callboard・roster の写しへ広がる）でも見る。
+# 言い替えの元の定義（model/model。コメントが SDK と、lightboard・roster・artifact-shelf・message-records の写しへ広がる）でも見る。
 # 「札」も、定義（model/model）とコード（crates。定義から作る骨と試験を含む）の注釈で見る。注釈は SDK と生成した client に
 # 広がるため。出した移行の file（crates/server/migrations）は替えると試験（migrations.rs）が落ちるので見ない。
 # 用語集（glossary.md と断片の glossary/）では、API にリクエストを送る側を「Claude Code」と書く。roster の中の言葉の「席」は

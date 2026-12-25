@@ -1,4 +1,4 @@
-//! 画面は castlist に無い（2.0.0 で外した。画面は callboard が持つ）。前の画面の道は、どれも 404。
+//! 画面は castlist に無い（2.0.0 で外した。画面は lightboard が持つ）。前の画面の道は、どれも 404。
 //! API（`/api/` の下と `/healthz`）と、手の道（backup・logs）は、今までどおり。
 mod common;
 
@@ -57,7 +57,7 @@ async fn the_api_still_answers_and_the_row_carries_the_session_panel_path() {
         let (status, _, body) = app.send(get(&path)).await;
         assert_eq!(status, StatusCode::OK, "{path}: {body}");
     }
-    // 行の url は、callboard の盤の path（castlist の番地では開かない。画面は callboard が出す）。
+    // 行の url は、lightboard の盤の path（castlist の番地では開かない。画面は lightboard が出す）。
     let (_, _, body) = app.send(get("/api/sessions?label=project:castlist")).await;
     let rows: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(

@@ -49,7 +49,7 @@ for header in 'Host: evil.example' 'Origin: https://evil.example'; do
   tr -d '\r' <"$tmp/forbidden-head.txt" | grep -qix 'x-amzn-errortype: forbidden'
   jq -e '.message | length > 0' "$tmp/forbidden.json" >/dev/null
 done
-# 画面は無い（2.0.0 で外した。画面は callboard が出す）。前の画面の道は、どれも 404 で、HTML を返さない。
+# 画面は無い（2.0.0 で外した。画面は lightboard が出す）。前の画面の道は、どれも 404 で、HTML を返さない。
 for path in / /actors/019a0000-0000-7000-8000-000000000001 /graph/timeline /graph/network /static/site.css /static/network.js; do
   test "$(curl -s -D "$tmp/gone-head.txt" -o /dev/null -w '%{http_code}' "$url$path")" = 404
   if tr -d '\r' <"$tmp/gone-head.txt" | grep -qiE '^content-type: text/html|^content-security-policy:'; then

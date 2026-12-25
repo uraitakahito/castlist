@@ -100,7 +100,7 @@ sha1() { if command -v sha1sum >/dev/null; then sha1sum "$1" | cut -d' ' -f1; el
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 # zip を取る。CI で GITHUB_TOKEN が在れば、認証を付けて releases API から取る（t-24ys。台帳 #1322）。
-# 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（roster・pagetray
+# 認証の無い github.com への要求は出どころの IP で数えられ、runner は IP を分け合うので、混むと 429 で断られる（roster・message-records（前の名 pagetray）
 # の CI で見た。台帳 #1306。断った host は確かめていない。次に落ちたら、curl_zip が出す host で見分ける。転送先の置き場が
 # 断っていたなら、token では直らない）。
 # token は CI（GITHUB_ACTIONS が true）でだけ GITHUB_TOKEN から読む（手元の shell にほかの用の token があっても、api.github.com へ
@@ -170,7 +170,7 @@ unzip -q -o "$zip" -d "$cache"
 now=$(date -u +%s)
 deps=$(jq -r '.maven.dependencies // [] | .[]' "$root/model/smithy-build.json") || ng "model/smithy-build.json を JSON として読めない"
 [ -n "$deps" ] || ng "model/smithy-build.json に Maven の依存が無い"
-# 置き場の名に決まりの秒を入れる（CI は前の cache を戻すので、決まりを変えた時に前の印を使わないため。pagetray と同じ）。
+# 置き場の名に決まりの秒を入れる（CI は前の cache を戻すので、決まりを変えた時に前の印を使わないため。message-records と同じ）。
 aged="$cache/maven-aged-$MIN_AGE_SECONDS"
 mkdir -p "$aged"
 for dep in $deps; do

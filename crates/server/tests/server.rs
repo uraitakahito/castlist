@@ -89,7 +89,7 @@ fn 上限を_1_byte_超える本文は_payload_too_large_で断る() {
 
 #[test]
 fn 画面は無く_前の画面の道は_404() {
-    // 2.0.0 で画面を外した（画面は callboard が出す）。本物の接続でも、前の道は 404 で、HTML も CSP も返さない。
+    // 2.0.0 で画面を外した（画面は lightboard が出す）。本物の接続でも、前の道は 404 で、HTML も CSP も返さない。
     let server = Server::start();
     for path in ["/", "/graph/network", "/static/site.css"] {
         let answer = server.get(path);
