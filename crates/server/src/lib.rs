@@ -2,7 +2,7 @@
 //!
 //! 定義（model/）から作った骨（crates/castlist-sdk/）に処理（handler）を入れ、守りの層（[`guard`]）を前に掛ける。
 //! 手の道（Smithy の定義の外）の backup・logs と OTLP の受け口（[`hand`]）は、同じ Router に並べる。画面は持たない（2.0.0 で外した。
-//! 画面は、API を通して callboard が出す）。
+//! 画面は、API を通して lightboard が出す）。
 //! 起こす binary（src/main.rs）は、 0.4.x の server と同じく記録の file（[`runlog`]）を DB の隣の `logs/` に残す。
 mod body;
 pub mod db;

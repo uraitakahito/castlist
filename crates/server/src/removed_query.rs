@@ -2,7 +2,7 @@
 //!
 //! 定義から引数を消したので、生成した層は前の名を知らない引数として読み飛ばし、絞らない全件を返してしまう。
 //! 前の名で絞ったつもりの呼び手が、誤りなく多すぎる答えを受けないよう、ここで 400 `ValidationException` で断り、
-//! 新しい名を訳に書く（取り決め plan-5 の 2b。artifact-shelf・pagetray も前の名を 400 で断る）。
+//! 新しい名を訳に書く（取り決め plan-5 の 2b。artifact-shelf・message-records（前の名 pagetray）も前の名を 400 で断る）。
 use axum::extract::Request;
 use axum::http::{Method, StatusCode};
 use axum::middleware::Next;

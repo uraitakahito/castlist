@@ -11,14 +11,14 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 |---|---|
 | image | `ghcr.io/uraitakahito/castlist:v<version>`（[release](https://github.com/uraitakahito/castlist/releases) に digest がある。arm64） |
 | container | `castlist.box`（`127.0.0.1:8802` → 中の 8080。メモリは Apple Container の下限の 200 MiB、CPU は 1） |
-| URL | host の roster と callboard からは `http://127.0.0.1:8802/`（[API](api.md) は `/api/`。画面は無い: 2.0.0 から、画面は callboard の `http://127.0.0.1:8803/`）。同じ network の container（画面の callboard・置き場の artifact-shelf・メッセージの記録の pagetray など）からは `http://castlist.box:8080/` |
+| URL | host の roster からは `http://127.0.0.1:8802/`（[API](api.md) は `/api/`。画面は無い: 2.0.0 から、画面は lightboard の `http://127.0.0.1:8803/`）。同じ network の container（画面の lightboard・置き場の artifact-shelf・メッセージの記録の message-records など）からは `http://castlist.box:8080/` |
 | DB | 名前つきの volume `castlist-data-v1`（中の `/data/castlist.db`。1.0.0 から）。host の folder は mount しない |
 | 記録 | 同じ volume の `/data/logs/`（0.3.0 から。合わせて 4 MiB と 64 KiB まで）。下の「落ちた後に調べる」 |
 | 設定 | 環境変数 `CASTLIST_DB`（既定 `/data/castlist.db`）・`CASTLIST_LISTEN`（既定 `0.0.0.0:8080`）。image の既定のままでよい。frame に足す設定 3 つ（任意）は、下の「frame に足す設定」 |
 
 ## container の名と、届く所
 
-- 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（pagetray）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`PAGETRAY_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
+- 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（message-records）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`MESSAGE_RECORDS_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、Product Manager が `sudo container system dns create box` で作る。
 - 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「版を上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
 
@@ -79,7 +79,7 @@ container volume create castlist-data-v1
 container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v6.4.0
 ```
 
-- domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の artifact-shelf・メッセージの記録の pagetray・画面の callboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
+- domain `box` が無いと、castlist は `127.0.0.1` では答えるが、同じ network の container（置き場の artifact-shelf・メッセージの記録の message-records・画面の lightboard）からは名 `castlist.box` で引けない（時間切れになる。上の「container の名と、届く所」）。
 - roster を使う環境なら、roster の `roster setup`（[運用の「新しい環境の準備」](https://uraitakahito.github.io/roster/operations/#新しい環境の準備roster-setup)）が、domain `box` から順に、castlist と roster の要るほかの container も作る（打つのは Product Manager。管理者のパスワードを聞くのは box が無い時だけ）。
 - digest の見方: `container image list` に出る digest は、Apple Container が付ける別の値。release の digest は、`container image inspect` の `variants` の中の `digest` に出る。
 - `container volume create` は初めての時だけ。2 度目からは、volume はもうある。
@@ -103,7 +103,7 @@ container start castlist.box
 2. `curl -s http://127.0.0.1:8802/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こした版）。
 3. `lsof -nP -iTCP:8802 -sTCP:LISTEN` が `127.0.0.1:8802` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs castlist.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`castlist <version> listen=0.0.0.0:8080 db=/data/castlist.db` で終わる行（0.3.0 から、どの行も頭に時刻と `INFO` などの重さが付く）。
-5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、セッションは callboard の相関図（`http://127.0.0.1:8803/graph/network`）で見る。
+5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、セッションは lightboard の相関図（`http://127.0.0.1:8803/graph/network`）で見る。
 
 ## 落ちた後に調べる
 
