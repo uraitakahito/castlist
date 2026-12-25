@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 12] = [
+const RELEASED: [(&str, &str); 13] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -61,9 +61,13 @@ const RELEASED: [(&str, &str); 12] = [
         "0012_usage_long.sql",
         "dc5804882d47b1485e165baec5b8ce8a5a28c35ab71371049b9b22c9da045fb0",
     ),
+    (
+        "0013_waits_ceo.sql",
+        "5fac1541d2e66e061ff768532246706736d7a0fcab9aabac49b0ee01b4fa648b",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0013_waits_ceo.sql"];
+const UNRELEASED: [&str; 0] = [];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -1578,15 +1582,10 @@ async fn waits_sequence(pool: &sqlx::SqlitePool) -> Option<i64> {
         .unwrap()
 }
 
-/// 0013（t-pdu8）: 0012 までの DB の待ちの表（waits）を作り直し、種類の CHECK に ceo を足す。前の行は seq・id・n・種類・
-/// 時刻・本文の写しまでみな同じで、sqlite_master の表の字は CHECK のほかは同じ、索引と足すだけの trigger は同じ名と字で
-/// 付き、前の表（waits_old）は残らない。autoincrement の続きも引き継ぐ（後から足す行の seq は前のどの seq より大きい）。
-/// ceo の待ちを足して一覧で読め、pm の待ちも今までどおり足せる（同じ本文の送り直しは 200）。UPDATE・DELETE は trigger が断り、
-/// 知らない種類は CHECK が断る。
-#[tokio::test]
-async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() {
-    use axum::http::StatusCode;
-    let path = temp_db("waits-ceo");
+/// 0013 の試験の前の DB: 0012 まで当て、6.4.x の server が書いた形の行（セッション 2 つと待ち 4 つ。pm の待ち・text の
+/// 無い待ち・時計のずれた待ちを含む）を入れた物。開いた pool も返す（呼ぶ側が読んでから閉じる）。
+async fn waits_db_at_0012(name: &str) -> (PathBuf, sqlx::SqlitePool) {
+    let path = temp_db(name);
     let old = path.with_file_name("migrations");
     tokio::fs::create_dir_all(&old).await.unwrap();
     for (file, _) in &RELEASED[..12] {
@@ -1610,9 +1609,7 @@ async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() 
         .run(&pool)
         .await
         .expect("0012 まで当てる");
-    // 6.4.x の server が書いた形の行（セッション 2 つと待ち 4 つ。pm の待ち・text の無い待ち・時計のずれた待ちを含む）。
-    let se = "0193a000-0000-7000-8000-000000000001";
-    let other = "0193a000-0000-7000-8000-000000000002";
+    let (se, other) = (WAITS_SE, WAITS_OTHER);
     let setup = [
         format!(
             "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
@@ -1643,6 +1640,23 @@ async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() 
             .await
             .unwrap();
     }
+    (path, pool)
+}
+
+/// [`waits_db_at_0012`] のセッション（待ち 2 つずつ）。
+const WAITS_SE: &str = "0193a000-0000-7000-8000-000000000001";
+const WAITS_OTHER: &str = "0193a000-0000-7000-8000-000000000002";
+
+/// 0013（t-pdu8）: 0012 までの DB の待ちの表（waits）を作り直し、種類の CHECK に ceo を足す。前の行は seq・id・n・種類・
+/// 時刻・本文の写しまでみな同じで、sqlite_master の表の字は CHECK のほかは同じ、索引と足すだけの trigger は同じ名と字で
+/// 付き、前の表（waits_old）は残らない。autoincrement の続きも引き継ぐ（後から足す行の seq は前のどの seq より大きい）。
+/// ceo の待ちを足して一覧で読め、pm の待ちも今までどおり足せる（同じ本文の送り直しは 200）。UPDATE・DELETE は trigger が断り、
+/// 知らない種類は CHECK が断る。
+#[tokio::test]
+async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() {
+    use axum::http::StatusCode;
+    let (path, pool) = waits_db_at_0012("waits-ceo").await;
+    let (se, other) = (WAITS_SE, WAITS_OTHER);
     let rows_before = wait_rows(&pool).await;
     let schema_before = waits_schema(&pool).await;
     let sequence_before = waits_sequence(&pool).await;
@@ -1781,6 +1795,53 @@ async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() 
     .await
     .expect_err("断る");
     assert!(e.to_string().contains("CHECK"), "{e}");
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0013（t-pdu8）: 0012 までの DB で、待ちの autoincrement の続き（sqlite_sequence）が max(seq) より先に進んでいても、
+/// 0013 は続きを前の表の値のまま引き継ぐ（行を写すと SQLite は新しい表の続きを写した行の max(seq) にするので、0013 の
+/// update が無いと続きが下がる。前の試験は続きと max(seq) が同じなので、update の有る無しを見分けない。castlist の review-6 の
+/// 提案 1）。
+#[tokio::test]
+async fn migration_0013_keeps_a_waits_sequence_ahead_of_the_rows() {
+    use axum::http::StatusCode;
+    let (path, pool) = waits_db_at_0012("waits-ceo-sequence").await;
+    sqlx::query("update sqlite_sequence set seq = 10 where name = 'waits'")
+        .execute(&pool)
+        .await
+        .unwrap();
+    let max_before: i64 = sqlx::query_scalar("select max(seq) from waits")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(max_before, 4);
+    assert_eq!(waits_sequence(&pool).await, Some(10));
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0013 を当てて開く"));
+    assert_eq!(
+        waits_sequence(db.read()).await,
+        Some(10),
+        "続きは下がらない"
+    );
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "n": 3,
+        "kind": "ceo",
+        "hand": false,
+        "changedAt": "2026-11-24T10:30:00Z",
+        "sentAt": "2026-11-24T10:30:00Z",
+    });
+    let (status, answer) = call(&app, common::put("/api/waits/w-5", &body)).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    let new_seq: i64 = sqlx::query_scalar("select seq from waits where id = 'w-5'")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    assert_eq!(new_seq, 11);
     db.close().await;
     common::remove_db(&path);
 }
