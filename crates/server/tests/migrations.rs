@@ -12,7 +12,7 @@ use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
 /// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
-const RELEASED: [(&str, &str); 11] = [
+const RELEASED: [(&str, &str); 12] = [
     (
         "0001_init.sql",
         "fa5a6f7ad5dbaf3669571346cf70d3b6ca5bb8167709f56c8c6cacc9227457a8",
@@ -57,9 +57,13 @@ const RELEASED: [(&str, &str); 11] = [
         "0011_waits.sql",
         "6f50882a6043f064168a71cdae7cfe57027c4283647385f8a9fccb815808c5f3",
     ),
+    (
+        "0012_usage_long.sql",
+        "dc5804882d47b1485e165baec5b8ce8a5a28c35ab71371049b9b22c9da045fb0",
+    ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 1] = ["0012_usage_long.sql"];
+const UNRELEASED: [&str; 1] = ["0013_waits_ceo.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -183,22 +187,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜12 を当てていない DB に、後の版 13 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜13 を当てていない DB に、後の版 14 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(13, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(14, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 13 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 14 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![13])
+        (vec!["_sqlx_migrations".to_owned()], vec![14])
     );
     common::remove_db(&path);
 }
@@ -335,7 +339,7 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -876,7 +880,7 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
         let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
             .fetch_all(db.read())
@@ -1217,7 +1221,7 @@ async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_bef
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     // 足した列は、前の行では NULL（行は書き替えない）。
     let cli: Vec<Option<String>> = sqlx::query_scalar("select cli from sessions order by seq")
         .fetch_all(db.read())
@@ -1357,7 +1361,7 @@ async fn migration_0011_adds_the_waits_table_and_old_sessions_take_waits() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     let waits: i64 = sqlx::query_scalar("select count(*) from waits")
         .fetch_one(db.read())
         .await
@@ -1459,7 +1463,7 @@ async fn migration_0012_adds_the_long_input_columns_and_old_rows_read_as_before(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
     let long_of_old_row = async || -> (Option<i64>, Option<i64>, Option<i64>) {
         sqlx::query_as(
             "select long_request_count, long_extra_cost_micro_usd, long_threshold_tokens from usage where id = 'u-old'",
@@ -1525,6 +1529,258 @@ async fn migration_0012_adds_the_long_input_columns_and_old_rows_read_as_before(
         assert!(rows[0].get(field).is_none(), "{field}: {answer}");
     }
     assert_eq!(rows[1]["longRequestCount"], 0, "{answer}");
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// waits の行（列をみな）。
+#[derive(Debug, PartialEq, sqlx::FromRow)]
+struct WaitRow {
+    seq: i64,
+    id: String,
+    issuer: String,
+    session_id: String,
+    n: i64,
+    kind: String,
+    text: Option<String>,
+    hand: i64,
+    changed_at: String,
+    sent_at: String,
+    received_at: String,
+    clock_skew: i64,
+    body_hash: String,
+}
+
+async fn wait_rows(pool: &sqlx::SqlitePool) -> Vec<WaitRow> {
+    sqlx::query_as(
+        "select seq, id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew, body_hash
+         from waits order by seq",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+/// sqlite_master の waits の物（種類・名・字）。
+async fn waits_schema(pool: &sqlx::SqlitePool) -> Vec<(String, String, Option<String>)> {
+    sqlx::query_as(
+        "select type, name, sql from sqlite_master where tbl_name = 'waits' order by type, name",
+    )
+    .fetch_all(pool)
+    .await
+    .unwrap()
+}
+
+async fn waits_sequence(pool: &sqlx::SqlitePool) -> Option<i64> {
+    sqlx::query_scalar("select seq from sqlite_sequence where name = 'waits'")
+        .fetch_optional(pool)
+        .await
+        .unwrap()
+}
+
+/// 0013（t-pdu8）: 0012 までの DB の待ちの表（waits）を作り直し、種類の CHECK に ceo を足す。前の行は seq・id・n・種類・
+/// 時刻・本文の写しまでみな同じで、sqlite_master の表の字は CHECK のほかは同じ、索引と足すだけの trigger は同じ名と字で
+/// 付き、前の表（waits_old）は残らない。autoincrement の続きも引き継ぐ（後から足す行の seq は前のどの seq より大きい）。
+/// ceo の待ちを足して一覧で読め、pm の待ちも今までどおり足せる（同じ本文の送り直しは 200）。UPDATE・DELETE は trigger が断り、
+/// 知らない種類は CHECK が断る。
+#[tokio::test]
+async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() {
+    use axum::http::StatusCode;
+    let path = temp_db("waits-ceo");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..12] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0012 まで当てる");
+    // 6.4.x の server が書いた形の行（セッション 2 つと待ち 4 つ。pm の待ち・text の無い待ち・時計のずれた待ちを含む）。
+    let se = "0193a000-0000-7000-8000-000000000001";
+    let other = "0193a000-0000-7000-8000-000000000002";
+    let setup = [
+        format!(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
+             values('{se}', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0, 'claude'),
+                   ('{other}', 'tpm', 'ai', 'se', 2, 'se.2', '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z', 0, null)"
+        ),
+        format!(
+            "insert into labels(session_id, key, value, received_at)
+             values('{se}', 'project', 'castlist', '2026-11-24T10:00:00.000Z'),
+                   ('{other}', 'project', 'castlist', '2026-11-24T10:01:00.000Z')"
+        ),
+        format!(
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
+             values('{se}', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z'),
+                   ('{other}', 'tpm', 'claude.session', 's-2', 1, '2026-11-24T10:01:00Z', '2026-11-24T10:01:00.000Z')"
+        ),
+        format!(
+            "insert into waits(id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew, body_hash)
+             values('w-1', 'tpm', '{se}', 1, 'work', '作業中: 計画を書く', 0, '2026-11-24T10:05:00.000Z', '2026-11-24T10:05:00Z', '2026-11-24T10:05:01.000Z', 0, 'h-1'),
+                   ('w-2', 'tpm', '{se}', 2, 'pm', null, 1, '2026-11-24T10:06:00.000Z', '2026-11-24T10:06:00Z', '2026-11-24T10:06:01.000Z', 0, 'h-2'),
+                   ('w-3', 'tpm', '{other}', 1, 'tpm', '回答待ち(TPM): 次の依頼', 0, '2026-11-24T10:20:00.000Z', '2026-11-24T10:07:00Z', '2026-11-24T10:07:01.000Z', 1, 'h-3'),
+                   ('w-4', 'tpm', '{other}', 2, 'review', null, 0, '2026-11-24T10:08:00.000Z', '2026-11-24T10:08:00Z', '2026-11-24T10:08:01.000Z', 0, 'h-4')"
+        ),
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    let rows_before = wait_rows(&pool).await;
+    let schema_before = waits_schema(&pool).await;
+    let sequence_before = waits_sequence(&pool).await;
+    assert_eq!(rows_before.len(), 4);
+    assert_eq!(sequence_before, Some(4));
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0013 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    // 行は 1 つも替わらない。
+    assert_eq!(wait_rows(db.read()).await, rows_before);
+    // 表の字は CHECK のほかは同じ。索引（unique の自動の物）と trigger は同じ名と字。
+    let want: Vec<(String, String, Option<String>)> = schema_before
+        .iter()
+        .map(|(t, n, sql)| {
+            let sql = if t == "table" {
+                let s = sql.as_deref().unwrap();
+                assert_eq!(s.matches("'pm', 'tpm'").count(), 1, "{s}");
+                Some(s.replace("'pm', 'tpm'", "'pm', 'ceo', 'tpm'"))
+            } else {
+                sql.clone()
+            };
+            (t.clone(), n.clone(), sql)
+        })
+        .collect();
+    assert_eq!(waits_schema(db.read()).await, want);
+    let names: Vec<&str> = want.iter().map(|(_, n, _)| n.as_str()).collect();
+    assert_eq!(
+        names,
+        vec![
+            "sqlite_autoindex_waits_1",
+            "sqlite_autoindex_waits_2",
+            "waits",
+            "waits_no_delete",
+            "waits_no_update",
+        ]
+    );
+    let left: i64 = sqlx::query_scalar(
+        "select count(*) from sqlite_master
+         where name like '%waits_old%' or tbl_name like '%waits_old%' or sql like '%waits_old%'",
+    )
+    .fetch_one(db.read())
+    .await
+    .unwrap();
+    assert_eq!(
+        left, 0,
+        "前の表と、その索引・trigger も、それを名指す字も残らない"
+    );
+    let old_sequence: i64 =
+        sqlx::query_scalar("select count(*) from sqlite_sequence where name = 'waits_old'")
+            .fetch_one(db.read())
+            .await
+            .unwrap();
+    assert_eq!(old_sequence, 0);
+    assert_eq!(waits_sequence(db.read()).await, sequence_before);
+    let fk: i64 = sqlx::query_scalar("select count(*) from pragma_foreign_key_check")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    assert_eq!(fk, 0);
+
+    // ceo の待ちを足せて、一覧で読める。
+    let app = castlist::app(db.clone());
+    let body = serde_json::json!({
+        "issuer": "tpm",
+        "by": "claude.session:s-1",
+        "n": 3,
+        "kind": "ceo",
+        "text": "回答待ち(CEO): 計画の承認",
+        "hand": false,
+        "changedAt": "2026-11-24T10:30:00Z",
+        "sentAt": "2026-11-24T10:30:00Z",
+    });
+    let (status, answer) = call(&app, common::put("/api/waits/w-5", &body)).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    assert_eq!(answer["kind"], "ceo", "{answer}");
+    let (status, answer) = call(
+        &app,
+        common::get("/api/sessions?label=project%3Acastlist&include=wait"),
+    )
+    .await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let rows = answer["sessions"].as_array().expect("sessions");
+    let row = |id: &str| rows.iter().find(|r| r["id"] == id).expect("行");
+    assert_eq!(row(se)["wait"]["kind"], "ceo", "{answer}");
+    assert_eq!(
+        row(se)["wait"]["text"],
+        "回答待ち(CEO): 計画の承認",
+        "{answer}"
+    );
+    assert_eq!(row(other)["wait"]["kind"], "review", "{answer}");
+    // 後から足した行の seq は、前のどの seq よりも大きい。
+    let new_seq: i64 = sqlx::query_scalar("select seq from waits where id = 'w-5'")
+        .fetch_one(db.read())
+        .await
+        .unwrap();
+    let max_before = rows_before.iter().map(|r| r.seq).max().unwrap();
+    assert!(new_seq > max_before, "{new_seq} > {max_before}");
+    // pm は前の名として受け続ける。
+    let mut pm = body.clone();
+    pm["n"] = serde_json::json!(4);
+    pm["kind"] = serde_json::json!("pm");
+    pm["text"] = serde_json::json!("回答待ち(PM): 計画の承認");
+    let (status, answer) = call(&app, common::put("/api/waits/w-6", &pm)).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    let (status, answer) = call(&app, common::put("/api/waits/w-6", &pm)).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(answer["kind"], "pm", "{answer}");
+    assert_eq!(
+        wait_rows(db.read()).await[..4],
+        rows_before[..],
+        "前の行は替わらない"
+    );
+
+    // 足すだけ: UPDATE と DELETE は trigger が断る。知らない種類は CHECK が断る。
+    for sql in [
+        "update waits set kind = 'ceo' where id = 'w-2'",
+        "delete from waits where id = 'w-1'",
+    ] {
+        let e = sqlx::query(sql)
+            .execute(db.write())
+            .await
+            .expect_err("断る");
+        assert!(e.to_string().contains("append-only: waits"), "{sql}: {e}");
+    }
+    let e = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "insert into waits(id, issuer, session_id, n, kind, text, hand, changed_at, sent_at, received_at, clock_skew, body_hash)
+         values('w-x', 'tpm', '{se}', 9, 'sleep', null, 0, '2026-11-24T10:40:00.000Z', '2026-11-24T10:40:00Z', '2026-11-24T10:40:01.000Z', 0, 'h-x')"
+    )))
+    .execute(db.write())
+    .await
+    .expect_err("断る");
+    assert!(e.to_string().contains("CHECK"), "{e}");
     db.close().await;
     common::remove_db(&path);
 }

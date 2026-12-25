@@ -28,7 +28,7 @@ ci/test-gen-diff.sh                                                # その確�
 ci/gen.sh --lock                                                   # 生成器とその依存の jar の一覧（model/smithy-lock.json）を作り直す（model/smithy-build.json の Maven の物か取り先を替えた時。gen.sh はこの一覧の jar を取って sha1 を見、Smithy の CLI に Maven で依存を解かせない）
 ```
 
-手元で起こすのは、試しの castlist だけにする。本物の castlist の container を起こす・止める・volume を消すのは Product Manager だけ。
+手元で起こすのは、試しの castlist だけにする。本物の castlist の container を起こす・止める・volume を消すのは CEO だけ。
 
 ## main を守る決まり
 
@@ -36,7 +36,7 @@ GitHub の ruleset「main: CI が通らないと merge できない」（Setting
 
 workflow のどの job にも、時間の上限（`timeout-minutes`）を付ける。付けないと、runner が固まった job は落ちず、GitHub の既定の 6 時間まで「動いている」と出続ける。値は、ふだんの長さに余裕を足して決める。step でなく job に付ける（step の上限は runner が数えるので、runner ごと固まると効かない）。
 
-急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、Product Manager が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。メンバーは打たない。
+急ぎで通したい時（CI の外の障害で必須の check が通らない など）は、CEO が自分の terminal で ruleset を一時に止め、通したい 1 本を merge したら、すぐ戻す（止めている間は、どの PR も check 無しで merge できる）。戻したら、3 行目で `active` が出るのを見る。メンバーは打たない。
 
 ```sh
 gh api -X PUT repos/uraitakahito/castlist/rulesets/28760200 -f enforcement=disabled   # 止める

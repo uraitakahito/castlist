@@ -2690,7 +2690,7 @@ impl ::std::convert::TryFrom<i32> for WaitSeq {
     }
 }
 
-/// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+/// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`WaitKind::try_from`] to construct values of this type.
@@ -2738,7 +2738,7 @@ impl WaitKind {
     /// This can fail if the specified regex is not supported by the `::regex` crate.
     pub fn compile_regex() -> &'static ::regex::Regex {
         static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
-            ::regex::Regex::new(r#"^(work|pm|tpm|review|lead|other)$"#).expect(r#"The regular expression ^(work|pm|tpm|review|lead|other)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+            ::regex::Regex::new(r#"^(work|pm|ceo|tpm|review|lead|other)$"#).expect(r#"The regular expression ^(work|pm|ceo|tpm|review|lead|other)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
         });
 
         &REGEX
@@ -4297,11 +4297,11 @@ impl FrameField {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct SessionWait {
-    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
     pub kind: ::std::string::String,
     /// 待ちの字（送られた時だけ）。
     pub text: ::std::option::Option<::std::string::String>,
-    /// Product Manager の手を待っているか。
+    /// CEO の手を待っているか。
     pub hand: bool,
     /// 送り手が待ちを替えた時刻。
     pub changed_at: ::aws_smithy_types::DateTime,
@@ -4309,7 +4309,7 @@ pub struct SessionWait {
     pub skewed: bool,
 }
 impl SessionWait {
-    /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -4318,7 +4318,7 @@ impl SessionWait {
     pub fn text(&self) -> ::std::option::Option<&str> {
         self.text.as_deref()
     }
-    /// Product Manager の手を待っているか。
+    /// CEO の手を待っているか。
     pub fn hand(&self) -> bool {
         self.hand
     }
@@ -6365,7 +6365,7 @@ pub(crate) mod wait_kind_internal {
                 Self::Pattern(_) => {
                     format!(
                         r#"Value provided for `ai.castlist#WaitKind` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
-                        r#"^(work|pm|tpm|review|lead|other)$"#
+                        r#"^(work|pm|ceo|tpm|review|lead|other)$"#
                     )
                 }
             };
@@ -6382,7 +6382,7 @@ pub(crate) mod wait_kind_internal {
             match self {
                             #[allow(unused_variables)]
     Self::Pattern(_) => crate::model::ValidationExceptionField {
-                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(work|pm|tpm|review|lead|other)$"#),
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^(work|pm|ceo|tpm|review|lead|other)$"#),
                             path
                         },
                         }
@@ -9449,7 +9449,7 @@ pub mod session_wait {
         pub(crate) skewed: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・ `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
+        /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -9459,7 +9459,7 @@ pub mod session_wait {
             self.text = input;
             self
         }
-        /// Product Manager の手を待っているか。
+        /// CEO の手を待っているか。
         pub fn hand(mut self, input: bool) -> Self {
             self.hand = Some(input);
             self

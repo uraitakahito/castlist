@@ -9,7 +9,7 @@
 #   3. --released を前に付けた file（既定は README.md と index.md）には、行の頭の `v<版> を出した` が 1 つはある
 #      （1 文の書き方が替わって、同じ行の image の名だけが見られて通るのを止める）
 # Cargo.toml の版が pre-release（`-` の付く物。rc など）の時は、docs は前に出した版を指したままにする
-# （Product Manager が起こすのは、出した版）。その間は 1 の代わりに、当たった版がみな同じで、pre-release でも、
+# （CEO が起こすのは、出した版）。その間は 1 の代わりに、当たった版がみな同じで、pre-release でも、
 # これから出す版（1.3.0-rc.1 の時の 1.3.0）でもないことを見る。
 # 1 つでも外れれば、file と行を出して exit 1。
 # 使い方: ci/check-docs-version.sh [Cargo.toml の path [[--released] file…]]

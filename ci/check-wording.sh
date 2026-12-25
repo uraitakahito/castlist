@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
 # 公開する字（README・CHANGELOG・本の docs/src）に、読む人の環境や、ある人の手元を前提にした言い方が無いかを見る。
 # castlist はどの環境でも動かせる物として公開するので、「この Mac」のように 1 台を指す字や、ある人の home の path を書かない。
-# 鍵と値の組（API の labels）は「ラベル」と呼ぶ。前の呼び方の「札」は書かない（Product Manager の答え）。
+# 鍵と値の組（API の labels）は「ラベル」と呼ぶ。前の呼び方の「札」は書かない（CEO の答え）。
 # 画面の字の決まり（稼働中・停止など）は、画面と一緒に callboard に移した（callboard の ci/check-wording.sh）。
-# データの名は「トークンの使用量」。前の呼び方の「費え」は書かない（Product Manager の答え。t-5dhg）。
+# データの名は「トークンの使用量」。前の呼び方の「費え」は書かない（CEO の答え。t-5dhg）。
 # 「費え」は、出した版の記録（CHANGELOG.md の前の節と、替えたことを書く節）に残るので、CHANGELOG.md では見ず、
 # 言い替えの元の定義（model/model。コメントが SDK と、lightboard・roster・artifact-shelf・message-records の写しへ広がる）でも見る。
 # 「札」も、定義（model/model）とコード（crates。定義から作る骨と試験を含む）の注釈で見る。注釈は SDK と生成した client に
 # 広がるため。出した移行の file（crates/server/migrations）は替えると試験（migrations.rs）が落ちるので見ない。
 # 用語集（glossary.md と断片の glossary/）では、API にリクエストを送る側を「Claude Code」と書く。roster の中の言葉の「席」は
-# 外の読み手に通じないので書かない（Product Manager の答え。t-mhus）。断片は OpenMetadata から引く物なので、当たれば正本を直す。
+# 外の読み手に通じないので書かない（CEO の答え。t-mhus）。断片は OpenMetadata から引く物なので、当たれば正本を直す。
 # 「席」は、用語集の外でも書かない。roster は「席」を「担当」と「アクター」に言い替え（roster の t-mmen。この repo は t-m63k）、
 # さらに「担当」を「メンバー」、「アクター」を「セッション」に言い替えた（t-2gjz。castlist 4.1.0。Claude Code の session 1 つは
 # 「セッション」。Claude Code が付ける id は「Claude Code の session id」と書く）。CHANGELOG.md は出した版の記録に残りうるので見ず、

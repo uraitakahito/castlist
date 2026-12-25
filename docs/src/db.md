@@ -1,6 +1,6 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、リクエストの間隔と cache の表は `0006_cache_gaps.sql` が `cache_gaps` の名で、道具の呼びの表（`tool_events`）は `0007_tool_events.sql` が足し（どちらも 3.2.0 から）、`0008_request_intervals.sql` が `cache_gaps` を `request_intervals` に替え（4.0.0 から）、`0009_sessions.sql` が表・列・view の名をセッションの名に替える（5.0.0 から。下の「表」）。`0010_session_cli_usage_effort.sql` が `sessions.cli` と `usage.effort_id` の列を足す（6.1.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.0.x の image で開けない）。待ちの表（`waits`）は `0011_waits.sql` が足す（6.2.0 から。表を足すだけ。当てた後は 6.1.x の image で開けない）。`0012_usage_long.sql` が `usage` に長い入力の割増の 3 列を足す（6.4.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.3.x の image で開けない）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、リクエストの間隔と cache の表は `0006_cache_gaps.sql` が `cache_gaps` の名で、道具の呼びの表（`tool_events`）は `0007_tool_events.sql` が足し（どちらも 3.2.0 から）、`0008_request_intervals.sql` が `cache_gaps` を `request_intervals` に替え（4.0.0 から）、`0009_sessions.sql` が表・列・view の名をセッションの名に替える（5.0.0 から。下の「表」）。`0010_session_cli_usage_effort.sql` が `sessions.cli` と `usage.effort_id` の列を足す（6.1.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.0.x の image で開けない）。待ちの表（`waits`）は `0011_waits.sql` が足す（6.2.0 から。表を足すだけ。当てた後は 6.1.x の image で開けない）。`0012_usage_long.sql` が `usage` に長い入力の割増の 3 列を足す（6.4.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.3.x の image で開けない）。`0013_waits_ceo.sql` が `waits` を作り直し、種類の `CHECK` に `ceo` を足す（6.5.0 から。SQLite は `CHECK` を替えられないので、表の名を替えて同じ形の表を作り、行を `seq` ごと写して前の表を消す。行・索引・足すだけの trigger・`seq` の続きは替わらない。当てた後は 6.4.x の image で開けない）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
@@ -178,7 +178,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 <figcaption>表と外のキー（矢印の先が指される表）。どの表もセッション（<code>sessions</code>）を指し、<code>settings</code> は <code>models</code> と <code>efforts</code> も、<code>usage</code> は <code>models</code> と <code>efforts</code> も指す（<code>work</code> と <code>request_intervals</code> と <code>waits</code> はセッションだけ）。<code>links</code> は起こした側（<code>from_session</code>）と起こされた側（<code>to_session</code>）の 2 本。<code>tool_events</code> だけは外のキーを持たない（会話の id <code>claude_session_id</code> を、読む時に <code>bindings</code> の <code>claude.session</code> で引いてセッションに当てる）。主な列だけを描き、列の全部は下の「列」の章。</figcaption>
 </figure>
 
-図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql`・`0008_request_intervals.sql`・`0009_sessions.sql`・`0010_session_cli_usage_effort.sql`・`0011_waits.sql`・`0012_usage_long.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
+図の箱（`data-table`）と線（`data-fk`）は、`crates/server/migrations/` の `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql`・`0008_request_intervals.sql`・`0009_sessions.sql`・`0010_session_cli_usage_effort.sql`・`0011_waits.sql`・`0012_usage_long.sql`・`0013_waits_ceo.sql` の表と外のキーに合わせて描いてある（0.4.x の server にあった、図と移行した DB を突き合わせる試験は、まだ `crates/server/tests/` に無い）。表や外のキーを替える移行を足したら、図も直す。
 
 | 表 | 中身 | 外のキー・決まり |
 |---|---|---|
@@ -197,7 +197,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ## 列
 
-表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql`・`0008_request_intervals.sql`・`0009_sessions.sql`・`0010_session_cli_usage_effort.sql`・`0011_waits.sql`・`0012_usage_long.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
+表ごとの列（`pragma table_xinfo` の順）。型は SQLite の宣言の型で、どの表も `strict` なので、宣言と違う型の値は入らない（`INTEGER` は整数、`TEXT` は字。真偽は `INTEGER` の 0・1）。NULL の欄の「不可」は `not null` か主キー。中身の形のうち「API が見る」とある物は、DB の `CHECK` でなく API が受ける時に確かめる。この表は `0001_init.sql`・`0002_usage.sql`・`0003_usage_costs.sql`・`0004_usage_names.sql`・`0005_work.sql`・`0006_cache_gaps.sql`・`0007_tool_events.sql`・`0008_request_intervals.sql`・`0009_sessions.sql`・`0010_session_cli_usage_effort.sql`・`0011_waits.sql`・`0012_usage_long.sql`・`0013_waits_ceo.sql` の列（列・型・NULL・既定）に合わせて書いてある（突き合わせる試験は、図と同じく、まだ無い）。
 
 ### `sessions`
 
@@ -364,7 +364,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ### `waits`
 
-`0011_waits.sql`（6.2.0 から。t-5f7p）。1 行は、セッション 1 つの、待ちの 1 つの替わり（roster の `roster wait` などが替える、今何をしているか・何を待っているかの短い字）。読むのは一覧（`ListSessions`）に `include=wait` を付けた時だけで、セッションごとに `n` のいちばん大きい行を返す（受けた順の `seq` ではないので、送り直しで古い待ちが後から届いても前に戻らない）。
+`0011_waits.sql`（6.2.0 から。t-5f7p）。`0013_waits_ceo.sql`（6.5.0 から。t-pdu8）が、種類の `CHECK` に `ceo` を足すため作り直した（列・行・索引・trigger は同じ）。1 行は、セッション 1 つの、待ちの 1 つの替わり（roster の `roster wait` などが替える、今何をしているか・何を待っているかの短い字）。読むのは一覧（`ListSessions`）に `include=wait` を付けた時だけで、セッションごとに `n` のいちばん大きい行を返す（受けた順の `seq` ではないので、送り直しで古い待ちが後から届いても前に戻らない）。
 
 | 列 | 型 | NULL | 既定 | 決まり・中身の形 |
 |---|---|---|---|---|
@@ -373,9 +373,9 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `issuer` | `TEXT` | 不可 |  | 出し手（`by` を引いた出し手）。`CHECK`: 1 字以上（名の形は API が見る） |
 | `session_id` | `TEXT` | 不可 |  | `sessions(id)` を指す外のキー |
 | `n` | `INTEGER` | 不可 |  | セッションごとの待ちの通し番号（送り手が採る）。`CHECK`: 1 以上。`unique(session_id, n)`（同じ番号が別の id で来れば 409） |
-| `kind` | `TEXT` | 不可 |  | `CHECK`: `work`・`pm`・`tpm`・`review`・`lead`・`other` のどれか |
+| `kind` | `TEXT` | 不可 |  | `CHECK`: `work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other` のどれか（`ceo` は 6.5.0 から。`pm` はその前の名で、行の字は替えない） |
 | `text` | `TEXT` | 可 |  | 待ちの字。`CHECK`: NULL か、1〜256 字（制御文字の無いことは API が見る）。種類だけの待ちは NULL |
-| `hand` | `INTEGER` | 不可 |  | Product Manager の手を待っているか（真偽）。`CHECK`: 0・1 |
+| `hand` | `INTEGER` | 不可 |  | CEO の手を待っているか（真偽）。`CHECK`: 0・1 |
 | `changed_at` | `TEXT` | 不可 |  | 送り手が待ちを替えた時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字）。先の時刻も受ける。`received_at` から 5 分より後なら、読む時に `skewed` を立てる |
 | `sent_at` | `TEXT` | 不可 |  | 送り手の時刻。UTC の RFC 3339（秒の下は要る桁だけ） |
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字 |
@@ -482,7 +482,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `tool_events(at)` | frame の口（`GetToolUseFrame`）の窓（`from ≤ at < to`）。窓の中の行だけを読み、セッション × 1 時間に束ねる（窓は 31 日まで）。会話の id からセッションを引くのは `bindings(type, value, received_at)` |
 | `tool_events(claude_session_id, at, event_seq, kind)` | `unique` の自動の索引（`sqlite_autoindex_tool_events_1`）。受け口が、同じ出来事を 2 度足さないために使う。頭の `(claude_session_id, at)` は、会話ごとに時刻で引く索引も兼ねる |
 
-待ち（`0011_waits.sql`）:
+待ち（`0011_waits.sql`。`0013_waits_ceo.sql` が同じ名で付け直す）:
 
 | 索引 | 使う所 |
 |---|---|

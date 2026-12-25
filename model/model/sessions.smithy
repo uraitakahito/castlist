@@ -992,7 +992,7 @@ structure SessionWait {
     /// 待ちの字（送られた時だけ）。
     text: Text
 
-    /// Product Manager の手を待っているか。
+    /// CEO の手を待っているか。
     @required
     hand: Boolean
 

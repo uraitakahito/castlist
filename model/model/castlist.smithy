@@ -2019,8 +2019,8 @@ operation ListWork {
 /// 同じ id で同じ本文なら 200（足さない）、同じ id で本文が違えば 409（前の行はそのまま）。同じ id かは、`by` を引くより先に見る。
 /// - `n` はセッションごとの待ちの通し番号（送り手が採る。1 から）。セッションの最後の待ちは、`n` のいちばん大きい行（受けた順ではない）。
 ///   送り直しで古い待ちが後から届いても、最後の待ちは前に戻らない。同じセッションの同じ `n` が別の id で在れば 409。
-/// - `kind` は待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。`text` は待ちの字で、種類だけを送る時は付けない。
-/// - `hand` は Product Manager の手を待っているか。
+/// - `kind` は待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。`text` は待ちの字で、種類だけを送る時は付けない。
+/// - `hand` は CEO の手を待っているか。
 /// - `changedAt` は送り手が待ちを替えた時刻（送り手の時計。ミリ秒まで残し、それより下は切る）。先の時刻でも断らない
 ///   （送り直しは長く遅れて届くため）。受けた時刻より 5 分を越えて後の物は、読む時に `skewed` を立てる。
 @idempotent
@@ -2138,14 +2138,14 @@ operation PutWait {
         @required
         n: WaitSeq
 
-        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        /// 待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。
         @required
         kind: WaitKind
 
         /// 待ちの字。種類だけの時は付けない。
         text: Text
 
-        /// Product Manager の手を待っているか。
+        /// CEO の手を待っているか。
         @required
         hand: Boolean
 
@@ -2178,9 +2178,10 @@ operation PutWait {
     ]
 }
 
-/// 待ちの種類（6 種）: `work`（作業中）・`pm`（Product Manager の答え待ち）・`tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・
-/// `lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが応えない時の表示など）。
-@pattern("^(work|pm|tpm|review|lead|other)$")
+/// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・
+/// `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが
+/// 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
+@pattern("^(work|pm|ceo|tpm|review|lead|other)$")
 string WaitKind
 
 /// 待ちの通し番号（1 以上）。

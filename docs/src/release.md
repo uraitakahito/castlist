@@ -7,7 +7,7 @@ image は public で、だれでも取って中を見られる。**出すのは 
    - [動かす](run.md) の「初めて起こす」の `container image pull`・`container image inspect`・`container run` の 3 行の image の版
 
    書き写し忘れは、CI（job `test`）と `roster push` の確かめの `ci/check-docs-version.sh` が落とす（`castlist:v<版>` と、行の頭の `v<版> を出した` の版が、みな `Cargo.toml` の版と同じか・README.md と index.md に `v<版> を出した` の 1 文が在るか。`v<version>` のような置き字は見ない）。本（GitHub Pages）は release の workflow が image を置けた時にだけ公開する（下の 6）ので、merge から tag までの間、公開した本は前の版を指したまま（README.md は merge の時から新しい版を書く）。
-2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster のメンバーは素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。Product Manager が自分の terminal で打つ時は `git push origin v<version>`。
+2. main のその commit に tag を打って push する: `git tag v<version>` を打ち、別の回に `roster push --tag v<version>` で push する（roster のメンバーは素の `git push` を打たない。`roster push --tag` は tag の commit が origin の main に在る時だけ push する）。CEO が自分の terminal で打つ時は `git push origin v<version>`。
 3. workflow の `check`（書き込みの権限が無い）が、tag が `Cargo.toml` の初めの `version = "…"` と合い CHANGELOG.md にその節があるか（`ci/check-release-version.sh`）・tag が main の上にあるか・image の中身の一覧・設定・秘密の走査（下の「image に入る物」）・動くか（`ci/smoke-image.sh`）を見る。**1 つでも落ちれば、`push` は動かず、image は出ない。**
 4. `push`（`packages: write` と、release を書くための `contents: write`）が、確かめたその image（作り直さない）を `ghcr.io/uraitakahito/castlist:v<version>` に置き、release に digest と中身の一覧を書く。置くのは、同じ tag が ghcr.io に無いと確かに分かった時だけ（`ci/check-image-absent.sh`）。もうあれば止め、あるか無いかを聞けない時も、3 度聞いてから何も置かずに止める。
 5. release の中身の一覧が「`castlist-server`・空の `data`・`licenses`（file 5 つ。下の「image に入る物」）だけ」であることを見る（この時、image はもう public。違っていたら、すぐ下の「機微な物が出てしまった時」をする）。
@@ -15,14 +15,14 @@ image は public で、だれでも取って中を見られる。**出すのは 
    - `push` が、同じ tag の image が「在るか無いかを決められない」で落ちた時は、まだ何も置いていない。ghcr.io が戻ってから、`gh run rerun <release の run の id> --failed` で落ちた job から流し直す。
    - image を ghcr.io に置けたのに本が出なかった時（`docs` だけが落ちた・`push` が image を置いた後の段（digest で取り直す・release を書く）で落ちた）は、本を出し直す:
      - 落ちたのが `docs` だけなら、`gh run rerun <release の run の id> --failed` で落ちた job だけを流し直す（通った `push` は流し直されず、どの run で本を出したかが run に残る）。
-     - image を置いた後に `push` が落ちた時は、run を流し直さない（`push` は「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で tag の本を出す（日が経って run を流し直せない時も、これ）。release を書けていなければ、書くのは別の手（Product Manager に知らせる）。
+     - image を置いた後に `push` が落ちた時は、run を流し直さない（`push` は「同じ tag がもうある」で必ず落ちる）。本は `gh workflow run docs.yml --ref v<version>` で tag の本を出す（日が経って run を流し直せない時も、これ）。release を書けていなければ、書くのは別の手（CEO に知らせる）。
      - GitHub Pages の環境は、`main` と tag `v*` からの公開を許している。`--ref main` で出すと、tag の後に main へ入った文も出る。
    - tag を続けて打つ時は、前の release の run が終わってから打つ（本は release の run の終わりに出るので、先に打った版の run が後で終わると、古い版の本が残る）。
 7. roster で、`.castlist-version` と、それを名指す試験を新しい版にする PR を出す（定義が替わった版なら、同じ PR で定義の留めを替えて client を作り直す）。API を使う lightboard（`ci/gen.sh` と `ci/upstream.env`）・artifact-shelf と message-records（`ci/gen.sh`）は、呼ぶ側が使う所（呼ぶ操作・読む欄の形と意味）か `common.smithy`（`ai.common`）が替わった版の時だけ留め直す（`common.smithy` は、ほかの定義と合わないと呼ぶ側の `smithy build` が落ちる。定義が替わっても、呼ぶ側が使わない所だけなら留めたままにする。たとえば 3.3.0 は `url` の値を替えたが、どれも `url` を読まないので留めたまま）。heptascope は castlist の定義を持たず、frame の受け渡しの名と JSON Schema だけに依るので、留め直す物は無い（受け渡しの名を替える版では、先に heptascope を上げる）。roster は、castlist が止まっていて container も無い時に、この版で `container run` の 1 行を出すので、上げ忘れると古い版を起こす 1 行が出る（roster の docs の「開発」の「castlist を上げる時」）。
-8. 起こす: 初めて起こすのは Product Manager で、[動かす](run.md) の「初めて起こす」の 1 行を送る。2 度目からの版上げは、roster で動かす環境では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（TPM メンバーに、版・digest・移行の有無を知らせて頼む。移行の足された版は TPM メンバーに相談してから `--migrate`。[動かす](run.md) の「版を上げる」）。
+8. 起こす: 初めて起こすのは CEO で、[動かす](run.md) の「初めて起こす」の 1 行を送る。2 度目からの版上げは、roster で動かす環境では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（TPM メンバーに、版・digest・移行の有無を知らせて頼む。移行の足された版は TPM メンバーに相談してから `--migrate`。[動かす](run.md) の「版を上げる」）。
 
 - 出した tag は打ち直さない（digest が変わり、書き留めた値と合わなくなる）。直す時は、次の版を出す。
-- **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md の版は替えない（Product Manager が起こす、前に出した版を指したままにする。`Cargo.toml` の版が pre-release の間、`ci/check-docs-version.sh` は、書き写した版がみな同じで、pre-release でも、これから出す版でもないことを見る）。
+- **rc**: tag に `-rc.` の付く物（`v<版>-rc.<n>`。`Cargo.toml` の版も `CHANGELOG.md` の節も `<版>-rc.<n>`）は、GitHub の pre-release にする。作り方と確かめは、ほかの tag と同じ。README.md・index.md・run.md の版は替えない（CEO が起こす、前に出した版を指したままにする。`Cargo.toml` の版が pre-release の間、`ci/check-docs-version.sh` は、書き写した版がみな同じで、pre-release でも、これから出す版でもないことを見る）。
 - image は `Containerfile` で作る（server の crate `crates/server`（package `castlist`）の binary `castlist-server` を `/castlist-server` に置く）。確かめは `ci/smoke-image.sh <image>`。
 - **0.4.x は、もう出さない**: 0.4.x の server の code は消したので、直して出す道は無い。直しが要れば、`crates/server` で直して次の版を出す。
 - **機微な物が出てしまった時**: GitHub の package の画面で、その版を消す。秘密なら、すぐ替える（消しても、pull した人の手元には残る前提で動く）。直して次の版を出し、`ci/` の決まりに、同じ物を止める形を足す。

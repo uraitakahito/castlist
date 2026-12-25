@@ -3,7 +3,7 @@
 #   1. container を起こす・止める・消す命令（run --name・start・stop・kill・rm・delete・logs）は、名 castlist.box を指す
 #      （artifact-shelf・message-records などの container が、Apple Container の DNS で castlist.box の名で引くため）。
 #   2. その命令と、data の volume を消す命令は、repo の設定（.claude/roles/config.jsonc）の infra.castlist の match の
-#      どれか（末尾の * を除いた字。roster の guard の字の含みの当たりと同じ）を含む（Product Manager だけが打てる pm-only の守りに当たる。docs に書いた命令が守りから漏れない）。
+#      どれか（末尾の * を除いた字。roster の guard の字の含みの当たりと同じ）を含む（CEO だけが打てる pm-only の守りに当たる。docs に書いた命令が守りから漏れない）。
 # 1 つでも外れれば、行を出して exit 1。
 # 使い方: ci/check-run-docs.sh [run.md の path] [config.jsonc の path]
 set -euo pipefail

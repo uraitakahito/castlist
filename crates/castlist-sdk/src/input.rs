@@ -1194,11 +1194,11 @@ pub struct PutWaitInput {
     pub by: ::std::string::String,
     /// セッションごとの待ちの通し番号（1 から）。
     pub n: i32,
-    /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+    /// 待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。
     pub kind: ::std::string::String,
     /// 待ちの字。種類だけの時は付けない。
     pub text: ::std::option::Option<::std::string::String>,
-    /// Product Manager の手を待っているか。
+    /// CEO の手を待っているか。
     pub hand: bool,
     /// 送り手が待ちを替えた時刻（送り手の時計）。
     pub changed_at: ::aws_smithy_types::DateTime,
@@ -1225,7 +1225,7 @@ impl PutWaitInput {
     pub fn n(&self) -> i32 {
         self.n
     }
-    /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+    /// 待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -1234,7 +1234,7 @@ impl PutWaitInput {
     pub fn text(&self) -> ::std::option::Option<&str> {
         self.text.as_deref()
     }
-    /// Product Manager の手を待っているか。
+    /// CEO の手を待っているか。
     pub fn hand(&self) -> bool {
         self.hand
     }
@@ -8578,7 +8578,7 @@ pub(crate) mod put_wait_input_internal {
             self.n = Some(input.into());
             self
         }
-        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        /// 待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。
         pub(crate) fn set_kind(
             mut self,
             input: impl ::std::convert::Into<
@@ -8598,7 +8598,7 @@ pub(crate) mod put_wait_input_internal {
             self.text = input.map(|v| v.into());
             self
         }
-        /// Product Manager の手を待っているか。
+        /// CEO の手を待っているか。
         pub(crate) fn set_hand(mut self, input: impl ::std::convert::Into<bool>) -> Self {
             self.hand = Some(input.into());
             self
@@ -8803,7 +8803,7 @@ pub mod put_wait_input {
             self.n = Some(input);
             self
         }
-        /// 待ちの種類（`work`・`pm`・`tpm`・`review`・`lead`・`other`）。
+        /// 待ちの種類（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`。`ceo` は 6.5.0 から）。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -8813,7 +8813,7 @@ pub mod put_wait_input {
             self.text = input;
             self
         }
-        /// Product Manager の手を待っているか。
+        /// CEO の手を待っているか。
         pub fn hand(mut self, input: bool) -> Self {
             self.hand = Some(input);
             self
