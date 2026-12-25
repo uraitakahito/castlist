@@ -2,6 +2,20 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.5.0
+
+待ちの種類に `ceo`（CEO の答え待ち）を足す版（ai の t-pdu8。利用者の役職名を Product Manager から CEO に替える段 C1 で、roster が C2 から送る `ceo` を前もって受けるため）。受ける値を足すだけで、前の呼ぶ側は壊れない。
+
+- **API（足した。待ちの種類）**: `PutWait` の `kind` に `ceo` を足した（`work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other`）。`pm` は `ceo` の前の名として、同じ意味で受け続ける。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない（一覧の `include=wait` の `wait.kind` も、送られた字のまま）。
+- **定義（`model/` が替わる）**: `castlist.smithy` の `WaitKind` の pattern に `ceo` を足し、注を替えた。作り直した `crates/castlist-sdk` の差は、pattern の字と注だけ。例は前の値（`pm`）のまま。`common.smithy` は替えていない。frame の受け渡しの名（`heptascope/1`）と JSON Schema も替わっていない。
+- **DB の移行 0013（`0013_waits_ceo.sql`）**: SQLite は列の `CHECK` を替えられないので、表 `waits` を作り直す（足すだけの trigger を外し、表の名を `waits_old` に替え、0011 と同じ字（種類の `CHECK` に `ceo` を足しただけ）で `waits` を作り、行を `seq` ごと写し、`sqlite_sequence` の続きを引き継いでから前の表を消し、trigger を同じ字で付け直す）。行の値・本文の写し・索引・trigger・`seq` の続きは替わらない（前に受けた待ちの送り直しは 200 のまま）。**この版を当てた volume は、前の版（6.4.x）の image では開けない**（6.4.x は後の版の移行を当てた DB を断る）。0013 に戻す移行は無い。
+- **戻し方**: 上げる前に取ったバックアップからリストアし、6.4.0 の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
+- **読む側**: 替える要は無い（受ける値を足しただけ）。lightboard は、`ceo` を `pm` と同じに読む版を web-capture が出す（取り決め t-pdu8 plan-3）。
+- **送り手の順**: `ceo` を送る roster（C2）は、castlist を 6.5.0 に上げてから入れる（6.4.x は `ceo` を 400 で断る）。
+- **試験**: `tests/migrations.rs` に 0013 の試験（0012 までの DB に待ちを入れて当て、行・表の字・索引と trigger・`seq` の続きが同じ、`ceo` と `pm` の待ちを足せる、UPDATE・DELETE と知らない種類を断る）を足し、0012 を出した移行の表に移し（6.4.0 で出したのに、まだ出していない物に残っていた）、「後の版の DB」の番号を 14 にした。`tests/waits.rs` に `ceo`。
+- **docs・字**: [API](docs/src/api.md) の `PutWait` の種類、[DB](docs/src/db.md) の `waits` と移行。利用者の役職名を Product Manager から CEO に替えた（前の版の節・出した移行の file・glossary から引く断片は替えない）。
+- **動かし方**: 上げる前に「DB のバックアップを取る」をし、image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げ、移行の足された版は TPM メンバーに相談してから `--migrate` で当てる）。
+
 ## 6.4.0
 
 使用量の行に、長い入力の割増（total input tokens が model の境を越えた API リクエストの、高い値段）の数・余分の額・境を残す版（ai の t-6pqc。lightboard が、25,000 刻みの段に頼らずに割増を出すため）。任意の欄を足すだけで、前の呼ぶ側は壊れない。
