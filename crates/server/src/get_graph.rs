@@ -1,4 +1,4 @@
-//! GetGraph: 図（タイムライン・相関図）の点と線。値の形（ラベルは `鍵:値`・時刻）は定義（model/）が見てある。
+//! GetGraph: セッションの点と線（GetTimeline と同じ絞り）。今の lightboard の画面は使わない（呼ぶのは callboard の e2e の試験）。値の形（ラベルは `鍵:値`・時刻）は定義（model/）が見てある。
 use std::sync::Arc;
 
 use castlist_sdk::error::{GetGraphError, ValidationException};

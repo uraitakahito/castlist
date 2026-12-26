@@ -11,6 +11,8 @@ frame を読む側の heptascope が、列のまとめ方の欄の名を `agg` �
 - **DB の移行**: 無い。6.5.x の image へ同じ volume で戻せる（戻すと、欄の名も `agg` に戻る。下の「読む側」）。
 - **読む側**: **heptascope 0.40.0 と同じ頃に上げる**（0.40.0 は `aggregate` だけを読み、0.39.x までは `aggregate` を知らない欄として捨てる。どちらか片方だけが替わった間は、比・最大などの列が既定のまとめ方（量は和）で出る）。上げた後、開いている heptascope の画面は読み込み直す（まとめ方を読むのは画面）。roster は、定義の留めを 7.0.0 の物に替える。castlist の定義の写しから作った client を持つ repo（callboard・token-usage-view・lightboard など）は、frame の操作を呼んでいないので、次に定義を写し直す時に付いてくる。
 - **試験**: frame の形を見る JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）を、heptascope 0.40.0 の形（列の欄 `aggregate`。前の名 `agg` は `false` で禁じる）にした。3 つの frame の試験が見る欄の名を替え、`tests/request_intervals.rs` に、数の列のまとめ方の値がみな前と同じことと、どの列にも `agg` が無いことを足した。
+- **試験（小さい直し。AI-94 の残り）**: `tests/guard.rs` の時間切れの試験から、実時間の上限（1 秒）を外した（時間切れが先に答えたことは、答えの文で見る）。`tests/concurrency.rs` の注の接続の待ちを、書く接続 2 秒・読む接続 3 秒にした。
+- **注**: `crates/server/src/get_graph.rs` の頭の注を、今の lightboard の画面は `GetGraph` を使わない（呼ぶのは callboard の e2e の試験）と直した。API は替えていない。
 - **docs**: [API](docs/src/api.md) の 3 つの frame の例と列の表、[作る](docs/src/development.md) の `Document` の欄の名。
 - **動かし方**: heptascope 0.40.0 と並べて、image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。設定の名と形は 6.5.2 と同じ。
 

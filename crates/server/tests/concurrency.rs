@@ -169,7 +169,7 @@ async fn twenty_puts_of_the_same_event_at_once_add_one_row_and_answer_the_same()
 }
 
 /// 書く鍵を握ったまま、読む操作を 10 回ずつ並べて送り、どれも 200 で答える（WAL なので、読む接続は書く鍵を待たない）。
-/// 鍵は、読みがみな答えるまで放さない。だから鍵を待つ読みは 200 を返せず、接続の待ち（2 秒）か問い合わせの時間切れ（5 秒）で
+/// 鍵は、読みがみな答えるまで放さない。だから鍵を待つ読みは 200 を返せず、接続の待ち（書く接続 2 秒・読む接続 3 秒）か問い合わせの時間切れ（5 秒）で
 /// 503 になって落ちる。答えの速さは見ない: 実時間の短い上限（100 ms）は、鍵と関わりのない CI の runner の遅れで落ちた（AI-94）。
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn reads_answer_while_the_write_lock_is_held() {
