@@ -92,6 +92,10 @@ logs-unreadable-json = 本文を OTLP の JSON（ExportLogsServiceRequest）と�
 logs-rejected = 形の読めない記録か、受けた時刻より 5 分を越えて後の記録を { $count } 件、足さなかった
 tool-use-span-too-long = from から to までは 31 日まで
 
+## 手の道（src/hand.rs）
+
+backup-from-page = browser の中のページからのバックアップの頼みは受けない
+
 ## 起こす binary（src/main.rs）。頼みが無いので、環境の言語（LC_ALL → LC_MESSAGES → LANG）で出す
 
 usage = 使い方: castlist-server（環境変数 CASTLIST_DB・CASTLIST_LISTEN で起きる）

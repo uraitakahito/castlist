@@ -92,6 +92,10 @@ logs-unreadable-json = The body cannot be read as OTLP JSON (ExportLogsServiceRe
 logs-rejected = { $count } records were not added: unreadable, or more than 5 minutes after the time castlist received them
 tool-use-span-too-long = from and to must be at most 31 days apart
 
+## Hand-written routes (src/hand.rs)
+
+backup-from-page = Backups are not served to pages in the browser
+
 ## The binary (src/main.rs). There is no request, so it follows the environment (LC_ALL, then LC_MESSAGES, then LANG)
 
 usage = Usage: castlist-server (starts from the environment variables CASTLIST_DB and CASTLIST_LISTEN)
