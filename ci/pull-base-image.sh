@@ -65,8 +65,7 @@ if [ ${#refs[@]} -eq 0 ]; then
 fi
 
 : >"$args_file"
-# 長さは、script の始めからの秒（base + SECONDS）で数える。SECONDS は 1 秒刻みなので、途中の値を引いて差を取ると 1 秒まで短く出る。
-# 予備に替える時は、SECONDS を 0 に戻し、それまでの秒を base に足す（替えた時からの秒が、SECONDS でずれずに数えられる）。
+# 長さは、script の始めからの秒（base + SECONDS）で数える。予備に替える時は、SECONDS を 0 に戻し、それまでの秒を base に足す。
 SECONDS=0
 base=0
 log=$(mktemp)
