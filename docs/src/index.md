@@ -7,7 +7,7 @@ AI と人の「セッション」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
 
-v6.5.0 を出した（image は `ghcr.io/uraitakahito/castlist:v6.5.0`。待ちの種類に `ceo`（CEO の答え待ち）を足した版。`pm` も同じ意味の前の名として受け続ける。DB の移行 0013 が入る（表 `waits` を作り直す。行は替わらない。当てた DB は 6.4.x の image では開けない）。受ける値を足しただけで、前の呼ぶ側は壊れない）。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v6.5.1 を出した（image は `ghcr.io/uraitakahito/castlist:v6.5.1`。`GET /api/backup` が browser の中のページからの要求を断り、`HEAD` ではバックアップを作らなくなった版。API の形と DB は 6.5.0 と同じ（移行なし））。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 

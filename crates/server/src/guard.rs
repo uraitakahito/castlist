@@ -2,7 +2,7 @@
 //!
 //! 1. [`stamp`]: どの答えにも型の推し量りを止める header などを付ける（断った答えにも付く）。
 //! 2. 問い合わせごとの記録の 1 行（tower-http の TraceLayer。断った物も残る）。
-//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる。
+//! 3. [`guard`]: `Host` と `Origin` で断る。`HEAD` は `GET` と同じに答え、本文を捨てる（手の道が重い仕事を省く印 [`Head`] を付ける）。
 //! 4. [`timeout`]: 答えの頭までに時間がかかりすぎれば 503。本文を送る間（backup の file）は数えない（0.4.x の server と同じ）。
 //! 5. [`limit`]: 本文を上限まで読む。超えれば 413（生成した骨は本文を自分で読むので、axum の上限が掛からない）。
 //!
@@ -27,6 +27,7 @@ use crate::i18n::{text, text_with};
 ///
 /// `HEAD` は `GET` にして通し、答えの本文を捨てる（状態と header は `GET` と同じ）。 0.4.x の server は axum の `get` の道が
 /// `HEAD` にも答えていた。生成した骨の道は `GET` だけなので、ここで揃える。
+/// 手の道は、印 [`Head`] を見て重い仕事を省くことがある（`/api/backup` は作らずに header だけを返すので、状態は `GET` と違いうる）。
 pub async fn guard(mut request: Request, next: Next) -> Response {
     let host = request
         .headers()
@@ -45,6 +46,8 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
     let head = request.method() == Method::HEAD;
     if head {
         *request.method_mut() = Method::GET;
+        // 手の道（バックアップ）は、HEAD で重い仕事をしない（[`crate::hand`]）。
+        request.extensions_mut().insert(Head);
     }
     let response = next.run(request).await;
     if head {
@@ -63,6 +66,10 @@ pub async fn guard(mut request: Request, next: Next) -> Response {
         response
     }
 }
+
+/// `HEAD` を `GET` に替えた要求の印（[`guard`] が付ける）。
+#[derive(Clone, Copy, Debug)]
+pub struct Head;
 
 /// `limit` の内に答えの頭を返せなければ、503 で返す（待っている物は捨てる）。
 pub async fn timeout(State(limit): State<Duration>, request: Request, next: Next) -> Response {

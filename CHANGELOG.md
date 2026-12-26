@@ -2,6 +2,16 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.5.1
+
+`GET /api/backup` の守りを足す版（ai の t-99v5。artifact-shelf 2.2.1（t-qka5）と同じ穴を同じ形で塞ぐ）。API の形（定義 `model/`）と DB の移行は替わらない（6.5.0 の volume のまま上げ下げできる）。
+
+- **`GET /api/backup` は、`Origin` の付いた要求と `Sec-Fetch-Site: cross-site` の要求を、バックアップを作る前に 403 `Forbidden` で断る**。守りの層は `GET`・`HEAD` の `Origin` を通していたので、ほかの site のページが `<img src="http://127.0.0.1:8802/api/backup">` を繰り返し読ませると、そのたびに DB をまるごと `VACUUM INTO` で写していた（中身はそのページから読めないが、CPU と volume の書き込みを使う）。`curl`・roster はどちらの header も付けないので、今どおり取れる。断る文は「browser の中のページからのバックアップの頼みは受けない」・「Backups are not served to pages in the browser」（誤りの文 `backup-from-page`）。`Sec-Fetch-Site: same-site`（127.0.0.1 の別の口のページ）は、artifact-shelf 2.2.1 と同じく断らない。
+- **`HEAD /api/backup` は、バックアップを作らずに header（`Content-Type: application/vnd.sqlite3`・`Content-Disposition`）だけを返す**（前は GET と同じに作ってから本文を捨てていた）。守りの層が `HEAD` を `GET` に替える時に印を付け、手の道がそれを見る。`HEAD` の状態は GET と違いうる（GET が 503 になる時も 200）。本文を流す道なので、GET には `Content-Length` が無く、`HEAD` には `Content-Length: 0` が付く。
+- **試験**: `tests/backup.rs` に、重い読みの接続をみな握ったまま断る答えが待たずに返る（作ろうとしていない）こと・`HEAD` が header だけを返すこと・`same-origin`・`same-site`・`none` は今どおり返ることを足した。`tests/locales.rs` に文の写し。
+- **docs**: [API](docs/src/api.md) の手の道と守りの層の表。
+- **動かし方**: image の版を替えて起こし直す（移行なし。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。
+
 ## 6.5.0
 
 待ちの種類に `ceo`（CEO の答え待ち）を足す版（ai の t-pdu8。利用者の役職名を Product Manager から CEO に替える段 C1 で、roster が C2 から送る `ceo` を前もって受けるため）。受ける値を足すだけで、前の呼ぶ側は壊れない。
