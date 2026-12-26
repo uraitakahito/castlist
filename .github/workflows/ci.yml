@@ -60,6 +60,8 @@ jobs:
       - run: ci/test-check-release-version.sh
       # release の workflow が image を置く前に使う、同じ tag が無いかの確かめ（ci/check-image-absent.sh）の試験。
       - run: ci/test-check-image-absent.sh
+      # 元の image の取り直しと予備への替え（ci/pull-base-image.sh）の試験。偽の docker で、落ちる・止まる・上限で断られる、を見る。
+      - run: ci/test-pull-base-image.sh
       # 出した版を書き写した所（README.md・index.md・run.md）が、Cargo.toml の版と同じか（release の手順の 1。t-7k6h）。
       - run: ci/check-docs-version.sh
       # その確かめが、古い版と書き写す所の無い file を本当に当てるか。
@@ -135,12 +137,19 @@ jobs:
     if: github.event_name != 'schedule'
     # 動かす環境（Apple Container の動く Apple silicon）と同じ CPU の種類（arm64）で作る。
     runs-on: ubuntu-24.04-arm
-    # ふだんは 3 分あまり（長くて 5 分）。
+    # ふだんは 3 分あまり（長くて 5 分）。元の image の取り直し（ci/pull-base-image.sh。4 分まで。予備からも取ると 8 分まで）が入っても切れない長さにする。
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # 元の image を先に取る。ECR Public が断った時・取り直しを使い切った時は、同じ digest を予備の置き場から取り、
+      # FROM を差し替える旗を build に渡す（ci/pull-base-image.sh。AI-123）。
+      - name: 元の image を取る
+        run: ci/pull-base-image.sh Containerfile "$RUNNER_TEMP/base-image.args"
       # 出どころの記録（provenance・SBOM）は付けない。付ける時は、中身を見てから。
-      - run: docker build --provenance=false --sbom=false -t castlist:ci -f Containerfile .
+      - name: image を作る
+        run: |
+          mapfile -t base < "$RUNNER_TEMP/base-image.args"
+          docker build "${base[@]}" --provenance=false --sbom=false -t castlist:ci -f Containerfile .
       - name: gitleaks を入れる（版と checksum を固定）
         run: |
           curl -fsSL -o "$RUNNER_TEMP/gitleaks.tar.gz" \
