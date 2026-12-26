@@ -2,6 +2,15 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 6.5.2
+
+`GET /api/backup` の守りを締める版（ai の t-w33t。artifact-shelf 2.2.3・local-issues 0.2.1・message-records 5.1.3 と同じ形）。API の形（定義 `model/`）と DB の移行は替わらない（6.5.0 の volume のまま上げ下げできる）。
+
+- **`GET /api/backup` は、`Sec-Fetch-Site` が無いか `none`（人が URL を打った）の時だけバックアップを作る**。`Origin` の付いた要求と、`Sec-Fetch-Site` が `none` でない値（`same-origin`・`same-site`・`cross-site`・知らない値・空・`none` と並んだ値）の要求は、作る前に 403 `Forbidden` で断る（`HEAD` も）。6.5.1 は `cross-site` だけを断っていたので、127.0.0.1 の別の口のページ（artifact-shelf の置いたページ・lightboard など）の `<img src="http://127.0.0.1:8802/api/backup">` は `same-site` で通り、そのたびに DB をまるごと写していた。`curl`・roster はどちらの header も付けないので、今どおり取れる。
+- **試験**: `tests/backup.rs` の断る試験に `same-origin`・`same-site`・知らない値・空・`none` と `same-site` の並びを足した。返る試験を `none` だけにした（名を `backup_from_a_typed_url_is_served` に替えた）。
+- **docs**: [API](docs/src/api.md) の手の道の守りの行。`HEAD` の項に、状態 200 と `Content-Length: 0` を書き足した（t-99v5 のレビューの残り）。
+- **動かし方**: image の版を替えて起こし直す（移行なし。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。
+
 ## 6.5.1
 
 `GET /api/backup` の守りを足す版（ai の t-99v5。artifact-shelf 2.2.1（t-qka5）と同じ穴を同じ形で塞ぐ）。API の形（定義 `model/`）と DB の移行は替わらない（6.5.0 の volume のまま上げ下げできる）。
