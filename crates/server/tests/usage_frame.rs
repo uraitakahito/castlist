@@ -369,7 +369,7 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
                  "label": { "ja": "1 リクエストあたりの金額 (USD)", "en": "Cost/request (USD)" },
                  "log": true, "floor": 0.0001, "decimals": { "min": 3, "max": 4 },
                  "description": { "ja": "金額 ÷ リクエスト数", "en": "Cost ÷ requests" },
-                 "agg": { "ratio": ["cost", "apiRequestCount"] } })
+                 "aggregate": { "ratio": ["cost", "apiRequestCount"] } })
     );
     for (name, ja, en) in [
         (
@@ -443,7 +443,7 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
         );
     }
     let peak = field(&frame, "peakTotalInputTokens");
-    assert_eq!(peak["agg"], "max");
+    assert_eq!(peak["aggregate"], "max");
     assert_eq!(peak["unit"], "{token}");
     assert!(peak.get("log").is_none(), "{peak}");
     assert!(
@@ -454,10 +454,10 @@ async fn the_usage_fields_say_how_to_show_and_add_up() {
     );
     let total = field(&frame, "totalInputTokens");
     assert_eq!(total["log"], true);
-    assert!(total.get("agg").is_none(), "{total}");
+    assert!(total.get("aggregate").is_none(), "{total}");
     let per = field(&frame, "totalInputTokensPerRequest");
     assert_eq!(
-        per["agg"],
+        per["aggregate"],
         json!({ "ratio": ["totalInputTokens", "apiRequestCount"] })
     );
     assert_eq!(per["type"], "integer");
@@ -800,7 +800,7 @@ async fn the_work_table_counts_kinds_and_verdicts() {
                  "description": {
                      "ja": "差し戻しの数 ÷ レビューの数（レビューが 0 なら無い）",
                      "en": "Rejects ÷ reviews (empty when there are no reviews)" },
-                 "agg": { "ratio": ["rejects", "reviews"] } })
+                 "aggregate": { "ratio": ["rejects", "reviews"] } })
     );
     assert_eq!(
         field(&frame, "roundsPerReview"),
@@ -810,7 +810,7 @@ async fn the_work_table_counts_kinds_and_verdicts() {
                  "description": {
                      "ja": "レビューの回の和 ÷ レビューの数（レビューが 0 なら無い）",
                      "en": "Review rounds ÷ reviews (empty when there are no reviews)" },
-                 "agg": { "ratio": ["rounds", "reviews"] } })
+                 "aggregate": { "ratio": ["rounds", "reviews"] } })
     );
 }
 

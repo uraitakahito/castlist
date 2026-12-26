@@ -4198,7 +4198,7 @@ pub struct FrameField {
     /// 真なら、束ねと結びの鍵には使うが、画面の欄の選び・絞り・表には出さない。
     pub hidden: ::std::option::Option<bool>,
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
-    pub agg: ::std::option::Option<::aws_smithy_types::Document>,
+    pub aggregate: ::std::option::Option<::aws_smithy_types::Document>,
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     pub decimals: ::std::option::Option<::aws_smithy_types::Document>,
     /// 列を説明する用語集の項の URL（http(s) の絶対 URL）。設定 `CASTLIST_FRAME_GLOSSARY_URL` が在る時だけ。
@@ -4265,8 +4265,8 @@ impl FrameField {
         self.hidden
     }
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
-    pub fn agg(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
-        self.agg.as_ref()
+    pub fn aggregate(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
+        self.aggregate.as_ref()
     }
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     pub fn decimals(&self) -> ::std::option::Option<&::aws_smithy_types::Document> {
@@ -9251,7 +9251,7 @@ pub mod frame_field {
         pub(crate) key: ::std::option::Option<bool>,
         pub(crate) entity: ::std::option::Option<::std::string::String>,
         pub(crate) hidden: ::std::option::Option<bool>,
-        pub(crate) agg: ::std::option::Option<::aws_smithy_types::Document>,
+        pub(crate) aggregate: ::std::option::Option<::aws_smithy_types::Document>,
         pub(crate) decimals: ::std::option::Option<::aws_smithy_types::Document>,
         pub(crate) term: ::std::option::Option<::std::string::String>,
         pub(crate) links: ::std::option::Option<::std::vec::Vec<crate::model::FrameLink>>,
@@ -9327,8 +9327,11 @@ pub mod frame_field {
             self
         }
         /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": \[分子, 分母\]}`）。
-        pub fn agg(mut self, input: ::std::option::Option<::aws_smithy_types::Document>) -> Self {
-            self.agg = input;
+        pub fn aggregate(
+            mut self,
+            input: ::std::option::Option<::aws_smithy_types::Document>,
+        ) -> Self {
+            self.aggregate = input;
             self
         }
         /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
@@ -9384,7 +9387,7 @@ pub mod frame_field {
                 key: self.key,
                 entity: self.entity,
                 hidden: self.hidden,
-                agg: self.agg,
+                aggregate: self.aggregate,
                 decimals: self.decimals,
                 term: self.term,
                 links: self.links,

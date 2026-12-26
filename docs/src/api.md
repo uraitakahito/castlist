@@ -604,8 +604,8 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
     { "name": "session", "type": "string", "role": "dimension", "label": { "ja": "セッション", "en": "Session" } },
     { "name": "sessionId", "type": "string", "role": "dimension", "entity": "session", "hidden": true, "…": "…" },
     { "name": "label_tpm_role", "type": "string", "role": "dimension", "label": { "ja": "tpm.role", "en": "tpm.role" }, "…": "…" },
-    { "name": "intervalMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "floor": 0.01, "agg": "median", "…": "…" },
-    { "name": "missRatio", "type": "number", "role": "measure", "agg": { "ratio": ["misses", "requests"] }, "…": "…" }
+    { "name": "intervalMinutes", "type": "number", "role": "measure", "unit": "min", "log": true, "floor": 0.01, "aggregate": "median", "…": "…" },
+    { "name": "missRatio", "type": "number", "role": "measure", "aggregate": { "ratio": ["misses", "requests"] }, "…": "…" }
   ],
   "values": [["2026-11-24T10:00:00.000Z"], ["se.1"], ["019a…"], ["software-engineer"], [65.0], [null]],
   "truncated": false,
@@ -624,15 +624,15 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後のリクエストは、当たりも外れもこれ） |
-  | `intervalMinutes` | `number`・measure | 前のリクエストからの間隔（分）。`unit` は `min`・`log`・`agg` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。heptascope の既定の 1 では、1 分より短い間隔がみな 1 分に寄る） |
-  | `contextTokens` | `integer`・measure | 文脈の大きさ（1 つ前のリクエストの読み + 書きの token。`agg` は `max`） |
-  | `writeTokens` | `integer`・measure | cache に書いた token の数（5 分と 1 時間の和。`agg` は `sum`） |
-  | `missCost` | `number`・measure | 外れのリクエストの、cache を書いた額（USD。`currency` は `USD`。当たりは 0。`agg` は `sum`） |
-  | `requests` | `integer`・measure | リクエストの数（いつも 1。`agg` は `sum`） |
-  | `misses` | `integer`・measure | 外れの数（DB の `result` が `miss` なら 1、ほかは 0。`agg` は `sum`） |
-  | `missRatio` | `number`・measure | 外れの割合（`agg` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
+  | `intervalMinutes` | `number`・measure | 前のリクエストからの間隔（分）。`unit` は `min`・`log`・`aggregate` は `median`。`floor`（log の軸の下の端）は `0.01`（0.6 秒。heptascope の既定の 1 では、1 分より短い間隔がみな 1 分に寄る） |
+  | `contextTokens` | `integer`・measure | 文脈の大きさ（1 つ前のリクエストの読み + 書きの token。`aggregate` は `max`） |
+  | `writeTokens` | `integer`・measure | cache に書いた token の数（5 分と 1 時間の和。`aggregate` は `sum`） |
+  | `missCost` | `number`・measure | 外れのリクエストの、cache を書いた額（USD。`currency` は `USD`。当たりは 0。`aggregate` は `sum`） |
+  | `requests` | `integer`・measure | リクエストの数（いつも 1。`aggregate` は `sum`） |
+  | `misses` | `integer`・measure | 外れの数（DB の `result` が `miss` なら 1、ほかは 0。`aggregate` は `sum`） |
+  | `missRatio` | `number`・measure | 外れの割合（`aggregate` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
 
-- `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.defaults.space` は、空間の初めの割り当て（X に model・Y にセッション・Z と色と大きさに間隔。5.2.0 から）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`agg` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
+- `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.defaults.space` は、空間の初めの割り当て（X に model・Y にセッション・Z と色と大きさに間隔。5.2.0 から）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`aggregate` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
 - ページに分けない（`next` は無い。heptascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）で試験が見る（[作る](development.md)）。
@@ -655,10 +655,10 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   "fields": [
     { "name": "time", "type": "datetime", "role": "time", "label": { "ja": "時刻", "en": "Time" }, "bucket": "PT1H", "…": "…" },
     { "name": "sessionId", "type": "string", "role": "dimension", "key": true, "entity": "session", "hidden": true, "…": "…" },
-    { "name": "session", "type": "string", "role": "dimension", "agg": "latest", "…": "…" },
-    { "name": "label_tpm_code_mode", "type": "string", "role": "dimension", "label": { "ja": "tpm.code-mode", "en": "tpm.code-mode" }, "agg": "latest", "…": "…" },
-    { "name": "toolCalls", "type": "integer", "role": "measure", "unit": "{call}", "agg": "sum", "…": "…" },
-    { "name": "callsPerRequest", "type": "number", "role": "measure", "agg": { "ratio": ["toolCalls", "requests"] }, "…": "…" }
+    { "name": "session", "type": "string", "role": "dimension", "aggregate": "latest", "…": "…" },
+    { "name": "label_tpm_code_mode", "type": "string", "role": "dimension", "label": { "ja": "tpm.code-mode", "en": "tpm.code-mode" }, "aggregate": "latest", "…": "…" },
+    { "name": "toolCalls", "type": "integer", "role": "measure", "unit": "{call}", "aggregate": "sum", "…": "…" },
+    { "name": "callsPerRequest", "type": "number", "role": "measure", "aggregate": { "ratio": ["toolCalls", "requests"] }, "…": "…" }
   ],
   "values": [["2026-11-24T10:00:00.000Z"], ["019a…"], ["se.1"], ["…"], [42], [null]],
   "truncated": false,
@@ -673,8 +673,8 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   |---|---|---|
   | `time` | `datetime`・time | 1 時間の始め（UTC。例 `2026-11-24T10:00:00.000Z`）。`bucket` は `PT1H` |
   | `sessionId` | `string`・dimension | セッションの id。`key`（束ねる鍵）・`entity` は `session`（`hints.joined` の結びの鍵）・`hidden`（画面の項目の選び・絞り・表には出さない） |
-  | `session` | `string`・dimension | セッションの名（`agg` は `latest`） |
-  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。セッションに無い鍵は null（`agg` は `latest`） |
+  | `session` | `string`・dimension | セッションの名（`aggregate` は `latest`） |
+  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。セッションに無い鍵は null（`aggregate` は `latest`） |
   | `requests` | `integer`・measure | 本会話と subagent の model へのリクエストの数（`query_source` が `main`・`subagent`） |
   | `otherRequests` | `integer`・measure | ほかのリクエスト（圧縮・補いなど）の数 |
   | `toolCalls` | `integer`・measure | 終えた道具の呼びの数（JavaScript の中の呼びも含む） |
@@ -683,10 +683,10 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `replRuns` | `integer`・measure | 道具 `REPL` の呼びの数（JavaScript を 1 度流した数） |
   | `failedCalls` | `integer`・measure | `success` が false の道具の呼びの数 |
   | `resultBytes` | `integer`・measure | 道具の結果の byte 数の和（`unit` は `By`） |
-  | `callsPerRequest` | `number`・measure | リクエスト 1 つあたりの道具の呼び（`agg` は `{"ratio": ["toolCalls", "requests"]}`。値はいつも null で、束ねる側が比を取る） |
-  | `fromCodeShare` | `number`・measure | 道具の呼びのうち JavaScript の中から出た割合（`agg` は `{"ratio": ["callsFromCode", "toolCalls"]}`。値はいつも null） |
+  | `callsPerRequest` | `number`・measure | リクエスト 1 つあたりの道具の呼び（`aggregate` は `{"ratio": ["toolCalls", "requests"]}`。値はいつも null で、束ねる側が比を取る） |
+  | `fromCodeShare` | `number`・measure | 道具の呼びのうち JavaScript の中から出た割合（`aggregate` は `{"ratio": ["callsFromCode", "toolCalls"]}`。値はいつも null） |
 
-  数の列（`requests`〜`resultBytes`）の `agg` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
+  数の列（`requests`〜`resultBytes`）の `aggregate` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
 - 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
 - `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.defaults.space` は、空間の初めの割り当て（6.0.0 から。X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
 - ページに分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。

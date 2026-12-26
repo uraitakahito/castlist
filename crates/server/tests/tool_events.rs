@@ -886,12 +886,12 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     assert_eq!(id["entity"], "session");
     assert_eq!(id["hidden"], true);
     assert_eq!(id["key"], true);
-    assert_eq!(field(&frame, "session")["agg"], "latest");
+    assert_eq!(field(&frame, "session")["aggregate"], "latest");
     assert_eq!(
         field(&frame, "label_tpm_code_mode")["label"]["ja"],
         "tpm.code-mode"
     );
-    assert_eq!(field(&frame, "label_tpm_code_mode")["agg"], "latest");
+    assert_eq!(field(&frame, "label_tpm_code_mode")["aggregate"], "latest");
     for name in [
         "requests",
         "otherRequests",
@@ -902,16 +902,16 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
         "failedCalls",
         "resultBytes",
     ] {
-        assert_eq!(field(&frame, name)["agg"], "sum", "{name}");
+        assert_eq!(field(&frame, name)["aggregate"], "sum", "{name}");
         assert_eq!(field(&frame, name)["type"], "integer", "{name}");
         assert_eq!(field(&frame, name)["role"], "measure", "{name}");
     }
     assert_eq!(
-        field(&frame, "callsPerRequest")["agg"],
+        field(&frame, "callsPerRequest")["aggregate"],
         json!({ "ratio": ["toolCalls", "requests"] })
     );
     assert_eq!(
-        field(&frame, "fromCodeShare")["agg"],
+        field(&frame, "fromCodeShare")["aggregate"],
         json!({ "ratio": ["callsFromCode", "toolCalls"] })
     );
     // 行は「セッション × 1 時間」で、時刻の順。

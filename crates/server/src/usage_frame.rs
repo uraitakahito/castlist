@@ -587,13 +587,13 @@ impl Column {
         self.0.decimals = Some(document(decimals));
         self
     }
-    fn agg(mut self, agg: Value) -> Column {
-        self.0.agg = Some(document(agg));
+    fn aggregate(mut self, aggregate: Value) -> Column {
+        self.0.aggregate = Some(document(aggregate));
         self
     }
     /// 分子 ÷ 分母（束ねた後に、足した分子と分母から出す）。
     fn ratio(self, numerator: &str, denominator: &str) -> Column {
-        self.agg(json!({ "ratio": [numerator, denominator] }))
+        self.aggregate(json!({ "ratio": [numerator, denominator] }))
     }
 }
 
@@ -675,7 +675,7 @@ fn usage_fields() -> Vec<FrameField> {
             )
             .0,
         tokens("peakTotalInputTokens", "最大の total input tokens", "Max total input tokens")
-            .agg(json!("max"))
+            .aggregate(json!("max"))
             .describe(
                 "点の中で最も大きい、1 つの API リクエストの total input tokens（input-tokens ＋ cache-read ＋ cache-write。そのリクエストで送った量）。足した値ではなく、金額に沿うとは限らない（金額はリクエスト数にも依る）",
                 "The largest total input tokens of a single API request in the point (input + cache read + cache write: what that request sent). Not a sum, and not necessarily in line with the cost (the cost also depends on the number of requests)",

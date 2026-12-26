@@ -296,8 +296,8 @@ pub(crate) fn field_json(f: &FrameField) -> Value {
         "key": f.key,
         "entity": f.entity,
         "hidden": f.hidden,
-        // agg の字は短い（ratio でも 40 字ほど）。上の余りで足りる。
-        "agg": "median",
+        // aggregate の字は短い（ratio でも 40 字ほど）。上の余りで足りる。
+        "aggregate": "median",
         "term": f.term,
         "links": f.links.as_ref().map(|links| {
             links
@@ -392,7 +392,7 @@ pub(crate) fn field(
         key: None,
         entity: None,
         hidden: None,
-        agg: None,
+        aggregate: None,
         decimals: None,
         term: None,
         links: None,
@@ -400,17 +400,17 @@ pub(crate) fn field(
     }
 }
 
-/// 数の列（単位 `unit`（UCUM）と、束ねる時のまとめ方 `agg`）。
+/// 数の列（単位 `unit`（UCUM）と、束ねる時のまとめ方 `aggregate`）。
 pub(crate) fn measure(
     name: &str,
     kind: &str,
     label: FrameText,
     unit: Option<&str>,
-    agg: Value,
+    aggregate: Value,
 ) -> FrameField {
     FrameField {
         unit: unit.map(str::to_owned),
-        agg: Some(document(agg)),
+        aggregate: Some(document(aggregate)),
         ..field(name, kind, "measure", label)
     }
 }

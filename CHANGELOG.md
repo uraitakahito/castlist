@@ -2,6 +2,18 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.0.0
+
+frame を読む側の heptascope が、列のまとめ方の欄の名を `agg` から `aggregate` に替えたのに合わせ（heptascope 0.40.0。CEO の決め「略すとわからないのでaggregateに変更してください。」。heptascope は前の名を読まない）、**3 つの frame の列の欄 `agg` を `aggregate` に替えた**版（ai の t-2kbj）。読む側を壊すので 7.0.0。
+
+- **API（替えた。frame の列の欄の名）**: `GetRequestIntervalFrame`・`GetToolUseFrame`・`GetUsageFrame` の答えの `fields[].agg` を `fields[].aggregate` にした。値（`sum`・`max`・`min`・`latest`・`median` の字か `{"ratio": [分子, 分母]}`）と、どの列に付くかは替えていない。受け渡しの名（`heptascope/1`）も同じ。
+- **定義（`model/` が替わる）**: `castlist.smithy` の `FrameField` の member `agg` を `aggregate` にし、3 つの frame の操作の例と doc の字も替えた。作り直した `crates/castlist-sdk` の差も、この名だけ（Rust の欄と関数も `aggregate`）。`common.smithy` は替えていない。
+- **DB の移行**: 無い。6.5.x の image へ同じ volume で戻せる（戻すと、欄の名も `agg` に戻る。下の「読む側」）。
+- **読む側**: **heptascope 0.40.0 と同じ頃に上げる**（0.40.0 は `aggregate` だけを読み、0.39.x までは `aggregate` を知らない欄として捨てる。どちらか片方だけが替わった間は、比・最大などの列が既定のまとめ方（量は和）で出る）。上げた後、開いている heptascope の画面は読み込み直す（まとめ方を読むのは画面）。roster は、定義の留めを 7.0.0 の物に替える。castlist の定義の写しから作った client を持つ repo（callboard・token-usage-view・lightboard など）は、frame の操作を呼んでいないので、次に定義を写し直す時に付いてくる。
+- **試験**: frame の形を見る JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）を、heptascope 0.40.0 の形（列の欄 `aggregate`。前の名 `agg` は `false` で禁じる）にした。3 つの frame の試験が見る欄の名を替え、`tests/request_intervals.rs` に、数の列のまとめ方の値がみな前と同じことと、どの列にも `agg` が無いことを足した。
+- **docs**: [API](docs/src/api.md) の 3 つの frame の例と列の表、[作る](docs/src/development.md) の `Document` の欄の名。
+- **動かし方**: heptascope 0.40.0 と並べて、image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。設定の名と形は 6.5.2 と同じ。
+
 ## 6.5.2
 
 `GET /api/backup` の守りを締める版（ai の t-w33t。artifact-shelf 2.2.3・local-issues 0.2.1・message-records 5.1.3 と同じ形）。API の形（定義 `model/`）と DB の移行は替わらない（6.5.0 の volume のまま上げ下げできる）。

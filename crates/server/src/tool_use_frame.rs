@@ -400,7 +400,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
             )
         },
         FrameField {
-            agg: latest(),
+            aggregate: latest(),
             ..field(
                 "session",
                 "string",
@@ -411,7 +411,7 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
     ];
     for (key, name) in keys.iter().zip(label_names(keys)) {
         fields.push(FrameField {
-            agg: latest(),
+            aggregate: latest(),
             description: Some(both(
                 &format!("セッションのラベル {key} の値"),
                 &format!("Value of the session label {key}"),
