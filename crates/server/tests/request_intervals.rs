@@ -2,8 +2,8 @@
 //! 要求を送り、DB の行を見る。たくさんの行は DB に直に置く。
 //!
 //! frame の形は、heptascope の受け渡しの JSON Schema の写し（`tests/heptascope-1.schema.json`）で見る。写したのは heptascope の
-//! tag `v0.35.0`（commit abba8bec57daf9cef480da162b941b206600c01f）の `docs/src/protocol/heptascope-1.schema.json`。
-//! 7.0.0 で、heptascope 0.40.0 の形（列の欄 `agg` を `aggregate` に替え、前の名 `agg` を `false` で禁じた）に合わせた。
+//! tag `v0.40.0`（commit fe8beba89273752217cc5a77b50d712a2832eba4）の `docs/src/protocol/heptascope-1.schema.json`
+//! （列の欄 `agg` を `aggregate` に替え、前の名 `agg` を `false` で禁じた版。castlist 7.0.0 で写した）。
 //! heptascope の受け渡しの版が上がったら写し直す（docs/src/development.md）。
 mod common;
 
