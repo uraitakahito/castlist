@@ -7,7 +7,7 @@ mod common;
 use std::collections::VecDeque;
 use std::pin::Pin;
 use std::task::{Context, Poll};
-use std::time::{Duration, Instant};
+use std::time::Duration;
 
 use axum::body::{Body, Bytes};
 use axum::http::{HeaderMap, Request, StatusCode, header};
@@ -225,24 +225,20 @@ async fn a_body_of_unknown_length_over_the_limit_is_refused_too() {
 #[tokio::test]
 async fn a_request_over_the_time_limit_is_answered_with_unavailable() {
     // 試験では時間切れを短くし、1 本だけの書く接続を握って書く操作を待たせる（書く接続を待つのは 2 秒。その前に時間切れになる）。
+    // 時間切れが先に答えたことは、答えの文（「時間がかかりすぎた」。接続の待ちが先なら「混んでいる」）で見る。答えの速さは見ない:
+    // 実時間の上限は、CI の runner や手元の環境の遅れで落ちうる（AI-94。concurrency.rs の読みの試験と同じ）。
     let app = App::start_with(castlist::Config {
         timeout: Duration::from_millis(200),
         ..castlist::Config::default()
     })
     .await;
     let held = app.db.write().acquire().await.unwrap();
-    let started = Instant::now();
     let (status, headers, body) = app
         .send(common::post("/api/sessions", &ai("se", "s-1")))
         .await;
-    let took = started.elapsed();
     assert_eq!(status, StatusCode::SERVICE_UNAVAILABLE, "{body}");
     let message = refused(&headers, &body, "Unavailable");
     assert!(message.contains("時間がかかりすぎた"), "{message}");
-    assert!(
-        took < Duration::from_secs(1),
-        "書く接続の待ち（2 秒）より前に答える: {took:?}"
-    );
     drop(held);
     // 鍵を放せば、同じ要求は通る（待っていた物は捨てた）。
     let (status, _, body) = app

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://uraitakahito.github.io/heptascope/protocol/heptascope-1.schema.json",
   "title": "heptascope/1 の frame",
-  "description": "heptascope の受け渡しの形（docs/src/protocol.md）。知らない欄は許す（読む側が捨てる）。列の数と values の数・各列の長さが揃うことは、JSON Schema では書けないので heptascope が確かめる。 列の type・role・agg の語は今の版の語で閉じてある（読む側は、知らない語の列だけを捨てる）。 列の entity と手がかりの joined（表と結び）も、今の版の形で閉じてある（読む側は、形の違う結びだけを捨てる）。",
+  "description": "heptascope の受け渡しの形（docs/src/protocol.md）。知らない欄は許す（読む側が捨てる）。列の数と values の数・各列の長さが揃うことは、JSON Schema では書けないので heptascope が確かめる。 列の type・role・aggregate の語は今の版の語で閉じてある（読む側は、知らない語の列だけを捨てる）。 列のまとめ方の前の名 agg（0.40.0 で aggregate に替えた）は受けない（読む側も誤りにする）。 列の entity と手がかりの joined（表と結び）も、今の版の形で閉じてある（読む側は、形の違う結びだけを捨てる）。",
   "type": "object",
   "required": [
     "protocol",
@@ -232,7 +232,8 @@
           "hidden": {
             "type": "boolean"
           },
-          "agg": {
+          "agg": false,
+          "aggregate": {
             "oneOf": [
               {
                 "enum": [

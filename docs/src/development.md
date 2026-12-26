@@ -54,7 +54,7 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 - 生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の Maven の物か取り先を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit する。
 - Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
 - `ci/gen.sh --diff` は、定義の入った最新の release（版の後ろに `-` の付く pre-release（rc など）を除く）と比べる。pre-release の間は、まだ誰も使っていない形なので比べない。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。
-- server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。型が `Document` の任意の欄（`FrameField` の `agg`・`decimals`）は、例の `params` に書かないと生成器が `null` を入れた値で試験を組み、本文に `"<欄>":null` が出て例と合わずに落ちる。だから、例の列には `Document` の欄をみな書く。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
+- server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。型が `Document` の任意の欄（`FrameField` の `aggregate`・`decimals`）は、例の `params` に書かないと生成器が `null` を入れた値で試験を組み、本文に `"<欄>":null` が出て例と合わずに落ちる。だから、例の列には `Document` の欄をみな書く。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
 - 生成した service は `crates/server/src/generated.rs` の包みで axum の Router の fallback に入れ、守りの層をその前に掛ける。
 
 ## 用語集
@@ -103,7 +103,7 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 | 元の image の取り | build の前に元の image を取る `ci/pull-base-image.sh` を、偽の docker で打つ（途中で落ちる・答えずに止まる時は取り直し、ECR Public の月の上限の断りと使い切りでは予備から取り、在らない image・digest と login の断りはすぐ落ちる） | `ci/test-pull-base-image.sh`（CI の job `test`） |
 | 書き写した版 | README.md・index.md・run.md の `castlist:v<版>` と行の頭の `v<版> を出した` が `Cargo.toml` の版と同じか（pre-release の版の間は、みな同じで、pre-release でも、これから出す版でもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
 
-heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しの版（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（版が同じまま足された欄も、写し直してよい）。
+heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しの版（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（版が同じまま足された欄も、写し直してよい）。版が同じままでも、欄の名が替わった・前の名を禁じた時は、写し直す（7.0.0 の `agg` → `aggregate`。前の名を禁じた写しが、書き残しを試験で見つける）。
 
 ## 待たせない書き方
 

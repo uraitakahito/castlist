@@ -2,6 +2,20 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.0.0
+
+frame を読む側の heptascope が、列のまとめ方の欄の名を `agg` から `aggregate` に替えたのに合わせ（heptascope 0.40.0。CEO の決め「略すとわからないのでaggregateに変更してください。」。heptascope は前の名を読まない）、**3 つの frame の列の欄 `agg` を `aggregate` に替えた**版（ai の t-2kbj）。読む側を壊すので 7.0.0。
+
+- **API（替えた。frame の列の欄の名）**: `GetRequestIntervalFrame`・`GetToolUseFrame`・`GetUsageFrame` の答えの `fields[].agg` を `fields[].aggregate` にした。値（`sum`・`max`・`min`・`latest`・`median` の字か `{"ratio": [分子, 分母]}`）と、どの列に付くかは替えていない。受け渡しの名（`heptascope/1`）も同じ。
+- **定義（`model/` が替わる）**: `castlist.smithy` の `FrameField` の member `agg` を `aggregate` にし、3 つの frame の操作の例と doc の字も替えた。作り直した `crates/castlist-sdk` の差も、この名だけ（Rust の欄と関数も `aggregate`）。`common.smithy` は替えていない。
+- **DB の移行**: 無い。6.5.x の image へ同じ volume で戻せる（戻すと、欄の名も `agg` に戻る。下の「読む側」）。
+- **読む側**: **heptascope 0.40.0 と間を空けずに続けて上げる**。片方だけが替わった間の崩れは、向きで違う: heptascope 0.40.0 が先なら、castlist が 7.0.0 になるまで castlist のデータソースは読めない（0.40.0 は列に `agg` があると誤りにする。`/api/frame` は 502）。castlist が先なら、heptascope が 0.40.0 になるまで、0.39.x は `aggregate` を知らない欄として捨て、比・最大の列を既定のまとめ方（量は和）でまとめて、黙って違う値を出す（順を決めるのは当て直しを頼む側）。上げた後、開いている heptascope の画面は読み込み直す（まとめ方を読むのは画面）。roster は、定義の留めを 7.0.0 の物に替える。castlist の定義の写しから作った client を持つ repo（callboard・token-usage-view・lightboard など）は、frame の操作を呼んでいないので、次に定義を写し直す時に付いてくる。
+- **試験**: frame の形を見る JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）を、heptascope の tag `v0.40.0` の物に写し直した（列の欄 `aggregate`。前の名 `agg` は `false` で禁じる）。3 つの frame の試験が見る欄の名を替え、`tests/request_intervals.rs` に、数の列のまとめ方の値がみな前と同じことと、どの列にも `agg` が無いことを足した。
+- **試験（小さい直し。AI-94 の残り）**: `tests/guard.rs` の時間切れの試験から、実時間の上限（1 秒）を外した（時間切れが先に答えたことは、答えの文で見る）。`tests/concurrency.rs` の注の接続の待ちを、書く接続 2 秒・読む接続 3 秒にした。
+- **注**: `crates/server/src/get_graph.rs` の頭の注を、今の lightboard の画面は `GetGraph` を使わない（呼ぶのは callboard の e2e の試験）と直した。API は替えていない。
+- **docs**: [API](docs/src/api.md) の 3 つの frame の例と列の表、[作る](docs/src/development.md) の `Document` の欄の名。
+- **動かし方**: heptascope 0.40.0 と並べて、image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。設定の名と形は 6.5.2 と同じ。
+
 ## 6.5.2
 
 `GET /api/backup` の守りを締める版（ai の t-w33t。artifact-shelf 2.2.3・local-issues 0.2.1・message-records 5.1.3 と同じ形）。API の形（定義 `model/`）と DB の移行は替わらない（6.5.0 の volume のまま上げ下げできる）。

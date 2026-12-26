@@ -2534,7 +2534,7 @@ structure RequestIntervalFields {
 /// - `from`・`to` は、リクエストの時刻（`at`）の窓（`from <= at < to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。
 /// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent
 ///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・
-///   リクエストの数・外れの数・外れの割合（`agg` の比。値は null）。
+///   リクエストの数・外れの数・外れの割合（`aggregate` の比。値は null）。
 /// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 @readonly
 @http(method: "GET", uri: "/api/frames/request-intervals")
@@ -2563,7 +2563,7 @@ structure RequestIntervalFields {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"heptascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","agg":"sum","decimals":0}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
+            {"protocol":"heptascope/1","source":{"name":"request-intervals","title":{"ja":"リクエストの間隔と cache","en":"Cache gaps"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"requests","type":"integer","role":"measure","label":{"ja":"リクエスト","en":"Requests"},"unit":"{request}","aggregate":"sum","decimals":0}],"values":[[1]],"truncated":false,"hints":{"defaults":{"scatter":{"x":"intervalMinutes"}}}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "heptascope/1"
@@ -2581,7 +2581,7 @@ structure RequestIntervalFields {
                     role: "measure"
                     label: { ja: "リクエスト", en: "Requests" }
                     unit: "{request}"
-                    agg: "sum"
+                    aggregate: "sum"
                     decimals: 0
                 }
             ]
@@ -2658,7 +2658,7 @@ operation GetRequestIntervalFrame {
 ///   当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。
 /// - 列は、時刻（1 時間の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・
 ///   本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の
-///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`agg` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
+///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`aggregate` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
 /// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
 @readonly
 @http(method: "GET", uri: "/api/frames/tool-use")
@@ -2687,7 +2687,7 @@ operation GetRequestIntervalFrame {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"heptascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"toolCalls","type":"integer","role":"measure","label":{"ja":"道具の呼び","en":"Tool calls"},"agg":"sum","decimals":0}],"values":[[3]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
+            {"protocol":"heptascope/1","source":{"name":"tool-use","title":{"ja":"道具の呼び","en":"Tool use"}},"from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"toolCalls","type":"integer","role":"measure","label":{"ja":"道具の呼び","en":"Tool calls"},"aggregate":"sum","decimals":0}],"values":[[3]],"truncated":false,"hints":{"primary":"callsPerRequest"},"notes":{"unboundRows":0}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "heptascope/1"
@@ -2704,7 +2704,7 @@ operation GetRequestIntervalFrame {
                     type: "integer"
                     role: "measure"
                     label: { ja: "道具の呼び", en: "Tool calls" }
-                    agg: "sum"
+                    aggregate: "sum"
                     decimals: 0
                 }
             ]
@@ -2827,7 +2827,7 @@ structure ToolUseNotes {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"protocol":"heptascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}","agg":"sum","decimals":0},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"agg":"sum","decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
+            {"protocol":"heptascope/1","source":{"name":"castlist","title":{"ja":"AI の記録","en":"AI records"}},"table":"events","from":"2026-11-24T00:00:00Z","to":"2026-11-25T00:00:00Z","asOf":"2026-11-24T12:00:00Z","fields":[{"name":"events","type":"integer","role":"measure","label":{"ja":"出来事の数","en":"Events"},"unit":"{event}","aggregate":"sum","decimals":0},{"name":"cost","type":"number","role":"measure","currency":"USD","log":true,"floor":0.001,"aggregate":"sum","decimals":{"min":2,"max":4}}],"values":[[1],[0.25]],"truncated":false,"hints":{"primary":"events"}}"""
         bodyMediaType: "application/json"
         params: {
             protocol: "heptascope/1"
@@ -2846,7 +2846,7 @@ structure ToolUseNotes {
                     role: "measure"
                     label: { ja: "出来事の数", en: "Events" }
                     unit: "{event}"
-                    agg: "sum"
+                    aggregate: "sum"
                     decimals: 0
                 }
                 {
@@ -2856,7 +2856,7 @@ structure ToolUseNotes {
                     currency: "USD"
                     log: true
                     floor: 0.001
-                    agg: "sum"
+                    aggregate: "sum"
                     decimals: { min: 2, max: 4 }
                 }
             ]
@@ -2997,7 +2997,7 @@ structure FrameField {
     hidden: Boolean
 
     /// 束ねる時のまとめ方（`sum` などの字か、`{"ratio": [分子, 分母]}`）。
-    agg: Document
+    aggregate: Document
     /// 数を見せる時の小数の桁（数 n なら n 桁に固定、`{"min": n, "max": m}` なら n 桁から m 桁）。
     decimals: Document
 

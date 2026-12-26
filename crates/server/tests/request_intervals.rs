@@ -2,7 +2,8 @@
 //! 要求を送り、DB の行を見る。たくさんの行は DB に直に置く。
 //!
 //! frame の形は、heptascope の受け渡しの JSON Schema の写し（`tests/heptascope-1.schema.json`）で見る。写したのは heptascope の
-//! tag `v0.35.0`（commit abba8bec57daf9cef480da162b941b206600c01f）の `docs/src/protocol/heptascope-1.schema.json`。
+//! tag `v0.40.0`（commit fe8beba89273752217cc5a77b50d712a2832eba4）の `docs/src/protocol/heptascope-1.schema.json`
+//! （列の欄 `agg` を `aggregate` に替え、前の名 `agg` を `false` で禁じた版。castlist 7.0.0 で写した）。
 //! heptascope の受け渡しの版が上がったら写し直す（docs/src/development.md）。
 mod common;
 
@@ -560,7 +561,24 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     assert_eq!(field(&frame, "missCost")["currency"], "USD");
     assert!(field(&frame, "missCost").get("unit").is_none());
     let ratio = field(&frame, "missRatio");
-    assert_eq!(ratio["agg"], json!({ "ratio": ["misses", "requests"] }));
+    assert_eq!(
+        ratio["aggregate"],
+        json!({ "ratio": ["misses", "requests"] })
+    );
+    // まとめ方の欄の名は aggregate（7.0.0 で agg から替えた。値は替えていない）。前の名の欄は、どの列にも無い。
+    for (name, aggregate) in [
+        ("intervalMinutes", json!("median")),
+        ("contextTokens", json!("max")),
+        ("writeTokens", json!("sum")),
+        ("missCost", json!("sum")),
+        ("requests", json!("sum")),
+        ("misses", json!("sum")),
+    ] {
+        assert_eq!(field(&frame, name)["aggregate"], aggregate, "{name}");
+    }
+    for f in frame["fields"].as_array().unwrap() {
+        assert!(f.get("agg").is_none(), "{f}");
+    }
     assert!(
         ratio["description"]["ja"]
             .as_str()
