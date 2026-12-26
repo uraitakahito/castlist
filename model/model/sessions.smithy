@@ -398,7 +398,7 @@ operation GetSession {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/graph/network?session=019abcde-0000-7000-8000-000000000001"}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{"project":"castlist"},"firstEnteredAt":"2026-11-24T00:00:01Z","lastExitedAt":"2026-11-24T00:00:02Z","lastExitType":"closed","present":false,"inferred":true,"model":"claude-opus-5-5","effort":"high","url":"/timeline?session=019abcde-0000-7000-8000-000000000001"}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -419,7 +419,7 @@ operation GetSession {
                     inferred: true
                     model: "claude-opus-5-5"
                     effort: "high"
-                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                    url: "/timeline?session=019abcde-0000-7000-8000-000000000001"
                 }
             ]
         }
@@ -431,7 +431,7 @@ operation GetSession {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:10:00Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":true,"inferred":false,"url":"/graph/network?session=019abcde-0000-7000-8000-000000000001","wait":{"kind":"work","text":"作業中: 計画を書く","hand":false,"changedAt":"2026-11-24T00:05:00Z","skewed":false},"lastActiveAt":"2026-11-24T00:08:00Z"}]}"""
+            {"asOf":"2026-11-24T00:10:00Z","sessions":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":true,"inferred":false,"url":"/timeline?session=019abcde-0000-7000-8000-000000000001","wait":{"kind":"work","text":"作業中: 計画を書く","hand":false,"changedAt":"2026-11-24T00:05:00Z","skewed":false},"lastActiveAt":"2026-11-24T00:08:00Z"}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795479000
@@ -447,7 +447,7 @@ operation GetSession {
                     labels: {}
                     present: true
                     inferred: false
-                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                    url: "/timeline?session=019abcde-0000-7000-8000-000000000001"
                     wait: { kind: "work", text: "作業中: 計画を書く", hand: false, changedAt: 1795478700, skewed: false }
                     lastActiveAt: 1795478880
                 }
@@ -580,7 +580,7 @@ operation ListSessions {
         code: 200
         headers: { "Content-Type": "application/json" }
         body: """
-            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/graph/network?session=019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
+            {"asOf":"2026-11-24T00:00:02Z","sessionId":"019abcde-0000-7000-8000-000000000001","nodes":[{"id":"019abcde-0000-7000-8000-000000000001","name":"se.1","kind":"ai","issuer":"tpm","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false,"labels":{},"present":false,"inferred":false,"url":"/timeline?session=019abcde-0000-7000-8000-000000000001"}],"edges":[{"id":"l-1","type":"launched","from":"019abcde-0000-7000-8000-000000000002","to":"019abcde-0000-7000-8000-000000000001","sentAt":"2026-11-24T00:00:00Z","receivedAt":"2026-11-24T00:00:01Z","clockSkew":false}]}"""
         bodyMediaType: "application/json"
         params: {
             asOf: 1795478402
@@ -597,7 +597,7 @@ operation ListSessions {
                     labels: {}
                     present: false
                     inferred: false
-                    url: "/graph/network?session=019abcde-0000-7000-8000-000000000001"
+                    url: "/timeline?session=019abcde-0000-7000-8000-000000000001"
                 }
             ]
             edges: [
@@ -960,7 +960,7 @@ structure SessionRow {
     /// 最新の effort（受けた順で）。
     effort: Name
 
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。
     @required
     url: String
 

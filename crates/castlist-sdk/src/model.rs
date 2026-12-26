@@ -3302,7 +3302,7 @@ pub struct SessionRow {
     pub model: ::std::option::Option<::std::string::String>,
     /// 最新の effort（受けた順で）。
     pub effort: ::std::option::Option<::std::string::String>,
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。
     pub url: ::std::string::String,
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub cli: ::std::option::Option<::std::string::String>,
@@ -3386,7 +3386,7 @@ impl SessionRow {
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
-    /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+    /// セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。
     pub fn url(&self) -> &str {
         use std::ops::Deref;
         self.url.deref()
@@ -7438,7 +7438,7 @@ pub mod session_row {
             self.effort = input;
             self
         }
-        /// セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。3.3.0 より前は、プロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。
+        /// セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（castlist は 2.0.0 から画面を持たない）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。
         pub fn url(mut self, input: ::std::string::String) -> Self {
             self.url = Some(input);
             self

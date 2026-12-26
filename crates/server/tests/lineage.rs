@@ -44,7 +44,7 @@ async fn who_launched_whom_up_to_the_human_root() {
         .unwrap();
     assert_eq!(
         node["url"],
-        format!("/graph/network?session={}", s.id("se.3"))
+        format!("/timeline?session={}", s.id("se.3"))
     );
     assert_eq!(node["labels"]["tpm.key"], KEY);
     assert_eq!(node["present"], false);

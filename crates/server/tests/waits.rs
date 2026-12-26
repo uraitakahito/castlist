@@ -444,7 +444,7 @@ async fn an_unknown_include_is_400() {
     assert_eq!(error_type(&headers), "ValidationException");
 }
 
-/// 系譜（GetSessionLineage）の点は、一覧の行と同じ形でも、待ちの欄を持たない（相関図に待ちの字を出さない）。
+/// 系譜（GetSessionLineage）の点は、一覧の行と同じ形でも、待ちの欄を持たない（時系列の画面に待ちの字を出さない）。
 #[tokio::test]
 async fn the_lineage_nodes_have_no_wait_fields() {
     let app = App::start().await;

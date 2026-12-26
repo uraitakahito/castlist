@@ -60,7 +60,7 @@ async fn session_operations_answer_with_new_names_only() {
     let list = ok(&s.app, "/api/sessions?label=project:castlist").await;
     let row = &list["sessions"][0];
     let id = row["id"].as_str().expect("id");
-    assert_eq!(row["url"], format!("/graph/network?session={id}"), "{row}");
+    assert_eq!(row["url"], format!("/timeline?session={id}"), "{row}");
 
     let refs = json!({ "issuer": "tpm", "refs": [SE2, "claude.session:s-none"] });
     let (status, _, answer) = s.app.post("/api/sessions/resolve", &refs).await;
