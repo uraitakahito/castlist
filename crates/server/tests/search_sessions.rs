@@ -33,7 +33,7 @@ async fn who_was_in_workspace_w_at_time_t() {
     assert_eq!(names(&answer["sessions"]), ["se.1"], "{answer}");
     assert_eq!(
         answer["sessions"][0]["url"],
-        format!("/graph/network?session={}", s.id("se.1"))
+        format!("/timeline?session={}", s.id("se.1"))
     );
     let answer = ok(&s.app, &uri(&s.marker)).await;
     assert_eq!(names(&answer["sessions"]), ["se.3"], "{answer}");
@@ -129,7 +129,7 @@ async fn each_row_has_the_list_shape_in_camel_case() {
             .is_some_and(|t| t.ends_with('Z')),
         "{item}"
     );
-    assert_eq!(item["url"], format!("/graph/network?session={id}"));
+    assert_eq!(item["url"], format!("/timeline?session={id}"));
     assert_eq!(
         item["labels"],
         json!({ "project": "castlist", "tpm.key": KEY, "tpm.role": "auditor" })

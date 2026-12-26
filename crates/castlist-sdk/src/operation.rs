@@ -1128,7 +1128,7 @@ mod list_sessions_test {
                 inferred: true,
                 model: ::std::option::Option::Some("claude-opus-5-5".to_owned()),
                 effort: ::std::option::Option::Some("high".to_owned()),
-                url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/timeline?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 presence: ::std::option::Option::None,
                 skewed: ::std::option::Option::None,
                 cli: ::std::option::Option::None,
@@ -1156,7 +1156,7 @@ mod list_sessions_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{\"project\":\"castlist\"},\"firstEnteredAt\":\"2026-11-24T00:00:01Z\",\"lastExitedAt\":\"2026-11-24T00:00:02Z\",\"lastExitType\":\"closed\",\"present\":false,\"inferred\":true,\"model\":\"claude-opus-5-5\",\"effort\":\"high\",\"url\":\"/timeline?session=019abcde-0000-7000-8000-000000000001\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -1178,7 +1178,7 @@ mod list_sessions_test {
                 labels: ::std::collections::HashMap::new(),
                 present: true,
                 inferred: false,
-                url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/timeline?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 wait: ::std::option::Option::Some(crate::model::SessionWait {
                     kind: "work".to_owned(),
                     text: ::std::option::Option::Some("作業中: 計画を書く".to_owned()),
@@ -1221,7 +1221,7 @@ mod list_sessions_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:10:00Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":true,\"inferred\":false,\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\",\"wait\":{\"kind\":\"work\",\"text\":\"作業中: 計画を書く\",\"hand\":false,\"changedAt\":\"2026-11-24T00:05:00Z\",\"skewed\":false},\"lastActiveAt\":\"2026-11-24T00:08:00Z\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:10:00Z\",\"sessions\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":true,\"inferred\":false,\"url\":\"/timeline?session=019abcde-0000-7000-8000-000000000001\",\"wait\":{\"kind\":\"work\",\"text\":\"作業中: 計画を書く\",\"hand\":false,\"changedAt\":\"2026-11-24T00:05:00Z\",\"skewed\":false},\"lastActiveAt\":\"2026-11-24T00:08:00Z\"}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 
@@ -1447,7 +1447,7 @@ mod get_session_lineage_test {
                 labels: ::std::collections::HashMap::new(),
                 present: false,
                 inferred: false,
-                url: "/graph/network?session=019abcde-0000-7000-8000-000000000001".to_owned(),
+                url: "/timeline?session=019abcde-0000-7000-8000-000000000001".to_owned(),
                 first_entered_at: ::std::option::Option::None,
                 last_exited_at: ::std::option::Option::None,
                 last_exit_type: ::std::option::Option::None,
@@ -1488,7 +1488,7 @@ mod get_session_lineage_test {
             .expect("unable to collect body")
             .to_bytes();
         ::aws_smithy_protocol_test::assert_ok(
-        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/graph/network?session=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
+        ::aws_smithy_protocol_test::validate_body(&body, "{\"asOf\":\"2026-11-24T00:00:02Z\",\"sessionId\":\"019abcde-0000-7000-8000-000000000001\",\"nodes\":[{\"id\":\"019abcde-0000-7000-8000-000000000001\",\"name\":\"se.1\",\"kind\":\"ai\",\"issuer\":\"tpm\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false,\"labels\":{},\"present\":false,\"inferred\":false,\"url\":\"/timeline?session=019abcde-0000-7000-8000-000000000001\"}],\"edges\":[{\"id\":\"l-1\",\"type\":\"launched\",\"from\":\"019abcde-0000-7000-8000-000000000002\",\"to\":\"019abcde-0000-7000-8000-000000000001\",\"sentAt\":\"2026-11-24T00:00:00Z\",\"receivedAt\":\"2026-11-24T00:00:01Z\",\"clockSkew\":false}]}", ::aws_smithy_protocol_test::MediaType::from("application/json"))
         );
     }
 }

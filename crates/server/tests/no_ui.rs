@@ -62,7 +62,7 @@ async fn the_api_still_answers_and_the_row_carries_the_session_panel_path() {
     let rows: serde_json::Value = serde_json::from_str(&body).unwrap();
     assert_eq!(
         rows["sessions"][0]["url"],
-        format!("/graph/network?session={id}"),
+        format!("/timeline?session={id}"),
         "{body}"
     );
 }

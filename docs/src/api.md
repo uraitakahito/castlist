@@ -66,7 +66,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 一覧の 1 行の `url` の引数は、5.0.0 で `?session=` にした（下の「セッションの一覧の 1 行」の `url`）。
 - DB の表と列の名も、5.0.0 の移行 0009 でセッションの名にした（[DB](db.md) の「表」）。
 
-手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（相関図。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
+手の道（Smithy の外）: `GET /api/backup`（SQLite の file）・`GET /api/logs`（字）・`POST /v1/logs`（Claude Code の計測の出来事。3.2.0 から）。画面は castlist に無い（2.0.0 で外した。セッションの画面（時系列。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す。前の画面の道 `/`・`/actors/{id}`・`/graph/…`・`/static/…` は 404）。
 
 - `GET /api/backup`（`crates/server/src/hand.rs`）: 動かしたまま、揃ったバックアップを 1 つの SQLite の file で返す。DB の隣の一時の file（`<DB>.backup-<pid>-<番号>`）に `VACUUM INTO` で作り、開いてから名を消し、`application/vnd.sqlite3`（`Content-Disposition: attachment; filename="castlist.db"`）で読みながら送る。DB 全体を読むので、重い読みの接続で作る（軽い読みの接続を取らない）。誤りは restJson1 の形の 403 `Forbidden`（下の 1 つ目）・503 `Unavailable`・500 `InternalError`。`(umask 077 && curl -fsS -o ~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db http://127.0.0.1:8802/api/backup)`（置き場と mode は [動かす](run.md) の「DB のバックアップを取る」）。
   - browser の中のページからの要求（`Origin` が付いた、か `Sec-Fetch-Site` が `none` でない値で付いた）は、バックアップを作る前に 403 `Forbidden` で断る（6.5.1 から。t-99v5。`same-origin`・`same-site` と知らない値も断るのは 6.5.2 から。t-w33t）。GET でも DB をまるごと写す重い仕事なので、ほかの site のページや、127.0.0.1 の別の口のページ（artifact-shelf の置いたページ・lightboard など。site は口を見ないので `same-site` になる）に `<img src="http://127.0.0.1:8802/api/backup">` を繰り返し読ませて、CPU と volume の書き込みを使わせない（中身はそのページから読めない）。browser はページから出した要求に `Sec-Fetch-Site` を必ず付け、ページはそれを替えられない。守りの層は `GET`・`HEAD` の `Origin` を通すので、この道が自分で見る。`curl`・roster は、どちらの header も付けない（今どおり返す）。browser から取れるのは、人が URL を打った時（`Sec-Fetch-Site: none`）だけ。
@@ -123,7 +123,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 `type` は次の 10 のどれか: `entered`・`reentered`・`forked`・`compacted`・`cleared`・`exited`・`closed`・`reported_in`・`model_unreadable`・`retracted`。`detail` は JSON の物（`{…}`。無ければ `{}`）で、ほかの形は 400。答えの `detail` は送られた物と同じ中身（鍵の順は送られた物と同じとは限らない）。
 
-推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのセッション」と「セッションの一覧の 1 行」）と、画面（lightboard の相関図）が、セッションの状態を推しと出すのに使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
+推しの幕引き: 送り手が、終わりの出来事を送れずに落ちたと推して後から送る `closed` は、`detail` に `"inferred": true`（JSON の真偽の true）と訳（`reason`）を付ける。castlist は、これを状態の `inferred`（下の「1 つのセッション」と「セッションの一覧の 1 行」）と、画面（lightboard の時系列の画面）が、セッションの状態を推しと出すのに使う。roster が送る訳は `workspace_gone`（居場所が消えた）と `superseded`（居場所に後から別の session が入った）。`GET /api/events?type=closed&reason=workspace_gone` で探せる。
 
 - 201: 新しく足した。200: 同じ id で同じ本文が既にある。409: 同じ id で本文が違う。400: `by` のセッションを引けない・`type` が決まりの外・`detail` が物でない。
 
@@ -386,7 +386,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
   "lastExitedAt": "2026-11-22T03:00:00Z", "lastExitType": "exited",
   "present": false, "inferred": false, "presence": "exited", "skewed": false,
   "model": "claude-opus-5-5", "effort": "high",
-  "url": "/graph/network?session=019a…"
+  "url": "/timeline?session=019a…"
 }
 ```
 
@@ -397,7 +397,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `presence`: 稼働を替える出来事（6 種）の最新の種類（`GetSession` の `state.presence` と同じ）。1 つも無ければ、欄ごと無い。1.1.0 で足した欄。
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
-- `url`: セッションの盤（相関図で、そのセッションを選んだ画面）の path と query（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。3.3.0 より前はプロフィールの path（`/actors/{id}`）で、callboard 5.0.0 から同じ盤へ 308 で送られる。castlist の番地に付けても開かない（2.0.0 から）。
+- `url`: セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。castlist の番地に付けても開かない（2.0.0 から）。
 - `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
 - `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
@@ -722,7 +722,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ## 図と画面
 
-- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の lightboard の相関図は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
+- `GetGraph`（`GET /api/graph?label=鍵:値&from=…&to=…`）: セッションの点と線（今の lightboard の時系列の画面は使わない）。ラベルと、登録を受けた時刻の窓（両端を含む）でセッションの組を絞り、組に触れる線（`from` か `to` が組の中）の全部と、その線の向こうの端のセッション（一歩だけ）も入れる（人の根が切れないように）。どれも無ければ全部のセッション。点も線も受けた順（seq）。重い読みの接続（2 本）の 1 つの読む transaction の中で読み、軽い読みの接続は使わない。引数はどれも 1 つだけ（重ねれば初めの物を使う）。
 - `GetTimeline`（`GET /api/timeline?label=鍵:値&from=…&to=…`。1.1.0 から）: タイムラインを描く元の値。引数と、点（`nodes`）と線（`edges`）は `GetGraph` と同じ（同じ絞り・同じ順）。それに、点のセッションの出来事の全部（`events`。受けた順。欄は `sessionId`・`type`・`receivedAt`・`inferred`（推しの幕引きか）・`reason`（`detail.reason` が字の時だけ）で、`detail` の全部は出さない）と、model と effort の行の全部（`settings`。受けた順。`GetSession` の行と同じ形）を足す。4 つの並びは、重い読みの接続の 1 つの読む transaction の中で読んだ、揃った写し。並べる計算（帯・切れ・矢印・目盛り）は、呼ぶ側がする。ページは分けない（並べる計算は、組の全部を 1 度に要る）ので、答えの大きさは、組のセッションの出来事の数で決まる。広い組を引く時は、`label` か期間で絞る。
 - 点（`GraphNode`）は登録の欄と、`state`（`GetSession` の `state` と同じ形）と、`currentSettings`（`GetSession` の物と同じ形。無ければ無い）。線は `GetSession` の線と同じ形。
 
@@ -734,7 +734,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 }
 ```
 
-- 画面は castlist に無い（2.0.0 で外した）。図を描くのは lightboard で、相関図は `ListSessions` と `GetTimeline` の答えから描く（額は `ListUsage`）。
+- 画面は castlist に無い（2.0.0 で外した）。図を描くのは lightboard で、時系列の画面は `ListSessions` と `GetTimeline` の答えから描く（額は `ListUsage`）。
 
 ## 守りの層
 

@@ -231,7 +231,7 @@ pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
         received_at: datetime(&a.received_at)?,
         first_entered_at: a.first_entered_at.as_deref().map(datetime).transpose()?,
         last_exited_at: a.last_exited_at.as_deref().map(datetime).transpose()?,
-        url: format!("/graph/network?session={}", a.id),
+        url: format!("/timeline?session={}", a.id),
         id: a.id,
         name: a.name,
         kind: a.kind,

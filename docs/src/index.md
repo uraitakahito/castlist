@@ -5,9 +5,9 @@ AI と人の「セッション」の台帳のサーバー。
 - Claude Code の session 1 つ（起動 1 回）を、1 つのセッションとする。`/clear` と fork で新しいセッションに替わり、resume では同じセッションが続く。人（CEO）も 1 つのセッション。
 - 本当の id と名は castlist だけが出す。Claude Code の session の id や herdr の terminal は、それに「付随する id」。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
-- 図（タイムライン・相関図）の元の値と、監査のための検索を、API で返す。
+- 図（lightboard の時系列の画面）の元の値と、監査のための検索を、API で返す。
 
-v7.0.0 を出した（image は `ghcr.io/uraitakahito/castlist:v7.0.0`。frame の列のまとめ方の欄の名を `agg` から `aggregate` に替えた版。heptascope 0.40.0 以上が読む。DB は 6.5.0 と同じ（移行なし））。**2.0.0 から、castlist は画面を持たない。**セッションの画面（相関図。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v7.1.0 を出した（image は `ghcr.io/uraitakahito/castlist:v7.1.0`。セッションの行の `url` を lightboard の時系列の画面の path `/timeline?session=<id>` にした版。frame の列のまとめ方の欄の名は 7.0.0 から `aggregate`（heptascope 0.40.0 以上が読む）。DB は 6.5.0 と同じ（移行なし））。**2.0.0 から、castlist は画面を持たない。**セッションの画面（時系列。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 

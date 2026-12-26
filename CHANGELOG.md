@@ -2,6 +2,16 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.1.0
+
+lightboard の「相関図」の画面が「時系列」になり、path が `/graph/network` から `/timeline` に替わったのに合わせ、セッションの行の `url` を `/timeline?session=<id>` にした版（roster の t-u35f。CEO の決め「t-u35fは1. 時系列 2. URLは替えて」と、前の URL の送りへの「不要です。」。lightboard は前の path を送らない）。
+
+- **API（値が替わる）**: セッションの行（`SessionRow`。セッションの一覧・1 つのセッション・系譜などの答えに載る）の `url` を `/graph/network?session=<id>` から `/timeline?session=<id>` にした。欄の名と形は同じ。今の lightboard と roster は、この欄を読まない（lightboard は画面の中で、roster は `ROSTER_CALLBOARD_URL` から自分で URL を作る）。
+- **定義（`model/` が替わる）**: `sessions.smithy` の `url` の説明と、操作の例 3 つの値。作り直した `crates/castlist-sdk` の差も、この字だけ。
+- **DB の移行**: 無い。7.0.0 の image へ同じ volume で戻せる（戻すと `url` も前の path に戻る）。
+- **docs**: [API](docs/src/api.md) の `url` の説明と例、[動かす](docs/src/run.md) の確かめの画面の URL と版、README と [概要](docs/src/index.md) の「相関図」の字。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。lightboard の `/timeline` が出た後に上げる。
+
 ## 7.0.0
 
 frame を読む側の heptascope が、列のまとめ方の欄の名を `agg` から `aggregate` に替えたのに合わせ（heptascope 0.40.0。CEO の決め「略すとわからないのでaggregateに変更してください。」。heptascope は前の名を読まない）、**3 つの frame の列の欄 `agg` を `aggregate` に替えた**版（ai の t-2kbj）。読む側を壊すので 7.0.0。
