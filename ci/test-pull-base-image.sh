@@ -13,10 +13,12 @@ fail=0
 
 # 偽の docker: `docker pull <ref>` の回ごとに、plan.txt の次の行のとおりに振る舞い、打たれた引数を calls.txt に書く。
 #   ok = 取れる・hang = 答えずに止まる・stuck = 止まり、終われの合図（TERM）も聞かない・ほかの字 = その字を誤りに出して 1 で終わる。行が尽きたら ok。
+#   FAKE_DELAY が在れば、どの取りもその秒だけかかる（長さで切る場合で、時刻を読む所を整数秒の境から外す。下の expect）。
 mkdir "$work/bin"
 cat >"$work/bin/docker" <<'FAKE'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE_DIR/calls.txt"
+[ -z "${FAKE_DELAY:-}" ] || sleep "$FAKE_DELAY"
 step=$(sed -n "$(grep -c '' "$FAKE_DIR/calls.txt")p" "$FAKE_DIR/plan.txt")
 case "${step:-ok}" in
   ok) echo "Status: Downloaded newer image" ;;
@@ -33,6 +35,7 @@ m=mirror.gcr.io/library/rust@$d
 g=ghcr.io/example/b@sha256:$(printf 'b%.0s' $(seq 1 64))
 printf '# FROM public.ecr.aws/docker/library/old@sha256:%s\nFROM %s AS build\nRUN true\nFROM build AS again\nFROM scratch\nCOPY --from=build / /\n' "$(printf 'c%.0s' $(seq 1 64))" "$a" >"$work/Containerfile"
 printf 'FROM --platform=linux/arm64 %s\n' "$g" >"$work/ghcr"
+printf 'FROM %s AS build\nFROM %s\n' "$a" "$g" >"$work/two"
 printf 'FROM scratch\n' >"$work/none"
 printf 'FROM public.ecr.aws/docker/library/rust:1-alpine AS build\n' >"$work/nodigest"
 
@@ -43,13 +46,15 @@ eof='Error response from daemon: Get "https://public.ecr.aws/v2/": EOF'
 
 # $1 は場合の名、$2 は期待する exit、$3 は期待する docker pull の回数、$4 は出力に在るべき字（空なら見ない）、
 # $5 は偽の docker の筋書き、$6 は旗の file に在るべき中身、残りは script の引数。
+# total（長さ）を決めた場合は、取りに 0.3 秒かける。待ちは整数秒なので、取りが一瞬だと、script が時刻を読む所が整数秒の
+# ちょうど境に来て、時計の小さな揺れで読みが 1 秒違い、取りの回数がずれる（AI-123 の review-11 で 1 度落ちた）。
 expect() {
   local name=$1 want=$2 pulls=$3 text=$4 plan=$5 args=$6 got=0 count
   shift 6
   printf '%s\n' "$plan" >"$work/plan.txt"
   : >"$work/calls.txt"
   printf 'old\n' >"$work/args.txt"
-  PATH="$work/bin:$PATH" FAKE_DIR="$work" PULL_IMAGE_WAIT=1 PULL_IMAGE_MAX_WAIT=60 PULL_IMAGE_TRY_SECONDS=2 PULL_IMAGE_TOTAL_SECONDS="${total:-20}" \
+  PATH="$work/bin:$PATH" FAKE_DIR="$work" FAKE_DELAY="${total:+0.3}" PULL_IMAGE_WAIT=1 PULL_IMAGE_MAX_WAIT=60 PULL_IMAGE_TRY_SECONDS=2 PULL_IMAGE_TOTAL_SECONDS="${total:-20}" \
     "$script" "$@" >"$work/out.txt" 2>&1 || got=$?
   count=$(grep -c '' "$work/calls.txt" || true)
   if [ "$got" = "$want" ] && [ "$count" = "$pulls" ] && { [ -z "$text" ] || grep -qF -- "$text" "$work/out.txt"; } &&
@@ -111,6 +116,11 @@ $eof" - "$work/Containerfile" "$work/args.txt"
 total=3 expect "予備の無い置き場は、長さを使い切れば落ちる" 1 3 "予備の置き場の無い image" "$eof
 $eof
 $eof" - "$work/ghcr" "$work/args.txt"
+# 長さは FROM の image みなで分け合う。1 つ目を取るのに長さ（3 秒）を使い切ったら、2 つ目は 1 度落ちたら取り直さない。
+total=3 expect "長さは image みなで分け合い、使い切った後の image は取り直さない" 1 4 "予備の置き場の無い image" "$eof
+$eof
+ok
+$eof" - "$work/two" "$work/args.txt"
 expect "login が断られたら、すぐ落ちる" 1 1 "login を断った" "unauthorized: incorrect username or password" - "$work/Containerfile" "$work/args.txt"
 expect "digest の物が無ければ、すぐ落ちる" 1 1 "::error::" "Error response from daemon: manifest unknown" - "$work/Containerfile" "$work/args.txt"
 expect "予備に digest の物が無ければ、予備が持っていないと分けて出し、すぐ落ちる" 1 2 "::error::予備の $m が、この digest を持っていない" "$limit
