@@ -75,7 +75,7 @@ trap 'rm -f "$log"' EXIT
 # 0 = 取れた・3 = 月の上限で断られた・4 = 長さを使い切っても取れなかった。
 # login の断りと書き違いは、その場で落ちる。
 pull() {
-  local src=$1 kind=$2 start=$3 wait=$first_wait code why left spent
+  local src=$1 kind=$2 start=$3 wait=$first_wait last=false code why left spent
   while true; do
     code=0
     timeout -k 5 "$try_seconds" docker pull --quiet "$src" >"$log" 2>&1 || code=$?
@@ -101,12 +101,18 @@ pull() {
     case "$code" in 124 | 137) why="${try_seconds} 秒で終わらないので切った" ;; esac
     spent=$((base + SECONDS - start))
     left=$((total_seconds - spent))
-    if [ "$left" -le 0 ]; then
+    # 長さの終わりまで待った後の回（下の last）なら、時計を読み直さずに終える。終わりの回は長さのちょうど境に来るので、
+    # 1 秒刻みの壁の時計で決めると、時計が少しでも戻る・遅れて読めると「まだ残りがある」と出て、取りが 1 回増える
+    # （AI-123 の review-11 の container で、試験が 1 度落ちた訳。待ちの後の「始めから」が 3 秒でなく 2 秒と出た）。
+    if $last || [ "$left" -le 0 ]; then
       echo "::warning::$src を取れないまま ${spent} 秒たった（終わりの回は、${why}）"
       return 4
     fi
     [ "$wait" -le "$max_wait" ] || wait=$max_wait
-    [ "$wait" -le "$left" ] || wait=$left
+    if [ "$wait" -ge "$left" ]; then
+      wait=$left
+      last=true
+    fi
     echo "::warning::$src を取り損ねた（${why}。始めから ${spent} 秒）。${wait} 秒待って取り直す"
     sleep "$wait"
     wait=$((wait * 2))

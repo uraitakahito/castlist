@@ -13,10 +13,12 @@ fail=0
 
 # 偽の docker: `docker pull <ref>` の回ごとに、plan.txt の次の行のとおりに振る舞い、打たれた引数を calls.txt に書く。
 #   ok = 取れる・hang = 答えずに止まる・stuck = 止まり、終われの合図（TERM）も聞かない・ほかの字 = その字を誤りに出して 1 で終わる。行が尽きたら ok。
+#   FAKE_DELAY が在れば、どの取りもその秒だけかかる（長さで切る場合で、時刻を読む所を整数秒の境から外す。下の expect）。
 mkdir "$work/bin"
 cat >"$work/bin/docker" <<'FAKE'
 #!/usr/bin/env bash
 echo "$*" >>"$FAKE_DIR/calls.txt"
+[ -z "${FAKE_DELAY:-}" ] || sleep "$FAKE_DELAY"
 step=$(sed -n "$(grep -c '' "$FAKE_DIR/calls.txt")p" "$FAKE_DIR/plan.txt")
 case "${step:-ok}" in
   ok) echo "Status: Downloaded newer image" ;;
@@ -44,13 +46,15 @@ eof='Error response from daemon: Get "https://public.ecr.aws/v2/": EOF'
 
 # $1 は場合の名、$2 は期待する exit、$3 は期待する docker pull の回数、$4 は出力に在るべき字（空なら見ない）、
 # $5 は偽の docker の筋書き、$6 は旗の file に在るべき中身、残りは script の引数。
+# total（長さ）を決めた場合は、取りに 0.3 秒かける。待ちは整数秒なので、取りが一瞬だと、script が時刻を読む所が整数秒の
+# ちょうど境に来て、時計の小さな揺れで読みが 1 秒違い、取りの回数がずれる（AI-123 の review-11 で 1 度落ちた）。
 expect() {
   local name=$1 want=$2 pulls=$3 text=$4 plan=$5 args=$6 got=0 count
   shift 6
   printf '%s\n' "$plan" >"$work/plan.txt"
   : >"$work/calls.txt"
   printf 'old\n' >"$work/args.txt"
-  PATH="$work/bin:$PATH" FAKE_DIR="$work" PULL_IMAGE_WAIT=1 PULL_IMAGE_MAX_WAIT=60 PULL_IMAGE_TRY_SECONDS=2 PULL_IMAGE_TOTAL_SECONDS="${total:-20}" \
+  PATH="$work/bin:$PATH" FAKE_DIR="$work" FAKE_DELAY="${total:+0.3}" PULL_IMAGE_WAIT=1 PULL_IMAGE_MAX_WAIT=60 PULL_IMAGE_TRY_SECONDS=2 PULL_IMAGE_TOTAL_SECONDS="${total:-20}" \
     "$script" "$@" >"$work/out.txt" 2>&1 || got=$?
   count=$(grep -c '' "$work/calls.txt" || true)
   if [ "$got" = "$want" ] && [ "$count" = "$pulls" ] && { [ -z "$text" ] || grep -qF -- "$text" "$work/out.txt"; } &&
