@@ -18,9 +18,7 @@ use castlist_sdk::output::GetUsageFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::db::{
-    self, Db, USAGE_FRAME_EVENTS, USAGE_FRAME_NAMED_AGENTS, USAGE_FRAME_USAGE, USAGE_FRAME_WORK,
-};
+use crate::db::{self, Db, USAGE_FRAME_EVENTS, USAGE_FRAME_USAGE, USAGE_FRAME_WORK};
 use crate::errors::Failure;
 use crate::frame_settings::FrameSettings;
 use crate::i18n::text;
@@ -182,8 +180,8 @@ pub async fn get_usage_frame(
     {
         agent.value_notes = match notes.get() {
             Some(file) => {
-                let named: Vec<String> = sqlx::query_scalar(USAGE_FRAME_NAMED_AGENTS)
-                    .fetch_all(db.heavy())
+                let named = db
+                    .named_agents()
                     .await
                     .map_err(|e| Failure::db(OPERATION, e))?;
                 Some(with_kind_notes(file, named))
@@ -886,6 +884,7 @@ fn hints(table: Table) -> Value {
     // appendOnly（HEPTASCOPE-15 の語。t-yuxs）: 3 表とも足すだけ（行は trigger で替わらず消えない）で、列の記述は窓で替わらない
     // （agent の値の解説は表の全部の値から組む）。読む側は直近の窓だけを読み足してよい。使用量の `toAt` と仕事の `occurredAt` は
     // 送り手の時計で、前の時刻の行が遅れて届くことがある。その行は、読む側が全部を読み直すまで出ない（CEO の決め「お勧めで」）。
+    // 列の記述は、時とともには替わる（新しい名の agent が届いた時・解説の file が替わった時）。読む側は比べて、違えば全部を読み直す。
     json!({
         "tables": tables,
         "views": ["scatter", "space"],

@@ -711,7 +711,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 - 列には、みな日本語と英語の名（`label` の `ja` と `en`）が付く（5.2.0 から。ラベルの列 `label_<鍵>` は、どちらも鍵の字）。
 - 表の一覧は、どの表の答えにも手がかりの `hints.tables`（`[{ "name": "usage", "label": { "ja": "使用量", "en": "Usage" } }, …]`）に出す。
 - 行のセッションの id の列 `sessionId` は、3 つの表みなに在る（`key`・`entity` は `session`・`hidden`）。`hints.joined` は、この列で表を結ぶ見え方。
-- 3 つの表の答えには、手がかり `hints.appendOnly: true` を書く（7.2.0 から。heptascope の HEPTASCOPE-15 の語。足すだけの表で、読む側が直近の窓だけを読み足してよい）。どの表も行は trigger で替わらず消えず、列の記述は窓で替わらない（使用量の列 `agent` の `valueNotes` は、表の全部の値から組む。下の設定の表）。出来事の窓の時刻は受けた時刻（castlist の時計）。使用量の `toAt` と仕事の `occurredAt` は送り手の時計で前の時刻も受けるので、遅れて届いた行（2026-12-20〜27 の使用量で 3 時間より遅れた物が 1% ほど）は、読む側が全部を読み直すまで出ない。道具の呼びとリクエストの間隔の frame には書かない（束ねた表と、窓でラベルの列が替わる表）。
+- 3 つの表の答えには、手がかり `hints.appendOnly: true` を書く（7.2.0 から。heptascope の HEPTASCOPE-15 の語。足すだけの表で、読む側が直近の窓だけを読み足してよい）。どの表も行は trigger で替わらず消えず、列の記述は窓で替わらない（使用量の列 `agent` の `valueNotes` は、表の全部の値から組む。下の設定の表）。ただし時とともには替わる: 新しい名の agent（`<種類>:<名>`）が届いた時と、解説の file が替わった時（同じ時に読めば、どの窓でも同じ。読む側は列の記述を比べ、違えば全部を読み直す）。出来事の窓の時刻は受けた時刻（castlist の時計）。使用量の `toAt` と仕事の `occurredAt` は送り手の時計で前の時刻も受けるので、遅れて届いた行（2026-12-20〜27 の使用量で 3 時間より遅れた物が 1% ほど）は、読む側が全部を読み直すまで出ない。道具の呼びとリクエストの間隔の frame には書かない（束ねた表と、窓でラベルの列が替わる表）。
 
 起こす時の設定（[動かす](run.md) の「frame に足す設定」）が在れば、frame に次を足す。castlist は行き先を知らず、用語集と link は設定の値のまま書き、解説は設定の URL の file を読んで添える。設定が無ければ、どれも書かない。
 
@@ -719,7 +719,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 |---|---|---|
 | `CASTLIST_FRAME_GLOSSARY_URL` | 列の `term` | 用語集に項の在る列（`totalInputTokens`・`peakTotalInputTokens`・`totalInputTokensPerRequest`・`apiRequestCount`・`inputTokens`・`cacheReadTokens`・`cacheWriteTokens`・`outputTokens`・`agent`・`session`）に、項の URL `<設定の値>/glossary/castlist.<項>` |
 | `CASTLIST_FRAME_LINKS` | 列の `links` | 設定に書いた列に、値からの link（`url`・`label`・`except`）。`except` の後ろに、名の無い行の値「（無し）」を足す（書いてあれば足さない） |
-| `CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL） | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から。5.2.x までは、使用量の表の手がかり `hints.explain` にも URL を書いた。6.0.0 で消した） | file から読んだ、値ごとの解説。`{ "page": "<全体のページ>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しいページ>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。表の全部の値のうち `<種類>:<名>` の形の物（roster が助手の名を添えた agent type。例 `general-purpose:code-review`）で file に無い物には、`:` の前の種類の解説を写して足す（6.3.0 から。名の順に、`items` が 500 件になるまで。7.2.0 から窓に依らず、どの窓・どのページでも同じ。7.1.x までは窓の内の値だけ）。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
+| `CASTLIST_FRAME_AGENT_DOCS_URL`（列 `agent` の値の解説の JSON の URL） | 使用量の表の列 `agent` の `valueNotes`（5.2.0 から。5.2.x までは、使用量の表の手がかり `hints.explain` にも URL を書いた。6.0.0 で消した） | file から読んだ、値ごとの解説。`{ "page": "<全体のページ>", "items": { "<値>": { "text": { "ja": "…", "en": "…" }, "url": "<詳しいページ>" } } }`。`page`・`url` と、`text` の片方の言語は無いことがある。解説の無い値は `items` に無い。表の全部の値のうち `<種類>:<名>` の形の物（roster が助手の名を添えた agent type。例 `general-purpose:code-review`）で file に無い物には、`:` の前の種類の解説を写して足す（6.3.0 から。名の順に、`items` が 500 件になるまで。7.2.0 から窓に依らず、同じ時ならどの窓・どのページでも同じ。7.1.x までは窓の内の値だけ。名は process が起きた時に表を 1 度読み、後は `PutUsage` で足した行の名を足す。名が増えて `items` が 500 件を越えると、名の順で後ろの物には付かない）。file を 1 度も読めていない間は、`valueNotes` も無い（[動かす](run.md) の「値の解説の file」） |
 
 ## 図と画面
 

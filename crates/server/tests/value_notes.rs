@@ -191,6 +191,56 @@ async fn a_named_agent_type_gets_the_note_of_its_kind() {
     assert_eq!(body["fields"], whole["fields"]);
 }
 
+/// 名の agent の集まりは、初めに表を読んだ後も、PutUsage で足した行の名を足す（頼みのたびに表を読み直さない。t-yuxs）。
+/// 額の内訳の無い行の名は足さない（表を読む時と同じ）。
+#[tokio::test]
+async fn a_named_agent_put_after_the_first_read_gets_its_note() {
+    let site = Site::start().await;
+    let coder = json!({ "text": { "ja": "書く" } });
+    let body = json!({ "version": 1, "items": { "coder": coder } });
+    site.answers("200 OK", "", &body.to_string());
+    let notes = ValueNotes::default();
+    let app = start(&notes).await;
+    Reader::new(site.url(), notes).read().await.expect("読める");
+    app.register(&common::ai("se", "s-1")).await;
+    // 初めの読み（表に名の agent はまだ無い）。
+    assert_eq!(notes_of(&app).await, json!({ "items": { "coder": coder } }));
+    let put = |id: &str, agent: &str, parts: bool| {
+        let mut body = json!({
+            "issuer": "tpm", "by": "claude.session:s-1", "model": "claude-opus-5-5", "agent": agent,
+            "speed": "standard", "serviceTier": "standard",
+            "fromAt": "2026-12-01T10:05:00Z", "toAt": "2026-12-01T10:55:00Z",
+            "apiRequestCount": 1, "inputTokens": 1, "outputTokens": 1, "cacheReadTokens": 0,
+            "cacheWrite5mTokens": 0, "cacheWrite1hTokens": 0, "webSearchRequests": 0, "webFetchRequests": 0,
+            "costMicroUsd": 5, "peakTotalInputTokens": 1,
+            "buckets": [{ "bucket": 0, "apiRequestCount": 1, "costMicroUsd": 5 }],
+            "sentAt": common::at(0),
+        });
+        if parts {
+            for (field, value) in [
+                ("inputCostMicroUsd", 1),
+                ("outputCostMicroUsd", 4),
+                ("cacheReadCostMicroUsd", 0),
+                ("cacheWrite5mCostMicroUsd", 0),
+                ("cacheWrite1hCostMicroUsd", 0),
+            ] {
+                body[field] = json!(value);
+            }
+        }
+        (format!("/api/usage/{id}"), body)
+    };
+    for (id, agent, parts) in [("u-1", "coder:new", true), ("u-2", "coder:bare", false)] {
+        let (uri, body) = put(id, agent, parts);
+        let (status, _, answer) = app.put(&uri, &body).await;
+        assert_eq!(status, 201, "{uri}: {answer}");
+    }
+    // 足した行は窓（2026-11-24）の外でも、解説に載る。額の内訳の無い行の名は載らない。
+    assert_eq!(
+        notes_of(&app).await,
+        json!({ "items": { "coder": coder, "coder:new": coder } })
+    );
+}
+
 #[tokio::test]
 async fn the_request_carries_no_more_than_it_needs() {
     let site = Site::start().await;

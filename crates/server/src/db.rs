@@ -6,8 +6,10 @@
 //!   fsync で、[`SYNC_EVERY`] ごとにする（[`keep_synced`]）。並んだ書き手の待ちが disk の速さで積もらない（AI-69）。
 //! - どの表も足すだけ。この file の SQL は insert と select だけで、`ci/check-sql.sh` が見張る。
 //!   「最新」は seq だけで決め、送り手の時刻（sent_at）では決めない。
+use std::collections::BTreeSet;
 use std::fmt;
 use std::path::{Path, PathBuf};
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::Duration;
 
@@ -230,8 +232,8 @@ pub(crate) const USAGE_FRAME_USAGE: &str = concat!(
      order by u.to_at, u.seq limit ?5"
 );
 /// GetUsageFrame の、表の全部の agent type のうち `<種類>:<名>` の形の物（解説を `:` の前の種類からも引くため。額の内訳のある行だけ）。
-/// 窓で絞らない: 列の記述が窓で替わらないようにする（手がかり `appendOnly` の決まり。t-yuxs）。表を端から読むが、
-/// 行は 1 か月に 1 万 5 千ほど（2026-12）で、名の agent は数えるほど。
+/// 窓で絞らない: 列の記述が窓で替わらないようにする（手がかり `appendOnly` の決まり。t-yuxs）。表を端から読むので、
+/// 読むのは process の初めの 1 度だけ（[`Db::named_agents`]）。
 pub(crate) const USAGE_FRAME_NAMED_AGENTS: &str = "select distinct u.agent from usage u
      where u.agent like '%:%' and u.input_cost_micro_usd is not null";
 /// GetUsageFrame のページ（出来事）。窓は受けた時刻。
@@ -310,6 +312,16 @@ pub struct Db {
     write: SqlitePool,
     /// 書き切る接続（1 本・書ける）。[`Db::sync`] だけが使い、書く接続の列に並ばない。
     sync: SqlitePool,
+    /// 使用量の表の `<種類>:<名>` の agent の集まり（[`Db::named_agents`]）。
+    named_agents: Mutex<NamedAgents>,
+}
+
+/// 使用量の表の `<種類>:<名>` の agent の集まり。`all` は、初めに表を端から読むまで無い。読む間に足された物は `pending` に貯め、
+/// 読み終えた時に合わせる（読み始めより前に commit した行は読んだ中に、後の行は `pending` か `all` に在る）。
+#[derive(Default)]
+struct NamedAgents {
+    all: Option<BTreeSet<String>>,
+    pending: BTreeSet<String>,
 }
 
 /// 付随する id 1 つ。
@@ -918,7 +930,27 @@ impl Db {
             heavy,
             write,
             sync,
+            named_agents: Mutex::default(),
         })
+    }
+
+    /// 使用量の表の、額の内訳のある行の `<種類>:<名>` の形の agent（名の順）。表を端から読むのは初めの 1 度だけで、後は
+    /// [`Db::put_usage`] が足した行の agent を足す（頼みのたびに表を読まない。行は消えないので、集まりは減らない。t-yuxs）。
+    pub(crate) async fn named_agents(&self) -> Result<Vec<String>, sqlx::Error> {
+        let known = |n: &NamedAgents| n.all.as_ref().map(|all| all.iter().cloned().collect());
+        if let Some(all) = known(&self.named_agents.lock().expect("named_agents")) {
+            return Ok(all);
+        }
+        let found: Vec<String> = sqlx::query_scalar(USAGE_FRAME_NAMED_AGENTS)
+            .fetch_all(&self.heavy)
+            .await?;
+        let mut named = self.named_agents.lock().expect("named_agents");
+        if named.all.is_none() {
+            let mut all: BTreeSet<String> = found.into_iter().collect();
+            all.append(&mut named.pending);
+            named.all = Some(all);
+        }
+        Ok(known(&named).unwrap_or_default())
     }
 
     /// 軽い読みの接続（[`READS`] 本・読むだけ）。
@@ -1542,6 +1574,15 @@ impl Db {
         .await?;
         let usage = sqlx::query_as(USAGE).bind(id).fetch_one(&mut *tx).await?;
         tx.commit().await?;
+        if let (Some(agent), Some(_)) = (new.agent, new.cost_parts)
+            && agent.contains(':')
+        {
+            let mut named = self.named_agents.lock().expect("named_agents");
+            match named.all.as_mut() {
+                Some(all) => all.insert(agent.to_owned()),
+                None => named.pending.insert(agent.to_owned()),
+            };
+        }
         Ok(Put::Created(usage))
     }
 
