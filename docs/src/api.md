@@ -387,7 +387,9 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
   "lastExitedAt": "2026-11-22T03:00:00Z", "lastExitType": "exited",
   "present": false, "inferred": false, "presence": "exited", "skewed": false,
   "model": "claude-opus-5-5", "effort": "high",
-  "url": "/timeline?session=019a…"
+  "url": "/timeline?session=019a…",
+  "cli": "claude",
+  "externalKey": "ABC-12"
 }
 ```
 
@@ -399,9 +401,10 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `skewed`: 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（絞りの `skewed` と同じ意味。線は見ない）。`clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
 - `model`・`effort`: 最新（seq で）の名。
 - `url`: セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。castlist の番地に付けても開かない（2.0.0 から）。
+- `cli`（6.1.0 から）: セッションを動かす CLI の名（`claude`・`codex` など）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ欄ごと無い（`GetSession` の `cli` と同じ）。
 - `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
 - `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
-- `externalKey`（7.3.0 から）: 登録の `externalKey`（外へ書く課題の名）のまま。送られなかったセッションには無い。lightboard が、CI の run の課題の Key（branch の頭）を、それを受け持つセッションに結ぶのに読む（名簿の Key のラベル `tpm.key` は外へ書く名と違うことがあるため）。
+- `externalKey`（7.3.0 から）: 登録の `externalKey`（外へ書く課題の名）のまま。送られなかったセッションには無い。lightboard が、CI の run の課題の Key（branch の頭）を、それを受け持つセッションに結ぶのに読む（名簿の Key のラベル `tpm.key` は外へ書く名と違うことがあるため）。作った時だけ書くので、セッションが居る間に外へ書く名が替わった時（動いている課題を後から共有の課題の対にした時）は、そのセッションの欄は替わらず、次のセッション（`/clear`・起こし直し）から新しい名になる。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
 ### `ListSessions` セッションを探す
