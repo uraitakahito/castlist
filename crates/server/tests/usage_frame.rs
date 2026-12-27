@@ -517,6 +517,7 @@ async fn the_hints_name_the_tables_the_views_and_the_joins() {
             },
             "primary": "cost",
             "joined": [usage_events, usage_work],
+            "appendOnly": true,
         })
     );
 

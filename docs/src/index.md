@@ -7,7 +7,7 @@ AI と人の「セッション」の台帳のサーバー。
 - 登場・退場と、誰が誰を起動したかを、足すだけの記録（書き替えも消しもしない）で残す。
 - 図（lightboard の時系列の画面）の元の値と、監査のための検索を、API で返す。
 
-v7.2.0 を出した（image は `ghcr.io/uraitakahito/castlist:v7.2.0`。道具の呼びの frame の初めの時の行の時刻を問いの窓に入れ、出来事と仕事の表の frame に手がかり `appendOnly` を足した版。セッションの行の `url` は 7.1.0 から lightboard の時系列の画面の path `/timeline?session=<id>`。frame の列のまとめ方の欄の名は 7.0.0 から `aggregate`（heptascope 0.40.0 以上が読む）。DB は 6.5.0 と同じ（移行なし））。**2.0.0 から、castlist は画面を持たない。**セッションの画面（時系列。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
+v7.2.0 を出した（image は `ghcr.io/uraitakahito/castlist:v7.2.0`。道具の呼びの frame の初めの時の行の時刻を問いの窓に入れ、使用量・出来事・仕事の表の frame に手がかり `appendOnly` を足した版。セッションの行の `url` は 7.1.0 から lightboard の時系列の画面の path `/timeline?session=<id>`。frame の列のまとめ方の欄の名は 7.0.0 から `aggregate`（heptascope 0.40.0 以上が読む）。DB は 6.5.0 と同じ（移行なし））。**2.0.0 から、castlist は画面を持たない。**セッションの画面（時系列。セッションの盤も）は、この API を通して画面のサーバー [lightboard](https://github.com/uraitakahito/lightboard) が出す（前の画面の URL `http://127.0.0.1:8802/…` は 404）。
 
 API とデータに出る語（total input tokens など）の意味は [用語集](glossary.md)。
 
