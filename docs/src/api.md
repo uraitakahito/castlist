@@ -109,7 +109,8 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 - 201: 新しいセッション（`created: true`）。
 - 200: 鍵が既にある（`created: false`。同じ id と名）。この時は `kind`・`namePrefix`・`labels` を見ず、鍵でない付随する id のうち、そのセッションの同じ種類の最新と違う物だけを足し、`settings` が最新と違えば `requested` の model と effort を足す。ラベルは登録の初めの時だけ書く。`labels` と `settings` は無くてよい。
 - `cli`（6.1.0 から。AI-82）: セッションを動かす CLI の名（`Name`。例 `claude`・`codex`）。付けなくてよい。ラベルと同じく、新しく作った時だけ書く（鍵が既にあれば読まず、替えない）。送られなかったセッションの CLI は、読む時（`GetSession`・`ListSessions`・`ListUsage` のセッション）に、鍵の付随する id の種類から引く（`claude.session` は `claude`、`codex.session` は `codex`。ほかの種類なら欄ごと無い）。6.0.x までに登録したセッションも同じ。
-- 400: `kind` が `ai`・`human` でない、名の形が違う、`bindings` が空、など。
+- `externalKey`（7.3.0 から。t-ga44）: 外へ書く課題の名（`ExternalKey`。Jira の `ABC-12` か GitHub の `owner/repo#12`。100 字まで）。付けなくてよい。roster が git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`。例 `local-12`）とは別に持つ（共有の課題の対の課題を受け持つメンバーは、名簿の Key が `local-12`、外へ書く名が `CAPTURE-607` などになる）。ラベルと同じく、新しく作った時だけ送られたまま書く（鍵が既にあれば読まず、替えない。大文字・小文字も替えない）。形だけを見て、課題が在るかは見ない。送られなかったセッションは、読む時（`GetSession`・`ListSessions` の行・`GetSessionLineage` の点）に欄ごと無い（ほかから引かない）。7.2.x までに登録したセッションも無い。
+- 400: `kind` が `ai`・`human` でない、名の形が違う、`bindings` が空、`externalKey` が Jira・GitHub の Key の形でない、など。
 
 ### `PutEvent` 出来事
 
@@ -339,7 +340,7 @@ API は Smithy の定義（`model/`）から作る。protocol は `aws.protocols
 
 ## `GetSession` 1 つのセッション
 
-セッションの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`・`cli`。`cli` は 6.1.0 から。登録の `cli` で、引けなければ欄ごと無い）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
+セッションの欄（`id`・`name`・`kind`・`issuer`・`sentAt`・`receivedAt`・`clockSkew`・`cli`・`externalKey`。`cli` は 6.1.0 から。登録の `cli` で、引けなければ欄ごと無い。`externalKey` は 7.3.0 から。登録の `externalKey` のままで、送られなかったセッションには無い）と、`labels`（ラベル）・`bindings`（付随する id の全部）・`currentBindings`（種類ごとの最新を種類の順に）・`events`・`settings`（名で）・`currentSettings`（最新の 1 つ。無ければ無い）・`linksIn`・`linksOut`・`state`・`asOf`。1 つの読む transaction の中で、揃った写しを読む。ラベルは map（JSON の鍵の順は決まらない）で、ほかの並びは受けた順（seq の順）。
 
 ```json
 {
@@ -400,6 +401,7 @@ Auditor（台帳の件を監査する AI のメンバー）が、件の記録に
 - `url`: セッションの盤（lightboard の時系列の画面で、そのセッションを選んだ画面）の path と query（`/timeline?session={id}`）。画面は lightboard が出す（[lightboard の画面](https://uraitakahito.github.io/lightboard/screens.html)）。7.0.0 までは前の画面の名（相関図）の path（`/graph/network?session={id}`。4.1.x までは引数の名が前の名で、5.0.0 で `session` にした）、3.3.0 より前はプロフィールの path（`/actors/{id}`）で、どちらも今の lightboard は送らない（開くと 404）。castlist の番地に付けても開かない（2.0.0 から）。
 - `wait`（6.2.0 から。`include=wait` の時だけ）: 最後の待ち（`PutWait` の行のうち `n` のいちばん大きい物）。`{ "kind", "text", "hand", "changedAt", "skewed" }`。`text` は種類だけの待ちなら無い。`skewed` は `changedAt` が受けた時刻から 5 分より後（送り手の時計が進んでいる見込み。止まっている時間は分からない）。待ちの無いセッションは欄ごと無い。
 - `lastActiveAt`（6.2.0 から。`include=wait` の時だけ）: 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち `kind` が `tool` の最後の `at`。API の呼びは数えない）。道具の呼びを当てるのは、その会話の id を鍵として初めに持ったセッションだけ（`GetToolUseFrame` と同じ）。別の出し手が同じ値を後から鍵にしたセッションには付かない。道具の呼びの無いセッション（Codex のセッションなど）は欄ごと無い。
+- `externalKey`（7.3.0 から）: 登録の `externalKey`（外へ書く課題の名）のまま。送られなかったセッションには無い。lightboard が、CI の run の課題の Key（branch の頭）を、それを受け持つセッションに結ぶのに読む（名簿の Key のラベル `tpm.key` は外へ書く名と違うことがあるため）。
 - 値の無い欄（まだ登場していない者の `firstEnteredAt` など）は、欄ごと無い。
 
 ### `ListSessions` セッションを探す

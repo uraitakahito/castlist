@@ -55,7 +55,7 @@ const SESSION_ITEM: &str = concat!(
         where s.session_id = a.id order by s.seq desc limit 1) as effort,
        ",
     cli_sql!("a"),
-    " as cli
+    " as cli, a.external_key
      from sessions a where 1"
 );
 /// ページのセッションのラベル（JSON の配列の id で）。
@@ -208,6 +208,8 @@ pub struct SessionItem {
     pub effort: Option<String>,
     /// セッションを動かす CLI の名（db.rs の cli_sql! の補いの後）。
     pub cli: Option<String>,
+    /// 外へ書く課題の名（登録で送られなかった行は無い）。
+    pub external_key: Option<String>,
     /// 並べる値（無ければ ''）。次のページの印に入れる。
     pub sort_key: String,
     /// 最後の待ち（include_wait の時だけ引く）。

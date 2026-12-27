@@ -115,6 +115,13 @@ string NamePrefix
 @pattern("^[^\\x00-\\x1F\\x7F-\\x9F]*$")
 string Text
 
+/// 外へ書く課題の名（7.3.0 から）: Jira の Key（`ABC-12`。project の Key は英大文字で始まる 2 字以上の英大文字・数字）か、
+/// GitHub の Issue・PR（`owner/repo#12`。owner は英数字・`_`・`-` で 39 字まで（頭と終わりは `-` でない）、repo は英数字・`.`・`_`・`-`）。
+/// 番号は頭に 0 の無い 1 以上の数。100 字まで。形だけを見て、課題が在るかは見ない。大文字・小文字は送られたまま持つ。
+@length(min: 1, max: 100)
+@pattern("^([A-Z][A-Z0-9]+-[1-9][0-9]*|[A-Za-z0-9_]([A-Za-z0-9_-]{0,37}[A-Za-z0-9_])?/[A-Za-z0-9._-]+#[1-9][0-9]*)$")
+string ExternalKey
+
 /// ラベル（鍵は名の形）。
 map Labels {
     key: Name

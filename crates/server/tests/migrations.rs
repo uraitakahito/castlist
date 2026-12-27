@@ -67,7 +67,7 @@ const RELEASED: [(&str, &str); 13] = [
     ),
 ];
 /// 足したが、まだ出していない移行の file。出したら [`RELEASED`] に移す。
-const UNRELEASED: [&str; 0] = [];
+const UNRELEASED: [&str; 1] = ["0014_session_external_key.sql"];
 
 fn migrations_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("migrations")
@@ -191,22 +191,22 @@ async fn released_migrations_stay_byte_for_byte() {
 }
 
 /// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜13 を当てていない DB に、後の版 14 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// （この server の版 1〜14 を当てていない DB に、後の版 15 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
-    let path = ledger_db("later", &[(14, "later", "00".repeat(48))]).await;
+    let path = ledger_db("later", &[(15, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
         Ok(_) => panic!("後の版の DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 14 を当ててある）。\
+        "この server より新しい版の DB（この server の migrations に無い移行 15 を当ててある）。\
          開かずに止める。書いた版の image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
-        (vec!["_sqlx_migrations".to_owned()], vec![14])
+        (vec!["_sqlx_migrations".to_owned()], vec![15])
     );
     common::remove_db(&path);
 }
@@ -343,7 +343,10 @@ async fn a_database_up_to_0002_gets_the_cost_parts_and_old_rows_keep_their_hash(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     let app = castlist::app(db.clone());
     let body = serde_json::json!({
         "issuer": "tpm",
@@ -884,15 +887,18 @@ async fn migration_0009_renames_actors_to_sessions_and_keeps_every_row() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     for ((_, table, _), (columns, n, json)) in tables.iter().zip(&before) {
         let got: Vec<String> = sqlx::query_scalar(sqlx::AssertSqlSafe(column_names(table)))
             .fetch_all(db.read())
             .await
             .unwrap();
-        // 0010（AI-82）と 0012（t-6pqc）が終わりに足す列のほかは、0009 の後の列と同じ。
+        // 0010（AI-82）・0012（t-6pqc）・0014（t-ga44）が終わりに足す列のほかは、0009 の後の列と同じ。
         let added: &[&str] = match *table {
-            "sessions" => &["cli"],
+            "sessions" => &["cli", "external_key"],
             "usage" => &[
                 "effort_id",
                 "long_request_count",
@@ -1225,7 +1231,10 @@ async fn migration_0010_adds_the_cli_and_effort_columns_and_old_rows_read_as_bef
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     // 足した列は、前の行では NULL（行は書き替えない）。
     let cli: Vec<Option<String>> = sqlx::query_scalar("select cli from sessions order by seq")
         .fetch_all(db.read())
@@ -1365,7 +1374,10 @@ async fn migration_0011_adds_the_waits_table_and_old_sessions_take_waits() {
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     let waits: i64 = sqlx::query_scalar("select count(*) from waits")
         .fetch_one(db.read())
         .await
@@ -1467,7 +1479,10 @@ async fn migration_0012_adds_the_long_input_columns_and_old_rows_read_as_before(
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     let long_of_old_row = async || -> (Option<i64>, Option<i64>, Option<i64>) {
         sqlx::query_as(
             "select long_request_count, long_extra_cost_micro_usd, long_threshold_tokens from usage where id = 'u-old'",
@@ -1670,7 +1685,10 @@ async fn migration_0013_rebuilds_the_waits_table_with_ceo_and_keeps_every_row() 
             .fetch_all(db.read())
             .await
             .unwrap();
-    assert_eq!(versions, vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13]);
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
     // 行は 1 つも替わらない。
     assert_eq!(wait_rows(db.read()).await, rows_before);
     // 表の字は CHECK のほかは同じ。索引（unique の自動の物）と trigger は同じ名と字。
@@ -1842,6 +1860,132 @@ async fn migration_0013_keeps_a_waits_sequence_ahead_of_the_rows() {
         .await
         .unwrap();
     assert_eq!(new_seq, 11);
+    db.close().await;
+    common::remove_db(&path);
+}
+
+/// 0014（t-ga44）: 0013 までの DB に、セッションの外へ書く課題の名（sessions.external_key）の列を足すだけ。前の行は替わらず
+/// （足した列は NULL）、GetSession・ListSessions の前のセッションの行に欄が無い（鍵などから引かない）。前のセッションの鍵の
+/// 登録は 200 で、名を付けても書かない（新しく作った時だけ書く）。新しいセッションには名を付けられる。DB の CHECK は、
+/// 長さと字の種類の外れた値を断る（形は API が見る）。
+#[tokio::test]
+async fn migration_0014_adds_the_external_key_column_and_old_sessions_read_as_before() {
+    use axum::http::StatusCode;
+    let path = temp_db("external-key");
+    let old = path.with_file_name("migrations");
+    tokio::fs::create_dir_all(&old).await.unwrap();
+    for (file, _) in &RELEASED[..13] {
+        tokio::fs::copy(migrations_dir().join(file), old.join(file))
+            .await
+            .unwrap();
+    }
+    let pool = SqlitePoolOptions::new()
+        .max_connections(1)
+        .connect_with(
+            SqliteConnectOptions::new()
+                .filename(&path)
+                .create_if_missing(true)
+                .foreign_keys(true),
+        )
+        .await
+        .expect("DB を作る");
+    sqlx::migrate::Migrator::new(old.as_path())
+        .await
+        .unwrap()
+        .run(&pool)
+        .await
+        .expect("0013 まで当てる");
+    // 7.2.x の server が書いた形の行（名簿の Key はラベル tpm.key）。
+    let se = "0193a000-0000-7000-8000-000000000001";
+    let setup = [
+        format!(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
+             values('{se}', 'tpm', 'ai', 'se', 1, 'se.1', '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z', 0, 'claude')"
+        ),
+        format!(
+            "insert into labels(session_id, key, value, received_at)
+             values('{se}', 'project', 'castlist', '2026-11-24T10:00:00.000Z'),
+                   ('{se}', 'tpm.key', 'local-12', '2026-11-24T10:00:00.000Z')"
+        ),
+        format!(
+            "insert into bindings(session_id, issuer, type, value, is_key, sent_at, received_at)
+             values('{se}', 'tpm', 'claude.session', 's-1', 1, '2026-11-24T10:00:00Z', '2026-11-24T10:00:00.000Z')"
+        ),
+    ];
+    for sql in setup {
+        sqlx::query(sqlx::AssertSqlSafe(sql))
+            .execute(&pool)
+            .await
+            .unwrap();
+    }
+    pool.close().await;
+
+    let db = std::sync::Arc::new(Db::open(&path).await.expect("0014 を当てて開く"));
+    let versions: Vec<i64> =
+        sqlx::query_scalar("select version from _sqlx_migrations order by version")
+            .fetch_all(db.read())
+            .await
+            .unwrap();
+    assert_eq!(
+        versions,
+        vec![1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]
+    );
+    let stored = async || -> Vec<Option<String>> {
+        sqlx::query_scalar("select external_key from sessions order by seq")
+            .fetch_all(db.read())
+            .await
+            .unwrap()
+    };
+    assert_eq!(stored().await, [None]);
+    let app = castlist::app(db.clone());
+    let (status, answer) = call(&app, common::get(&format!("/api/sessions/{se}"))).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert!(answer.get("externalKey").is_none(), "{answer}");
+    assert_eq!(answer["cli"], "claude", "{answer}");
+    // 前のセッションの鍵で名を付けて登録しても、200 で、書かない。
+    let register = |session: &str| {
+        serde_json::json!({
+            "issuer": "tpm",
+            "kind": "ai",
+            "namePrefix": "se",
+            "labels": { "project": "castlist", "tpm.key": "local-12" },
+            "bindings": [{ "type": "claude.session", "value": session }],
+            "sentAt": "2026-11-24T11:00:00Z",
+            "externalKey": "EXAMPLE-12",
+        })
+    };
+    let (status, answer) = call(&app, common::post("/api/sessions", &register("s-1"))).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    assert_eq!(stored().await, [None], "前の行は替わらない");
+    let (status, answer) = call(&app, common::post("/api/sessions", &register("s-2"))).await;
+    assert_eq!(status, StatusCode::CREATED, "{answer}");
+    assert_eq!(stored().await, [None, Some("EXAMPLE-12".to_owned())]);
+    let (status, answer) = call(&app, common::get("/api/sessions?label=tpm.key:local-12")).await;
+    assert_eq!(status, StatusCode::OK, "{answer}");
+    let keys: Vec<Option<&str>> = answer["sessions"]
+        .as_array()
+        .unwrap_or_else(|| panic!("sessions が配列でない: {answer}"))
+        .iter()
+        .map(|row| row.get("externalKey").and_then(serde_json::Value::as_str))
+        .collect();
+    assert_eq!(keys, [None, Some("EXAMPLE-12")], "{answer}");
+    // DB の CHECK: 長さと字の種類（API を通らない書き込みも断る）。
+    let long = format!("EXAMPLE-{}", "1".repeat(93));
+    for bad in ["", "EXAMPLE 12", long.as_str()] {
+        let e = sqlx::query(
+            "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, external_key)
+             values('0193a000-0000-7000-8000-000000000009', 'tpm', 'ai', 'se', 9, 'se.9',
+                    '2026-11-24T12:00:00Z', '2026-11-24T12:00:00.000Z', 0, ?1)",
+        )
+        .bind(bad)
+        .execute(db.write())
+        .await
+        .expect_err(bad);
+        assert!(
+            e.to_string().contains("CHECK constraint failed"),
+            "{bad:?}: {e}"
+        );
+    }
     db.close().await;
     common::remove_db(&path);
 }

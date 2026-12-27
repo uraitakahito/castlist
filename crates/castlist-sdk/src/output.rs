@@ -106,6 +106,8 @@ pub struct GetSessionOutput {
     pub as_of: ::aws_smithy_types::DateTime,
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub cli: ::std::option::Option<::std::string::String>,
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+    pub external_key: ::std::option::Option<::std::string::String>,
 }
 impl GetSessionOutput {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -191,6 +193,10 @@ impl GetSessionOutput {
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub fn cli(&self) -> ::std::option::Option<&str> {
         self.cli.as_deref()
+    }
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+    pub fn external_key(&self) -> ::std::option::Option<&str> {
+        self.external_key.as_deref()
     }
 }
 impl GetSessionOutput {
@@ -1863,6 +1869,7 @@ pub mod get_session_output {
         pub(crate) state: ::std::option::Option<crate::model::SessionState>,
         pub(crate) as_of: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) cli: ::std::option::Option<::std::string::String>,
+        pub(crate) external_key: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -1964,6 +1971,11 @@ pub mod get_session_output {
             self.cli = input;
             self
         }
+        /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+        pub fn external_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.external_key = input;
+            self
+        }
         /// Consumes the builder and constructs a [`GetSessionOutput`](crate::output::GetSessionOutput).
         ///
         /// The builder fails to construct a [`GetSessionOutput`](crate::output::GetSessionOutput) if you do not provide a value for all non-`Option`al members.
@@ -1999,6 +2011,7 @@ pub mod get_session_output {
                 state: self.state.ok_or(ConstraintViolation::MissingState)?,
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 cli: self.cli,
+                external_key: self.external_key,
             })
         }
     }
