@@ -2,6 +2,20 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.2.0
+
+道具の呼びの frame（`GetToolUseFrame`）が、問いの窓の始め `from` が時の途中の時に、窓より前の時刻（その時の始め）の行を返していたのを直した版（roster の t-yuxs。heptascope の受け渡しの決まり「データソースは、その窓に入る行を返す」に合わせる。HEPTASCOPE-15 のメンバーが、`from=…T19:06:59Z` の問いに `time` が `…T19:00:00.000Z` の行が返るのを見つけた）。あわせて、使用量の frame の出来事と仕事の表に手がかり `appendOnly` を足した。
+
+- **API（値が替わる）**: `GetToolUseFrame` の答えの、窓の初めの 1 時間の行の `time` を、その時の始めでなく `from`（DB に残す形・ミリ秒まで）にした。数の列（窓に入った出来事だけを数える）・ほかの時の行の `time`・列と欄の名と形は替えていない。`from` が時の境なら、答えは前と同じ。heptascope は `bucket`（`PT1H`）の枠を 1970-01-01 から数えるので、その行は前と同じ時の枠に入る。
+- **minor にした訳**: 手がかりに語（`appendOnly`）を足したので minor にした。道具の呼びの frame の時刻の直しだけなら、決まりから外れていた値の直しで patch に当たる（答えの形・定義の形・DB の移行は替わらず、7.1.0 へ戻せる。4.1.1 と同じ筋）。
+- **読む側**: 替えなくてよい。heptascope の画面では、窓の初めの時の点の時刻の見えが `from` になる（束ねた点は遅い時刻を取る）。束ねの枠と数は替わらない。この frame は束ねた表なので、窓を継ぎ足して読む cache には向かない（前に読んだ初めの時の行と、新しい窓の初めの時の行が同じ枠で足され、継ぎ目の時が 2 重になる）。読む側は窓ごとに全部を読む。
+- **API（足した。手がかり）**: `GetUsageFrame` の出来事（`table=events`）と仕事（`table=work`）の表の答えの `hints` に `appendOnly: true` を足した（heptascope の HEPTASCOPE-15 の語。足すだけの表で、読む側は直近の窓だけを読み足してよい。CEO の決め「HEPTASCOPE-15は実装に進めてください」と Director の指示）。使用量の表には書かない（列 `agent` の値の解説が窓で替わる・`toAt` が 3 時間より遅れて届く行がある）。今の heptascope（0.40.x）は知らない語として捨てる。
+- **定義（`model/` が替わる。doc の字だけ）**: `castlist.smithy` の `GetToolUseFrame` の説明の、時刻の列の字。作り直した `crates/castlist-sdk` の差も、この字だけ。
+- **DB の移行**: 無い。7.1.0 の image へ同じ volume で戻せる（戻すと、初めの時の行の `time` も、その時の始めに戻る）。
+- **試験**: `tests/tool_events.rs` に、窓の始めが時の途中の時、初めの時の行の `time` が `from` で、数が窓に入った出来事だけで、どの行の時刻も窓に入ることを見る試験と、窓が 1 つの時の中で 2 つのセッションの行がどちらも `from` になること・窓の始めが時の境ちょうどなら時の始めのままなことを見る試験を足した。
+- **docs**: [API](docs/src/api.md) の道具の呼びの frame の行と `time` の列の説明、README と [概要](docs/src/index.md) の版の字、[動かす](docs/src/run.md) の版。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。設定の名と形は 7.1.0 と同じ。
+
 ## 7.1.0
 
 lightboard の「相関図」の画面が「時系列」になり、path が `/graph/network` から `/timeline` に替わったのに合わせ、セッションの行の `url` を `/timeline?session=<id>` にした版（roster の t-u35f。CEO の決め「t-u35fは1. 時系列 2. URLは替えて」と、前の URL の送りへの「不要です。」。lightboard は前の path を送らない）。
