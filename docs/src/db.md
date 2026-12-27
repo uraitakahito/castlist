@@ -461,6 +461,8 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `usage(to_at)` | 読む口（`ListUsage`）の窓（`from ≤ to_at < to`）。ラベルで絞る時も、この索引で窓の中の行だけを読む（表は増え続けるが、窓は 31 日まで） |
 | `usage(session_id, seq)` | セッションを名指した時（`sessionId`）。そのセッションの行を、受けた順に |
 
+使用量の frame の列 `agent` の値の解説に足す名の agent（`<種類>:<名>`。`USAGE_FRAME_NAMED_AGENTS`）だけは、索引を使わず表を端から読む（窓に依らない名の集まりが要るため。7.2.0 から）。読むのは process が起きた後の初めの 1 度だけで、後は `PutUsage` が足した行の名を memory に足す（`Db::named_agents`）。この SQL は `LOOKUPS` に入れていない（下の試験は見ない）。
+
 仕事の出来事（`0005_work.sql`）:
 
 | 索引 | 使う所 |
