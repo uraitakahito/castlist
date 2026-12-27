@@ -77,19 +77,19 @@ pub fn ser_session_row(
     if let Some(var_11) = &input.cli {
         object.key("cli").string(var_11.as_str());
     }
-    if let Some(var_12) = &input.external_key {
-        object.key("externalKey").string(var_12.as_str());
-    }
-    if let Some(var_13) = &input.wait {
+    if let Some(var_12) = &input.wait {
         #[allow(unused_mut)]
-        let mut object_14 = object.key("wait").start_object();
-        crate::protocol_serde::shape_session_wait::ser_session_wait(&mut object_14, var_13)?;
-        object_14.finish();
+        let mut object_13 = object.key("wait").start_object();
+        crate::protocol_serde::shape_session_wait::ser_session_wait(&mut object_13, var_12)?;
+        object_13.finish();
     }
-    if let Some(var_15) = &input.last_active_at {
+    if let Some(var_14) = &input.last_active_at {
         object
             .key("lastActiveAt")
-            .date_time(var_15, ::aws_smithy_types::date_time::Format::DateTime)?;
+            .date_time(var_14, ::aws_smithy_types::date_time::Format::DateTime)?;
+    }
+    if let Some(var_15) = &input.external_key {
+        object.key("externalKey").string(var_15.as_str());
     }
     Ok(())
 }

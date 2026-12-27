@@ -1215,9 +1215,9 @@ mod list_sessions_test {
                 presence: ::std::option::Option::None,
                 skewed: ::std::option::Option::None,
                 cli: ::std::option::Option::None,
-                external_key: ::std::option::Option::None,
                 wait: ::std::option::Option::None,
                 last_active_at: ::std::option::Option::None,
+                external_key: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::None,
         };
@@ -1541,9 +1541,9 @@ mod get_session_lineage_test {
                 model: ::std::option::Option::None,
                 effort: ::std::option::Option::None,
                 cli: ::std::option::Option::None,
-                external_key: ::std::option::Option::None,
                 wait: ::std::option::Option::None,
                 last_active_at: ::std::option::Option::None,
+                external_key: ::std::option::Option::None,
             }],
             edges: vec![crate::model::Link {
                 id: "l-1".to_owned(),

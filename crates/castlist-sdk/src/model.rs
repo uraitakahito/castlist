@@ -3416,12 +3416,12 @@ pub struct SessionRow {
     pub url: ::std::string::String,
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     pub cli: ::std::option::Option<::std::string::String>,
-    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
-    pub external_key: ::std::option::Option<::std::string::String>,
     /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
     pub wait: ::std::option::Option<crate::model::SessionWait>,
     /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    pub external_key: ::std::option::Option<::std::string::String>,
 }
 impl SessionRow {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3507,10 +3507,6 @@ impl SessionRow {
     pub fn cli(&self) -> ::std::option::Option<&str> {
         self.cli.as_deref()
     }
-    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
-    pub fn external_key(&self) -> ::std::option::Option<&str> {
-        self.external_key.as_deref()
-    }
     /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
     pub fn wait(&self) -> ::std::option::Option<&crate::model::SessionWait> {
         self.wait.as_ref()
@@ -3518,6 +3514,10 @@ impl SessionRow {
     /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub fn last_active_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.last_active_at.as_ref()
+    }
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    pub fn external_key(&self) -> ::std::option::Option<&str> {
+        self.external_key.as_deref()
     }
 }
 impl SessionRow {
@@ -7502,9 +7502,9 @@ pub mod session_row {
         pub(crate) effort: ::std::option::Option<::std::string::String>,
         pub(crate) url: ::std::option::Option<::std::string::String>,
         pub(crate) cli: ::std::option::Option<::std::string::String>,
-        pub(crate) external_key: ::std::option::Option<::std::string::String>,
         pub(crate) wait: ::std::option::Option<crate::model::SessionWait>,
         pub(crate) last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) external_key: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -7614,11 +7614,6 @@ pub mod session_row {
             self.cli = input;
             self
         }
-        /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
-        pub fn external_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.external_key = input;
-            self
-        }
         /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
         pub fn wait(mut self, input: ::std::option::Option<crate::model::SessionWait>) -> Self {
             self.wait = input;
@@ -7630,6 +7625,11 @@ pub mod session_row {
             input: ::std::option::Option<::aws_smithy_types::DateTime>,
         ) -> Self {
             self.last_active_at = input;
+            self
+        }
+        /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+        pub fn external_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.external_key = input;
             self
         }
         /// Consumes the builder and constructs a [`SessionRow`](crate::model::SessionRow).
@@ -7666,9 +7666,9 @@ pub mod session_row {
                 effort: self.effort,
                 url: self.url.ok_or(ConstraintViolation::MissingUrl)?,
                 cli: self.cli,
-                external_key: self.external_key,
                 wait: self.wait,
                 last_active_at: self.last_active_at,
+                external_key: self.external_key,
             })
         }
     }

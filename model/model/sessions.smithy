@@ -994,10 +994,6 @@ structure SessionRow {
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
     cli: Name
 
-    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
-    /// lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
-    externalKey: ExternalKey
-
     /// 最後の待ち（`n` のいちばん大きい行。6.2.0 から）。ListSessions に `include=wait` を付けた時だけ、待ちのあるセッションに在る。
     wait: SessionWait
 
@@ -1005,6 +1001,10 @@ structure SessionRow {
     /// 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。
     /// ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     lastActiveAt: DateTime
+
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+    /// lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    externalKey: ExternalKey
 }
 
 /// 行に足す欄の名（`wait`）。
