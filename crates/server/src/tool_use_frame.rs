@@ -381,7 +381,10 @@ fn fields(keys: &[String]) -> Vec<FrameField> {
     let mut fields = vec![
         FrameField {
             bucket: Some("PT1H".to_owned()),
-            description: Some(both("1 時間の始め（UTC）", "Start of the hour (UTC)")),
+            description: Some(both(
+                "1 時間の始め（UTC）。窓の始めが時の途中なら、初めの時の行は窓の始め",
+                "Start of the hour (UTC); the start of the window for the first hour when the window starts mid-hour",
+            )),
             ..field("time", "datetime", "time", both("時刻", "Time"))
         },
         FrameField {

@@ -534,6 +534,7 @@ async fn the_hints_name_the_tables_the_views_and_the_joins() {
             },
             "primary": "events",
             "joined": [usage_events],
+            "appendOnly": true,
         })
     );
 
@@ -551,6 +552,7 @@ async fn the_hints_name_the_tables_the_views_and_the_joins() {
             },
             "primary": "work",
             "joined": [usage_work],
+            "appendOnly": true,
         })
     );
 }

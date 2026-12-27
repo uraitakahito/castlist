@@ -958,6 +958,107 @@ async fn the_frame_conforms_to_the_heptascope_schema_and_has_the_columns() {
     assert_eq!(column(&frame, "fromCodeShare"), &vec![Value::Null; 2]);
 }
 
+/// 窓の始めが時の途中なら、初めの時の行の時刻は窓の始め（その時の始めは窓より前なので返さない。heptascope の受け渡しの決まりの
+/// 「窓に入る行を返す」。t-yuxs）。数は窓に入った出来事だけで、ほかの時の行の時刻はその時の始めのまま。
+#[tokio::test]
+async fn the_first_row_of_a_window_starting_mid_hour_is_at_the_start_of_the_window() {
+    let (app, a, b) = sample().await;
+    let (_, frame) = read_frame(
+        &app,
+        "from=2026-11-24T10:00:02.500Z&to=2026-11-24T11:30:00.001Z",
+    )
+    .await;
+    assert_eq!(conforms(&frame), 2, "{frame}");
+    assert_eq!(
+        column(&frame, "time"),
+        &vec![
+            json!("2026-11-24T10:00:02.500Z"),
+            json!("2026-11-24T11:00:00.000Z")
+        ]
+    );
+    assert_eq!(
+        column(&frame, "sessionId"),
+        &vec![a["id"].clone(), b["id"].clone()]
+    );
+    // a の 10 時台のうち 10:00:02.500 より後: subagent のリクエスト 1 つ・圧縮 1 つ・道具の呼び 3 つ（Grep・Bash・Edit）。
+    for (name, want) in [
+        ("requests", [1, 1]),
+        ("otherRequests", [1, 0]),
+        ("toolCalls", [3, 1]),
+    ] {
+        assert_eq!(
+            column(&frame, name),
+            &vec![json!(want[0]), json!(want[1])],
+            "{name}"
+        );
+    }
+    // どの行の時刻も窓 [from, to) に入る。
+    for time in column(&frame, "time") {
+        let time = time.as_str().unwrap();
+        assert!(
+            ("2026-11-24T10:00:02.500Z".."2026-11-24T11:30:00.001Z").contains(&time),
+            "{time}"
+        );
+    }
+}
+
+/// 窓の境の振る舞い（t-yuxs。レビュー #813 の 4）: 窓が 1 つの時の中なら、その時のどのセッションの行も時刻は窓の始め。
+/// 窓の始めが時の境ちょうどなら、時刻はその時の始めのまま。
+#[tokio::test]
+async fn rows_in_a_window_inside_one_hour_are_all_at_the_start_and_an_hour_boundary_is_kept() {
+    let (app, a, b) = sample().await;
+    // b にも 10 時台の道具の呼びを 1 つ足す（初めの時に 2 つのセッション）。
+    accepted(
+        &app,
+        &logs(vec![tool(
+            "s-2",
+            3,
+            "2026-11-24T10:30:00.000Z",
+            "Bash",
+            "toolu_06",
+            "true",
+        )]),
+    )
+    .await;
+    let (_, frame) = read_frame(
+        &app,
+        "from=2026-11-24T10:06:59.000Z&to=2026-11-24T10:45:00.000Z",
+    )
+    .await;
+    assert_eq!(conforms(&frame), 2, "{frame}");
+    assert_eq!(
+        column(&frame, "time"),
+        &vec![json!("2026-11-24T10:06:59.000Z"); 2]
+    );
+    assert_eq!(
+        column(&frame, "sessionId"),
+        &vec![a["id"].clone(), b["id"].clone()]
+    );
+    // a は 10:10 の subagent のリクエストと 10:20 の圧縮だけ。b は 10:30 の呼び 1 つ。
+    for (name, want) in [
+        ("requests", [1, 0]),
+        ("otherRequests", [1, 0]),
+        ("toolCalls", [0, 1]),
+    ] {
+        assert_eq!(
+            column(&frame, name),
+            &vec![json!(want[0]), json!(want[1])],
+            "{name}"
+        );
+    }
+    // 窓の始めが時の境ちょうど。
+    let (_, frame) = read_frame(
+        &app,
+        "from=2026-11-24T10:00:00.000Z&to=2026-11-24T10:45:00.000Z",
+    )
+    .await;
+    assert_eq!(conforms(&frame), 2, "{frame}");
+    assert_eq!(
+        column(&frame, "time"),
+        &vec![json!("2026-11-24T10:00:00.000Z"); 2]
+    );
+}
+
 #[tokio::test]
 async fn an_empty_window_is_an_empty_frame_that_conforms() {
     let app = App::start().await;

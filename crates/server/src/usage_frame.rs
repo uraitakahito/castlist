@@ -100,6 +100,14 @@ impl Table {
         }
     }
 
+    /// 手がかり `appendOnly`（足すだけの表。読む側が直近の窓だけを読み足してよい。t-yuxs・HEPTASCOPE-15）を書く表か。
+    /// 出来事と仕事だけ: 行は trigger で替わらず消えず、窓の時刻（受けた時刻・起きた時刻）の行は遅れて足されず、列の記述は窓で替わらない。
+    /// 使用量は書かない: agent の列の値の解説を窓の内の agent から組むので列の記述が窓で替わり、`toAt` は送り手の時計で遅れて届く行がある。
+    /// （仕事の `occurredAt` も送り手の時計で、前の時刻を受ける。遅れたまとめ送りが来れば、読む側は 6 時間ごとの全部の読みで拾う。）
+    fn append_only(self) -> bool {
+        matches!(self, Table::Events | Table::Work)
+    }
+
     fn fields(self) -> Vec<FrameField> {
         match self {
             Table::Usage => usage_fields(),
@@ -885,13 +893,17 @@ fn hints(table: Table) -> Value {
         .into_iter()
         .map(|t| json!({ "name": t.name(), "label": t.label() }))
         .collect();
-    json!({
+    let mut hints = json!({
         "tables": tables,
         "views": ["scatter", "space"],
         "defaults": { "scatter": scatter, "space": space },
         "primary": primary,
         "joined": joined,
-    })
+    });
+    if table.append_only() {
+        hints["appendOnly"] = json!(true);
+    }
+    hints
 }
 
 #[cfg(test)]

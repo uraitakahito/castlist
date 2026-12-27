@@ -182,8 +182,10 @@ pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.at, g.session_id, a.n
 /// セッションは、会話の id を結び付き `claude.session` の鍵で初めに持ったセッション（出し手は問わない）。当たらない出来事は
 /// session_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからセッションを引く
 /// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_owner（SQL の名）は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
+/// 行の時刻は、その時の始めと窓の始め（`?1`。同じ 24 字の形なので字で比べられる）の遅い方（行の時刻が窓に入る。heptascope の
+/// 受け渡しの決まり。t-yuxs）。窓の始めが時の途中なら、初めの時の行だけが窓の始めの時刻になる。
 pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
-       select substr(t.at, 1, 13) || ':00:00.000Z' as hour, t.claude_session_id,
+       select max(substr(t.at, 1, 13) || ':00:00.000Z', ?1) as hour, t.claude_session_id,
               count(*) filter (where t.kind = 'request' and t.query_source in ('main', 'subagent')) as requests,
               count(*) filter (where t.kind = 'request' and t.query_source not in ('main', 'subagent')) as other_requests,
               count(*) filter (where t.kind = 'tool') as tool_calls,
