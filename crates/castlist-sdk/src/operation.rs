@@ -358,6 +358,86 @@ mod register_session_test {
                                     },
                                 ),
                                 cli: ::std::option::Option::None,
+                                external_key: ::std::option::Option::None,
+                            };
+                            ::pretty_assertions::assert_eq!(input, expected);
+                            let output = crate::output::RegisterSessionOutput {
+                                session: crate::model::SessionSummary {
+                                    id: "".to_owned(),
+                                    name: "".to_owned(),
+                                    kind: "".to_owned(),
+                                },
+                                created: false,
+                                status: 0,
+                            };
+                            Ok(output)
+                        };
+                        sender.send(()).await.expect("receiver dropped early");
+                        result
+                    }
+                },
+            )
+            .build_unchecked();
+        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
+            .await
+            .expect("unable to make an HTTP request");
+        assert!(
+            receiver.recv().await.is_some(),
+            "we expected operation handler to be invoked but it was not entered"
+        );
+    }
+
+    /// 外へ書く課題の名（externalKey）は無くてよい。付ける時は Jira の Key か GitHub の owner/repo#番号
+    /// Test ID: RegisterSessionRequestWithExternalKey
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn register_session_request_with_external_key_request() {
+        #[allow(unused_mut)]
+                    let mut http_request = ::http_1x::Request::builder()
+                        .uri("/api/sessions")
+                        .method("POST")
+        .header("Content-Type", "application/json")
+        .body(::aws_smithy_http_server::body::boxed(::http_body_util::Full::new(
+                            ::bytes::Bytes::copy_from_slice(
+                                &::aws_smithy_protocol_test::decode_body_data("{\"issuer\":\"tpm\",\"kind\":\"ai\",\"namePrefix\":\"se\",\"labels\":{\"tpm.key\":\"local-12\"},\"bindings\":[{\"type\":\"claude.session\",\"value\":\"s-1\"}],\"sentAt\":\"2026-11-24T00:00:00Z\",\"externalKey\":\"EXAMPLE-12\"}".as_bytes(), ::aws_smithy_protocol_test::MediaType::from("application/json"))
+                            )
+                        ))).unwrap();
+        #[allow(unused_mut)]
+        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
+        let config = crate::service::CastlistConfig::builder().build();
+        let service =
+            crate::service::Castlist::builder::<::aws_smithy_http_server::body::BoxBody, _, _, _>(
+                config,
+            )
+            .register_session(
+                // Rust 1.94+ flags the moved `sender` as "value captured is never read"
+                // since `send()` only borrows it.
+                #[allow(unused_assignments)]
+                move |input: crate::input::RegisterSessionInput| {
+                    let sender = sender.clone();
+                    async move {
+                        let result = {
+                            let expected = crate::input::RegisterSessionInput {
+                                issuer: "tpm".to_owned(),
+                                kind: "ai".to_owned(),
+                                name_prefix: "se".to_owned(),
+                                labels: ::std::option::Option::Some({
+                                    let mut ret = ::std::collections::HashMap::new();
+                                    ret.insert("tpm.key".to_owned(), "local-12".to_owned());
+                                    ret
+                                }),
+                                bindings: vec![crate::model::Binding {
+                                    r#type: "claude.session".to_owned(),
+                                    value: "s-1".to_owned(),
+                                }]
+                                .try_into()
+                                .expect("this is only used in tests"),
+                                sent_at: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                    1795478400, 0_f64,
+                                ),
+                                external_key: ::std::option::Option::Some("EXAMPLE-12".to_owned()),
+                                settings: ::std::option::Option::None,
+                                cli: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::RegisterSessionOutput {
@@ -432,6 +512,7 @@ mod register_session_test {
                                 labels: ::std::option::Option::None,
                                 settings: ::std::option::Option::None,
                                 cli: ::std::option::Option::None,
+                                external_key: ::std::option::Option::None,
                             };
                             ::pretty_assertions::assert_eq!(input, expected);
                             let output = crate::output::RegisterSessionOutput {
@@ -699,6 +780,7 @@ mod get_session_test {
                             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
                             current_settings: ::std::option::Option::None,
                             cli: ::std::option::Option::None,
+                            external_key: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -810,6 +892,7 @@ mod get_session_test {
             },
             as_of: ::aws_smithy_types::DateTime::from_fractional_secs(1795478402, 0_f64),
             cli: ::std::option::Option::None,
+            external_key: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -1134,6 +1217,7 @@ mod list_sessions_test {
                 cli: ::std::option::Option::None,
                 wait: ::std::option::Option::None,
                 last_active_at: ::std::option::Option::None,
+                external_key: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::None,
         };
@@ -1199,6 +1283,7 @@ mod list_sessions_test {
                 model: ::std::option::Option::None,
                 effort: ::std::option::Option::None,
                 cli: ::std::option::Option::None,
+                external_key: ::std::option::Option::None,
             }],
             next_token: ::std::option::Option::None,
         };
@@ -1458,6 +1543,7 @@ mod get_session_lineage_test {
                 cli: ::std::option::Option::None,
                 wait: ::std::option::Option::None,
                 last_active_at: ::std::option::Option::None,
+                external_key: ::std::option::Option::None,
             }],
             edges: vec![crate::model::Link {
                 id: "l-1".to_owned(),

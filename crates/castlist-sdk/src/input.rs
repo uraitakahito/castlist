@@ -35,6 +35,8 @@ pub struct RegisterSessionInput {
     pub settings: ::std::option::Option<crate::model::RequestedSettings>,
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
     pub cli: ::std::option::Option<::std::string::String>,
+    /// 外へ書く課題の名（7.3.0 から。Jira の `ABC-12` か GitHub の `owner/repo#12`）。git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`）とは別に持つ。 新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub external_key: ::std::option::Option<::std::string::String>,
 }
 impl RegisterSessionInput {
     /// 出し手（tpm など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -76,6 +78,10 @@ impl RegisterSessionInput {
     /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
     pub fn cli(&self) -> ::std::option::Option<&str> {
         self.cli.as_deref()
+    }
+    /// 外へ書く課題の名（7.3.0 から。Jira の `ABC-12` か GitHub の `owner/repo#12`）。git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`）とは別に持つ。 新しく作った時だけ書く（鍵が既にあれば読まない）。
+    pub fn external_key(&self) -> ::std::option::Option<&str> {
+        self.external_key.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::RegisterSessionInput {
@@ -1552,6 +1558,9 @@ pub(crate) mod register_session_input_internal {
         /// Constraint violation occurred building member `cli` when building `RegisterSessionInput`.
         #[doc(hidden)]
         Cli(crate::model::name_internal::ConstraintViolation),
+        /// Constraint violation occurred building member `external_key` when building `RegisterSessionInput`.
+        #[doc(hidden)]
+        ExternalKey(crate::model::external_key_internal::ConstraintViolation),
     }
     impl ::std::fmt::Display for ConstraintViolation {
         fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
@@ -1568,6 +1577,7 @@ pub(crate) mod register_session_input_internal {
                 ConstraintViolation::MissingSentAt => write!(f, "`sent_at` was not provided but it is required when building `RegisterSessionInput`"),
                 ConstraintViolation::Settings(_) => write!(f, "constraint violation occurred building member `settings` when building `RegisterSessionInput`"),
                 ConstraintViolation::Cli(_) => write!(f, "constraint violation occurred building member `cli` when building `RegisterSessionInput`"),
+                ConstraintViolation::ExternalKey(_) => write!(f, "constraint violation occurred building member `external_key` when building `RegisterSessionInput`"),
             }
         }
     }
@@ -1605,6 +1615,7 @@ pub(crate) mod register_session_input_internal {
                                             },
             ConstraintViolation::Settings(inner) => inner.as_validation_exception_field(path + "/settings"),
             ConstraintViolation::Cli(inner) => inner.as_validation_exception_field(path + "/cli"),
+            ConstraintViolation::ExternalKey(inner) => inner.as_validation_exception_field(path + "/externalKey"),
         }
         }
     }
@@ -1663,6 +1674,8 @@ pub(crate) mod register_session_input_internal {
         >,
         pub(crate) cli:
             ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::Name>>,
+        pub(crate) external_key:
+            ::std::option::Option<crate::constrained::MaybeConstrained<crate::model::ExternalKey>>,
     }
     impl Builder {
         /// 出し手（tpm など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1747,6 +1760,18 @@ pub(crate) mod register_session_input_internal {
             self.cli = input.map(|v| v.into());
             self
         }
+        /// 外へ書く課題の名（7.3.0 から。Jira の `ABC-12` か GitHub の `owner/repo#12`）。git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`）とは別に持つ。 新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub(crate) fn set_external_key(
+            mut self,
+            input: Option<
+                impl ::std::convert::Into<
+                    crate::constrained::MaybeConstrained<crate::model::ExternalKey>,
+                >,
+            >,
+        ) -> Self {
+            self.external_key = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if a [`ConstraintViolation`] occurs.
@@ -1825,6 +1850,15 @@ pub(crate) mod register_session_input_internal {
                     .map(|res| res.map_err(ConstraintViolation::Cli))
                     .transpose()?
                     .map(|v: crate::model::Name| v.into()),
+                external_key: self
+                    .external_key
+                    .map(|v| match v {
+                        crate::constrained::MaybeConstrained::Constrained(x) => Ok(x),
+                        crate::constrained::MaybeConstrained::Unconstrained(x) => x.try_into(),
+                    })
+                    .map(|res| res.map_err(ConstraintViolation::ExternalKey))
+                    .transpose()?
+                    .map(|v: crate::model::ExternalKey| v.into()),
             })
         }
     }
@@ -1879,6 +1913,7 @@ pub mod register_session_input {
         pub(crate) sent_at: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) settings: ::std::option::Option<crate::model::RequestedSettings>,
         pub(crate) cli: ::std::option::Option<::std::string::String>,
+        pub(crate) external_key: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出し手（tpm など）。名の番号と鍵は、出し手ごとに分かれる。
@@ -1929,6 +1964,11 @@ pub mod register_session_input {
             self.cli = input;
             self
         }
+        /// 外へ書く課題の名（7.3.0 から。Jira の `ABC-12` か GitHub の `owner/repo#12`）。git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`）とは別に持つ。 新しく作った時だけ書く（鍵が既にあれば読まない）。
+        pub fn external_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.external_key = input;
+            self
+        }
         /// Consumes the builder and constructs a [`RegisterSessionInput`](crate::input::RegisterSessionInput).
         ///
         /// The builder fails to construct a [`RegisterSessionInput`](crate::input::RegisterSessionInput) if you do not provide a value for all non-`Option`al members.
@@ -1950,6 +1990,7 @@ pub mod register_session_input {
                 sent_at: self.sent_at.ok_or(ConstraintViolation::MissingSentAt)?,
                 settings: self.settings,
                 cli: self.cli,
+                external_key: self.external_key,
             })
         }
     }

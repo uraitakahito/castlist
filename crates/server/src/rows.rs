@@ -246,6 +246,7 @@ pub fn session_row(a: search::SessionItem) -> Result<SessionRow, String> {
         model: a.model,
         effort: a.effort,
         cli: a.cli,
+        external_key: a.external_key,
         wait: a.wait.map(session_wait).transpose()?,
         last_active_at: a.last_active_at.as_deref().map(datetime).transpose()?,
     })

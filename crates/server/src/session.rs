@@ -61,6 +61,7 @@ pub async fn get_session(
         state: rows::state(detail.state).map_err(|e| Failure::data(OPERATION, &e))?,
         as_of,
         cli: session.cli,
+        external_key: session.external_key,
     })
 }
 

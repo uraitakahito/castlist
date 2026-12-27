@@ -88,5 +88,8 @@ pub fn ser_session_row(
             .key("lastActiveAt")
             .date_time(var_14, ::aws_smithy_types::date_time::Format::DateTime)?;
     }
+    if let Some(var_15) = &input.external_key {
+        object.key("externalKey").string(var_15.as_str());
+    }
     Ok(())
 }

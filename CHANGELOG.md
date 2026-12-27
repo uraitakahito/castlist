@@ -2,6 +2,21 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.3.0
+
+セッションに、外へ書く課題の名（`externalKey`）の任意の欄を足す版（roster の t-ga44 plan-7 の 7b）。roster が課題の Key をローカルの番号（`local-12`）にそろえた後も、共有の課題（Jira の `CAPTURE-607` など）の対の課題を受け持つメンバーは、git の branch の頭・PR の題に Jira・GitHub の Key を書く。名簿の Key（ラベル `tpm.key`）はそのまま残し、外へ書く名を別の欄で持って、lightboard が CI の run（branch の頭の Key）を受け持つセッションに結べるようにする。欄を足すだけで、前の呼ぶ側は壊れない。
+
+- **API（足した。セッションの外へ書く課題の名）**: `RegisterSession` の本文に `externalKey`（任意。型 `ExternalKey`: Jira の `ABC-12` か GitHub の `owner/repo#12`。100 字まで。形の外れは 400）を足した。新しく作った時だけ、送られたまま書く（鍵が既にあれば読まない。ラベル・`cli` と同じ）。`GetSession` と、`ListSessions` の行・`GetSessionLineage` の点（`SessionRow`）に `externalKey` を足した。送られなかったセッション（7.2.x までに登録した物も）は欄ごと無い（ほかから引かない）。
+  - 作った時だけ書くので、セッションが居る間に外へ書く名が替わった時（動いている課題を後から共有の課題の対にした時）は、そのセッションの欄は替わらず、次のセッション（`/clear`・起こし直し）から新しい名になる。それまで lightboard は、その課題の CI の run をそのセッションに結べない。
+- **足さなかった所**: 仕事の出来事（`PutWork`・`ListWork`）の `key` は名簿の Key のまま残し、外へ書く名の欄は足していない（lightboard の merged の弧は、記録を送ったセッションか、名簿の Key を受け持つ者へ引くので、外へ書く名を読まない）。`ListUsage`・`ListWork` の `sessions` と図の点（`GetGraph`）にも足していない。
+- **定義（`model/` が替わる）**: `castlist.smithy` に型 `ExternalKey`、`sessions.smithy` に上の欄と、`RegisterSession` の例 `RegisterSessionRequestWithExternalKey` を足した。作り直した `crates/castlist-sdk` の差も、この欄と例だけ。`common.smithy` は替えていない。
+- **DB の移行 0014（`0014_session_external_key.sql`）**: `sessions` に列 `external_key`（空を許す。`CHECK` は長さ 1〜100 と字の種類）を足すだけ。行は書き替えない。**この版を当てた volume は、前の版（7.2.x）の image では開けない**（7.2.x は後の版の移行を当てた DB を断る）。0014 に戻す移行は無い。
+- **戻し方**: 上げる前に取ったバックアップからリストアし、7.2.0 の image で起こす（バックアップの後に受けた行は失う。お勧めは、戻さずに直す版を出すこと。[動かす](docs/src/run.md) の「版を上げる」と「バックアップからリストアする」）。
+- **読む側**: 替える要は無い（欄を足しただけ）。外へ書く名を送るには roster、読むには lightboard の定義の留めを 7.3.0 の物に替える（t-ga44 の 7c・7d。roster が送り始めるのは、castlist を 7.3.0 に上げてから。7.2.x は本文の知らない欄を断らずに読み飛ばすので、上げる前に送った名は残らない）。message-records・artifact-shelf・heptascope は留めたままでよい（`common.smithy` と frame は替えていない）。
+- **試験**: `tests/register.rs` に `externalKey`（作った時だけ送られたまま書き、鍵が既にあれば書かない・送らなければ欄ごと無い・形の外れは 400）の試験を足した。`tests/migrations.rs` に 0014 の試験（0013 までの DB に前の形の行を入れて当て、前のセッションに欄が無いこと・前の鍵の登録は名を書かないこと・DB の `CHECK`）を足し、0014 をまだ出していない移行に足し、「後の版の DB」の番号を 15 にした。`tests/db.rs` の移行の数を 14 にした。
+- **docs**: [API](docs/src/api.md) の `RegisterSession`・`GetSession`・セッションの一覧の 1 行に `externalKey` を、[DB](docs/src/db.md) に列と移行を書いた。README と [概要](docs/src/index.md) の版の字、[動かす](docs/src/run.md) の版。 文書の食い違いの直し: API の「セッションの一覧の 1 行」に、6.1.0 からある `cli` の説明と例が無かったので足した。
+- **動かし方**: 上げる前に「DB のバックアップを取る」をし、image の版を替えて起こし直す（移行が流れる。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げ、移行の足された版は TPM メンバーに相談してから `--migrate` で当てる）。
+
 ## 7.2.0
 
 道具の呼びの frame（`GetToolUseFrame`）が、問いの窓の始め `from` が時の途中の時に、窓より前の時刻（その時の始め）の行を返していたのを直した版（roster の t-yuxs。heptascope の受け渡しの決まり「データソースは、その窓に入る行を返す」に合わせる。HEPTASCOPE-15 のメンバーが、`from=…T19:06:59Z` の問いに `time` が `…T19:00:00.000Z` の行が返るのを見つけた）。あわせて、使用量の frame の 3 つの表に手がかり `appendOnly` を足した。

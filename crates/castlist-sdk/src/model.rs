@@ -371,6 +371,116 @@ impl RequestedSettings {
     }
 }
 
+/// 外へ書く課題の名（7.3.0 から）: Jira の Key（`ABC-12`。project の Key は英大文字で始まる 2 字以上の英大文字・数字）か、 GitHub の Issue・PR（`owner/repo#12`。owner は英数字・`_`・`-` で 39 字まで（頭と終わりは `-` でない）、repo は英数字・`.`・`_`・`-`）。 番号は頭に 0 の無い 1 以上の数。100 字まで。形だけを見て、課題が在るかは見ない。大文字・小文字は送られたまま持つ。
+///
+/// This is a constrained type because its corresponding modeled Smithy shape has one or more
+/// [constraint traits]. Use [`ExternalKey::try_from`] to construct values of this type.
+///
+/// [constraint traits]: https://smithy.io/2.0/spec/constraint-traits.html
+///
+#[derive(
+    ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
+)]
+pub(crate) struct ExternalKey(pub(crate) ::std::string::String);
+#[allow(dead_code)]
+impl ExternalKey {
+    /// Extracts a string slice containing the entire underlying `String`.
+    pub fn as_str(&self) -> &str {
+        &self.0
+    }
+
+    /// Returns an immutable reference to the underlying [`::std::string::String`].
+    pub fn inner(&self) -> &::std::string::String {
+        &self.0
+    }
+
+    /// Consumes the value, returning the underlying [`::std::string::String`].
+    pub fn into_inner(self) -> ::std::string::String {
+        self.0
+    }
+}
+impl ExternalKey {
+    fn check_length(
+        string: &str,
+    ) -> ::std::result::Result<(), crate::model::external_key_internal::ConstraintViolation> {
+        let length = string.chars().count();
+
+        if (1..=100).contains(&length) {
+            Ok(())
+        } else {
+            Err(crate::model::external_key_internal::ConstraintViolation::Length(length))
+        }
+    }
+
+    fn check_pattern(
+        string: ::std::string::String,
+    ) -> ::std::result::Result<
+        ::std::string::String,
+        crate::model::external_key_internal::ConstraintViolation,
+    > {
+        let regex = Self::compile_regex();
+
+        if regex.is_match(&string) {
+            Ok(string)
+        } else {
+            Err(crate::model::external_key_internal::ConstraintViolation::Pattern(string))
+        }
+    }
+
+    /// Attempts to compile the regex for this constrained type's `@pattern`.
+    /// This can fail if the specified regex is not supported by the `::regex` crate.
+    pub fn compile_regex() -> &'static ::regex::Regex {
+        static REGEX: std::sync::LazyLock<::regex::Regex> = std::sync::LazyLock::new(|| {
+            ::regex::Regex::new(r#"^([A-Z][A-Z0-9]+-[1-9][0-9]*|[A-Za-z0-9_]([A-Za-z0-9_-]{0,37}[A-Za-z0-9_])?/[A-Za-z0-9._-]+#[1-9][0-9]*)$"#).expect(r#"The regular expression ^([A-Z][A-Z0-9]+-[1-9][0-9]*|[A-Za-z0-9_]([A-Za-z0-9_-]{0,37}[A-Za-z0-9_])?/[A-Za-z0-9._-]+#[1-9][0-9]*)$ is not supported by the `regex` crate; feel free to file an issue under https://github.com/smithy-lang/smithy-rs/issues for support"#)
+        });
+
+        &REGEX
+    }
+}
+impl ::std::convert::TryFrom<::std::string::String> for ExternalKey {
+    type Error = crate::model::external_key_internal::ConstraintViolation;
+
+    /// Constructs a `ExternalKey` from an [`::std::string::String`], failing when the provided value does not satisfy the modeled constraints.
+    fn try_from(value: ::std::string::String) -> ::std::result::Result<Self, Self::Error> {
+        Self::check_length(&value)?;
+
+        let value = Self::check_pattern(value)?;
+
+        Ok(Self(value))
+    }
+}
+impl crate::constrained::Constrained for ExternalKey {
+    type Unconstrained = ::std::string::String;
+}
+
+impl ::std::convert::From<::std::string::String>
+    for crate::constrained::MaybeConstrained<crate::model::ExternalKey>
+{
+    fn from(value: ::std::string::String) -> Self {
+        Self::Unconstrained(value)
+    }
+}
+
+impl ::std::fmt::Display for ExternalKey {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        self.0.fmt(f)
+    }
+}
+
+impl ::std::convert::From<ExternalKey> for ::std::string::String {
+    fn from(value: ExternalKey) -> Self {
+        value.into_inner()
+    }
+}
+
+#[cfg(test)]
+mod test_external_key {
+    #[test]
+    fn regex_compiles() {
+        crate::model::ExternalKey::compile_regex();
+    }
+}
+
 /// セッションを指す時の短い形。
 #[derive(
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
@@ -3310,6 +3420,8 @@ pub struct SessionRow {
     pub wait: ::std::option::Option<crate::model::SessionWait>,
     /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    pub external_key: ::std::option::Option<::std::string::String>,
 }
 impl SessionRow {
     /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -3402,6 +3514,10 @@ impl SessionRow {
     /// 最後に道具を呼んだ時刻（鍵の `claude.session` の道具の呼びのうち、`kind` が `tool` の最後の `at`。6.2.0 から）。 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。 ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     pub fn last_active_at(&self) -> ::std::option::Option<&::aws_smithy_types::DateTime> {
         self.last_active_at.as_ref()
+    }
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    pub fn external_key(&self) -> ::std::option::Option<&str> {
+        self.external_key.as_deref()
     }
 }
 impl SessionRow {
@@ -4936,6 +5052,55 @@ pub mod requested_settings {
                 model: self.model.ok_or(ConstraintViolation::MissingModel)?,
                 effort: self.effort.ok_or(ConstraintViolation::MissingEffort)?,
             })
+        }
+    }
+}
+pub(crate) mod external_key_internal {
+
+    #[derive(Debug, PartialEq)]
+    pub enum ConstraintViolation {
+        /// Error when a string doesn't satisfy its `@length` requirements.
+        Length(usize),
+        /// Error when a string doesn't satisfy its `@pattern`.
+        /// Contains the String that failed the pattern.
+        Pattern(String),
+    }
+
+    impl ::std::fmt::Display for ConstraintViolation {
+        fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            let message = match self {
+                Self::Length(length) => {
+                    format!("Value with length {} provided for 'ai.castlist#ExternalKey' failed to satisfy constraint: Member must have length between 1 and 100, inclusive", length)
+                }
+                Self::Pattern(_) => {
+                    format!(
+                        r#"Value provided for `ai.castlist#ExternalKey` failed to satisfy the constraint: Member must match the regular expression pattern: {}"#,
+                        r#"^([A-Z][A-Z0-9]+-[1-9][0-9]*|[A-Za-z0-9_]([A-Za-z0-9_-]{0,37}[A-Za-z0-9_])?/[A-Za-z0-9._-]+#[1-9][0-9]*)$"#
+                    )
+                }
+            };
+            write!(f, "{message}")
+        }
+    }
+
+    impl ::std::error::Error for ConstraintViolation {}
+    impl ConstraintViolation {
+        pub(crate) fn as_validation_exception_field(
+            self,
+            path: ::std::string::String,
+        ) -> crate::model::ValidationExceptionField {
+            match self {
+                            Self::Length(length) => crate::model::ValidationExceptionField {
+                            message: format!("Value with length {} at '{}' failed to satisfy constraint: Member must have length between 1 and 100, inclusive", length, &path),
+                            path,
+                        },
+
+    #[allow(unused_variables)]
+    Self::Pattern(_) => crate::model::ValidationExceptionField {
+                            message: format!("Value at '{}' failed to satisfy constraint: Member must satisfy regular expression pattern: {}", &path, r#"^([A-Z][A-Z0-9]+-[1-9][0-9]*|[A-Za-z0-9_]([A-Za-z0-9_-]{0,37}[A-Za-z0-9_])?/[A-Za-z0-9._-]+#[1-9][0-9]*)$"#),
+                            path
+                        },
+                        }
         }
     }
 }
@@ -7339,6 +7504,7 @@ pub mod session_row {
         pub(crate) cli: ::std::option::Option<::std::string::String>,
         pub(crate) wait: ::std::option::Option<crate::model::SessionWait>,
         pub(crate) last_active_at: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) external_key: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// セッションの id（castlist が出す UUID v7 の字。小文字の 16 進）。
@@ -7461,6 +7627,11 @@ pub mod session_row {
             self.last_active_at = input;
             self
         }
+        /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。 lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+        pub fn external_key(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.external_key = input;
+            self
+        }
         /// Consumes the builder and constructs a [`SessionRow`](crate::model::SessionRow).
         ///
         /// The builder fails to construct a [`SessionRow`](crate::model::SessionRow) if you do not provide a value for all non-`Option`al members.
@@ -7497,6 +7668,7 @@ pub mod session_row {
                 cli: self.cli,
                 wait: self.wait,
                 last_active_at: self.last_active_at,
+                external_key: self.external_key,
             })
         }
     }

@@ -4355,6 +4355,7 @@ impl<Body, L, HttpPl, ModelPl> CastlistBuilder<Body, L, HttpPl, ModelPl> {
             crate::model::Name::compile_regex();
             crate::model::SessionKind::compile_regex();
             crate::model::NamePrefix::compile_regex();
+            crate::model::ExternalKey::compile_regex();
             crate::model::SessionId::compile_regex();
             crate::model::SessionRef::compile_regex();
             crate::model::SessionSort::compile_regex();

@@ -68,7 +68,7 @@ pub(crate) use cli_sql;
 const SESSION: &str = concat!(
     "select a.id, a.name, a.kind, a.issuer, a.sent_at, a.received_at, a.clock_skew, ",
     cli_sql!("a"),
-    " as cli from sessions a where a.id = ?1"
+    " as cli, a.external_key from sessions a where a.id = ?1"
 );
 const LABELS: &str = "select key, value from labels where session_id = ?1 order by key";
 const BINDINGS: &str = "select issuer, type, value, is_key, sent_at, received_at from bindings
@@ -361,6 +361,8 @@ pub struct NewSession<'a> {
     pub settings: Option<(&'a str, &'a str)>,
     /// セッションを動かす CLI の名。新しく作った時だけ書く。
     pub cli: Option<&'a str>,
+    /// 外へ書く課題の名（Jira・GitHub の Key）。新しく作った時だけ書く。
+    pub external_key: Option<&'a str>,
 }
 
 /// 出来事の中身（形は定義が見てある）。
@@ -563,6 +565,9 @@ pub struct Session {
     /// セッションを動かす CLI の名（cli_sql! の補いの後も分からなければ無い）。図（graph.rs）の点は読まない。
     #[sqlx(default)]
     pub cli: Option<String>,
+    /// 外へ書く課題の名（登録で送られなかった行は無い）。図（graph.rs）の点は読まない。
+    #[sqlx(default)]
+    pub external_key: Option<String>,
 }
 
 /// 付随する id の行。
@@ -1133,8 +1138,8 @@ impl Db {
                     kind: new.kind.to_owned(),
                 };
                 sqlx::query(
-                    "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli)
-                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+                    "insert into sessions(id, issuer, kind, prefix, n, name, sent_at, received_at, clock_skew, cli, external_key)
+                     values(?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11)",
                 )
                 .bind(&session.id)
                 .bind(new.issuer)
@@ -1146,6 +1151,7 @@ impl Db {
                 .bind(&received)
                 .bind(skew)
                 .bind(new.cli)
+                .bind(new.external_key)
                 .execute(&mut *tx)
                 .await?;
                 // ラベルは新しく作る時だけ書く。

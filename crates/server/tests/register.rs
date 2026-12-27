@@ -169,6 +169,101 @@ async fn the_cli_is_written_once_at_creation_and_otherwise_read_from_the_key() {
     assert_eq!(app.count("sessions").await, 4);
 }
 
+/// externalKey（t-ga44）: 外へ書く課題の名。新しく作った時だけ送られたまま書き、鍵が既にあれば読まない。送らなければ列は NULL で、
+/// GetSession・ListSessions の行に欄ごと無い（鍵などから引かない）。名簿の Key のラベル（`tpm.key`）は替えない。
+#[tokio::test]
+async fn the_external_key_is_written_once_at_creation_as_sent() {
+    let app = App::start().await;
+    let with_key = |session: &str, key: &str| {
+        let mut body = ai("se", session);
+        body["labels"]["tpm.key"] = json!("local-12");
+        body["externalKey"] = json!(key);
+        body
+    };
+    let mut sessions = Vec::new();
+    for body in [
+        with_key("s-1", "EXAMPLE-12"),
+        with_key("s-2", "Example-Org/example.repo#3"),
+        ai("se", "s-3"),
+    ] {
+        let answer = app.register(&body).await;
+        sessions.push(answer["session"]["id"].as_str().expect("id").to_owned());
+    }
+    // 同じ鍵の登録で別の名を送っても、書かない。
+    app.register(&with_key("s-1", "EXAMPLE-99")).await;
+    let stored: Vec<Option<String>> = app
+        .column("select external_key from sessions order by seq")
+        .await;
+    assert_eq!(
+        stored,
+        [
+            Some("EXAMPLE-12".to_owned()),
+            Some("Example-Org/example.repo#3".to_owned()),
+            None
+        ]
+    );
+    let want = [
+        json!("EXAMPLE-12"),
+        json!("Example-Org/example.repo#3"),
+        Value::Null,
+    ];
+    for (id, want) in sessions.iter().zip(&want) {
+        let (status, _, answer) = app.get(&format!("/api/sessions/{id}")).await;
+        assert_eq!(status, StatusCode::OK, "{answer}");
+        assert_eq!(
+            answer.get("externalKey").unwrap_or(&Value::Null),
+            want,
+            "{id}: {answer}"
+        );
+    }
+    let (status, _, list) = app.get("/api/sessions?label=project:castlist").await;
+    assert_eq!(status, StatusCode::OK, "{list}");
+    let rows = list["sessions"]
+        .as_array()
+        .unwrap_or_else(|| panic!("sessions が配列でない: {list}"));
+    assert_eq!(rows.len(), 3, "{list}");
+    for (id, want) in sessions.iter().zip(&want) {
+        let row = rows
+            .iter()
+            .find(|row| row["id"] == id.as_str())
+            .unwrap_or_else(|| panic!("{id} が一覧に無い: {list}"));
+        assert_eq!(
+            row.get("externalKey").unwrap_or(&Value::Null),
+            want,
+            "{id}: {list}"
+        );
+    }
+    // 名簿の Key は、外へ書く名とは別にラベルのまま。
+    let first = rows.iter().find(|row| row["id"] == sessions[0].as_str());
+    assert_eq!(
+        first.map(|row| &row["labels"]["tpm.key"]),
+        Some(&json!("local-12")),
+        "{list}"
+    );
+    // Jira・GitHub の Key の形でない名は 400 で、何も書かない。
+    let long = format!("example/{}#1", "r".repeat(91));
+    assert_eq!(long.len(), 101);
+    for bad in [
+        "",
+        "local-12",
+        "E-1",
+        "EXAMPLE-0",
+        "EXAMPLE-012",
+        "EXAMPLE12",
+        "example/repo",
+        "example/repo#0",
+        "-example/repo#1",
+        "example/re po#1",
+        "EXAMPLE-12\n",
+        long.as_str(),
+    ] {
+        let (status, headers, answer) = app.post("/api/sessions", &with_key("s-9", bad)).await;
+        assert_eq!(status, StatusCode::BAD_REQUEST, "{bad:?}: {answer}");
+        assert_eq!(error_type(&headers), "ValidationException", "{bad:?}");
+    }
+    assert_eq!(app.count("sessions").await, 3);
+}
+
 #[tokio::test]
 async fn labels_are_written_once_at_creation_in_key_order() {
     let app = App::start().await;

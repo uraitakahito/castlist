@@ -169,6 +169,7 @@ mod tests {
                 model: None,
                 effort: None,
                 cli: None,
+                external_key: None,
                 sort_key: "2026-11-22T00:00:00.000Z".into(),
                 wait: None,
                 last_active_at: None,

@@ -47,6 +47,26 @@ use smithy.test#httpResponseTests
         }
     }
     {
+        id: "RegisterSessionRequestWithExternalKey"
+        documentation: "外へ書く課題の名（externalKey）は無くてよい。付ける時は Jira の Key か GitHub の owner/repo#番号"
+        protocol: restJson1
+        method: "POST"
+        uri: "/api/sessions"
+        headers: { "Content-Type": "application/json" }
+        body: """
+            {"issuer":"tpm","kind":"ai","namePrefix":"se","labels":{"tpm.key":"local-12"},"bindings":[{"type":"claude.session","value":"s-1"}],"sentAt":"2026-11-24T00:00:00Z","externalKey":"EXAMPLE-12"}"""
+        bodyMediaType: "application/json"
+        params: {
+            issuer: "tpm"
+            kind: "ai"
+            namePrefix: "se"
+            labels: { "tpm.key": "local-12" }
+            bindings: [{ type: "claude.session", value: "s-1" }]
+            sentAt: 1795478400
+            externalKey: "EXAMPLE-12"
+        }
+    }
+    {
         id: "RegisterSessionRequestWithoutLabelsAndSettings"
         documentation: "labels と settings は無くてよい"
         protocol: restJson1
@@ -126,6 +146,10 @@ operation RegisterSession {
 
         /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。新しく作った時だけ書く（鍵が既にあれば読まない）。
         cli: Name
+
+        /// 外へ書く課題の名（7.3.0 から。Jira の `ABC-12` か GitHub の `owner/repo#12`）。git の branch の頭・PR の題に書く名で、名簿の Key（ラベル `tpm.key`）とは別に持つ。
+        /// 新しく作った時だけ書く（鍵が既にあれば読まない）。
+        externalKey: ExternalKey
     }
 
     output := {
@@ -310,6 +334,9 @@ operation GetSession {
 
         /// セッションを動かす CLI の名（6.1.0 から。例 `claude`・`codex`）。登録で送られなかった行は、鍵の付随する id の種類（`claude.session`・`codex.session`）から引く。どちらでも分からなければ無い。
         cli: Name
+
+        /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+        externalKey: ExternalKey
     }
 
     errors: [
@@ -974,6 +1001,10 @@ structure SessionRow {
     /// 道具の呼びは、その会話の id を鍵として初めに持ったセッションだけに当てる（別の出し手が後から同じ値を鍵にしたセッションには付かない）。
     /// ListSessions に `include=wait` を付けた時だけ、道具の呼びのあるセッションに在る。
     lastActiveAt: DateTime
+
+    /// 外へ書く課題の名（7.3.0 から。登録の `externalKey` のまま）。登録で送られなかったセッションには無い。
+    /// lightboard が、CI の run（branch の頭の Key）を、それを受け持つセッションに結ぶのに読む。
+    externalKey: ExternalKey
 }
 
 /// 行に足す欄の名（`wait`）。

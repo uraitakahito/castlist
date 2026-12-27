@@ -76,6 +76,9 @@ pub fn ser_get_session_output_output(
         }
         array_10.finish();
     }
+    if let Some(var_13) = &input.external_key {
+        object.key("externalKey").string(var_13.as_str());
+    }
     {
         object.key("id").string(input.id.as_str());
     }
@@ -87,37 +90,37 @@ pub fn ser_get_session_output_output(
     }
     {
         #[allow(unused_mut)]
-        let mut object_13 = object.key("labels").start_object();
-        for (key_14, value_15) in &input.labels {
+        let mut object_14 = object.key("labels").start_object();
+        for (key_15, value_16) in &input.labels {
             {
-                object_13.key(key_14.as_str()).string(value_15.as_str());
+                object_14.key(key_15.as_str()).string(value_16.as_str());
             }
         }
-        object_13.finish();
+        object_14.finish();
     }
     {
-        let mut array_16 = object.key("linksIn").start_array();
-        for item_17 in &input.links_in {
+        let mut array_17 = object.key("linksIn").start_array();
+        for item_18 in &input.links_in {
             {
                 #[allow(unused_mut)]
-                let mut object_18 = array_16.value().start_object();
-                crate::protocol_serde::shape_link::ser_link(&mut object_18, item_17)?;
-                object_18.finish();
+                let mut object_19 = array_17.value().start_object();
+                crate::protocol_serde::shape_link::ser_link(&mut object_19, item_18)?;
+                object_19.finish();
             }
         }
-        array_16.finish();
+        array_17.finish();
     }
     {
-        let mut array_19 = object.key("linksOut").start_array();
-        for item_20 in &input.links_out {
+        let mut array_20 = object.key("linksOut").start_array();
+        for item_21 in &input.links_out {
             {
                 #[allow(unused_mut)]
-                let mut object_21 = array_19.value().start_object();
-                crate::protocol_serde::shape_link::ser_link(&mut object_21, item_20)?;
-                object_21.finish();
+                let mut object_22 = array_20.value().start_object();
+                crate::protocol_serde::shape_link::ser_link(&mut object_22, item_21)?;
+                object_22.finish();
             }
         }
-        array_19.finish();
+        array_20.finish();
     }
     {
         object.key("name").string(input.name.as_str());
@@ -135,25 +138,25 @@ pub fn ser_get_session_output_output(
         )?;
     }
     {
-        let mut array_22 = object.key("settings").start_array();
-        for item_23 in &input.settings {
+        let mut array_23 = object.key("settings").start_array();
+        for item_24 in &input.settings {
             {
                 #[allow(unused_mut)]
-                let mut object_24 = array_22.value().start_object();
-                crate::protocol_serde::shape_setting::ser_setting(&mut object_24, item_23)?;
-                object_24.finish();
+                let mut object_25 = array_23.value().start_object();
+                crate::protocol_serde::shape_setting::ser_setting(&mut object_25, item_24)?;
+                object_25.finish();
             }
         }
-        array_22.finish();
+        array_23.finish();
     }
     {
         #[allow(unused_mut)]
-        let mut object_25 = object.key("state").start_object();
+        let mut object_26 = object.key("state").start_object();
         crate::protocol_serde::shape_session_state::ser_session_state(
-            &mut object_25,
+            &mut object_26,
             &input.state,
         )?;
-        object_25.finish();
+        object_26.finish();
     }
     Ok(())
 }
