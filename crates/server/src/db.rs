@@ -229,10 +229,11 @@ pub(crate) const USAGE_FRAME_USAGE: &str = concat!(
        and u.input_cost_micro_usd is not null
      order by u.to_at, u.seq limit ?5"
 );
-/// GetUsageFrame の、窓の内の agent type のうち `<種類>:<名>` の形の物（解説を `:` の前の種類からも引くため。額の内訳のある行だけ）。
+/// GetUsageFrame の、表の全部の agent type のうち `<種類>:<名>` の形の物（解説を `:` の前の種類からも引くため。額の内訳のある行だけ）。
+/// 窓で絞らない: 列の記述が窓で替わらないようにする（手がかり `appendOnly` の決まり。t-yuxs）。表を端から読むが、
+/// 行は 1 か月に 1 万 5 千ほど（2026-12）で、名の agent は数えるほど。
 pub(crate) const USAGE_FRAME_NAMED_AGENTS: &str = "select distinct u.agent from usage u
-     where u.to_at >= ?1 and u.to_at < ?2 and u.agent like '%:%'
-       and u.input_cost_micro_usd is not null";
+     where u.agent like '%:%' and u.input_cost_micro_usd is not null";
 /// GetUsageFrame のページ（出来事）。窓は受けた時刻。
 pub(crate) const USAGE_FRAME_EVENTS: &str =
     "select e.seq, e.received_at, e.session_id, a.name as session_name, e.type

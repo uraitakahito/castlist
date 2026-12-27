@@ -100,14 +100,6 @@ impl Table {
         }
     }
 
-    /// 手がかり `appendOnly`（足すだけの表。読む側が直近の窓だけを読み足してよい。t-yuxs・HEPTASCOPE-15）を書く表か。
-    /// 出来事と仕事だけ: 行は trigger で替わらず消えず、窓の時刻（受けた時刻・起きた時刻）の行は遅れて足されず、列の記述は窓で替わらない。
-    /// 使用量は書かない: agent の列の値の解説を窓の内の agent から組むので列の記述が窓で替わり、`toAt` は送り手の時計で遅れて届く行がある。
-    /// （仕事の `occurredAt` も送り手の時計で、前の時刻を受ける。遅れたまとめ送りが来れば、読む側は 6 時間ごとの全部の読みで拾う。）
-    fn append_only(self) -> bool {
-        matches!(self, Table::Events | Table::Work)
-    }
-
     fn fields(self) -> Vec<FrameField> {
         match self {
             Table::Usage => usage_fields(),
@@ -189,16 +181,14 @@ pub async fn get_usage_frame(
         && let Some(agent) = fields.iter_mut().find(|f| f.name == "agent")
     {
         agent.value_notes = match notes.get() {
-            Some(file) if from < to => {
+            Some(file) => {
                 let named: Vec<String> = sqlx::query_scalar(USAGE_FRAME_NAMED_AGENTS)
-                    .bind(&from)
-                    .bind(&to)
                     .fetch_all(db.heavy())
                     .await
                     .map_err(|e| Failure::db(OPERATION, e))?;
                 Some(with_kind_notes(file, named))
             }
-            other => other,
+            None => None,
         };
     }
     let hints = hints(table);
@@ -306,7 +296,7 @@ struct UsageRow {
 
 /// 値の解説に、`<種類>:<名>` の形の agent type（roster が助手の名を添えた物。例 `general-purpose:code-review`）の解説を足す。
 /// 解説の file に無い値は、`:` の前の種類の解説を写す（file に値そのものの解説があれば、それを使う）。
-/// 足すのは名の順に、[`NOTES_ITEMS_MAX`] まで。`named` は窓の内の値なので、同じ窓のどのページでも同じ解説になる。
+/// 足すのは名の順に、[`NOTES_ITEMS_MAX`] まで。`named` は表の全部の値（窓に依らない）なので、どの窓・どのページでも同じ解説になる。
 fn with_kind_notes(mut notes: FrameValueNotes, mut named: Vec<String>) -> FrameValueNotes {
     named.sort();
     for value in named {
@@ -893,17 +883,17 @@ fn hints(table: Table) -> Value {
         .into_iter()
         .map(|t| json!({ "name": t.name(), "label": t.label() }))
         .collect();
-    let mut hints = json!({
+    // appendOnly（HEPTASCOPE-15 の語。t-yuxs）: 3 表とも足すだけ（行は trigger で替わらず消えない）で、列の記述は窓で替わらない
+    // （agent の値の解説は表の全部の値から組む）。読む側は直近の窓だけを読み足してよい。使用量の `toAt` と仕事の `occurredAt` は
+    // 送り手の時計で、前の時刻の行が遅れて届くことがある。その行は、読む側が全部を読み直すまで出ない（CEO の決め「お勧めで」）。
+    json!({
         "tables": tables,
         "views": ["scatter", "space"],
         "defaults": { "scatter": scatter, "space": space },
         "primary": primary,
         "joined": joined,
-    });
-    if table.append_only() {
-        hints["appendOnly"] = json!(true);
-    }
-    hints
+        "appendOnly": true,
+    })
 }
 
 #[cfg(test)]

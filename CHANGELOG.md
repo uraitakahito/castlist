@@ -4,15 +4,16 @@
 
 ## 7.2.0
 
-道具の呼びの frame（`GetToolUseFrame`）が、問いの窓の始め `from` が時の途中の時に、窓より前の時刻（その時の始め）の行を返していたのを直した版（roster の t-yuxs。heptascope の受け渡しの決まり「データソースは、その窓に入る行を返す」に合わせる。HEPTASCOPE-15 のメンバーが、`from=…T19:06:59Z` の問いに `time` が `…T19:00:00.000Z` の行が返るのを見つけた）。あわせて、使用量の frame の出来事と仕事の表に手がかり `appendOnly` を足した。
+道具の呼びの frame（`GetToolUseFrame`）が、問いの窓の始め `from` が時の途中の時に、窓より前の時刻（その時の始め）の行を返していたのを直した版（roster の t-yuxs。heptascope の受け渡しの決まり「データソースは、その窓に入る行を返す」に合わせる。HEPTASCOPE-15 のメンバーが、`from=…T19:06:59Z` の問いに `time` が `…T19:00:00.000Z` の行が返るのを見つけた）。あわせて、使用量の frame の3 つの表に手がかり `appendOnly` を足した。
 
 - **API（値が替わる）**: `GetToolUseFrame` の答えの、窓の初めの 1 時間の行の `time` を、その時の始めでなく `from`（DB に残す形・ミリ秒まで）にした。数の列（窓に入った出来事だけを数える）・ほかの時の行の `time`・列と欄の名と形は替えていない。`from` が時の境なら、答えは前と同じ。heptascope は `bucket`（`PT1H`）の枠を 1970-01-01 から数えるので、その行は前と同じ時の枠に入る。
 - **minor にした訳**: 手がかりに語（`appendOnly`）を足したので minor にした。道具の呼びの frame の時刻の直しだけなら、決まりから外れていた値の直しで patch に当たる（答えの形・定義の形・DB の移行は替わらず、7.1.0 へ戻せる。4.1.1 と同じ筋）。
 - **読む側**: 替えなくてよい。heptascope の画面では、窓の初めの時の点の時刻の見えが `from` になる（束ねた点は遅い時刻を取る）。束ねの枠と数は替わらない。この frame は束ねた表なので、窓を継ぎ足して読む cache には向かない（前に読んだ初めの時の行と、新しい窓の初めの時の行が同じ枠で足され、継ぎ目の時が 2 重になる）。読む側は窓ごとに全部を読む。
-- **API（足した。手がかり）**: `GetUsageFrame` の出来事（`table=events`）と仕事（`table=work`）の表の答えの `hints` に `appendOnly: true` を足した（heptascope の HEPTASCOPE-15 の語。足すだけの表で、読む側は直近の窓だけを読み足してよい。CEO の決め「HEPTASCOPE-15は実装に進めてください」と Director の指示）。使用量の表には書かない（列 `agent` の値の解説が窓で替わる・`toAt` が 3 時間より遅れて届く行がある）。今の heptascope（0.40.x）は知らない語として捨てる。
+- **API（足した。手がかり）**: `GetUsageFrame` の 3 つの表（使用量・出来事・仕事）の答えの `hints` に `appendOnly: true` を足した（heptascope の HEPTASCOPE-15 の語。足すだけの表で、読む側は直近の窓だけを読み足してよい。CEO の決め「HEPTASCOPE-15は実装に進めてください」「HEPTASCOPE-15はお勧めで」と Director の指示）。使用量の `toAt` と仕事の `occurredAt` は送り手の時計で、遅れて届いた行（使用量で 3 時間より遅れた物が 1% ほど）は、読む側が全部を読み直すまで出ない。今の heptascope（0.40.x）は知らない語として捨てる。
+- **API（値が替わる。列の記述）**: 使用量の表の列 `agent` の `valueNotes` に足す `<種類>:<名>` の値の解説を、窓の内の値でなく表の全部の値から組むようにした（列の記述を窓で替えないため。`appendOnly` の決まり）。窓に出ない名の agent の解説も載る。
 - **定義（`model/` が替わる。doc の字だけ）**: `castlist.smithy` の `GetToolUseFrame` の説明の、時刻の列の字。作り直した `crates/castlist-sdk` の差も、この字だけ。
 - **DB の移行**: 無い。7.1.0 の image へ同じ volume で戻せる（戻すと、初めの時の行の `time` も、その時の始めに戻る）。
-- **試験**: `tests/tool_events.rs` に、窓の始めが時の途中の時、初めの時の行の `time` が `from` で、数が窓に入った出来事だけで、どの行の時刻も窓に入ることを見る試験と、窓が 1 つの時の中で 2 つのセッションの行がどちらも `from` になること・窓の始めが時の境ちょうどなら時の始めのままなことを見る試験を足した。
+- **試験**: `tests/tool_events.rs` に、窓の始めが時の途中の時、初めの時の行の `time` が `from` で、数が窓に入った出来事だけで、どの行の時刻も窓に入ることを見る試験と、窓が 1 つの時の中で 2 つのセッションの行がどちらも `from` になること・窓の始めが時の境ちょうどなら時の始めのままなことを見る試験を足した。`tests/value_notes.rs` の名の agent の解説の試験を、窓の外の値にも足し、行の無い窓でも列の記述が同じことを見るようにした。`tests/usage_frame.rs` の手がかりの試験に `appendOnly` を足した。
 - **docs**: [API](docs/src/api.md) の道具の呼びの frame の行と `time` の列の説明、README と [概要](docs/src/index.md) の版の字、[動かす](docs/src/run.md) の版。
 - **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。設定の名と形は 7.1.0 と同じ。
 

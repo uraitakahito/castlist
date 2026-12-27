@@ -153,7 +153,8 @@ async fn usage_of(app: &App, id: &str, session: &str, to_at: &str, agent: &str) 
 }
 
 /// roster が助手の名を添えた agent type（`<種類>:<名>`）にも、`:` の前の種類の解説が付く（t-c45t）。
-/// file に値そのものの解説があればそれを使い、種類の解説が無い値と、窓の外の値には足さない。
+/// file に値そのものの解説があればそれを使い、種類の解説が無い値には足さない。窓の外の値にも足す（列の記述を窓で替えない。
+/// 手がかり appendOnly の決まり。t-yuxs）。
 #[tokio::test]
 async fn a_named_agent_type_gets_the_note_of_its_kind() {
     let site = Site::start().await;
@@ -178,8 +179,16 @@ async fn a_named_agent_type_gets_the_note_of_its_kind() {
     }
     assert_eq!(
         notes_of(&app).await,
-        json!({ "items": { "coder": coder, "coder:own": own, "coder:review": coder } })
+        json!({ "items": { "coder": coder, "coder:later": coder, "coder:own": own, "coder:review": coder } })
     );
+    // 行の無い窓でも、列の記述は同じ（読む側が窓を継ぎ足す時に、列の記述を比べるため）。
+    let uri = "/api/frames/usage?table=usage&from=2026-12-01T00:00:00Z&to=2026-12-01T03:00:00Z";
+    let (status, _, body) = app.get(uri).await;
+    assert_eq!(status, 200, "{uri}: {body}");
+    let (_, _, whole) = app
+        .get("/api/frames/usage?table=usage&from=2026-11-24T00:00:00Z&to=2026-11-25T00:00:00Z")
+        .await;
+    assert_eq!(body["fields"], whole["fields"]);
 }
 
 #[tokio::test]
