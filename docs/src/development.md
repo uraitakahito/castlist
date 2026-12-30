@@ -18,9 +18,10 @@ ci/test-check-release-version.sh                                   # release の
 ci/test-check-image-absent.sh                                      # 同じ tag の image が無いかの確かめの試験（偽の docker で打つ）
 ci/check-docs-version.sh                                           # README.md・index.md・run.md に書き写した版が Cargo.toml の版と同じか
 ci/test-check-docs-version.sh                                      # その確かめの試験
+ci/test-docs-build.sh --with-mdbook                                # 本の作りの検査（ci/docs-build.sh）の試験（偽の mdbook と、本物の mdbook で欠けた本の写し）
 cargo test --locked --release -p castlist --test load -- --ignored --nocapture   # 負荷の試験（50 の客で 10 秒）
 CASTLIST_LISTEN=127.0.0.1:18802 CASTLIST_DB=/tmp/castlist-dev.db cargo run --bin castlist-server   # 手元で起こす（本物の castlist の 8802 とは別の port・別の DB）
-mdbook build docs                                                  # この本を作る
+ci/docs-build.sh                                                   # この本を作る（mdbook build docs。ERROR・WARN の行が出たら落とす）
 ci/gen.sh                                                          # 定義（model/）から server の骨（crates/castlist-sdk/）を作り直す
 ci/gen.sh --check                                                  # 作り直した物と入れてある物が同じか（CI の job model）
 ci/gen.sh --diff                                                   # 定義が、定義の入った最新の release から壊す形に変わっていないか（CI の job model）
@@ -102,6 +103,7 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 | 同じ tag の image が無いかの確かめ | release が image を置く前に使う `ci/check-image-absent.sh` を、偽の docker で打つ（無いと確かに分かった時だけ通り、もうある時と、あるか無いかを聞けない時は落ちる） | `ci/test-check-image-absent.sh`（CI の job `test`） |
 | 元の image の取り | build の前に元の image を取る `ci/pull-base-image.sh` を、偽の docker で打つ（途中で落ちる・答えずに止まる時は取り直し、ECR Public の月の上限の断りと使い切りでは予備から取り、在らない image・digest と login の断りはすぐ落ちる） | `ci/test-pull-base-image.sh`（CI の job `test`） |
 | 書き写した版 | README.md・index.md・run.md の `castlist:v<版>` と行の頭の `v<版> を出した` が `Cargo.toml` の版と同じか（pre-release の版の間は、みな同じで、pre-release でも、これから出す版でもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
+| 本の作り | この本を作る `ci/docs-build.sh`（mdbook は `\{{#include …}}` の先が無くても exit 0 で終わるので、ERROR・WARN の行が出たら落とす。SUMMARY.md の章の file が無い時は、`book.toml` の `create-missing = false` で mdbook が落ちる）を、偽の mdbook で打つ。`--with-mdbook` では、本物の mdbook で、この本の写し（そのまま・include の先が無い・章の file が無い）も作る | `ci/test-docs-build.sh`（CI の job `test`）・`ci/test-docs-build.sh --with-mdbook`（docs.yml と push の前の確かめ） |
 
 heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しの版（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（版が同じまま足された欄も、写し直してよい）。版が同じままでも、欄の名が替わった・前の名を禁じた時は、写し直す（7.0.0 の `agg` → `aggregate`。前の名を禁じた写しが、書き残しを試験で見つける）。
 

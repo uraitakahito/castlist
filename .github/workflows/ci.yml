@@ -70,6 +70,8 @@ jobs:
       - run: ci/check-glossary-figures.sh
       # 見張りが、分の足し・名の替え・selector の打ち違い・置く項の取り違え・include の抜けを、決まった NG の行で当てるか。
       - run: ci/test-check-glossary-figures.sh
+      # 本の作りの検査（ci/docs-build.sh。docs.yml が使う）の試験。偽の mdbook で、ERROR・WARN の行と exit を見る。
+      - run: ci/test-docs-build.sh
   model:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
