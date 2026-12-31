@@ -1108,10 +1108,14 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
 const MONTH: &str = "from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00Z";
 
 /// ページに分ける見本のセッションの数。
-const PAGED_SESSIONS: usize = 30;
+const PAGED_SESSIONS: usize = 50;
 
-/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。
+/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。PAGED_SESSIONS 番は窓の終わりの時だけに出るセッションで、
+/// ほかに無い鍵を持つ（初めのページにも列が在り、値はみな null になる。手がかりの色にもなる）。
 fn labels_of(n: usize) -> Value {
+    if n == PAGED_SESSIONS {
+        return json!({ "tpm.code-mode": "on" });
+    }
     match n % 7 {
         0 => json!({}),
         1 => json!({ "a": "1" }),
@@ -1127,12 +1131,13 @@ fn labels_of(n: usize) -> Value {
 const UNBOUND_HOURS: [i64; 3] = [0, 100, 500];
 const UNBOUND_PER_HOUR: i64 = 2;
 
-/// ページに分ける見本: ラベルの違うセッション 30 が、31 日の毎時に道具の呼びを 1 つずつ（30 × 744 = 22,320 行。3.5 MiB を越える）。
+/// ページに分ける見本: ラベルの違うセッション 50 が、31 日の毎時に道具の呼びを 1 つずつ（50 × 744 = 37,200 行。1 行 100 byte ほどで 3.5 MiB を越える）。
+/// 窓の終わりの時だけに、ほかに無い鍵のラベルを持つセッションの呼びを 1 つ置く。
 /// 結果の大きさに足した順の番号を入れ、「時 × セッション」ごとに値が違う。名乗っていない会話の出来事も、いくつもの時に置く。
 /// セッションの番号ごとの（id・名）を返す。
 async fn paged_sample(app: &App) -> Vec<(String, String)> {
     let mut sessions = Vec::new();
-    for n in 0..PAGED_SESSIONS {
+    for n in 0..=PAGED_SESSIONS {
         let mut body = ai("se", &format!("s-{n}"));
         body["labels"] = labels_of(n);
         let answer = app.register(&body).await;
@@ -1152,6 +1157,13 @@ async fn paged_sample(app: &App) -> Vec<(String, String)> {
          from n",
         last = total - 1
     ))
+    .await;
+    app.tool_event_at(
+        &format!("s-{PAGED_SESSIONS}"),
+        0,
+        &time_after_hours(743),
+        "2026-11-01T00:00:00.000Z",
+    )
     .await;
     for (n, hour) in UNBOUND_HOURS.iter().enumerate() {
         for k in 0..UNBOUND_PER_HOUR {
@@ -1187,17 +1199,13 @@ fn time_after_hours(hours: i64) -> String {
 
 /// 見本から作った期待の表（列の名 → 値。時とセッションの id の順）。
 fn expected(sessions: &[(String, String)]) -> Vec<(String, Vec<Value>)> {
-    let keys = ["a", "b", "c", "d"];
+    let keys = ["a", "b", "c", "d", "tpm.code-mode"];
+    let hour_of = |h: usize| format!("{}:00:00.000Z", &time_after_hours(h as i64)[..13]);
     let mut rows: Vec<(String, usize, i64)> = (0..PAGED_SESSIONS * 744)
-        .map(|i| {
-            let hour = time_after_hours((i / PAGED_SESSIONS) as i64);
-            (
-                format!("{}:00:00.000Z", &hour[..13]),
-                i % PAGED_SESSIONS,
-                i as i64,
-            )
-        })
+        .map(|i| (hour_of(i / PAGED_SESSIONS), i % PAGED_SESSIONS, i as i64))
         .collect();
+    // 窓の終わりの時だけのセッションの 1 行（tool_event_at の結果の大きさは 300）。
+    rows.push((hour_of(743), PAGED_SESSIONS, 300));
     rows.sort_by(|x, y| (&x.0, &sessions[x.1].0).cmp(&(&y.0, &sessions[y.1].0)));
     let mut columns: Vec<(String, Vec<Value>)> = Vec::new();
     let mut push = |name: &str, value: Value| match columns.iter_mut().find(|(n, _)| n == name) {
@@ -1210,10 +1218,8 @@ fn expected(sessions: &[(String, String)]) -> Vec<(String, Vec<Value>)> {
         push("session", json!(sessions[n].1));
         let labels = labels_of(n);
         for key in keys {
-            push(
-                &format!("label_{key}"),
-                labels.get(key).cloned().unwrap_or(Value::Null),
-            );
+            let name = format!("label_{}", key.replace(['.', '-'], "_"));
+            push(&name, labels.get(key).cloned().unwrap_or(Value::Null));
         }
         for (name, value) in [
             ("requests", 0),
@@ -1259,6 +1265,16 @@ async fn following_next_reads_every_row_once_with_the_same_columns_and_notes() {
         assert_eq!(frame["hints"], first["hints"], "{n}");
         assert_eq!(frame["notes"], first["notes"], "{n}");
     }
+    // 終わりの時だけのセッションの鍵も、初めのページの列と手がかりの色に在り、そのページの値はみな null。
+    assert_eq!(
+        first["hints"]["defaults"]["scatter"]["color"],
+        "label_tpm_code_mode"
+    );
+    assert!(
+        column(first, "label_tpm_code_mode")
+            .iter()
+            .all(Value::is_null)
+    );
     let unbound = UNBOUND_HOURS.len() as i64 * UNBOUND_PER_HOUR;
     assert_eq!(first["notes"]["unboundRows"], json!(unbound));
     assert!(
@@ -1272,7 +1288,7 @@ async fn following_next_reads_every_row_once_with_the_same_columns_and_notes() {
         want.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>()
     );
     for ((name, got), (_, want)) in got.iter().zip(&want) {
-        assert_eq!(got.len(), PAGED_SESSIONS * 744, "{name}");
+        assert_eq!(got.len(), PAGED_SESSIONS * 744 + 1, "{name}");
         if let Some(i) = got.iter().zip(want).position(|(g, w)| g != w) {
             panic!("{name} の {i} 行目: {} と {}", got[i], want[i]);
         }
@@ -1313,6 +1329,9 @@ async fn a_broken_or_stale_next_is_refused() {
         with(6, "x"),
         with(6, "7"),
         with(5, "s-1"),
+        with(5, &good[5].to_uppercase()),
+        with(5, &good[5].replace('-', "")),
+        with(4, "2026-11-20T12:99:00.000Z"),
         with(4, "2026-12-02T00:00:00.000Z"),
         with(0, "frame-request-intervals"),
     ] {

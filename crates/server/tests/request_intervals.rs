@@ -683,21 +683,23 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     );
 }
 
-/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。
+/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。7 番は窓の終わりだけに出るセッションで、ほかに無い鍵を持つ
+/// （初めのページにも列が在り、値はみな null になる）。
 fn labels_of(n: usize) -> Value {
-    match n % 7 {
+    match n {
         0 => json!({}),
         1 => json!({ "a": "1" }),
         2 => json!({ "a": "2", "b": "x" }),
         3 => json!({ "c": "y" }),
         4 => json!({ "a": "3", "b": "y", "c": "z" }),
         5 => json!({ "d": "w" }),
-        _ => json!({ "b": "q" }),
+        6 => json!({ "b": "q" }),
+        _ => json!({ "late": "only" }),
     }
 }
 
 /// ページに分ける見本: ラベルの違うセッション 7 つが、同じ時刻に 1 行ずつ並ぶ（1 秒ごとに 7 行）。`intervalMs` に足した順の番号を入れる。
-/// 合わせて 3.5 MiB を越える。行の数を返す。
+/// 合わせて 3.5 MiB を越える。窓の終わりに、ほかに無い鍵のラベルを持つセッションの行を 1 つ置く。行の数を返す。
 async fn paged_sample(app: &App) -> usize {
     let mut ids = Vec::new();
     for n in 0..7 {
@@ -726,6 +728,17 @@ async fn paged_sample(app: &App) -> usize {
             .join(","),
     ))
     .await;
+    let mut body = ai("se", "s-late");
+    body["labels"] = labels_of(7);
+    let late = id(&app.register(&body).await);
+    app.request_interval_at(
+        "g-late",
+        &late,
+        "2026-11-24T23:00:00.000Z",
+        "2026-11-24T23:00:00.000Z",
+    )
+    .await;
+    let total = total + 1;
     assert_eq!(app.count("request_intervals").await, total as i64);
     total
 }
@@ -848,7 +861,13 @@ async fn following_next_reads_every_row_once_with_the_same_columns() {
         "同じ時刻の行が境をまたいでいない（見本の行の数を替える）"
     );
     let got = pages::joined(&pages.frames);
-    let want = expected(&app, &["a", "b", "c", "d"]).await;
+    // 終わりだけのセッションの鍵も、初めのページの列に在り、そのページの値はみな null。
+    assert!(
+        column(&pages.frames[0], "label_late")
+            .iter()
+            .all(Value::is_null)
+    );
+    let want = expected(&app, &["a", "b", "c", "d", "late"]).await;
     let names: Vec<&str> = got.iter().map(|(n, _)| n.as_str()).collect();
     assert_eq!(
         names,
@@ -911,7 +930,10 @@ async fn a_broken_foreign_or_stale_next_is_refused() {
         with(4, "2026-11-25T00:00:00.000Z"),
         with(4, "2026-11-23T23:59:59.000Z"),
         with(4, "2026-11-24T00:00:00Z"),
+        with(4, "2026-11-24T12:99:00.000Z"),
         with(5, "0"),
+        with(5, "01"),
+        with(5, "+1"),
         with(5, "-1"),
         with(5, "x"),
         with(3, "zz"),

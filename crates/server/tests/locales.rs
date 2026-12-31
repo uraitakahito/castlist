@@ -419,6 +419,27 @@ const JA: &[Copied] = &[
         &[],
         "from から to までは 31 日まで",
     ),
+    // ページに分けた frame の印と大きさ（7.4.0。AI-132）。
+    (
+        "frame-next-broken",
+        &[],
+        "next が読めない（前の答えの next を、そのまま渡す）",
+    ),
+    (
+        "frame-next-other",
+        &[],
+        "next が読めない（同じ frame・同じ from と to の答えの next ではない）",
+    ),
+    (
+        "frame-next-changed",
+        &[],
+        "読む間に窓の列か数（ラベルの鍵・unboundRows）が替わった。next を付けずに初めから読み直す",
+    ),
+    (
+        "frame-too-wide",
+        &[],
+        "列の記述と初めの 1 行だけで答えの上限（3.5 MiB）を越える。窓を狭める",
+    ),
     // 鍵へ移した後に足した文（6.5.1。t-99v5）。
     (
         "backup-from-page",

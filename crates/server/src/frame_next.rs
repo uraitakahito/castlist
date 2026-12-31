@@ -6,6 +6,7 @@
 //! 違えば、読む間に窓の中身が替わったので、続きを断って初めから読み直させる（ページごとに列が違うと、読み手は継げない）。
 use sha2::{Digest, Sha256};
 
+use crate::db;
 use crate::i18n::text;
 use crate::token;
 
@@ -33,11 +34,16 @@ impl Frame {
         }
     }
 
-    /// 結びの字の形（request-intervals は正の通し番号、tool-use はセッションの id）。
+    /// 結びの字の形（request-intervals は正の通し番号、tool-use はセッションの id）。どちらも DB が持つ字と同じ書き方だけを受ける
+    /// （`+1`・`01` や、大文字・ハイフンの無い uuid は、字で比べると DB の字と順が合わないので断る）。
     fn tie_is_valid(self, tie: &str) -> bool {
         match self {
-            Frame::RequestIntervals => tie.parse::<i64>().is_ok_and(|seq| seq > 0),
-            Frame::ToolUse => uuid::Uuid::parse_str(tie).is_ok(),
+            Frame::RequestIntervals => tie
+                .parse::<i64>()
+                .is_ok_and(|seq| seq > 0 && seq.to_string() == tie),
+            Frame::ToolUse => {
+                uuid::Uuid::parse_str(tie).is_ok_and(|id| id.hyphenated().to_string() == tie)
+            }
         }
     }
 }
@@ -118,8 +124,7 @@ impl Window<'_> {
             && fingerprint
                 .bytes()
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b));
-        let in_window =
-            time.len() == STAMP_LEN && time.as_str() >= self.from && time.as_str() < self.to;
+        let in_window = is_stamp(time) && time.as_str() >= self.from && time.as_str() < self.to;
         if !hex || !in_window || !self.frame.tie_is_valid(tie) {
             return Err(broken());
         }
@@ -140,4 +145,11 @@ impl Window<'_> {
             tie: tie.clone(),
         })
     }
+}
+
+/// DB に残す時刻の字（UTC・ミリ秒まで・24 字）か。在る時刻で、読んで書き直した字が同じ物だけ（`12:99` などの在らない時刻は断る）。
+fn is_stamp(time: &str) -> bool {
+    time.len() == STAMP_LEN
+        && time::OffsetDateTime::parse(time, &time::format_description::well_known::Rfc3339)
+            .is_ok_and(|t| db::stamp(t) == time)
 }
