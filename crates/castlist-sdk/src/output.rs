@@ -1391,14 +1391,14 @@ pub struct GetRequestIntervalFrameOutput {
     /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     pub values:
         ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
-    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-    pub next: ::std::option::Option<::std::string::String>,
     /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub truncated: bool,
     /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
     pub truncated_by: ::std::option::Option<::std::string::String>,
     /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub hints: ::aws_smithy_types::Document,
+    /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+    pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetRequestIntervalFrameOutput {
     /// 受け渡しの版（`heptascope/1`）。
@@ -1434,10 +1434,6 @@ impl GetRequestIntervalFrameOutput {
         use std::ops::Deref;
         self.values.deref()
     }
-    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-    pub fn next(&self) -> ::std::option::Option<&str> {
-        self.next.as_deref()
-    }
     /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub fn truncated(&self) -> bool {
         self.truncated
@@ -1449,6 +1445,10 @@ impl GetRequestIntervalFrameOutput {
     /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub fn hints(&self) -> &::aws_smithy_types::Document {
         &self.hints
+    }
+    /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
     }
 }
 impl GetRequestIntervalFrameOutput {
@@ -1476,8 +1476,6 @@ pub struct GetToolUseFrameOutput {
     /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     pub values:
         ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
-    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-    pub next: ::std::option::Option<::std::string::String>,
     /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub truncated: bool,
     /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
@@ -1486,6 +1484,8 @@ pub struct GetToolUseFrameOutput {
     pub hints: ::aws_smithy_types::Document,
     /// 行にしなかった物の数。
     pub notes: crate::model::ToolUseNotes,
+    /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+    pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetToolUseFrameOutput {
     /// 受け渡しの版（`heptascope/1`）。
@@ -1521,10 +1521,6 @@ impl GetToolUseFrameOutput {
         use std::ops::Deref;
         self.values.deref()
     }
-    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-    pub fn next(&self) -> ::std::option::Option<&str> {
-        self.next.as_deref()
-    }
     /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub fn truncated(&self) -> bool {
         self.truncated
@@ -1540,6 +1536,10 @@ impl GetToolUseFrameOutput {
     /// 行にしなかった物の数。
     pub fn notes(&self) -> &crate::model::ToolUseNotes {
         &self.notes
+    }
+    /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
     }
 }
 impl GetToolUseFrameOutput {
@@ -4314,10 +4314,10 @@ pub mod get_request_interval_frame_output {
         pub(crate) values: ::std::option::Option<
             ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
         >,
-        pub(crate) next: ::std::option::Option<::std::string::String>,
         pub(crate) truncated: ::std::option::Option<bool>,
         pub(crate) truncated_by: ::std::option::Option<::std::string::String>,
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 受け渡しの版（`heptascope/1`）。
@@ -4360,11 +4360,6 @@ pub mod get_request_interval_frame_output {
             self.values = Some(input);
             self
         }
-        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.next = input;
-            self
-        }
         /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         pub fn truncated(mut self, input: bool) -> Self {
             self.truncated = Some(input);
@@ -4378,6 +4373,11 @@ pub mod get_request_interval_frame_output {
         /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
         pub fn hints(mut self, input: ::aws_smithy_types::Document) -> Self {
             self.hints = Some(input);
+            self
+        }
+        /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
             self
         }
         /// Consumes the builder and constructs a [`GetRequestIntervalFrameOutput`](crate::output::GetRequestIntervalFrameOutput).
@@ -4400,12 +4400,12 @@ pub mod get_request_interval_frame_output {
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
                 values: self.values.ok_or(ConstraintViolation::MissingValues)?,
-                next: self.next,
                 truncated: self
                     .truncated
                     .ok_or(ConstraintViolation::MissingTruncated)?,
                 truncated_by: self.truncated_by,
                 hints: self.hints.ok_or(ConstraintViolation::MissingHints)?,
+                next: self.next,
             })
         }
     }
@@ -4474,11 +4474,11 @@ pub mod get_tool_use_frame_output {
         pub(crate) values: ::std::option::Option<
             ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
         >,
-        pub(crate) next: ::std::option::Option<::std::string::String>,
         pub(crate) truncated: ::std::option::Option<bool>,
         pub(crate) truncated_by: ::std::option::Option<::std::string::String>,
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
         pub(crate) notes: ::std::option::Option<crate::model::ToolUseNotes>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 受け渡しの版（`heptascope/1`）。
@@ -4521,11 +4521,6 @@ pub mod get_tool_use_frame_output {
             self.values = Some(input);
             self
         }
-        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
-            self.next = input;
-            self
-        }
         /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         pub fn truncated(mut self, input: bool) -> Self {
             self.truncated = Some(input);
@@ -4546,6 +4541,11 @@ pub mod get_tool_use_frame_output {
             self.notes = Some(input);
             self
         }
+        /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
+            self
+        }
         /// Consumes the builder and constructs a [`GetToolUseFrameOutput`](crate::output::GetToolUseFrameOutput).
         ///
         /// The builder fails to construct a [`GetToolUseFrameOutput`](crate::output::GetToolUseFrameOutput) if you do not provide a value for all non-`Option`al members.
@@ -4564,13 +4564,13 @@ pub mod get_tool_use_frame_output {
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
                 values: self.values.ok_or(ConstraintViolation::MissingValues)?,
-                next: self.next,
                 truncated: self
                     .truncated
                     .ok_or(ConstraintViolation::MissingTruncated)?,
                 truncated_by: self.truncated_by,
                 hints: self.hints.ok_or(ConstraintViolation::MissingHints)?,
                 notes: self.notes.ok_or(ConstraintViolation::MissingNotes)?,
+                next: self.next,
             })
         }
     }

@@ -6209,8 +6209,8 @@ mod get_request_interval_frame_test {
                                 ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
                                     .expect("well formed json")
                             },
-                            next: ::std::option::Option::None,
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6290,8 +6290,8 @@ mod get_request_interval_frame_test {
                                 ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
                                     .expect("well formed json")
                             },
-                            next: ::std::option::Option::None,
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6383,8 +6383,8 @@ mod get_request_interval_frame_test {
                 ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
                     .expect("well formed json")
             },
-            next: ::std::option::Option::None,
             truncated_by: ::std::option::Option::None,
+            next: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -6585,8 +6585,8 @@ mod get_tool_use_frame_test {
                                     .expect("well formed json")
                             },
                             notes: crate::model::ToolUseNotes { unbound_rows: 0 },
-                            next: ::std::option::Option::None,
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6667,8 +6667,8 @@ mod get_tool_use_frame_test {
                                     .expect("well formed json")
                             },
                             notes: crate::model::ToolUseNotes { unbound_rows: 0 },
-                            next: ::std::option::Option::None,
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6757,8 +6757,8 @@ mod get_tool_use_frame_test {
                     .expect("well formed json")
             },
             notes: crate::model::ToolUseNotes { unbound_rows: 0 },
-            next: ::std::option::Option::None,
             truncated_by: ::std::option::Option::None,
+            next: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();

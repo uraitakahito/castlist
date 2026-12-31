@@ -2663,9 +2663,6 @@ operation GetRequestIntervalFrame {
         @required
         values: FrameColumns
 
-        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-        next: String
-
         /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         @required
         truncated: Boolean
@@ -2676,6 +2673,9 @@ operation GetRequestIntervalFrame {
         /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
         @required
         hints: Document
+
+        /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+        next: String
     }
 
     errors: [
@@ -2813,9 +2813,6 @@ operation GetToolUseFrame {
         @required
         values: FrameColumns
 
-        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
-        next: String
-
         /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         @required
         truncated: Boolean
@@ -2830,6 +2827,9 @@ operation GetToolUseFrame {
         /// 行にしなかった物の数。
         @required
         notes: ToolUseNotes
+
+        /// 続きの印（7.4.0 から。欄の並びを変えないよう終わりに置く）。窓の行がこのページで終わりなら無い。
+        next: String
     }
 
     errors: [
