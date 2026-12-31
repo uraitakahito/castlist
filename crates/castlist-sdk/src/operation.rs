@@ -6186,6 +6186,7 @@ mod get_request_interval_frame_test {
                             to: ::aws_smithy_types::DateTime::from_fractional_secs(
                                 1795564800, 0_f64,
                             ),
+                            next: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::GetRequestIntervalFrameOutput {
@@ -6209,6 +6210,7 @@ mod get_request_interval_frame_test {
                                     .expect("well formed json")
                             },
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6227,7 +6229,88 @@ mod get_request_interval_frame_test {
         );
     }
 
-    /// values は列ごとの並び。切っていなければ truncatedBy は無い
+    /// 続きの印は任意
+    /// Test ID: GetRequestIntervalFrameRequestWithNext
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn get_request_interval_frame_request_with_next_request() {
+        #[allow(unused_mut)]
+        let mut http_request = ::http_1x::Request::builder()
+            .uri("/api/frames/request-intervals")
+            .method("GET")
+            .body(::aws_smithy_http_server::body::boxed(
+                ::http_body_util::Empty::new(),
+            ))
+            .unwrap();
+        *http_request.uri_mut() = "/api/frames/request-intervals?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&next=6672616d65".parse().unwrap();
+        #[allow(unused_mut)]
+        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
+        let config = crate::service::CastlistConfig::builder().build();
+        let service = crate::service::Castlist::builder::<
+            ::aws_smithy_http_server::body::BoxBody,
+            _,
+            _,
+            _,
+        >(config)
+        .get_request_interval_frame(
+            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
+            // since `send()` only borrows it.
+            #[allow(unused_assignments)]
+            move |input: crate::input::GetRequestIntervalFrameInput| {
+                let sender = sender.clone();
+                async move {
+                    let result = {
+                        let expected = crate::input::GetRequestIntervalFrameInput {
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795478400, 0_f64,
+                            ),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795564800, 0_f64,
+                            ),
+                            next: ::std::option::Option::Some("6672616d65".to_owned()),
+                        };
+                        ::pretty_assertions::assert_eq!(input, expected);
+                        let output = crate::output::GetRequestIntervalFrameOutput {
+                            protocol: "".to_owned(),
+                            source: crate::model::FrameSource {
+                                name: "".to_owned(),
+                                title: ::std::option::Option::None,
+                            },
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            fields: vec![],
+                            values: vec![],
+                            truncated: false,
+                            hints: {
+                                let json_bytes = br#"{}"#;
+                                let mut tokens =
+                                    ::aws_smithy_json::deserialize::json_token_iter(json_bytes)
+                                        .peekable();
+                                ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                                    .expect("well formed json")
+                            },
+                            truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
+                        };
+                        Ok(output)
+                    };
+                    sender.send(()).await.expect("receiver dropped early");
+                    result
+                }
+            },
+        )
+        .build_unchecked();
+        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
+            .await
+            .expect("unable to make an HTTP request");
+        assert!(
+            receiver.recv().await.is_some(),
+            "we expected operation handler to be invoked but it was not entered"
+        );
+    }
+
+    /// values は列ごとの並び。続きが無ければ next は無い
     /// Test ID: GetRequestIntervalFrameResponse
     #[::tokio::test]
     #[::tracing_test::traced_test]
@@ -6301,6 +6384,7 @@ mod get_request_interval_frame_test {
                     .expect("well formed json")
             },
             truncated_by: ::std::option::Option::None,
+            next: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();
@@ -6477,6 +6561,7 @@ mod get_tool_use_frame_test {
                             to: ::aws_smithy_types::DateTime::from_fractional_secs(
                                 1795564800, 0_f64,
                             ),
+                            next: ::std::option::Option::None,
                         };
                         ::pretty_assertions::assert_eq!(input, expected);
                         let output = crate::output::GetToolUseFrameOutput {
@@ -6501,6 +6586,89 @@ mod get_tool_use_frame_test {
                             },
                             notes: crate::model::ToolUseNotes { unbound_rows: 0 },
                             truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
+                        };
+                        Ok(output)
+                    };
+                    sender.send(()).await.expect("receiver dropped early");
+                    result
+                }
+            },
+        )
+        .build_unchecked();
+        let http_response = ::tower::ServiceExt::oneshot(service, http_request)
+            .await
+            .expect("unable to make an HTTP request");
+        assert!(
+            receiver.recv().await.is_some(),
+            "we expected operation handler to be invoked but it was not entered"
+        );
+    }
+
+    /// 続きの印は任意
+    /// Test ID: GetToolUseFrameRequestWithNext
+    #[::tokio::test]
+    #[::tracing_test::traced_test]
+    async fn get_tool_use_frame_request_with_next_request() {
+        #[allow(unused_mut)]
+        let mut http_request = ::http_1x::Request::builder()
+            .uri("/api/frames/tool-use")
+            .method("GET")
+            .body(::aws_smithy_http_server::body::boxed(
+                ::http_body_util::Empty::new(),
+            ))
+            .unwrap();
+        *http_request.uri_mut() = "/api/frames/tool-use?from=2026-11-24T00%3A00%3A00Z&to=2026-11-25T00%3A00%3A00Z&next=6672616d65".parse().unwrap();
+        #[allow(unused_mut)]
+        let (sender, mut receiver) = ::tokio::sync::mpsc::channel(1);
+        let config = crate::service::CastlistConfig::builder().build();
+        let service = crate::service::Castlist::builder::<
+            ::aws_smithy_http_server::body::BoxBody,
+            _,
+            _,
+            _,
+        >(config)
+        .get_tool_use_frame(
+            // Rust 1.94+ flags the moved `sender` as "value captured is never read"
+            // since `send()` only borrows it.
+            #[allow(unused_assignments)]
+            move |input: crate::input::GetToolUseFrameInput| {
+                let sender = sender.clone();
+                async move {
+                    let result = {
+                        let expected = crate::input::GetToolUseFrameInput {
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795478400, 0_f64,
+                            ),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(
+                                1795564800, 0_f64,
+                            ),
+                            next: ::std::option::Option::Some("6672616d65".to_owned()),
+                        };
+                        ::pretty_assertions::assert_eq!(input, expected);
+                        let output = crate::output::GetToolUseFrameOutput {
+                            protocol: "".to_owned(),
+                            source: crate::model::FrameSource {
+                                name: "".to_owned(),
+                                title: ::std::option::Option::None,
+                            },
+                            from: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            to: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            as_of: ::aws_smithy_types::DateTime::from_fractional_secs(0, 0_f64),
+                            fields: vec![],
+                            values: vec![],
+                            truncated: false,
+                            hints: {
+                                let json_bytes = br#"{}"#;
+                                let mut tokens =
+                                    ::aws_smithy_json::deserialize::json_token_iter(json_bytes)
+                                        .peekable();
+                                ::aws_smithy_json::deserialize::token::expect_document(&mut tokens)
+                                    .expect("well formed json")
+                            },
+                            notes: crate::model::ToolUseNotes { unbound_rows: 0 },
+                            truncated_by: ::std::option::Option::None,
+                            next: ::std::option::Option::None,
                         };
                         Ok(output)
                     };
@@ -6590,6 +6758,7 @@ mod get_tool_use_frame_test {
             },
             notes: crate::model::ToolUseNotes { unbound_rows: 0 },
             truncated_by: ::std::option::Option::None,
+            next: ::std::option::Option::None,
         };
         use ::aws_smithy_http_server::response::IntoResponse;
         let http_response = output.into_response();

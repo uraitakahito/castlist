@@ -8,6 +8,7 @@ mod body;
 pub mod db;
 mod errors;
 mod event;
+mod frame_next;
 pub mod frame_settings;
 mod generated;
 mod get_graph;

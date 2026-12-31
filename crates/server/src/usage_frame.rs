@@ -256,7 +256,7 @@ fn columns(lines: Vec<Line>, width: usize) -> Vec<Vec<Option<aws_smithy_types::D
 }
 
 /// セッションごとのラベル（鍵 → 値）。
-type Labels = BTreeMap<String, BTreeMap<String, String>>;
+pub(crate) type Labels = BTreeMap<String, BTreeMap<String, String>>;
 
 /// セッションのラベルの値（無ければ（無し））。
 fn label(labels: &Labels, session: &str, keys: &[&str]) -> Value {
@@ -525,7 +525,7 @@ async fn read(
 }
 
 /// ページのセッションのラベル。
-async fn labels<'a>(
+pub(crate) async fn labels<'a>(
     tx: &mut sqlx::SqliteConnection,
     sessions: impl Iterator<Item = &'a str>,
 ) -> Result<Labels, sqlx::Error> {

@@ -91,6 +91,10 @@ logs-unsupported-encoding = Compressed bodies are not accepted (Content-Encoding
 logs-unreadable-json = The body cannot be read as OTLP JSON (ExportLogsServiceRequest)
 logs-rejected = { $count } records were not added: unreadable, or more than 5 minutes after the time castlist received them
 tool-use-span-too-long = from and to must be at most 31 days apart
+frame-next-broken = Cannot read next (pass the next from the previous answer unchanged)
+frame-next-other = Cannot read next (it is not a next from an answer of the same frame with the same from and to)
+frame-next-changed = The columns or counts of the window (label keys, unboundRows) changed while reading. Read again from the start without next
+frame-too-wide = The fields and the first row alone exceed the answer limit (3.5 MiB). Narrow the window
 
 ## Hand-written routes (src/hand.rs)
 

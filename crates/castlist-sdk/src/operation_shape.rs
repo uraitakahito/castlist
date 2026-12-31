@@ -800,7 +800,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity for Put
     }
 }
 
-/// リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。heptascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`aggregate` の比。値は null）。 - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・ `/api/frames/cache-gaps`・データソースの名 `castlist-cache` から替えた）。heptascope が外のデータソースとして読む。 - `from`・`to` は、リクエストの時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・ リクエストの数・外れの数・外れの割合（`aggregate` の比。値は null）。 - ページに分ける（7.4.0 から。前は 3.5 MiB を越える所で古い方の行を切った）。行は時刻と通し番号の順で、答えが 3.5 MiB を越える所でページを切り、 続きの印を `next` に返す。続きは、同じ `from`・`to` に `next` をそのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない （`truncated` はいつも false）。ラベルの列は窓の全部の行のセッションの鍵で決め、どのページも同じ。読む間に列が替わると、続きの問いは 400 （`next` を付けずに初めから読み直す）。ページを辿る間に届いた、印より前の時刻の行は出ない（読み直せば出る）。
 pub struct GetRequestIntervalFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetRequestIntervalFrame {
@@ -840,7 +840,7 @@ impl ::aws_smithy_http_server::instrumentation::sensitivity::Sensitivity
     }
 }
 
-/// 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から）。 heptascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。 当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め。窓の始めが時の途中なら、初めの時の行は窓の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`aggregate` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// 道具の呼びを、セッションと 1 時間ごとに束ねて、heptascope の受け渡しの形（`heptascope/1` の frame）で読む（3.2.0 から）。 heptascope が外のデータソース（`tool-use`）として読む。行の元は、Claude Code が OTLP で送った出来事（`POST /v1/logs`）。 - `from`・`to` は、出来事の時刻（`at`）の窓（`from &lt;= at &lt; to`）。どちらも要る。`to - from` は 31 日まで（越えれば 400）。 - 1 行は「セッション × 1 時間」で、時刻の順。会話の id（`claude.session` の結び付き）を、その値を初めに持ったセッションに当てる。 当たるセッションの無い出来事は捨て、数を `notes.unboundRows` に出す。 - 列は、時刻（1 時間の始め。窓の始めが時の途中なら、初めの時の行は窓の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・ 本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の 回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`aggregate` の比。値は null）・JavaScript の中の呼びの割合（同じ）。 - ページに分ける（7.4.0 から。前は 3.5 MiB を越える所で古い方の行を切った）。行は時刻とセッションの id の順で、答えが 3.5 MiB を越える所で ページを切り、続きの印を `next` に返す。続きは、同じ `from`・`to` に `next` をそのまま足して読む。行は切らない（`truncated` はいつも false）。 ラベルの列と `notes.unboundRows` は窓の全部から出し、どのページも同じ。読む間にそれが替わると、続きの問いは 400（初めから読み直す）。
 pub struct GetToolUseFrame;
 
 impl ::aws_smithy_http_server::operation::OperationShape for GetToolUseFrame {

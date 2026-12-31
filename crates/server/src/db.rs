@@ -174,13 +174,19 @@ const REQUEST_INTERVAL: &str = "select seq, id, session_id, issuer, at, model, a
             sent_at, received_at, clock_skew
      from request_intervals where id = ?1";
 const REQUEST_INTERVAL_HASH: &str = "select body_hash from request_intervals where id = ?1";
-/// リクエストの時刻の窓（`from <= at < to`）のリクエストの間隔と cache の行を、新しい順に（frame。セッションの名も）。`?3` は行の数の上限。
-pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.at, g.session_id, a.name as session_name, g.model, g.agent, g.interval_ms,
+/// GetRequestIntervalFrame のページ: リクエストの時刻の窓（`from <= at < to`）のリクエストの間隔と cache の行（セッションの名も）を、
+/// 時刻と通し番号の順に。`?3`・`?4` は前のページの最後の行（初めのページは空の字と 0）、`?5` は行の数の上限。時刻の索引
+/// （`(at, rowid)` の順。`seq` は rowid）の順に読むので、並べ直さない（計画は試験が見る）。
+pub(crate) const REQUEST_INTERVAL_WINDOW: &str = "select g.seq, g.at, g.session_id, a.name as session_name, g.model, g.agent, g.interval_ms,
             g.context_tokens, g.cache_write_5m_tokens, g.cache_write_1h_tokens, g.result, g.after_compaction,
             g.write_cost_micro_usd
      from request_intervals g join sessions a on a.id = g.session_id
-     where g.at >= ?1 and g.at < ?2 order by g.at desc, g.seq desc limit ?3";
-/// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「セッション × 1 時間」に束ねて、新しい順に（frame）。
+     where g.at >= ?1 and g.at < ?2 and (g.at, g.seq) > (?3, ?4) order by g.at, g.seq limit ?5";
+/// GetRequestIntervalFrame の列: 窓に行の在るセッションのラベルの鍵（重なりを除いて鍵の順にするのは呼ぶ側。SQL で並べ直さない）。
+/// どのページも、窓の全部から列を決める。
+pub(crate) const REQUEST_INTERVAL_LABEL_KEYS: &str = "select l.key from labels l
+     where l.session_id in (select g.session_id from request_intervals g where g.at >= ?1 and g.at < ?2)";
+/// 出来事の時刻の窓（`from <= at < to`）の道具の呼びとリクエストを、「セッション × 1 時間」に束ねて、時とセッションの id の順に（frame）。
 /// セッションは、会話の id を結び付き `claude.session` の鍵で初めに持ったセッション（出し手は問わない）。当たらない出来事は
 /// session_id が null の行に束ねる（frame は捨て、`events` の数を注に出す）。先に「会話 × 1 時間」に束ねてからセッションを引く
 /// （引く回数を、出来事の数でなく、会話と時間の組の数にする。hour_session_owner（SQL の名）は materialized で 1 度だけ作り、副問い合わせを 1 組 1 回にする）。
@@ -210,7 +216,7 @@ pub(crate) const TOOL_USE_WINDOW: &str = "with hour_session as (
             sum(result_bytes) as result_bytes, sum(events) as events
      from hour_session_owner left join sessions a on a.id = hour_session_owner.session_id
      group by hour, hour_session_owner.session_id
-     order by hour desc, hour_session_owner.session_id desc";
+     order by hour, hour_session_owner.session_id";
 
 /// GetUsageFrame のページ（使用量）。窓は終わりの時刻で、額の内訳のある行だけ。行は時刻と通し番号の順で、
 /// `?3`・`?4` は前のページの最後の行（初めのページは空の字と 0）。時刻の索引の順に読むので、並べ直さない（計画は試験が見る）。
@@ -281,6 +287,7 @@ pub const LOOKUPS: &[(&str, &str)] = &[
     ("request_interval", REQUEST_INTERVAL),
     ("request_interval_hash", REQUEST_INTERVAL_HASH),
     ("request_interval_window", REQUEST_INTERVAL_WINDOW),
+    ("request_interval_label_keys", REQUEST_INTERVAL_LABEL_KEYS),
     ("tool_use_window", TOOL_USE_WINDOW),
     ("usage_frame_usage", USAGE_FRAME_USAGE),
     ("usage_frame_events", USAGE_FRAME_EVENTS),

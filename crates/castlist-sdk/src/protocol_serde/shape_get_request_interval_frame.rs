@@ -22,6 +22,7 @@ where
         let query_string = uri.query().unwrap_or("");
         let pairs = ::form_urlencoded::parse(query_string.as_bytes());
         let mut from_seen = false;
+        let mut next_seen = false;
         let mut to_seen = false;
         for (k, v) in pairs {
             if !from_seen && k == "from" {
@@ -29,6 +30,12 @@ where
                     crate::protocol_serde::shape_get_request_interval_frame_input::de_from(&v)?,
                 );
                 from_seen = true;
+            }
+            if !next_seen && k == "next" {
+                input = input.set_next(
+                    crate::protocol_serde::shape_get_request_interval_frame_input::de_next(&v)?,
+                );
+                next_seen = true;
             }
             if !to_seen && k == "to" {
                 input = input.set_to(

@@ -593,11 +593,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `GetRequestIntervalFrame` リクエストの間隔と cache の frame
 
-`GET /api/frames/request-intervals?from=…&to=…`（3.2.0 から。4.0.0 で名を `GetCacheGapFrame`・`/api/frames/cache-gaps`・データソースの名 `castlist-cache`・列 `gapMinutes` から替えた。前の道は 404）。`PutRequestInterval` で足した行を、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`request-intervals`）として読む。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/request-intervals?from=…&to=…[&next=…]`（3.2.0 から。`next` は 7.4.0 から。4.0.0 で名を `GetCacheGapFrame`・`/api/frames/cache-gaps`・データソースの名 `castlist-cache`・列 `gapMinutes` から替えた。前の道は 404）。`PutRequestInterval` で足した行を、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`request-intervals`）として読む。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
 | `from`・`to` | リクエストの時刻（`at`）の窓。**始めは含み、終わりは含まない**（`from ≤ at < to`）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400 `ValidationException`） |
+| `next` | 続きのページの印（前のページの答えの `next`。7.4.0 から）。同じ `from`・`to` の問いに、そのまま渡す。壊れた印・ほかの frame か窓の印は 400。読む間に列が替わった印も 400（下の「ページ」） |
 
 ```json
 {
@@ -618,14 +619,14 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 }
 ```
 
-- 1 行はリクエスト 1 つで、リクエストの時刻の順。列は次の順:
+- 1 行はリクエスト 1 つで、リクエストの時刻の順（同じ時刻は受けた順（通し番号の順））。列は次の順:
 
   | 列 | 型・役 | 中身 |
   |---|---|---|
   | `time` | `datetime`・time | リクエストの時刻（DB に残す字。UTC・ミリ秒まで） |
   | `session` | `string`・dimension | セッションの名 |
   | `sessionId` | `string`・dimension | セッションの id。`entity` は `session`・`hidden` は `true`（hexascope（今の heptascope）の組み込みの castlist の表と同じ名と印。セッションの名は出し手の違うセッションで重なりうるので、heptascope は id で表を結ぶ。画面の項目の選びには出ない）。束ねの鍵（`key`）は付けない（リクエスト 1 つで 1 点） |
-  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。セッションに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
+  | `label_<鍵>` | `string`・dimension | 窓の全部の行のセッションのラベルの鍵ごとに 1 列（鍵の順。どのページも同じ。7.3.0 までは、切った後の行のセッションの鍵）。名は、鍵の字・数字・`_` のほかを `_` にした物（重なれば後ろに `_2`…）。`label` は鍵の字のまま。セッションに無い鍵は null。castlist は鍵の意味を知らず、在る鍵を並べるだけ |
   | `model` | `string`・dimension | リクエストの model の名 |
   | `agent` | `string`・dimension | subagent の種類の名。本会話は `main` |
   | `result` | `string`・dimension | `hit`・`miss`・`after-compaction`（圧縮の直後のリクエストは、当たりも外れもこれ） |
@@ -638,7 +639,11 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `missRatio` | `number`・measure | 外れの割合（`aggregate` は `{"ratio": ["misses", "requests"]}`。値はいつも null で、束ねる側が比を取る）。記述に「1 分以上空いたリクエストか外れのリクエストだけを数えた割合」（1 分未満の当たりは送られないので、分母が欠けている） |
 
 - `hints.defaults.scatter` は、散布図の初めの割り当て（X に間隔・Y に文脈の大きさ・色に結果）。`hints.defaults.space` は、空間の初めの割り当て（X に model・Y にセッション・Z と色と大きさに間隔。5.2.0 から）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `request-intervals-usage-work`。道具の呼びの frame の `tool-use-usage-work` と同じ形）。結んだ点では表ごとにセッションで束ねるので、`intervalMinutes`（`aggregate` は `median`）はリクエストが 2 つ以上のセッションで null になる。外れの数・額・割合（`requests`・`misses`・`missRatio`・`missCost`・`writeTokens`）を使用量と並べて見る結び。
-- ページに分けない（`next` は無い。heptascope は今 `next` を辿らない）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする（切っていなければ `truncated` は `false` で、`truncatedBy` は無い）。窓を狭めれば切らずに読める。
+- **ページに分ける**（7.4.0 から。AI-132。7.3.0 までは、3.5 MiB を越える所で古い方の行を切り、`truncated` を `true`・`truncatedBy` を `size` にした）。答えを作りながら大きさを数え、**3.5 MiB（3,670,016 byte）を越える所でページを切り**、続きの印を `next` に返す（終わりのページには `next` が無い）。行は間引かないので、`truncated` はいつも `false` で、`truncatedBy` は書かない。
+  - **読み手は、`next` が無くなるまで、同じ `from`・`to` に `next` を付けて読む。**7.3.0 までの読み手で `truncated` だけを見て窓を狭める物は、初めのページ（古い方から始まる）だけを読み、2 ページ目からの新しい方の行を黙って落とすので、上げる前に直す（heptascope は `next` を辿る）。
+  - 列（ラベルの鍵）は、どのページも窓の全部から決める。続きの印は、窓と列（ラベルの鍵の並びの指紋）を持ち、続きの問いのたびに窓の全部から引き直して比べる。読む間に、窓のどのセッションも持たない鍵のセッションの行が窓に入ると、続きの問いは 400（`next` を付けずに初めから読み直す）。
+  - ページを辿る間に届いた行は、印（前のページの最後の行の時刻と通し番号）より後ろなら出て、前なら読み直すまで出ない（`at` は送り手の時刻で、受けた時刻より 5 分を越えて先の時刻だけを断り、過去の時刻はどれだけ前でも受ける）。
+  - 列の記述と初めの 1 行だけで 3.5 MiB を越える窓（ラベルの鍵が多い）は、上限を守れないので 400（窓を狭める）。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び）。
 - 答えの形は、heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）で試験が見る（[作る](development.md)）。
 
@@ -646,11 +651,12 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
 
 ### `GetToolUseFrame` 道具の呼びの frame
 
-`GET /api/frames/tool-use?from=…&to=…`（3.2.0 から）。`POST /v1/logs` で受けた出来事を、セッションと 1 時間ごとに束ね、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
+`GET /api/frames/tool-use?from=…&to=…[&next=…]`（3.2.0 から。`next` は 7.4.0 から）。`POST /v1/logs` で受けた出来事を、セッションと 1 時間ごとに束ね、heptascope の受け渡しの形（`heptascope/1` の frame。列ごとの値の並び）で返す。heptascope が外のデータソース（`tool-use`）として読む。束ねるのは SQL（`crates/server/src/db.rs` の `TOOL_USE_WINDOW`）。重い読みの接続の、1 つの読む transaction の中で読む。
 
 | 引数 | 中身 |
 |---|---|
 | `from`・`to` | 出来事の時刻（`at`）の窓。**始めは含み、終わりは含まない**（`from ≤ at < to`）。どちらも要る（無ければ 400）。`to − from` は 31 日まで（越えれば 400 `ValidationException`） |
+| `next` | 続きのページの印（7.4.0 から。`GetRequestIntervalFrame` と同じ） |
 
 ```json
 {
@@ -679,7 +685,7 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `time` | `datetime`・time | 1 時間の始め（UTC。例 `2026-11-24T10:00:00.000Z`）。`from` が時の途中なら、初めの時の行は `from`（例 `2026-11-24T10:06:59.000Z`。heptascope は `bucket` の枠を 1970-01-01 から数えるので、同じ 10 時の枠に入る）。`bucket` は `PT1H` |
   | `sessionId` | `string`・dimension | セッションの id。`key`（束ねる鍵）・`entity` は `session`（`hints.joined` の結びの鍵）・`hidden`（画面の項目の選び・絞り・表には出さない） |
   | `session` | `string`・dimension | セッションの名（`aggregate` は `latest`） |
-  | `label_<鍵>` | `string`・dimension | 窓（切った後）の行のセッションのラベルの鍵ごとに 1 列（鍵の順。名の作り方は `GetRequestIntervalFrame` と同じ）。セッションに無い鍵は null（`aggregate` は `latest`） |
+  | `label_<鍵>` | `string`・dimension | 窓の全部の行のセッションのラベルの鍵ごとに 1 列（鍵の順。どのページも同じ。名の作り方は `GetRequestIntervalFrame` と同じ）。セッションに無い鍵は null（`aggregate` は `latest`） |
   | `requests` | `integer`・measure | 本会話と subagent の model へのリクエストの数（`query_source` が `main`・`subagent`） |
   | `otherRequests` | `integer`・measure | ほかのリクエスト（圧縮・補いなど）の数 |
   | `toolCalls` | `integer`・measure | 終えた道具の呼びの数（JavaScript の中の呼びも含む） |
@@ -692,9 +698,9 @@ Auditor の使い方（時刻は UTC。日本時間の 11:00〜12:00 は `02:00:
   | `fromCodeShare` | `number`・measure | 道具の呼びのうち JavaScript の中から出た割合（`aggregate` は `{"ratio": ["callsFromCode", "toolCalls"]}`。値はいつも null） |
 
   数の列（`requests`〜`resultBytes`）の `aggregate` は `sum`。`unit` は、リクエストの 2 本が `{request}`、呼びの 5 本が `{call}`。
-- 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（行を切っても、この数は窓の全部の物）。
+- 当たるセッションの無い会話（名乗っていない会話）の出来事は行にせず、窓の中のその数を `notes.unboundRows` に出す（この数は窓の全部の物で、どのページも同じ値）。
 - `hints.primary` は主の量（`callsPerRequest`）。`hints.defaults.scatter` は、散布図の初めの割り当て（X に時刻・Y に `callsPerRequest`。窓にラベル `tpm.code-mode` の列が在る時だけ、色にその列）。`hints.defaults.space` は、空間の初めの割り当て（6.0.0 から。X に時刻・Y に `session`・Z に `callsPerRequest`・大きさに `toolCalls`。色は散布図と同じ）。`hints.joined` は、castlist の `usage`・`work` の表とこの frame を `session`（`entity` の鍵）で結ぶ手がかり（id `tool-use-usage-work`）。
-- ページに分けない。`GetRequestIntervalFrame` と同じく、**3.5 MiB を越える所で古い方の行を切り**、`truncated` を `true`・`truncatedBy` を `size` にする。窓を狭めれば切らずに読める。
+- **ページに分ける**（7.4.0 から。`GetRequestIntervalFrame` と同じ決まり。7.3.0 までは古い方の行を切った）。順と続きの印は時とセッションの id。束ねる SQL はどのページも窓の全部を束ね（列と `notes.unboundRows` を窓の全部から出すため）、印より後ろの行を詰める。続きの印は列の指紋と `notes.unboundRows` も持ち、読む間にどちらかが替わる（名乗っていない出来事が足された・前の出来事が後から登録された会話に結び付いた）と、続きの問いは 400（初めから読み直す）。印と同じか前の「時 × セッション」の数が後から増えても、読み直すまで出ない。
 - `from > to` の窓と、行の無い窓は、行の無い frame（列はラベルの列の無い 13 本で、どれも空の並び。`notes.unboundRows` は窓の中の名乗っていない出来事の数）。
 - 答えの形は、`GetRequestIntervalFrame` と同じ JSON Schema の写しで試験が見る（`crates/server/tests/tool_events.rs`）。
 
