@@ -2542,7 +2542,10 @@ structure RequestIntervalFields {
 /// - 1 行はリクエスト 1 つで、リクエストの時刻の順。列は、時刻・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・model・agent
 ///   （本会話は `main`）・結果（`hit`・`miss`・圧縮の直後の `after-compaction`）・間隔（分）・文脈の token・書いた token・外れの額（USD）・
 ///   リクエストの数・外れの数・外れの割合（`aggregate` の比。値は null）。
-/// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// - ページに分ける（7.4.0 から。前は 3.5 MiB を越える所で古い方の行を切った）。行は時刻と通し番号の順で、答えが 3.5 MiB を越える所でページを切り、
+///   続きの印を `next` に返す。続きは、同じ `from`・`to` に `next` をそのまま足して読む。`next` が無ければ、窓の行はそこまで。行は切らない
+///   （`truncated` はいつも false）。ラベルの列は窓の全部の行のセッションの鍵で決め、どのページも同じ。読む間に列が替わると、続きの問いは 400
+///   （`next` を付けずに初めから読み直す）。ページを辿る間に届いた、印より前の時刻の行は出ない（読み直せば出る）。
 @readonly
 @http(method: "GET", uri: "/api/frames/request-intervals")
 @httpRequestTests([
@@ -2561,11 +2564,28 @@ structure RequestIntervalFields {
             to: 1795564800
         }
     }
+    {
+        id: "GetRequestIntervalFrameRequestWithNext"
+        documentation: "続きの印は任意"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/frames/request-intervals"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+            "next=6672616d65"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+            next: "6672616d65"
+        }
+    }
 ])
 @httpResponseTests([
     {
         id: "GetRequestIntervalFrameResponse"
-        documentation: "values は列ごとの並び。切っていなければ truncatedBy は無い"
+        documentation: "values は列ごとの並び。続きが無ければ next は無い"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -2609,6 +2629,10 @@ operation GetRequestIntervalFrame {
         @required
         @httpQuery("to")
         to: DateTime
+
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        @httpQuery("next")
+        next: String
     }
 
     output := {
@@ -2639,11 +2663,14 @@ operation GetRequestIntervalFrame {
         @required
         values: FrameColumns
 
-        /// 答えの大きさの上限で行を切ったか。
+        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+        next: String
+
+        /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         @required
         truncated: Boolean
 
-        /// 切った訳（`size`）。切っていなければ無い。
+        /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
         truncatedBy: String
 
         /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
@@ -2666,7 +2693,9 @@ operation GetRequestIntervalFrame {
 /// - 列は、時刻（1 時間の始め。窓の始めが時の途中なら、初めの時の行は窓の始め）・セッションの id（隠した列）・セッションの名・窓に出たセッションのラベルの鍵ごとの列（鍵の順）・
 ///   本会話と subagent のリクエスト・ほかのリクエスト・道具の呼び・JavaScript の中の呼び・model がじかに出した呼び・REPL の
 ///   回・出来なかった呼び・結果の大きさ（byte）・リクエストごとの呼び（`aggregate` の比。値は null）・JavaScript の中の呼びの割合（同じ）。
-/// - ページに分けない。答えが 3.5 MiB を越える所で古い方の行を切り、`truncated` を立てる（`truncatedBy` は `size`）。
+/// - ページに分ける（7.4.0 から。前は 3.5 MiB を越える所で古い方の行を切った）。行は時刻とセッションの id の順で、答えが 3.5 MiB を越える所で
+///   ページを切り、続きの印を `next` に返す。続きは、同じ `from`・`to` に `next` をそのまま足して読む。行は切らない（`truncated` はいつも false）。
+///   ラベルの列と `notes.unboundRows` は窓の全部から出し、どのページも同じ。読む間にそれが替わると、続きの問いは 400（初めから読み直す）。
 @readonly
 @http(method: "GET", uri: "/api/frames/tool-use")
 @httpRequestTests([
@@ -2683,6 +2712,23 @@ operation GetRequestIntervalFrame {
         params: {
             from: 1795478400
             to: 1795564800
+        }
+    }
+    {
+        id: "GetToolUseFrameRequestWithNext"
+        documentation: "続きの印は任意"
+        protocol: restJson1
+        method: "GET"
+        uri: "/api/frames/tool-use"
+        queryParams: [
+            "from=2026-11-24T00%3A00%3A00Z"
+            "to=2026-11-25T00%3A00%3A00Z"
+            "next=6672616d65"
+        ]
+        params: {
+            from: 1795478400
+            to: 1795564800
+            next: "6672616d65"
         }
     }
 ])
@@ -2733,6 +2779,10 @@ operation GetToolUseFrame {
         @required
         @httpQuery("to")
         to: DateTime
+
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        @httpQuery("next")
+        next: String
     }
 
     output := {
@@ -2763,11 +2813,14 @@ operation GetToolUseFrame {
         @required
         values: FrameColumns
 
-        /// 答えの大きさの上限で行を切ったか。
+        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+        next: String
+
+        /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         @required
         truncated: Boolean
 
-        /// 切った訳（`size`）。切っていなければ無い。
+        /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
         truncatedBy: String
 
         /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。

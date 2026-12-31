@@ -1,8 +1,11 @@
 //! GetToolUseFrame: 道具の呼び（`POST /v1/logs` で受けた出来事）を「セッション × 1 時間」に束ね、heptascope の受け渡しの形
 //! （`heptascope/1` の frame）で読む（3.2.0 から。AI-60）。束ねるのは SQL（[`TOOL_USE_WINDOW`]）で、ここでは窓の長さを見て、
-//! 行を列ごとの並びに直す。ページに分けず、答えが [`FRAME_MAX`] を越える所で古い方の行を切る（[`crate::request_interval_frame`] と同じ）。
+//! 行を列ごとの並びに直す。
+//!
+//! 行は時とセッションの id の順。答えが [`FRAME_MAX`] を越える所でページを切り、続きの印を `next` に返す（7.4.0 から。AI-132。前は古い方の
+//! 行を切った）。列（ラベルの鍵）と `notes.unboundRows` を窓の全部から出すので、どのページも窓の全部を束ね、印より後ろの行を詰める。
 //! 名乗っていない会話（当たるセッションの無い会話）の出来事は行にせず、数を `notes.unboundRows` に出す。
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use castlist_sdk::error::{GetToolUseFrameError, ValidationException};
@@ -14,12 +17,13 @@ use sqlx::FromRow;
 
 use crate::db::{self, Db, TOOL_USE_WINDOW};
 use crate::errors::Failure;
+use crate::frame_next::{self, Frame, Window};
 use crate::i18n::text;
 use crate::request_interval_frame::{
-    FRAME_MAX, both, field, field_json, json_len, label_names, measure,
+    FRAME_MAX, both, columns, field, field_json, json_len, label_cells, label_names, measure,
 };
 use crate::rows::document;
-use crate::search::SESSION_LABELS;
+use crate::usage_frame::{Labels, labels};
 use crate::{datetime, stored_time};
 
 const OPERATION: &str = "GetToolUseFrame";
@@ -112,7 +116,7 @@ fn invalid(message: impl Into<String>) -> GetToolUseFrameError {
     .into()
 }
 
-/// 窓の 1 行（セッション × 1 時間。新しい順に読む）。セッションの無い行は、名乗っていない会話の出来事の和。
+/// 窓の 1 行（セッション × 1 時間。時とセッションの id の順に読む）。セッションの無い行は、名乗っていない会話の出来事の和。
 #[derive(FromRow)]
 struct ToolRow {
     hour: String,
@@ -152,23 +156,19 @@ impl ToolRow {
 }
 
 impl Row {
-    /// ラベルの列より前の値（時刻・セッションの id と名）と、後の値（数の列と比の列）。比は行ごとには出さない（null）。
-    fn cells(&self) -> ([Value; 3], impl Iterator<Item = Value>) {
-        (
-            [
-                json!(self.hour),
-                json!(self.session_id),
-                json!(self.session_name),
-            ],
-            self.counts
-                .into_iter()
-                .map(|n| json!(n))
-                .chain([Value::Null, Value::Null]),
-        )
+    /// 列の順の値（時刻・セッションの id と名・ラベルの列・数の列と比の列）。比は行ごとには出さない（null）。
+    fn cells(&self, labels: &Labels, keys: &[String]) -> Vec<Value> {
+        let mut cells = vec![
+            json!(self.hour),
+            json!(self.session_id),
+            json!(self.session_name),
+        ];
+        cells.extend(label_cells(labels, &self.session_id, keys));
+        cells.extend(self.counts.into_iter().map(|n| json!(n)));
+        cells.extend([Value::Null, Value::Null]);
+        cells
     }
 }
-
-type Labels = BTreeMap<String, BTreeMap<String, String>>;
 
 pub async fn get_tool_use_frame(
     db: Arc<Db>,
@@ -183,8 +183,55 @@ pub async fn get_tool_use_frame(
     let (rows, unbound, labels) = read(&db, &from, &to)
         .await
         .map_err(|e| Failure::db(OPERATION, e))?;
+    // 列は窓の全部の行のセッションの鍵（どのページも同じ）。
+    let keys = label_keys(&rows, &labels);
+    let window = Window {
+        frame: Frame::ToolUse,
+        from: &from,
+        to: &to,
+        fingerprint: frame_next::fingerprint(&keys),
+        unbound: Some(unbound),
+    };
+    let cursor = input
+        .next
+        .as_deref()
+        .map(|next| window.read(next))
+        .transpose()
+        .map_err(invalid)?;
+    let hints = hints(&keys);
+    let fields = fields(&keys);
+    let head = head_bytes(&fields, &hints, unbound, &window.longest_token());
+    let budget = FRAME_MAX
+        .checked_sub(head)
+        .ok_or_else(|| invalid(text("frame-too-wide")))?;
+    // 印より後ろの行（行は時とセッションの id の順。その組は窓の中で 1 つ）。
+    let start = cursor.map_or(0, |c| {
+        rows.partition_point(|r| {
+            (r.hour.as_str(), r.session_id.as_str()) <= (c.time.as_str(), c.tie.as_str())
+        })
+    });
+    let mut page = Vec::new();
+    let mut used = 0;
+    let mut more = false;
+    for row in &rows[start..] {
+        let cells = row.cells(&labels, &keys);
+        // 値の字と、値ごとの区切り。
+        used += cells.iter().map(json_len).sum::<usize>() + cells.len();
+        if used > budget {
+            if page.is_empty() {
+                return Err(invalid(text("frame-too-wide")));
+            }
+            more = true;
+            break;
+        }
+        page.push((row, cells));
+    }
+    let next = match page.last() {
+        Some((last, _)) if more => Some(window.token(&last.hour, &last.session_id)),
+        _ => None,
+    };
     let data = |e: String| Failure::data(OPERATION, &e);
-    let mut frame = GetToolUseFrameOutput {
+    Ok(GetToolUseFrameOutput {
         protocol: "heptascope/1".to_owned(),
         source: FrameSource {
             name: SOURCE.to_owned(),
@@ -193,33 +240,19 @@ pub async fn get_tool_use_frame(
         from: input.from,
         to: input.to,
         as_of: datetime(&as_of).map_err(data)?,
-        fields: Vec::new(),
-        values: Vec::new(),
+        values: columns(page.into_iter().map(|(_, cells)| cells), fields.len()),
+        fields,
+        next,
         truncated: false,
         truncated_by: None,
-        hints: document(Value::Null),
+        hints: document(hints),
         notes: ToolUseNotes {
             unbound_rows: unbound,
         },
-    };
-    // 大きさは、窓のどのセッションのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
-    let all_keys = label_keys(&rows, &labels);
-    let head = head_bytes(&frame, &all_keys);
-    let kept = fit(&rows, &labels, &all_keys, head);
-    if kept < rows.len() {
-        frame.truncated = true;
-        frame.truncated_by = Some("size".to_owned());
-    }
-    // 残すのは新しい方の行。答えは時刻の順。
-    let kept: Vec<&Row> = rows[..kept].iter().rev().collect();
-    let keys = label_keys(kept.iter().copied(), &labels);
-    frame.hints = document(hints(&keys));
-    frame.fields = fields(&keys);
-    frame.values = columns(&kept, &labels, &keys);
-    Ok(frame)
+    })
 }
 
-/// 窓の行（新しい順）と、名乗っていない会話の出来事の数と、出てきたセッションのラベル（セッション → 鍵 → 値）。
+/// 窓の行（時とセッションの id の順）と、名乗っていない会話の出来事の数と、行のセッションのラベル（セッション → 鍵 → 値）。
 async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), sqlx::Error> {
     let mut tx = db.heavy().begin().await?;
     let found: Vec<ToolRow> = sqlx::query_as(TOOL_USE_WINDOW)
@@ -241,21 +274,15 @@ async fn read(db: &Db, from: &str, to: &str) -> Result<(Vec<Row>, i64, Labels), 
             None => unbound += row.events,
         }
     }
-    let ids: BTreeSet<&str> = rows.iter().map(|r| r.session_id.as_str()).collect();
-    let found: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
-        .bind(Value::from(ids.into_iter().collect::<Vec<_>>()).to_string())
-        .fetch_all(&mut *tx)
-        .await?;
+    // 順は Rust の字の比べで決める（印の後ろを探すのと同じ比べ。SQL の順と同じ byte の順）。
+    rows.sort_by(|a, b| (&a.hour, &a.session_id).cmp(&(&b.hour, &b.session_id)));
+    let labels = labels(&mut tx, rows.iter().map(|r| r.session_id.as_str())).await?;
     tx.commit().await?;
-    let mut labels = Labels::new();
-    for (session, key, value) in found {
-        labels.entry(session).or_default().insert(key, value);
-    }
     Ok((rows, unbound, labels))
 }
 
 /// 行のセッションのラベルの鍵の和（鍵の順）。
-fn label_keys<'a>(rows: impl IntoIterator<Item = &'a Row>, labels: &Labels) -> Vec<String> {
+fn label_keys(rows: &[Row], labels: &Labels) -> Vec<String> {
     let mut keys = BTreeSet::new();
     for row in rows {
         if let Some(own) = labels.get(&row.session_id) {
@@ -265,65 +292,21 @@ fn label_keys<'a>(rows: impl IntoIterator<Item = &'a Row>, labels: &Labels) -> V
     keys.into_iter().collect()
 }
 
-/// 1 行のラベルの列の値（鍵の順。セッションに無い鍵は null）。
-fn label_cells<'a>(
-    row: &'a Row,
-    labels: &'a Labels,
-    keys: &'a [String],
-) -> impl Iterator<Item = Value> + 'a {
-    let own = labels.get(&row.session_id);
-    keys.iter().map(move |key| {
-        own.and_then(|o| o.get(key))
-            .map_or(Value::Null, |v| json!(v))
-    })
-}
-
-/// 1 行の値（列の並び）。
-fn cells<'a>(
-    row: &'a Row,
-    labels: &'a Labels,
-    keys: &'a [String],
-) -> impl Iterator<Item = Value> + 'a {
-    let (front, back) = row.cells();
-    front
-        .into_iter()
-        .chain(label_cells(row, labels, keys))
-        .chain(back)
-}
-
-/// 新しい方から、答えが [`FRAME_MAX`] に収まる行の数。`head` は行の無い答えの大きさ。
-/// 列ごとに、値の字と、2 つ目から前に付く区切り（`,`）を足す。
-fn fit(rows: &[Row], labels: &Labels, keys: &[String], head: usize) -> usize {
-    let columns = 13 + keys.len();
-    let mut total = head;
-    for (n, row) in rows.iter().enumerate() {
-        let size: usize = cells(row, labels, keys).map(|v| json_len(&v)).sum();
-        total += size + if n == 0 { 0 } else { columns };
-        if total > FRAME_MAX {
-            return n;
-        }
-    }
-    rows.len()
-}
-
-/// 行の無い答えの大きさの見積もり（列の記述・空の列の並び・手がかり・注。`truncatedBy` は在るとして測り、余りを足す）。
-fn head_bytes(frame: &GetToolUseFrameOutput, keys: &[String]) -> usize {
-    let fields: Vec<Value> = fields(keys).iter().map(field_json).collect();
+/// 行の無い答えの大きさの見積もり（列の記述・空の列の並び・手がかり・注・いちばん長い形の `next`。余りを足す）。
+fn head_bytes(fields: &[FrameField], hints: &Value, unbound: i64, next: &str) -> usize {
+    let fields: Vec<Value> = fields.iter().map(field_json).collect();
     let head = json!({
-        "protocol": frame.protocol,
-        "source": {
-            "name": frame.source.name,
-            "title": frame.source.title.as_ref().map(|t| json!({ "ja": t.ja, "en": t.en })),
-        },
+        "protocol": "heptascope/1",
+        "source": { "name": SOURCE, "title": { "ja": "道具の呼び", "en": "Tool use" } },
         "from": "0000-00-00T00:00:00.000000000Z",
         "to": "0000-00-00T00:00:00.000000000Z",
         "asOf": "0000-00-00T00:00:00.000000000Z",
         "values": vec![Value::Array(Vec::new()); fields.len()],
         "fields": fields,
-        "truncated": true,
-        "truncatedBy": "size",
-        "hints": hints(keys),
-        "notes": { "unboundRows": frame.notes.unbound_rows },
+        "next": next,
+        "truncated": false,
+        "hints": hints,
+        "notes": { "unboundRows": unbound },
     });
     json_len(&head) + HEAD_SLACK
 }
@@ -359,23 +342,7 @@ fn hints(keys: &[String]) -> Value {
     })
 }
 
-/// 列ごとの値の並び（行は時刻の順）。
-fn columns(
-    rows: &[&Row],
-    labels: &Labels,
-    keys: &[String],
-) -> Vec<Vec<Option<aws_smithy_types::Document>>> {
-    let mut columns: Vec<Vec<Option<aws_smithy_types::Document>>> =
-        vec![Vec::with_capacity(rows.len()); 13 + keys.len()];
-    for row in rows {
-        for (column, cell) in columns.iter_mut().zip(cells(row, labels, keys)) {
-            column.push(Some(document(cell)));
-        }
-    }
-    columns
-}
-
-/// 列の記述（[`cells`] と同じ並び）。
+/// 列の記述（[`Row::cells`] と同じ並び）。
 fn fields(keys: &[String]) -> Vec<FrameField> {
     let latest = || Some(document(json!("latest")));
     let mut fields = vec![

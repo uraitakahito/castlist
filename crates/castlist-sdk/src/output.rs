@@ -1391,9 +1391,11 @@ pub struct GetRequestIntervalFrameOutput {
     /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     pub values:
         ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
-    /// 答えの大きさの上限で行を切ったか。
+    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+    pub next: ::std::option::Option<::std::string::String>,
+    /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub truncated: bool,
-    /// 切った訳（`size`）。切っていなければ無い。
+    /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
     pub truncated_by: ::std::option::Option<::std::string::String>,
     /// 画面の手がかり（既定の散布図の軸と色・使用量と仕事の表との結び）。
     pub hints: ::aws_smithy_types::Document,
@@ -1432,11 +1434,15 @@ impl GetRequestIntervalFrameOutput {
         use std::ops::Deref;
         self.values.deref()
     }
-    /// 答えの大きさの上限で行を切ったか。
+    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
+    }
+    /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub fn truncated(&self) -> bool {
         self.truncated
     }
-    /// 切った訳（`size`）。切っていなければ無い。
+    /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
     pub fn truncated_by(&self) -> ::std::option::Option<&str> {
         self.truncated_by.as_deref()
     }
@@ -1470,9 +1476,11 @@ pub struct GetToolUseFrameOutput {
     /// 列ごとの値の並び（どの列も同じ長さ。無い値は null）。
     pub values:
         ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
-    /// 答えの大きさの上限で行を切ったか。
+    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+    pub next: ::std::option::Option<::std::string::String>,
+    /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub truncated: bool,
-    /// 切った訳（`size`）。切っていなければ無い。
+    /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
     pub truncated_by: ::std::option::Option<::std::string::String>,
     /// 画面の手がかり（主の量・既定の散布図と空間の軸・使用量と仕事の表との結び）。
     pub hints: ::aws_smithy_types::Document,
@@ -1513,11 +1521,15 @@ impl GetToolUseFrameOutput {
         use std::ops::Deref;
         self.values.deref()
     }
-    /// 答えの大きさの上限で行を切ったか。
+    /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
+    }
+    /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
     pub fn truncated(&self) -> bool {
         self.truncated
     }
-    /// 切った訳（`size`）。切っていなければ無い。
+    /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
     pub fn truncated_by(&self) -> ::std::option::Option<&str> {
         self.truncated_by.as_deref()
     }
@@ -4302,6 +4314,7 @@ pub mod get_request_interval_frame_output {
         pub(crate) values: ::std::option::Option<
             ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
         >,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
         pub(crate) truncated: ::std::option::Option<bool>,
         pub(crate) truncated_by: ::std::option::Option<::std::string::String>,
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
@@ -4347,12 +4360,17 @@ pub mod get_request_interval_frame_output {
             self.values = Some(input);
             self
         }
-        /// 答えの大きさの上限で行を切ったか。
+        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
+            self
+        }
+        /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         pub fn truncated(mut self, input: bool) -> Self {
             self.truncated = Some(input);
             self
         }
-        /// 切った訳（`size`）。切っていなければ無い。
+        /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
         pub fn truncated_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.truncated_by = input;
             self
@@ -4382,6 +4400,7 @@ pub mod get_request_interval_frame_output {
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
                 values: self.values.ok_or(ConstraintViolation::MissingValues)?,
+                next: self.next,
                 truncated: self
                     .truncated
                     .ok_or(ConstraintViolation::MissingTruncated)?,
@@ -4455,6 +4474,7 @@ pub mod get_tool_use_frame_output {
         pub(crate) values: ::std::option::Option<
             ::std::vec::Vec<::std::vec::Vec<::std::option::Option<::aws_smithy_types::Document>>>,
         >,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
         pub(crate) truncated: ::std::option::Option<bool>,
         pub(crate) truncated_by: ::std::option::Option<::std::string::String>,
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
@@ -4501,12 +4521,17 @@ pub mod get_tool_use_frame_output {
             self.values = Some(input);
             self
         }
-        /// 答えの大きさの上限で行を切ったか。
+        /// 続きの印（7.4.0 から）。窓の行がこのページで終わりなら無い。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
+            self
+        }
+        /// 行を切ったか（7.4.0 からページに分けるので、いつも false。7.3.0 までは、答えの大きさの上限で古い方の行を切ると true）。
         pub fn truncated(mut self, input: bool) -> Self {
             self.truncated = Some(input);
             self
         }
-        /// 切った訳（`size`）。切っていなければ無い。
+        /// 切った訳。7.4.0 からは書かない（7.3.0 までは、切った時に `size`）。
         pub fn truncated_by(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.truncated_by = input;
             self
@@ -4539,6 +4564,7 @@ pub mod get_tool_use_frame_output {
                 as_of: self.as_of.ok_or(ConstraintViolation::MissingAsOf)?,
                 fields: self.fields.ok_or(ConstraintViolation::MissingFields)?,
                 values: self.values.ok_or(ConstraintViolation::MissingValues)?,
+                next: self.next,
                 truncated: self
                     .truncated
                     .ok_or(ConstraintViolation::MissingTruncated)?,

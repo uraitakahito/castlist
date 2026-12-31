@@ -91,6 +91,10 @@ logs-unsupported-encoding = 圧縮した本文は受けない（Content-Encoding
 logs-unreadable-json = 本文を OTLP の JSON（ExportLogsServiceRequest）として読めない
 logs-rejected = 形の読めない記録か、受けた時刻より 5 分を越えて後の記録を { $count } 件、足さなかった
 tool-use-span-too-long = from から to までは 31 日まで
+frame-next-broken = next が読めない（前の答えの next を、そのまま渡す）
+frame-next-other = next が読めない（同じ frame・同じ from と to の答えの next ではない）
+frame-next-changed = 読む間に窓の列か数（ラベルの鍵・unboundRows）が替わった。next を付けずに初めから読み直す
+frame-too-wide = 列の記述と初めの 1 行だけで答えの上限（3.5 MiB）を越える。窓を狭める
 
 ## 手の道（src/hand.rs）
 

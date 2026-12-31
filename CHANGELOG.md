@@ -2,6 +2,21 @@
 
 版ごとに、API（[docs/src/api.md](docs/src/api.md) の `/api/`。定義は `model/`）と DB の移行（`crates/server/migrations/`）が変わったかを書く。0.4.x までの節の API は `/v1/`、移行は repo の頭の `migrations/` の物（もう無い）。release の workflow は、tag の版の節（`## <版>`）が無いと何も出さない（`ci/check-release-version.sh`）。
 
+## 7.4.0
+
+リクエストの間隔と cache の frame（`GetRequestIntervalFrame`）と道具の呼びの frame（`GetToolUseFrame`）を、使用量の frame と同じく、行を切らずにページに分けて続きの印 `next` を返すようにした版（AI-132。heptascope の HEPTASCOPE-20 で、31 日の「リクエストの間隔と cache」が「途中まで」で止まっていた。31 日は約 20,000 行・約 5.8 MiB あり、7.3.0 は答えを 3.5 MiB に収めるため古い方の約 8,300 行を切っていた。CEO の決め「お勧めで」）。
+
+- **API（足した・答えが替わる）**: 2 つの frame の問いに `next`（任意。前のページの答えの `next` をそのまま渡す）、答えに `next`（任意。続きの印。窓の行がそのページで終わりなら無い）を足した。答えが 3.5 MiB を越える所でページを切り、行は切らない（`truncated` はいつも `false`。`truncatedBy` は欄を残して書かない）。行の順は前と同じ（request-intervals は時刻と通し番号、tool-use は時とセッションの id）。31 日の窓の上限は替えていない。
+  - ラベルの列（`label_<鍵>`）は、窓の全部の行のセッションの鍵で決め、どのページも同じ（7.3.0 までは、切った後の行のセッションの鍵。heptascope は、続きのページの列が 1 ページ目と違うと 502 にする）。tool-use の `notes.unboundRows` も窓の全部の数で、どのページも同じ値。
+  - 続きの印は frame の種類・窓・列の指紋（tool-use は `unboundRows` も）を持つ。壊れた印・ほかの frame か窓の印は 400。読む間に列（窓のどのセッションも持たない鍵のセッションの行が入った）か `unboundRows` が替わると、続きの問いは 400 で、初めから読み直す。
+  - 列の記述と初めの 1 行だけで 3.5 MiB を越える窓（ラベルの鍵が多い）は 400（窓を狭める）。
+- **読む側（移る条件）**: 読み手は `next` が無くなるまで、同じ `from`・`to` に `next` を付けて読む。7.3.0 までの読み手で `truncated` だけを見て窓を狭める物は、7.4.0 では初めのページ（古い方から始まる）だけを読み、2 ページ目からの新しい方の行を黙って落とす（7.3.0 は古い方を落としたので、欠ける側が逆になる）。定義の上は任意の欄を足すだけだが、読める行は替わる。読み手を確かめた: heptascope は `next` を辿る（替える要は無い。1 回の問いで 64 ページ・48 MiB まで継ぐ）。roster・message-records・artifact-shelf・callboard の生成した client はこの 2 つの操作を持つが、呼ぶ code は無い（留めたままでよい）。lightboard は frame を読まない。
+- **定義（`model/` が替わる）**: `castlist.smithy` の 2 つの操作の入力と出力に `next`、例 `GetRequestIntervalFrameRequestWithNext`・`GetToolUseFrameRequestWithNext` を足し、説明と `truncated`・`truncatedBy` の字を直した。作り直した `crates/castlist-sdk` の差も、この欄と例と字だけ。`common.smithy` は替えていない。
+- **DB の移行**: 無い（索引も足していない。request-intervals のページは今の時刻の索引 `request_intervals_at` の順に読む）。7.3.0 の image へ同じ volume で戻せる。戻す時は、heptascope を先に戻す（新しい heptascope と 7.3.0 の組みでは、切った答えを「途中まで」と出す）。
+- **試験**: `tests/request_intervals.rs`・`tests/tool_events.rs` の「3.5 MiB を越える所で古い方の行を切る」試験を、ページの試験に替えた: 鍵の違うラベルのセッションが同じ時刻（同じ時）に並ぶ 3.5 MiB を越える固定のデータで、同じ時刻の行がページの境をまたぐこと・どのページも上限の内で列・手がかり・注が同じこと・全ページを継いだ物が DB から 1 度に引いた期待の表（tool-use は見本から作った表）と行も値も一つずつ合うこと。壊れた印・中身だけを壊した印・別の窓の印・読む間に列か `unboundRows` が替わった印の 400、列だけで上限を越える窓の 400 も足した。新しい SQL を `LOOKUPS` に足し、時刻の索引で並べ直さずに読むことを `explain query plan` で見る。
+- **docs**: [API](docs/src/api.md) の 2 つの frame の「ページに分けない」をページの決まりに書き替え、`next` の引数とラベルの列の説明を直した。README と [概要](docs/src/index.md) の版の字、[動かす](docs/src/run.md) の版。
+- **動かし方**: image の版を替えて起こし直す（移行は無い。[動かす](docs/src/run.md) の「版を上げる」。roster で動かす環境では、DevOps Engineer メンバーが `roster castlist upgrade` で上げる）。heptascope より先に上げる。設定の名と形は 7.3.0 と同じ。
+
 ## 7.3.0
 
 セッションに、外へ書く課題の名（`externalKey`）の任意の欄を足す版（roster の t-ga44 plan-7 の 7b）。roster が課題の Key をローカルの番号（`local-12`）にそろえた後も、共有の課題（Jira の `CAPTURE-607` など）の対の課題を受け持つメンバーは、git の branch の頭・PR の題に Jira・GitHub の Key を書く。名簿の Key（ラベル `tpm.key`）はそのまま残し、外へ書く名を別の欄で持って、lightboard が CI の run（branch の頭の Key）を受け持つセッションに結べるようにする。欄を足すだけで、前の呼ぶ側は壊れない。

@@ -1385,6 +1385,8 @@ pub struct GetRequestIntervalFrameInput {
     pub from: ::aws_smithy_types::DateTime,
     /// リクエストの時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub to: ::aws_smithy_types::DateTime,
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+    pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetRequestIntervalFrameInput {
     /// リクエストの時刻（`at`）の窓の始め（含む）。
@@ -1394,6 +1396,10 @@ impl GetRequestIntervalFrameInput {
     /// リクエストの時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub fn to(&self) -> &::aws_smithy_types::DateTime {
         &self.to
+    }
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::GetRequestIntervalFrameInput {
@@ -1415,6 +1421,8 @@ pub struct GetToolUseFrameInput {
     pub from: ::aws_smithy_types::DateTime,
     /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub to: ::aws_smithy_types::DateTime,
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+    pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetToolUseFrameInput {
     /// 出来事の時刻（`at`）の窓の始め（含む）。
@@ -1424,6 +1432,10 @@ impl GetToolUseFrameInput {
     /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
     pub fn to(&self) -> &::aws_smithy_types::DateTime {
         &self.to
+    }
+    /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+    pub fn next(&self) -> ::std::option::Option<&str> {
+        self.next.as_deref()
     }
 }
 impl crate::constrained::Constrained for crate::input::GetToolUseFrameInput {
@@ -9700,6 +9712,7 @@ pub(crate) mod get_request_interval_frame_input_internal {
     pub(crate) struct Builder {
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// リクエストの時刻（`at`）の窓の始め（含む）。
@@ -9718,6 +9731,14 @@ pub(crate) mod get_request_interval_frame_input_internal {
             self.to = Some(input.into());
             self
         }
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        pub(crate) fn set_next(
+            mut self,
+            input: Option<impl ::std::convert::Into<::std::string::String>>,
+        ) -> Self {
+            self.next = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`GetRequestIntervalFrameInput`](crate::input::GetRequestIntervalFrameInput).
         ///
         /// The builder fails to construct a [`GetRequestIntervalFrameInput`](crate::input::GetRequestIntervalFrameInput) if a [`ConstraintViolation`] occurs.
@@ -9734,6 +9755,7 @@ pub(crate) mod get_request_interval_frame_input_internal {
             Ok(crate::input::GetRequestIntervalFrameInput {
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                next: self.next,
             })
         }
     }
@@ -9771,6 +9793,7 @@ pub mod get_request_interval_frame_input {
     pub struct Builder {
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// リクエストの時刻（`at`）の窓の始め（含む）。
@@ -9781,6 +9804,11 @@ pub mod get_request_interval_frame_input {
         /// リクエストの時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
         pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.to = Some(input);
+            self
+        }
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
             self
         }
         /// Consumes the builder and constructs a [`GetRequestIntervalFrameInput`](crate::input::GetRequestIntervalFrameInput).
@@ -9798,6 +9826,7 @@ pub mod get_request_interval_frame_input {
             Ok(crate::input::GetRequestIntervalFrameInput {
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                next: self.next,
             })
         }
     }
@@ -9885,6 +9914,7 @@ pub(crate) mod get_tool_use_frame_input_internal {
     pub(crate) struct Builder {
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出来事の時刻（`at`）の窓の始め（含む）。
@@ -9903,6 +9933,14 @@ pub(crate) mod get_tool_use_frame_input_internal {
             self.to = Some(input.into());
             self
         }
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        pub(crate) fn set_next(
+            mut self,
+            input: Option<impl ::std::convert::Into<::std::string::String>>,
+        ) -> Self {
+            self.next = input.map(|v| v.into());
+            self
+        }
         /// Consumes the builder and constructs a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
         ///
         /// The builder fails to construct a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput) if a [`ConstraintViolation`] occurs.
@@ -9917,6 +9955,7 @@ pub(crate) mod get_tool_use_frame_input_internal {
             Ok(crate::input::GetToolUseFrameInput {
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                next: self.next,
             })
         }
     }
@@ -9954,6 +9993,7 @@ pub mod get_tool_use_frame_input {
     pub struct Builder {
         pub(crate) from: ::std::option::Option<::aws_smithy_types::DateTime>,
         pub(crate) to: ::std::option::Option<::aws_smithy_types::DateTime>,
+        pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
         /// 出来事の時刻（`at`）の窓の始め（含む）。
@@ -9964,6 +10004,11 @@ pub mod get_tool_use_frame_input {
         /// 出来事の時刻（`at`）の窓の終わり（含まない）。`from` から 31 日まで。
         pub fn to(mut self, input: ::aws_smithy_types::DateTime) -> Self {
             self.to = Some(input);
+            self
+        }
+        /// 続きの印（前のページの答えの `next` を、そのまま渡す。7.4.0 から）。
+        pub fn next(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
+            self.next = input;
             self
         }
         /// Consumes the builder and constructs a [`GetToolUseFrameInput`](crate::input::GetToolUseFrameInput).
@@ -9979,6 +10024,7 @@ pub mod get_tool_use_frame_input {
             Ok(crate::input::GetToolUseFrameInput {
                 from: self.from.ok_or(ConstraintViolation::MissingFrom)?,
                 to: self.to.ok_or(ConstraintViolation::MissingTo)?,
+                next: self.next,
             })
         }
     }

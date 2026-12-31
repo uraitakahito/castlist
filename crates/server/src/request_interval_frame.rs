@@ -1,7 +1,9 @@
 //! GetRequestIntervalFrame: リクエストの間隔と cache を、heptascope の受け渡しの形（`heptascope/1` の frame）で読む。値の形（時刻）と、from と to が
-//! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。ページに分けず、答えが
-//! [`FRAME_MAX`] を越える所で古い方の行を切る。
-use std::collections::{BTreeMap, BTreeSet, HashSet};
+//! 在ることは定義（model/）が見てあるので、ここでは窓の長さを見て、行を列ごとの並びに直す。
+//!
+//! 行は時刻と通し番号の順。答えが [`FRAME_MAX`] を越える所でページを切り、続きの印を `next` に返す（7.4.0 から。AI-132。前は古い方の行を切った）。
+//! 行を間引かないので、`truncated` はいつも false。ラベルの列は窓の全部の行のセッションの鍵で決め、どのページも同じ（印は [`crate::frame_next`]）。
+use std::collections::{BTreeSet, HashSet};
 use std::sync::Arc;
 
 use castlist_sdk::error::{GetRequestIntervalFrameError, ValidationException};
@@ -11,11 +13,12 @@ use castlist_sdk::output::GetRequestIntervalFrameOutput;
 use serde_json::{Value, json};
 use sqlx::FromRow;
 
-use crate::db::{self, Db, REQUEST_INTERVAL_WINDOW};
+use crate::db::{self, Db, REQUEST_INTERVAL_LABEL_KEYS, REQUEST_INTERVAL_WINDOW};
 use crate::errors::Failure;
+use crate::frame_next::{self, Cursor, Frame, Window};
 use crate::i18n::text;
 use crate::rows::document;
-use crate::search::SESSION_LABELS;
+use crate::usage_frame::{Labels, labels};
 use crate::{datetime, stored_time};
 
 const OPERATION: &str = "GetRequestIntervalFrame";
@@ -23,7 +26,7 @@ const OPERATION: &str = "GetRequestIntervalFrame";
 /// 窓（`to - from`）の上限。
 const MAX_WINDOW: time::Duration = time::Duration::days(31);
 
-/// 答えの大きさの上限（3.5 MiB）。越える所で古い方の行を切る。
+/// 1 ページの答えの大きさの上限（3.5 MiB）。越える所でページを切る。
 pub const FRAME_MAX: usize = 3_670_016;
 
 /// ラベルの列のほかの列の数（[`GapRow::cells`] の前と後）。
@@ -32,11 +35,11 @@ const COLUMNS: usize = 13;
 /// `intervalMinutes`（log の軸）の下の端（分。0.6 秒）。
 const GAP_FLOOR_MINUTES: f64 = 0.01;
 
-/// 1 行の値の字の数の下限（時刻だけで 26 字。列 14 本と区切り）。読む行の数の上限を、これで決める（越えて読んでも、みな切る）。
-const MIN_ROW_BYTES: usize = 60;
-
 /// 行の外（列の記述など）の大きさの見積もりに足す余り（見積もりと答えの字の違い。時刻の書き方など）。
 const HEAD_SLACK: usize = 1024;
+
+/// 1 度に読む行の数。ページが埋まるまで、この数ずつ読み足す（使用量の frame と同じ）。
+const CHUNK: i64 = 2000;
 
 /// frame の出どころの名。
 const SOURCE: &str = "request-intervals";
@@ -49,9 +52,10 @@ fn invalid(message: impl Into<String>) -> GetRequestIntervalFrameError {
     .into()
 }
 
-/// 窓の 1 行（新しい順に読む）。
+/// 窓の 1 行（時刻と通し番号の順に読む）。
 #[derive(FromRow)]
 struct GapRow {
+    seq: i64,
     at: String,
     session_id: String,
     session_name: String,
@@ -67,8 +71,8 @@ struct GapRow {
 }
 
 impl GapRow {
-    /// ラベルの列より前の値（時刻・セッションの名と id）と、後の値（model から後）。
-    fn cells(&self) -> ([Value; 3], [Value; 10]) {
+    /// 列の順の値（時刻・セッションの名と id・ラベルの列（セッションに無い鍵は null）・model から後）。
+    fn cells(&self, labels: &Labels, keys: &[String]) -> Vec<Value> {
         let miss = self.result == "miss";
         let result = if self.after_compaction {
             "after-compaction"
@@ -80,29 +84,44 @@ impl GapRow {
         } else {
             0.0
         };
-        (
-            [
-                json!(self.at),
-                json!(self.session_name),
-                json!(self.session_id),
-            ],
-            [
-                json!(self.model),
-                json!(self.agent.as_deref().unwrap_or("main")),
-                json!(result),
-                json!(self.interval_ms as f64 / 60_000.0),
-                json!(self.context_tokens),
-                json!(
-                    self.cache_write_5m_tokens
-                        .saturating_add(self.cache_write_1h_tokens)
-                ),
-                json!(miss_cost),
-                json!(1),
-                json!(i64::from(miss)),
-                Value::Null,
-            ],
-        )
+        let mut cells = Vec::with_capacity(COLUMNS + keys.len());
+        cells.extend([
+            json!(self.at),
+            json!(self.session_name),
+            json!(self.session_id),
+        ]);
+        cells.extend(label_cells(labels, &self.session_id, keys));
+        cells.extend([
+            json!(self.model),
+            json!(self.agent.as_deref().unwrap_or("main")),
+            json!(result),
+            json!(self.interval_ms as f64 / 60_000.0),
+            json!(self.context_tokens),
+            json!(
+                self.cache_write_5m_tokens
+                    .saturating_add(self.cache_write_1h_tokens)
+            ),
+            json!(miss_cost),
+            json!(1),
+            json!(i64::from(miss)),
+            Value::Null,
+        ]);
+        cells
     }
+}
+
+/// 答えの 1 行（値は列の順）。
+struct Line {
+    time: String,
+    seq: i64,
+    cells: Vec<Value>,
+}
+
+/// 1 ページの行と、窓に続きの行が在るか。
+#[derive(Default)]
+struct Page {
+    lines: Vec<Line>,
+    more: bool,
 }
 
 pub async fn get_request_interval_frame(
@@ -115,11 +134,36 @@ pub async fn get_request_interval_frame(
     let from = stored_time("from", &input.from).map_err(invalid)?;
     let to = stored_time("to", &input.to).map_err(invalid)?;
     let as_of = db::now();
-    let (rows, labels) = read(&db, &from, &to)
-        .await
-        .map_err(|e| Failure::db(OPERATION, e))?;
+    let failed = |e| Failure::db(OPERATION, e);
+    // 列を決める鍵とページの行は、1 つの読む transaction（同じ時点の DB）で読む。
+    let mut tx = db.heavy().begin().await.map_err(failed)?;
+    let keys = label_keys(&mut tx, &from, &to).await.map_err(failed)?;
+    let window = Window {
+        frame: Frame::RequestIntervals,
+        from: &from,
+        to: &to,
+        fingerprint: frame_next::fingerprint(&keys),
+        unbound: None,
+    };
+    let cursor = input
+        .next
+        .as_deref()
+        .map(|next| window.read(next))
+        .transpose()
+        .map_err(invalid)?;
+    let fields = fields(&keys);
+    let head = head_bytes(&fields, &window.longest_token());
+    let budget = FRAME_MAX
+        .checked_sub(head)
+        .ok_or_else(|| invalid(text("frame-too-wide")))?;
+    let page = read(&mut tx, &from, &to, cursor, &keys, budget).await?;
+    tx.commit().await.map_err(failed)?;
+    let next = match page.lines.last() {
+        Some(last) if page.more => Some(window.token(&last.time, &last.seq.to_string())),
+        _ => None,
+    };
     let data = |e: String| Failure::data(OPERATION, &e);
-    let mut frame = GetRequestIntervalFrameOutput {
+    Ok(GetRequestIntervalFrameOutput {
         protocol: "heptascope/1".to_owned(),
         source: FrameSource {
             name: SOURCE.to_owned(),
@@ -128,129 +172,121 @@ pub async fn get_request_interval_frame(
         from: input.from,
         to: input.to,
         as_of: datetime(&as_of).map_err(data)?,
-        fields: Vec::new(),
-        values: Vec::new(),
+        values: columns(page.lines.into_iter().map(|l| l.cells), fields.len()),
+        fields,
+        next,
         truncated: false,
         truncated_by: None,
         hints: document(hints()),
-    };
-    // 大きさは、窓のどのセッションのラベルの列も持つとして測る（切った後に列が減っても、大きくはならない）。
-    let all_keys = label_keys(&rows, &labels);
-    let head = head_bytes(&frame, &fields(&all_keys));
-    let kept = fit(&rows, &labels, &all_keys, head);
-    if kept < rows.len() {
-        frame.truncated = true;
-        frame.truncated_by = Some("size".to_owned());
-    }
-    // 残すのは新しい方の行。答えは時刻の順。
-    let kept: Vec<&GapRow> = rows[..kept].iter().rev().collect();
-    let keys = label_keys(kept.iter().copied(), &labels);
-    frame.fields = fields(&keys);
-    frame.values = columns(&kept, &labels, &keys);
-    Ok(frame)
+    })
 }
 
-/// 窓の行（新しい順。答えに入りうる数まで）と、出てきたセッションのラベル（セッション → 鍵 → 値）。
-async fn read(
-    db: &Db,
+/// 窓に行の在るセッションのラベルの鍵（重なりを除いて鍵の順）。
+async fn label_keys(
+    tx: &mut sqlx::SqliteConnection,
     from: &str,
     to: &str,
-) -> Result<(Vec<GapRow>, BTreeMap<String, BTreeMap<String, String>>), sqlx::Error> {
-    let limit = i64::try_from(FRAME_MAX / MIN_ROW_BYTES + 1).unwrap_or(i64::MAX);
-    let mut tx = db.heavy().begin().await?;
-    let rows: Vec<GapRow> = sqlx::query_as(REQUEST_INTERVAL_WINDOW)
+) -> Result<Vec<String>, sqlx::Error> {
+    let found: Vec<(String,)> = sqlx::query_as(REQUEST_INTERVAL_LABEL_KEYS)
         .bind(from)
         .bind(to)
-        .bind(limit)
-        .fetch_all(&mut *tx)
+        .fetch_all(tx)
         .await?;
-    let mut seen = HashSet::new();
-    let ids: Vec<&str> = rows
-        .iter()
-        .map(|r| r.session_id.as_str())
-        .filter(|id| seen.insert(*id))
-        .collect();
-    let found: Vec<(String, String, String)> = sqlx::query_as(SESSION_LABELS)
-        .bind(Value::from(ids).to_string())
-        .fetch_all(&mut *tx)
-        .await?;
-    tx.commit().await?;
-    let mut labels: BTreeMap<String, BTreeMap<String, String>> = BTreeMap::new();
-    for (session, key, value) in found {
-        labels.entry(session).or_default().insert(key, value);
-    }
-    Ok((rows, labels))
+    let keys: BTreeSet<String> = found.into_iter().map(|(key,)| key).collect();
+    Ok(keys.into_iter().collect())
 }
 
-/// 行のセッションのラベルの鍵の和（鍵の順）。
-fn label_keys<'a>(
-    rows: impl IntoIterator<Item = &'a GapRow>,
-    labels: &BTreeMap<String, BTreeMap<String, String>>,
-) -> Vec<String> {
-    let mut keys = BTreeSet::new();
-    for row in rows {
-        if let Some(own) = labels.get(&row.session_id) {
-            keys.extend(own.keys().cloned());
+/// 窓の行を、続きの位置から、値の字が `budget` に収まる所まで読む（行があれば、少なくとも 1 行は出す。1 行も入らなければ断る）。
+/// 行は [`CHUNK`] ずつ読み足す。
+async fn read(
+    tx: &mut sqlx::SqliteConnection,
+    from: &str,
+    to: &str,
+    cursor: Option<Cursor>,
+    keys: &[String],
+    budget: usize,
+) -> Result<Page, GetRequestIntervalFrameError> {
+    let failed = |e| Failure::db(OPERATION, e);
+    let (mut after, mut seq) = match cursor {
+        // 印の結びは、読む時に正の整数と確かめてある。
+        Some(c) => (c.time, c.tie.parse::<i64>().unwrap_or(0)),
+        None => (String::new(), 0),
+    };
+    let mut page = Page::default();
+    let mut used = 0;
+    loop {
+        // 続きは、前の行の時刻から引く（窓の頭からは読み直さない）。
+        let start = if after.as_str() > from {
+            after.as_str()
+        } else {
+            from
+        };
+        let rows: Vec<GapRow> = sqlx::query_as(REQUEST_INTERVAL_WINDOW)
+            .bind(start)
+            .bind(to)
+            .bind(&after)
+            .bind(seq)
+            .bind(CHUNK)
+            .fetch_all(&mut *tx)
+            .await
+            .map_err(failed)?;
+        let last_chunk = i64::try_from(rows.len()).is_ok_and(|n| n < CHUNK);
+        let labels = labels(&mut *tx, rows.iter().map(|r| r.session_id.as_str()))
+            .await
+            .map_err(failed)?;
+        for row in rows {
+            let cells = row.cells(&labels, keys);
+            // 値の字と、値ごとの区切り。
+            used += cells.iter().map(json_len).sum::<usize>() + cells.len();
+            if used > budget {
+                if page.lines.is_empty() {
+                    return Err(invalid(text("frame-too-wide")));
+                }
+                page.more = true;
+                break;
+            }
+            page.lines.push(Line {
+                time: row.at,
+                seq: row.seq,
+                cells,
+            });
         }
+        let Some(last) = page.lines.last() else { break };
+        if page.more || last_chunk {
+            break;
+        }
+        after.clone_from(&last.time);
+        seq = last.seq;
     }
-    keys.into_iter().collect()
+    Ok(page)
 }
 
 /// 1 行のラベルの列の値（鍵の順。セッションに無い鍵は null）。
-fn label_cells<'a>(
-    row: &'a GapRow,
-    labels: &'a BTreeMap<String, BTreeMap<String, String>>,
+pub(crate) fn label_cells<'a>(
+    labels: &'a Labels,
+    session: &str,
     keys: &'a [String],
 ) -> impl Iterator<Item = Value> + 'a {
-    let own = labels.get(&row.session_id);
+    let own = labels.get(session);
     keys.iter().map(move |key| {
         own.and_then(|o| o.get(key))
             .map_or(Value::Null, |v| json!(v))
     })
 }
 
-/// 新しい方から、答えが [`FRAME_MAX`] に収まる行の数。`head` は行の無い答えの大きさ。
-/// 列ごとに、値の字と、2 つ目から前に付く区切り（`,`）を足す。
-fn fit(
-    rows: &[GapRow],
-    labels: &BTreeMap<String, BTreeMap<String, String>>,
-    keys: &[String],
-    head: usize,
-) -> usize {
-    let columns = COLUMNS + keys.len();
-    let mut total = head;
-    for (n, row) in rows.iter().enumerate() {
-        let (front, back) = row.cells();
-        let cells = front
-            .iter()
-            .map(json_len)
-            .chain(label_cells(row, labels, keys).map(|v| json_len(&v)))
-            .chain(back.iter().map(json_len))
-            .sum::<usize>();
-        total += cells + if n == 0 { 0 } else { columns };
-        if total > FRAME_MAX {
-            return n;
-        }
-    }
-    rows.len()
-}
-
-/// 行の無い答えの大きさの見積もり（列の記述と、空の列の並び。`truncatedBy` は在るとして測り、余りを足す）。
-fn head_bytes(frame: &GetRequestIntervalFrameOutput, fields: &[FrameField]) -> usize {
+/// 行の無い答えの大きさの見積もり（列の記述と、空の列の並びと、いちばん長い形の `next`。余りを足す）。
+fn head_bytes(fields: &[FrameField], next: &str) -> usize {
     let fields: Vec<Value> = fields.iter().map(field_json).collect();
     let head = json!({
-        "protocol": frame.protocol,
-        "source": {
-            "name": frame.source.name,
-            "title": frame.source.title.as_ref().map(|t| json!({ "ja": t.ja, "en": t.en })),
-        },
+        "protocol": "heptascope/1",
+        "source": { "name": SOURCE, "title": { "ja": "リクエストの間隔と cache", "en": "Cache gaps" } },
         "from": "0000-00-00T00:00:00.000000000Z",
         "to": "0000-00-00T00:00:00.000000000Z",
         "asOf": "0000-00-00T00:00:00.000000000Z",
         "values": vec![Value::Array(Vec::new()); fields.len()],
         "fields": fields,
-        "truncated": true,
-        "truncatedBy": "size",
+        "next": next,
+        "truncated": false,
         "hints": hints(),
     });
     json_len(&head) + HEAD_SLACK
@@ -343,20 +379,13 @@ pub(crate) fn json_len(value: &Value) -> usize {
     count.0
 }
 
-/// 列ごとの値の並び（行は時刻の順）。
-fn columns(
-    rows: &[&GapRow],
-    labels: &BTreeMap<String, BTreeMap<String, String>>,
-    keys: &[String],
+/// 列ごとの値の並び（行の値は列の順）。
+pub(crate) fn columns(
+    lines: impl Iterator<Item = Vec<Value>>,
+    width: usize,
 ) -> Vec<Vec<Option<aws_smithy_types::Document>>> {
-    let mut columns: Vec<Vec<Option<aws_smithy_types::Document>>> =
-        vec![Vec::with_capacity(rows.len()); COLUMNS + keys.len()];
-    for row in rows {
-        let (front, back) = row.cells();
-        let cells = front
-            .into_iter()
-            .chain(label_cells(row, labels, keys))
-            .chain(back);
+    let mut columns: Vec<Vec<Option<aws_smithy_types::Document>>> = vec![Vec::new(); width];
+    for cells in lines {
         for (column, cell) in columns.iter_mut().zip(cells) {
             column.push(Some(document(cell)));
         }

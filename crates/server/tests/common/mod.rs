@@ -2,6 +2,7 @@
 //! 本物の binary を起こす道具は [`server`]。
 #![allow(dead_code)]
 
+pub mod pages;
 pub mod sample;
 pub mod server;
 

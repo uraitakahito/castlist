@@ -9,7 +9,7 @@ mod common;
 
 use axum::http::StatusCode;
 use castlist::db::LOOKUPS;
-use common::{App, SE1, SE2, ai, at, error_type, scalar};
+use common::{App, SE1, SE2, ai, at, error_type, pages, scalar};
 use serde_json::{Value, json};
 
 /// リクエストの時刻（UTC の 2026-11-24 の 10 時台）。
@@ -683,46 +683,280 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     );
 }
 
-/// 答えが 3.5 MiB を越える所で古い方の行を切り、truncated と truncatedBy を立てる。残すのは新しい方の行で、時刻の順のまま。
-#[tokio::test]
-async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
-    let app = App::start().await;
-    let se1 = id(&app.register(&ai("se", "s-1")).await);
-    // 1 秒ごとに 30,000 行（1 行 150 byte ほどなので、合わせて 4 MiB を越える）。
+/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。
+fn labels_of(n: usize) -> Value {
+    match n % 7 {
+        0 => json!({}),
+        1 => json!({ "a": "1" }),
+        2 => json!({ "a": "2", "b": "x" }),
+        3 => json!({ "c": "y" }),
+        4 => json!({ "a": "3", "b": "y", "c": "z" }),
+        5 => json!({ "d": "w" }),
+        _ => json!({ "b": "q" }),
+    }
+}
+
+/// ページに分ける見本: ラベルの違うセッション 7 つが、同じ時刻に 1 行ずつ並ぶ（1 秒ごとに 7 行）。`intervalMs` に足した順の番号を入れる。
+/// 合わせて 3.5 MiB を越える。行の数を返す。
+async fn paged_sample(app: &App) -> usize {
+    let mut ids = Vec::new();
+    for n in 0..7 {
+        let mut body = ai("se", &format!("s-{n}"));
+        body["labels"] = labels_of(n);
+        ids.push(id(&app.register(&body).await));
+    }
     let total = 30_000;
     app.execute(&format!(
-        "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
+        "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last}),
+              s(k, id) as (select key - 0, value from json_each('[{list}]'))
          insert into request_intervals(id, issuer, session_id, at, model, agent, interval_ms, context_tokens, cache_read_tokens,
                                 cache_write_5m_tokens, cache_write_1h_tokens, result, after_compaction,
                                 write_cost_micro_usd, sent_at, received_at, clock_skew, body_hash)
-         select 'g-' || i, 'tpm', '{se1}',
-                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-24T00:00:00Z', '+' || i || ' seconds'),
-                'claude-opus-5-5', 'general-purpose', 3900000 + i, 150000 + i, 0, 0, 150000 + i, 'miss', 0, 1875000 + i,
+         select 'g-' || i, 'tpm', (select id from s where k = i % 7),
+                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-24T00:00:00Z', '+' || (i / 7) || ' seconds'),
+                'claude-opus-5-5', case when i % 3 = 0 then null else 'Explore' end, 1000 + i, 150000 + i, 0, i % 5, 7,
+                case when i % 2 = 0 then 'miss' else 'hit' end, i % 11 = 0, 1875000 + i,
                 '2026-11-24T00:00:00Z', '2026-11-24T00:00:00.000Z', 0, 'x'
          from n",
-        last = total - 1
+        last = total - 1,
+        list = ids
+            .iter()
+            .map(|i| format!("\"{i}\""))
+            .collect::<Vec<_>>()
+            .join(","),
     ))
     .await;
-    assert_eq!(app.count("request_intervals").await, total);
-    let (size, frame) = read_frame(&app, DAY).await;
-    assert!(size <= FRAME_MAX, "答えが {size} byte");
-    let rows = conforms(&frame);
-    assert!(rows > 0 && rows < total as usize, "{rows} 行");
-    assert_eq!(frame["truncated"], true);
-    assert_eq!(frame["truncatedBy"], "size");
-    // 切ったのは古い方: 終わりの行は最新の行で、行は時刻の順。
-    let times = column(&frame, "time");
-    assert_eq!(times.last().unwrap(), "2026-11-24T08:19:59.000Z");
+    assert_eq!(app.count("request_intervals").await, total as i64);
+    total
+}
+
+/// 置いた行を DB から 1 度だけ順（時刻と通し番号）に引き、答えの列の値にした期待の表（列の名 → 値）。
+async fn expected(app: &App, keys: &[&str]) -> Vec<(String, Vec<Value>)> {
+    #[derive(sqlx::FromRow)]
+    struct Want {
+        at: String,
+        name: String,
+        session_id: String,
+        agent: Option<String>,
+        interval_ms: i64,
+        context_tokens: i64,
+        cache_write_5m_tokens: i64,
+        cache_write_1h_tokens: i64,
+        result: String,
+        after_compaction: bool,
+        write_cost_micro_usd: i64,
+    }
+    let rows: Vec<Want> =
+        sqlx::query_as(
+            "select g.at, a.name, g.session_id, g.agent, g.interval_ms, g.context_tokens,
+                    g.cache_write_5m_tokens, g.cache_write_1h_tokens, g.result, g.after_compaction, g.write_cost_micro_usd
+             from request_intervals g join sessions a on a.id = g.session_id order by g.at, g.seq",
+        )
+        .fetch_all(app.db.read())
+        .await
+        .expect("期待の行");
+    let labels: Vec<(String, String, String)> =
+        sqlx::query_as("select session_id, key, value from labels")
+            .fetch_all(app.db.read())
+            .await
+            .expect("ラベル");
+    let label = |session: &str, key: &str| {
+        labels
+            .iter()
+            .find(|(s, k, _)| s == session && k == key)
+            .map_or(Value::Null, |(_, _, v)| json!(v))
+    };
+    let mut columns: Vec<(String, Vec<Value>)> = Vec::new();
+    let mut push = |name: String, value: Value| match columns.iter_mut().find(|(n, _)| *n == name) {
+        Some((_, c)) => c.push(value),
+        None => columns.push((name, vec![value])),
+    };
+    for Want {
+        at,
+        name,
+        session_id: session,
+        agent,
+        interval_ms: interval,
+        context_tokens: context,
+        cache_write_5m_tokens: w5,
+        cache_write_1h_tokens: w1,
+        result,
+        after_compaction: compact,
+        write_cost_micro_usd: cost,
+    } in rows
+    {
+        push("time".into(), json!(at));
+        push("session".into(), json!(name));
+        push("sessionId".into(), json!(session));
+        for key in keys {
+            push(format!("label_{key}"), label(&session, key));
+        }
+        let miss = result == "miss";
+        push("model".into(), json!("claude-opus-5-5"));
+        push(
+            "agent".into(),
+            json!(agent.unwrap_or_else(|| "main".into())),
+        );
+        push(
+            "result".into(),
+            json!(if compact {
+                "after-compaction"
+            } else {
+                result.as_str()
+            }),
+        );
+        push("intervalMinutes".into(), json!(interval as f64 / 60_000.0));
+        push("contextTokens".into(), json!(context));
+        push("writeTokens".into(), json!(w5 + w1));
+        push(
+            "missCost".into(),
+            json!(if miss { cost as f64 / 1_000_000.0 } else { 0.0 }),
+        );
+        push("requests".into(), json!(1));
+        push("misses".into(), json!(i64::from(miss)));
+        push("missRatio".into(), Value::Null);
+    }
+    columns
+}
+
+/// 答えが 3.5 MiB を越える窓はページに分け、行を切らない（AI-132）。どのページも 3.5 MiB に収まり、列と手がかりは同じ。
+/// 同じ時刻・違うラベルの行がページの境をまたいでも、全ページを継いだ物が、DB から 1 度に引いた期待の表と行も値も一つずつ合う。
+#[tokio::test]
+async fn following_next_reads_every_row_once_with_the_same_columns() {
+    let app = App::start().await;
+    let total = paged_sample(&app).await;
+    let pages = pages::follow(&app, "/api/frames/request-intervals", DAY).await;
+    assert!(pages.frames.len() >= 2, "{} ページ", pages.frames.len());
+    let last = pages.frames.len() - 1;
+    for (n, (frame, size)) in pages.frames.iter().zip(&pages.sizes).enumerate() {
+        assert!(*size <= FRAME_MAX, "{n}: {size} byte");
+        assert!(conforms(frame) > 0, "{n}: 空のページ");
+        assert_eq!(frame["truncated"], false, "{n}");
+        assert!(frame.get("truncatedBy").is_none(), "{n}");
+        assert_eq!(frame["next"].is_string(), n < last, "{n}");
+        if n < last {
+            assert!(
+                *size > FRAME_MAX * 9 / 10,
+                "{n}: 切ったページが {size} byte"
+            );
+        }
+        assert_eq!(frame["fields"], pages.frames[0]["fields"], "{n}");
+        assert_eq!(frame["hints"], pages.frames[0]["hints"], "{n}");
+    }
     assert!(
-        times.windows(2).all(|w| w[0].as_str() < w[1].as_str()),
-        "時刻の順でない"
+        pages::crosses_a_shared_time(&pages.frames),
+        "同じ時刻の行が境をまたいでいない（見本の行の数を替える）"
     );
-    // 余らせすぎない（上限の 9 割より大きい）。
-    assert!(size > FRAME_MAX * 9 / 10, "答えが {size} byte しかない");
-    // 窓を狭めれば切らずに読める。
-    let (_, frame) = read_frame(&app, "from=2026-11-24T08:00:00Z&to=2026-11-24T09:00:00Z").await;
-    assert_eq!(frame["truncated"], false);
-    assert_eq!(conforms(&frame), 1200);
+    let got = pages::joined(&pages.frames);
+    let want = expected(&app, &["a", "b", "c", "d"]).await;
+    let names: Vec<&str> = got.iter().map(|(n, _)| n.as_str()).collect();
+    assert_eq!(
+        names,
+        want.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>()
+    );
+    for ((name, got), (_, want)) in got.iter().zip(&want) {
+        assert_eq!(got.len(), total, "{name}");
+        if let Some(i) = got.iter().zip(want).position(|(g, w)| g != w) {
+            panic!("{name} の {i} 行目: {} と {}", got[i], want[i]);
+        }
+    }
+    // 同じ時刻の中は通し番号の順（間隔に足した順の番号を入れてある）。
+    let minutes: Vec<f64> = got
+        .iter()
+        .find(|(n, _)| n == "intervalMinutes")
+        .unwrap()
+        .1
+        .iter()
+        .map(|v| v.as_f64().unwrap())
+        .collect();
+    assert!(minutes.is_sorted(), "通し番号の順でない");
+}
+
+/// 崩れた印・ほかの frame の印・別の窓の印・中身だけを壊した印は 400。読む間に列が替わると、続きは 400（初めから読み直す）。
+#[tokio::test]
+async fn a_broken_foreign_or_stale_next_is_refused() {
+    let app = App::start().await;
+    paged_sample(&app).await;
+    let path = "/api/frames/request-intervals";
+    let (_, first) = read_frame(&app, DAY).await;
+    let next = first["next"].as_str().expect("next").to_owned();
+    // 崩れた印。
+    for broken in ["zz", "6672616d65", ""] {
+        let message = pages::refused(&app, &format!("{path}?{DAY}&next={broken}")).await;
+        assert!(message.contains("next"), "{message}");
+    }
+    // ほかの frame（使用量）の印と、別の窓の印。
+    let usage_like = pages::token(&[
+        "frame-usage".into(),
+        "2026-11-24T00:00:00.000Z".into(),
+        "1".into(),
+    ]);
+    pages::refused(&app, &format!("{path}?{DAY}&next={usage_like}")).await;
+    pages::refused(
+        &app,
+        &format!("{path}?from=2026-11-24T00:00:00Z&to=2026-11-24T23:00:00Z&next={next}"),
+    )
+    .await;
+    // 中身だけを壊した印（要素の数・窓の外の時刻・形の違う時刻・0 と負と数でない通し番号・指紋の字）。
+    let good = pages::parts(&next);
+    assert_eq!(good.len(), 6, "{good:?}");
+    let with = |i: usize, value: &str| {
+        let mut p = good.clone();
+        p[i] = value.to_owned();
+        pages::token(&p)
+    };
+    for bad in [
+        pages::token(&good[..5]),
+        pages::token(&[good.clone(), vec!["0".into()]].concat()),
+        with(4, "2026-11-25T00:00:00.000Z"),
+        with(4, "2026-11-23T23:59:59.000Z"),
+        with(4, "2026-11-24T00:00:00Z"),
+        with(5, "0"),
+        with(5, "-1"),
+        with(5, "x"),
+        with(3, "zz"),
+        with(3, &"0".repeat(64)),
+    ] {
+        let message = pages::refused(&app, &format!("{path}?{DAY}&next={bad}")).await;
+        assert!(message.contains("next"), "{message}");
+    }
+    // 正しい印は通る。
+    let (_, second) = read_frame(&app, &format!("{DAY}&next={next}")).await;
+    assert!(conforms(&second) > 0);
+    // 窓に無い鍵を持つセッションの行を足すと、列が替わるので続きは断る。
+    let mut body = ai("se", "s-new");
+    body["labels"] = json!({ "zz": "new" });
+    let new = id(&app.register(&body).await);
+    app.request_interval_at(
+        "g-new",
+        &new,
+        "2026-11-24T12:00:00.000Z",
+        "2026-11-24T12:00:00.000Z",
+    )
+    .await;
+    let message = pages::refused(&app, &format!("{path}?{DAY}&next={next}")).await;
+    assert!(message.contains("next"), "{message}");
+}
+
+/// 列の記述と初めの 1 行だけで上限を越える窓（鍵の多いラベル）は、上限を守れないので 400（窓を狭める）。
+#[tokio::test]
+async fn a_window_whose_fields_alone_exceed_the_limit_is_refused() {
+    let app = App::start().await;
+    let se1 = id(&app.register(&ai("se", "s-1")).await);
+    app.execute(&format!(
+        "with recursive n(i) as (select 0 union all select i + 1 from n where i < 15000)
+         insert into labels(session_id, key, value, received_at)
+         select '{se1}', 'many.key.' || i, 'v', '2026-11-24T00:00:00.000Z' from n"
+    ))
+    .await;
+    app.request_interval_at(
+        "g-1",
+        &se1,
+        "2026-11-24T12:00:00.000Z",
+        "2026-11-24T12:00:00.000Z",
+    )
+    .await;
+    pages::refused(&app, &format!("/api/frames/request-intervals?{DAY}")).await;
 }
 
 // --- 索引 ---
@@ -738,6 +972,7 @@ async fn the_request_interval_sql_uses_an_index_and_does_not_scan_a_big_table() 
             "sqlite_autoindex_request_intervals_1",
         ),
         ("request_interval_window", "request_intervals_at"),
+        ("request_interval_label_keys", "request_intervals_at"),
     ];
     for (name, index) in want {
         let sql = LOOKUPS
@@ -756,12 +991,29 @@ async fn the_request_interval_sql_uses_an_index_and_does_not_scan_a_big_table() 
                 .iter()
                 .any(|d| d.starts_with("SCAN request_intervals")
                     || d.starts_with("SCAN g ")
-                    || *d == "SCAN g"),
+                    || *d == "SCAN g"
+                    || d.starts_with("SCAN labels")
+                    || d.starts_with("SCAN l ")
+                    || *d == "SCAN l"),
             "{name} が端から読む: {details:?}"
         );
         assert!(
             details.iter().any(|d| d.contains(index)),
             "{name} が索引 {index} を使わない: {details:?}"
         );
+        // ページは時刻の索引の順に読み、並べ直さない。鍵はセッションごとの一意索引で引く（重なり除きと順は呼ぶ側）。
+        match name {
+            "request_interval_window" => assert!(
+                !details.iter().any(|d| d.contains("TEMP B-TREE")),
+                "{name} が並べ直す: {details:?}"
+            ),
+            "request_interval_label_keys" => assert!(
+                details
+                    .iter()
+                    .any(|d| d.contains("sqlite_autoindex_labels_1")),
+                "{name} がラベルを一意索引で引かない: {details:?}"
+            ),
+            _ => {}
+        }
     }
 }

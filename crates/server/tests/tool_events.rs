@@ -1104,45 +1104,234 @@ async fn from_and_to_are_required_and_the_window_is_31_days_at_most() {
     );
 }
 
-/// 答えが 3.5 MiB を越える所で古い方の行を切り、truncated と truncatedBy を立てる。残すのは新しい方の行で、時刻の順のまま。
-#[tokio::test]
-async fn a_frame_over_3_5_mib_drops_the_oldest_rows_and_says_truncated() {
-    let app = App::start().await;
-    let sessions = 50;
-    for n in 1..=sessions {
-        app.register(&ai("se", &format!("s-{n}"))).await;
+/// 31 日の窓。
+const MONTH: &str = "from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00Z";
+
+/// ページに分ける見本のセッションの数。
+const PAGED_SESSIONS: usize = 30;
+
+/// 鍵の違うラベル（行に無い鍵は null になる）。セッションの番号ごと。
+fn labels_of(n: usize) -> Value {
+    match n % 7 {
+        0 => json!({}),
+        1 => json!({ "a": "1" }),
+        2 => json!({ "a": "2", "b": "x" }),
+        3 => json!({ "c": "y" }),
+        4 => json!({ "a": "3", "b": "y", "c": "z" }),
+        5 => json!({ "d": "w" }),
+        _ => json!({ "b": "q" }),
     }
-    // 31 日の毎時に、50 の会話が 1 つずつ（50 × 744 = 37,200 行。1 行 110 byte ほどなので、合わせて 3.9 MiB ほどで 3.5 MiB を越える）。
-    let total = sessions * 744;
+}
+
+/// 名乗っていない会話の出来事を置く時（31 日の窓の初めからの時の数）と、時ごとの数。
+const UNBOUND_HOURS: [i64; 3] = [0, 100, 500];
+const UNBOUND_PER_HOUR: i64 = 2;
+
+/// ページに分ける見本: ラベルの違うセッション 30 が、31 日の毎時に道具の呼びを 1 つずつ（30 × 744 = 22,320 行。3.5 MiB を越える）。
+/// 結果の大きさに足した順の番号を入れ、「時 × セッション」ごとに値が違う。名乗っていない会話の出来事も、いくつもの時に置く。
+/// セッションの番号ごとの（id・名）を返す。
+async fn paged_sample(app: &App) -> Vec<(String, String)> {
+    let mut sessions = Vec::new();
+    for n in 0..PAGED_SESSIONS {
+        let mut body = ai("se", &format!("s-{n}"));
+        body["labels"] = labels_of(n);
+        let answer = app.register(&body).await;
+        sessions.push((
+            answer["session"]["id"].as_str().unwrap().to_owned(),
+            answer["session"]["name"].as_str().unwrap().to_owned(),
+        ));
+    }
+    let total = PAGED_SESSIONS * 744;
     app.execute(&format!(
         "with recursive n(i) as (select 0 union all select i + 1 from n where i < {last})
          insert into tool_events(claude_session_id, event_seq, at, kind, tool, from_code, success, duration_ms, input_bytes,
                                         result_bytes, model, query_source, effort, speed, received_at)
-         select 's-' || (i % {sessions} + 1), i,
-                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:00:00Z', '+' || (i / {sessions}) || ' hours'),
-                'tool', 'Bash', 0, 1, 5, 10, 20, null, null, null, null, '2026-11-01T00:00:00.000Z'
+         select 's-' || (i % {PAGED_SESSIONS}), i,
+                strftime('%Y-%m-%dT%H:%M:%fZ', '2026-11-01T00:05:00Z', '+' || (i / {PAGED_SESSIONS}) || ' hours'),
+                'tool', 'Bash', 0, 1, 5, 10, i, null, null, null, null, '2026-11-01T00:00:00.000Z'
          from n",
         last = total - 1
     ))
     .await;
-    assert_eq!(app.count("tool_events").await, total);
-    let (size, frame) = read_frame(&app, "from=2026-11-01T00:00:00Z&to=2026-12-02T00:00:00Z").await;
-    assert!(size <= FRAME_MAX, "答えが {size} byte");
-    let rows = conforms(&frame);
-    assert!(rows > 0 && rows < total as usize, "{rows} 行");
-    assert_eq!(frame["truncated"], true);
-    assert_eq!(frame["truncatedBy"], "size");
-    let times = column(&frame, "time");
-    assert_eq!(times.last().unwrap(), "2026-12-01T23:00:00.000Z");
+    for (n, hour) in UNBOUND_HOURS.iter().enumerate() {
+        for k in 0..UNBOUND_PER_HOUR {
+            app.tool_event_at(
+                &format!("nobody-{n}"),
+                k,
+                &time_after_hours(*hour),
+                "2026-11-01T00:00:00.000Z",
+            )
+            .await;
+        }
+    }
+    sessions
+}
+
+/// 31 日の窓の初めから `hours` 時の後の、時の中の時刻（DB の字）。
+fn time_after_hours(hours: i64) -> String {
+    let t = time::OffsetDateTime::parse(
+        "2026-11-01T00:10:00Z",
+        &time::format_description::well_known::Rfc3339,
+    )
+    .unwrap()
+        + time::Duration::hours(hours);
+    format!(
+        "{:04}-{:02}-{:02}T{:02}:{:02}:00.000Z",
+        t.year(),
+        u8::from(t.month()),
+        t.day(),
+        t.hour(),
+        t.minute()
+    )
+}
+
+/// 見本から作った期待の表（列の名 → 値。時とセッションの id の順）。
+fn expected(sessions: &[(String, String)]) -> Vec<(String, Vec<Value>)> {
+    let keys = ["a", "b", "c", "d"];
+    let mut rows: Vec<(String, usize, i64)> = (0..PAGED_SESSIONS * 744)
+        .map(|i| {
+            let hour = time_after_hours((i / PAGED_SESSIONS) as i64);
+            (
+                format!("{}:00:00.000Z", &hour[..13]),
+                i % PAGED_SESSIONS,
+                i as i64,
+            )
+        })
+        .collect();
+    rows.sort_by(|x, y| (&x.0, &sessions[x.1].0).cmp(&(&y.0, &sessions[y.1].0)));
+    let mut columns: Vec<(String, Vec<Value>)> = Vec::new();
+    let mut push = |name: &str, value: Value| match columns.iter_mut().find(|(n, _)| n == name) {
+        Some((_, c)) => c.push(value),
+        None => columns.push((name.to_owned(), vec![value])),
+    };
+    for (hour, n, bytes) in rows {
+        push("time", json!(hour));
+        push("sessionId", json!(sessions[n].0));
+        push("session", json!(sessions[n].1));
+        let labels = labels_of(n);
+        for key in keys {
+            push(
+                &format!("label_{key}"),
+                labels.get(key).cloned().unwrap_or(Value::Null),
+            );
+        }
+        for (name, value) in [
+            ("requests", 0),
+            ("otherRequests", 0),
+            ("toolCalls", 1),
+            ("callsFromCode", 0),
+            ("modelCalls", 1),
+            ("replRuns", 0),
+            ("failedCalls", 0),
+            ("resultBytes", bytes),
+        ] {
+            push(name, json!(value));
+        }
+        push("callsPerRequest", Value::Null);
+        push("fromCodeShare", Value::Null);
+    }
+    columns
+}
+
+/// 答えが 3.5 MiB を越える窓はページに分け、行を切らない（AI-132）。どのページも 3.5 MiB に収まり、列・手がかり・注は同じ。
+/// 同じ時・違うラベルの行がページの境をまたいでも、全ページを継いだ物が、見本から作った期待の表と行も値も一つずつ合う。
+#[tokio::test]
+async fn following_next_reads_every_row_once_with_the_same_columns_and_notes() {
+    let app = App::start().await;
+    let sessions = paged_sample(&app).await;
+    let pages = common::pages::follow(&app, "/api/frames/tool-use", MONTH).await;
+    assert!(pages.frames.len() >= 2, "{} ページ", pages.frames.len());
+    let last = pages.frames.len() - 1;
+    let first = &pages.frames[0];
+    for (n, (frame, size)) in pages.frames.iter().zip(&pages.sizes).enumerate() {
+        assert!(*size <= FRAME_MAX, "{n}: {size} byte");
+        assert!(conforms(frame) > 0, "{n}: 空のページ");
+        assert_eq!(frame["truncated"], false, "{n}");
+        assert!(frame.get("truncatedBy").is_none(), "{n}");
+        assert_eq!(frame["next"].is_string(), n < last, "{n}");
+        if n < last {
+            assert!(
+                *size > FRAME_MAX * 9 / 10,
+                "{n}: 切ったページが {size} byte"
+            );
+        }
+        assert_eq!(frame["fields"], first["fields"], "{n}");
+        assert_eq!(frame["hints"], first["hints"], "{n}");
+        assert_eq!(frame["notes"], first["notes"], "{n}");
+    }
+    let unbound = UNBOUND_HOURS.len() as i64 * UNBOUND_PER_HOUR;
+    assert_eq!(first["notes"]["unboundRows"], json!(unbound));
     assert!(
-        times.windows(2).all(|w| w[0].as_str() <= w[1].as_str()),
-        "時刻の順でない"
+        common::pages::crosses_a_shared_time(&pages.frames),
+        "同じ時の行が境をまたいでいない（見本の数を替える）"
     );
-    assert!(size > FRAME_MAX * 9 / 10, "答えが {size} byte しかない");
-    // 窓を狭めれば切らずに読める。
-    let (_, frame) = read_frame(&app, "from=2026-12-01T00:00:00Z&to=2026-12-02T00:00:00Z").await;
-    assert_eq!(frame["truncated"], false);
-    assert_eq!(conforms(&frame), 24 * sessions as usize);
+    let got = common::pages::joined(&pages.frames);
+    let want = expected(&sessions);
+    assert_eq!(
+        got.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>(),
+        want.iter().map(|(n, _)| n.as_str()).collect::<Vec<_>>()
+    );
+    for ((name, got), (_, want)) in got.iter().zip(&want) {
+        assert_eq!(got.len(), PAGED_SESSIONS * 744, "{name}");
+        if let Some(i) = got.iter().zip(want).position(|(g, w)| g != w) {
+            panic!("{name} の {i} 行目: {} と {}", got[i], want[i]);
+        }
+    }
+    // 同じ時の中はセッションの id の順。
+    let times = &got[0].1;
+    let ids = &got[1].1;
+    for i in 1..times.len() {
+        if times[i] == times[i - 1] {
+            assert!(
+                ids[i - 1].as_str() < ids[i].as_str(),
+                "{i} 行目: id の順でない"
+            );
+        }
+    }
+}
+
+/// 崩れた印・中身だけを壊した印（件数の欠け・負・数でない字・id の形でない結び）は 400。読む間に名乗っていない出来事が
+/// 足されると、unboundRows が替わるので続きは 400（初めから読み直す）。
+#[tokio::test]
+async fn a_broken_or_stale_next_is_refused() {
+    let app = App::start().await;
+    paged_sample(&app).await;
+    let path = "/api/frames/tool-use";
+    let (_, first) = read_frame(&app, MONTH).await;
+    let next = first["next"].as_str().expect("next").to_owned();
+    let good = common::pages::parts(&next);
+    assert_eq!(good.len(), 7, "{good:?}");
+    let with = |i: usize, value: &str| {
+        let mut p = good.clone();
+        p[i] = value.to_owned();
+        common::pages::token(&p)
+    };
+    for bad in [
+        "zz".to_owned(),
+        common::pages::token(&good[..6]),
+        with(6, "-1"),
+        with(6, "x"),
+        with(6, "7"),
+        with(5, "s-1"),
+        with(4, "2026-12-02T00:00:00.000Z"),
+        with(0, "frame-request-intervals"),
+    ] {
+        let message = common::pages::refused(&app, &format!("{path}?{MONTH}&next={bad}")).await;
+        assert!(message.contains("next"), "{message}");
+    }
+    let (_, second) = read_frame(&app, &format!("{MONTH}&next={next}")).await;
+    assert!(conforms(&second) > 0);
+    assert_eq!(second["notes"], first["notes"]);
+    // 名乗っていない出来事を 1 つ足すと、続きは断る。
+    app.tool_event_at(
+        "nobody-late",
+        0,
+        "2026-11-20T10:00:00.000Z",
+        "2026-11-20T10:00:00.000Z",
+    )
+    .await;
+    let message = common::pages::refused(&app, &format!("{path}?{MONTH}&next={next}")).await;
+    assert!(message.contains("next"), "{message}");
 }
 
 // --- 索引 ---

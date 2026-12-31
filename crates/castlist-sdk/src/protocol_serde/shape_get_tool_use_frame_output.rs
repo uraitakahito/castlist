@@ -42,23 +42,26 @@ pub fn ser_get_tool_use_frame_output_output(
     {
         object.key("hints").document(&input.hints);
     }
+    if let Some(var_4) = &input.next {
+        object.key("next").string(var_4.as_str());
+    }
     {
         #[allow(unused_mut)]
-        let mut object_4 = object.key("notes").start_object();
+        let mut object_5 = object.key("notes").start_object();
         crate::protocol_serde::shape_tool_use_notes::ser_tool_use_notes(
-            &mut object_4,
+            &mut object_5,
             &input.notes,
         )?;
-        object_4.finish();
+        object_5.finish();
     }
     {
         object.key("protocol").string(input.protocol.as_str());
     }
     {
         #[allow(unused_mut)]
-        let mut object_5 = object.key("source").start_object();
-        crate::protocol_serde::shape_frame_source::ser_frame_source(&mut object_5, &input.source)?;
-        object_5.finish();
+        let mut object_6 = object.key("source").start_object();
+        crate::protocol_serde::shape_frame_source::ser_frame_source(&mut object_6, &input.source)?;
+        object_6.finish();
     }
     {
         object
@@ -68,25 +71,25 @@ pub fn ser_get_tool_use_frame_output_output(
     {
         object.key("truncated").boolean(input.truncated);
     }
-    if let Some(var_6) = &input.truncated_by {
-        object.key("truncatedBy").string(var_6.as_str());
+    if let Some(var_7) = &input.truncated_by {
+        object.key("truncatedBy").string(var_7.as_str());
     }
     {
-        let mut array_7 = object.key("values").start_array();
-        for item_8 in &input.values {
+        let mut array_8 = object.key("values").start_array();
+        for item_9 in &input.values {
             {
-                let mut array_9 = array_7.value().start_array();
-                for item_10 in item_8 {
-                    if let Some(var_11) = item_10 {
-                        array_9.value().document(var_11);
+                let mut array_10 = array_8.value().start_array();
+                for item_11 in item_9 {
+                    if let Some(var_12) = item_11 {
+                        array_10.value().document(var_12);
                     } else {
-                        array_9.value().null();
+                        array_10.value().null();
                     }
                 }
-                array_9.finish();
+                array_10.finish();
             }
         }
-        array_7.finish();
+        array_8.finish();
     }
     Ok(())
 }

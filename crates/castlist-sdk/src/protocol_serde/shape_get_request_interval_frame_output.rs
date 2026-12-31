@@ -39,14 +39,17 @@ pub fn ser_get_request_interval_frame_output_output(
     {
         object.key("hints").document(&input.hints);
     }
+    if let Some(var_4) = &input.next {
+        object.key("next").string(var_4.as_str());
+    }
     {
         object.key("protocol").string(input.protocol.as_str());
     }
     {
         #[allow(unused_mut)]
-        let mut object_4 = object.key("source").start_object();
-        crate::protocol_serde::shape_frame_source::ser_frame_source(&mut object_4, &input.source)?;
-        object_4.finish();
+        let mut object_5 = object.key("source").start_object();
+        crate::protocol_serde::shape_frame_source::ser_frame_source(&mut object_5, &input.source)?;
+        object_5.finish();
     }
     {
         object
@@ -56,25 +59,25 @@ pub fn ser_get_request_interval_frame_output_output(
     {
         object.key("truncated").boolean(input.truncated);
     }
-    if let Some(var_5) = &input.truncated_by {
-        object.key("truncatedBy").string(var_5.as_str());
+    if let Some(var_6) = &input.truncated_by {
+        object.key("truncatedBy").string(var_6.as_str());
     }
     {
-        let mut array_6 = object.key("values").start_array();
-        for item_7 in &input.values {
+        let mut array_7 = object.key("values").start_array();
+        for item_8 in &input.values {
             {
-                let mut array_8 = array_6.value().start_array();
-                for item_9 in item_7 {
-                    if let Some(var_10) = item_9 {
-                        array_8.value().document(var_10);
+                let mut array_9 = array_7.value().start_array();
+                for item_10 in item_8 {
+                    if let Some(var_11) = item_10 {
+                        array_9.value().document(var_11);
                     } else {
-                        array_8.value().null();
+                        array_9.value().null();
                     }
                 }
-                array_8.finish();
+                array_9.finish();
             }
         }
-        array_6.finish();
+        array_7.finish();
     }
     Ok(())
 }
