@@ -211,7 +211,7 @@ async fn a_database_from_a_later_version_is_refused_without_migrating() {
     common::remove_db(&path);
 }
 
-/// 本当の形（この server の移行をみな当てた上に、後のバージョンの移行が 1 つある）でも、後のバージョンの訳で断る。sqlx が、バージョンごとの
+/// 本当の形（この server の移行を全て当てた上に、後のバージョンの移行が 1 つある）でも、後のバージョンの訳で断る。sqlx が、バージョンごとの
 /// 中身の写しを見る前に、無いバージョンを見ることも見る（逆になれば「DB の移行に落ちた」になる）。移行の表は替わらない。
 #[tokio::test]
 async fn a_migrated_database_with_one_later_migration_is_refused_as_later() {

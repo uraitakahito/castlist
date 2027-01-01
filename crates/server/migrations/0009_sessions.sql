@@ -8,7 +8,7 @@
 -- 4. 同じ形の索引・trigger・view を、新しい名で付け直す（0001〜0008 の最新と同じ字。名と trigger の誤りの字・view の列の別名だけが替わる）。
 -- 行は書き替えない。本文の写し（body_hash）は列と別の字なので、前に受けた行の送り直しは 200 のまま。
 -- sqlx は移行 1 つを 1 つの transaction で流し、server は移行を流し終えてから口を開く（main.rs）ので、この間に新しい行は来ない。
--- 落ちれば transaction ごと戻る（DB は 0008 の形のまま）。当てた後は、4.x までの image は、この DB を断る（後のバージョンの移行を当てた DB）。
+-- 落ちれば transaction ごと戻る（DB は 0008 の形のまま）。当てた後は、4.x までの image は、この DB を断る（後の版の移行を当てた DB）。
 alter table tool_events rename column session_id to claude_session_id;
 
 drop view actor_state;

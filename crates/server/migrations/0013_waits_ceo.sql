@@ -10,7 +10,7 @@
 -- 5. 前の表を消し、足すだけの trigger を 0011 と同じ字で付け直す。
 -- 本文の写し（body_hash）も写すので、前に受けた待ちの送り直しは 200 のまま。
 -- sqlx は移行 1 つを 1 つの transaction で流し、server は移行を流し終えてから口を開く（main.rs）ので、この間に新しい行は来ない。
--- 落ちれば transaction ごと戻る（DB は 0012 の形のまま）。当てた後は、6.4.x までの image は、この DB を断る（後のバージョンの移行を当てた DB）。
+-- 落ちれば transaction ごと戻る（DB は 0012 の形のまま）。当てた後は、6.4.x までの image は、この DB を断る（後の版の移行を当てた DB）。
 drop trigger waits_no_update;
 drop trigger waits_no_delete;
 

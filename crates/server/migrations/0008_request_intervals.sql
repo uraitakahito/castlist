@@ -5,7 +5,7 @@
 -- 行は書き替えない。本文の写し（body_hash）は列と別の字で、鍵は前の名（gapMs）のまま組む（body.rs）ので、
 -- 前に受けた行の送り直しは 200 のまま。
 -- sqlx は移行 1 つを 1 つの transaction で流し、server は移行を流し終えてから口を開く（main.rs）ので、この間に新しい行は来ない。
--- 落ちれば transaction ごと戻る（DB は 0007 の形のまま）。当てた後は、3.3.x までの image は、この DB を断る（後のバージョンの移行を当てた DB）。
+-- 落ちれば transaction ごと戻る（DB は 0007 の形のまま）。当てた後は、3.3.x までの image は、この DB を断る（後の版の移行を当てた DB）。
 drop trigger cache_gaps_no_update;
 drop trigger cache_gaps_no_delete;
 drop index cache_gaps_actor;

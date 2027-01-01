@@ -65,7 +65,7 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 - 断片は `docs/src/glossary/castlist.<name>.md`。**手で直さない**（直すのは glossary-server の提案で、HUMAN の承認の後に glossary の repo が書き出し、バージョンの tag を出す）。`glossary.md` は前書き・目印・図・例の節を手で持ち、語の文を `\{{#include glossary/castlist.<name>.md}}` で並べる。
 - input-tokens・cache-read・cache-write・output-tokens の項の小さな図は、`docs/src/figures/call-mini.svg` の 1 つを include し、`glossary.md` の `<style>` で項の分を青くする。1 回の内訳の図（`fig-call`）の分を足す・分ける・替える時は、小さな図と `<style>` も一緒に直す（`ci/check-glossary-figures.sh` が、分の鍵と名・青くする selector・置いた項が合うかを見る）。
 - 引く語とバージョンは `docs/glossary.json`。バージョンを上げる時は、`version` を替えて glossary の clone の `bin/pull` をこの repo の root で打ち、`.github/workflows/glossary.yml` の `uses:` の commit の SHA も、そのバージョンの tag の commit に替える。
-- CI の `glossary`（`.github/workflows/glossary.yml`）が、断片がバージョンの物のままか・一覧の語がみな在るかを見る。新しいバージョンがあれば警告を出す（落とさない）。
+- CI の `glossary`（`.github/workflows/glossary.yml`）が、断片が指定のバージョンの物のままか・一覧の語が全て在るかを見る。新しいバージョンがあれば警告を出す（落とさない）。
 - 新しい項を引く時は、`docs/glossary.json` の `terms` に足すだけでなく、`glossary.md` にも `\{{#include glossary/castlist.<name>.md}}` で include する（正本の説明の中の項へのリンクは、glossary の書き出しが本の中の `#<name>` に書き戻すので、本に無い項を指すと届かない）。
 - 正本の説明が URL で指す本の物（`glossary.md` の名（本のページの名）・その中の印 `fig-call`・`fig-request`・`prompt`・`api.md` の `PutUsage` の節の見出し）を替える時は、glossary の repo の `glossaries.txt` の本のページの URL と、正本の説明の中の本への URL も直す（glossary の repo の写し `terms/castlist.json` で `uraitakahito.github.io/castlist/` を探す）。替えても CI は落ちず、項の頁のリンクが黙って届かなくなる。
 
@@ -102,7 +102,7 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 | release のバージョン | tag と `Cargo.toml` のバージョン・`CHANGELOG.md` の節の突き合わせを、通る形と落ちる形で打つ | `ci/test-check-release-version.sh`（CI の job `test`） |
 | 同じ tag の image が無いかの確かめ | release が image を置く前に使う `ci/check-image-absent.sh` を、偽の docker で打つ（無いと確かに分かった時だけ通り、もうある時と、あるか無いかを聞けない時は落ちる） | `ci/test-check-image-absent.sh`（CI の job `test`） |
 | 元の image の取り | build の前に元の image を取る `ci/pull-base-image.sh` を、偽の docker で打つ（途中で落ちる・答えずに止まる時は取り直し、ECR Public の月の上限の断りと使い切りでは予備から取り、在らない image・digest と login の断りはすぐ落ちる） | `ci/test-pull-base-image.sh`（CI の job `test`） |
-| 書き写したバージョン | README.md・index.md・run.md の `castlist:v<バージョン>` と行の頭の `v<バージョン> を出した` が `Cargo.toml` のバージョンと同じか（pre-release のバージョンの間は、みな同じで、pre-release でも、これから出すバージョンでもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
+| 書き写したバージョン | README.md・index.md・run.md の `castlist:v<バージョン>` と行の頭の `v<バージョン> を出した` が `Cargo.toml` のバージョンと同じか（pre-release のバージョンの間は、全て同じで、pre-release でも、これから出すバージョンでもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
 | 本の作り | この本を作る `ci/docs-build.sh`（mdbook は `\{{#include …}}` の先が無くても exit 0 で終わるので、ERROR・WARN の行が出たら落とす。SUMMARY.md の章の file が無い時は、`book.toml` の `create-missing = false` で mdbook が落ちる）を、偽の mdbook で打つ。`--with-mdbook` では、本物の mdbook で、この本の写し（そのまま・include の先が無い・章の file が無い）も作る | `ci/test-docs-build.sh`（CI の job `test`）・`ci/test-docs-build.sh --with-mdbook`（docs.yml と push の前の確かめ） |
 
 heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しのバージョン（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（バージョンが同じまま足された欄も、写し直してよい）。バージョンが同じままでも、欄の名が替わった・前の名を禁じた時は、写し直す（7.0.0 の `agg` → `aggregate`。前の名を禁じた写しが、書き残しを試験で見つける）。

@@ -5,7 +5,7 @@
 --   数と額は、2 つとも在るか、2 つとも無い。数は行の数以下、額は行の額以下、数が 0 なら額も 0。境は数が在る時だけ在り、数が 1 以上なら要る。
 --   送り手が送らなかった行（0012 より前の行も）は、3 つとも NULL（画面では段から数える）。
 -- view（0009_sessions.sql）は列を名指すので、作り直さない。足すだけの trigger（usage_no_update など）も、前のまま。
--- 当てた後は、6.3.x までの image は、この DB を断る（後のバージョンの移行を当てた DB）。
+-- 当てた後は、6.3.x までの image は、この DB を断る（後の版の移行を当てた DB）。
 alter table usage add column long_request_count integer
     check(long_request_count is null or (long_request_count >= 0 and long_request_count <= api_request_count));
 alter table usage add column long_extra_cost_micro_usd integer
