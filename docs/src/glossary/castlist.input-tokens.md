@@ -1,4 +1,4 @@
-<!-- glossary: castlist.input-tokens 版 1.5 sha256:b6f087a72dc0（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.input-tokens 版 1.5 sha256:b6f087a72dc0（書き出した物。直すのは glossary-server の提案で） -->
 ## input-tokens {#input-tokens}
 
 [図](#fig-call)のいちばん右の分。1 つの [API リクエスト](#api-request)で、Claude Code が model（Anthropic の API）に送った会話のうち、cache を使わなかった分（cache から読まず、cache にも入れなかった分）のトークン。Claude Code では会話のいちばん後ろの数トークンで、送った量のほとんどは [cache-read](#cache-read) と [cache-write](#cache-write) になる。名に input とあるが、ふつうの言葉の「入力」（送った物の全部）より狭い。送った物の全部は [total input tokens](#total-input-tokens)（input-tokens ＋ cache-read ＋ cache-write）。API の `inputTokens`。
