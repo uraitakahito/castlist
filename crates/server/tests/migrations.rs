@@ -1,4 +1,4 @@
-//! 移行（crates/server/migrations/）: 出した移行の file は替えず、後の版が書いた DB は、移行を当てずに断る。
+//! 移行（crates/server/migrations/）: 出した移行の file は替えず、後のバージョンが書いた DB は、移行を当てずに断る。
 mod common;
 
 use std::path::{Path, PathBuf};
@@ -10,7 +10,7 @@ use common::temp_db;
 use sha2::{Digest, Sha256};
 use sqlx::sqlite::{SqliteConnectOptions, SqlitePoolOptions};
 
-/// 出した版が当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
+/// 出したバージョンが当てた移行の file と、その SHA-256。1 byte も替えない（替えると checksum が変わり、動いている DB
 /// （`castlist-data-v1`）を sqlx の移行が「中身の違う移行」として断る）。直す時は新しい番号の file を足す。
 const RELEASED: [(&str, &str); 13] = [
     (
@@ -81,7 +81,7 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 
-/// 移行の表（行は版・名・checksum の 16 進）だけを持つ DB を作る。
+/// 移行の表（行はバージョン・名・checksum の 16 進）だけを持つ DB を作る。
 async fn ledger_db(tag: &str, rows: &[(i64, &str, String)]) -> PathBuf {
     let path = temp_db(tag);
     let pool = SqlitePoolOptions::new()
@@ -114,8 +114,8 @@ async fn ledger_db(tag: &str, rows: &[(i64, &str, String)]) -> PathBuf {
     path
 }
 
-/// 後の版が書いた DB の本当の形: この server で開いて移行を当て、閉じてから、移行の表に最も新しい版の次の版の行を足す。
-/// 足した後の移行の表の版を返す。
+/// 後のバージョンが書いた DB の本当の形: この server で開いて移行を当て、閉じてから、移行の表に最も新しいバージョンの次のバージョンの行を足す。
+/// 足した後の移行の表のバージョンを返す。
 async fn later_db(tag: &str) -> (PathBuf, Vec<i64>) {
     let path = temp_db(tag);
     Db::open(&path)
@@ -143,7 +143,7 @@ async fn later_db(tag: &str) -> (PathBuf, Vec<i64>) {
     (path, versions)
 }
 
-/// DB の表の名と、移行の表の版（断った後に、何も当てていないかを見る）。
+/// DB の表の名と、移行の表のバージョン（断った後に、何も当てていないかを見る）。
 async fn tables_and_versions(path: &Path) -> (Vec<String>, Vec<i64>) {
     let pool = SqlitePoolOptions::new()
         .max_connections(1)
@@ -190,19 +190,19 @@ async fn released_migrations_stay_byte_for_byte() {
     }
 }
 
-/// 後の版（移行を足した版）が書いた DB は、書いた版で起こすよう言って断り、この server の移行を 1 つも当てない
-/// （この server の版 1〜14 を当てていない DB に、後の版 15 だけがある形。当てれば、0001_init.sql の表ができる）。
+/// 後のバージョン（移行を足したバージョン）が書いた DB は、書いたバージョンで起こすよう言って断り、この server の移行を 1 つも当てない
+/// （この server のバージョン 1〜14 を当てていない DB に、後のバージョン 15 だけがある形。当てれば、0001_init.sql の表ができる）。
 #[tokio::test]
 async fn a_database_from_a_later_version_is_refused_without_migrating() {
     let path = ledger_db("later", &[(15, "later", "00".repeat(48))]).await;
     let e = match Db::open(&path).await {
-        Ok(_) => panic!("後の版の DB を開いた"),
+        Ok(_) => panic!("後のバージョンの DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
-        "この server より新しい版の DB（この server の migrations に無い移行 15 を当ててある）。\
-         開かずに止める。書いた版の image で起こす"
+        "この server より新しいバージョンの DB（この server の migrations に無い移行 15 を当ててある）。\
+         開かずに止める。書いたバージョンの image で起こす"
     );
     assert_eq!(
         tables_and_versions(&path).await,
@@ -211,28 +211,28 @@ async fn a_database_from_a_later_version_is_refused_without_migrating() {
     common::remove_db(&path);
 }
 
-/// 本当の形（この server の移行をみな当てた上に、後の版の移行が 1 つある）でも、後の版の訳で断る。sqlx が、版ごとの
-/// 中身の写しを見る前に、無い版を見ることも見る（逆になれば「DB の移行に落ちた」になる）。移行の表は替わらない。
+/// 本当の形（この server の移行を全て当てた上に、後のバージョンの移行が 1 つある）でも、後のバージョンの訳で断る。sqlx が、バージョンごとの
+/// 中身の写しを見る前に、無いバージョンを見ることも見る（逆になれば「DB の移行に落ちた」になる）。移行の表は替わらない。
 #[tokio::test]
 async fn a_migrated_database_with_one_later_migration_is_refused_as_later() {
     let (path, versions) = later_db("later-real").await;
     let later = *versions.last().unwrap();
     let e = match Db::open(&path).await {
-        Ok(_) => panic!("後の版の DB を開いた"),
+        Ok(_) => panic!("後のバージョンの DB を開いた"),
         Err(e) => e,
     };
     assert_eq!(
         e.to_string(),
         format!(
-            "この server より新しい版の DB（この server の migrations に無い移行 {later} を当ててある）。\
-             開かずに止める。書いた版の image で起こす"
+            "この server より新しいバージョンの DB（この server の migrations に無い移行 {later} を当ててある）。\
+             開かずに止める。書いたバージョンの image で起こす"
         )
     );
     assert_eq!(tables_and_versions(&path).await.1, versions);
     common::remove_db(&path);
 }
 
-/// binary も、後の版の DB では訳を出して 1 で終わる。訳は stdout と、DB の隣の記録（logs/ の server.log と runs.log）に出る。
+/// binary も、後のバージョンの DB では訳を出して 1 で終わる。訳は stdout と、DB の隣の記録（logs/ の server.log と runs.log）に出る。
 #[tokio::test]
 async fn the_binary_refuses_a_database_from_a_later_version() {
     let (path, versions) = later_db("later-binary").await;
@@ -250,7 +250,7 @@ async fn the_binary_refuses_a_database_from_a_later_version() {
         }
         if Instant::now() > deadline {
             child.kill().unwrap();
-            panic!("後の版の DB で起きたまま");
+            panic!("後のバージョンの DB で起きたまま");
         }
         tokio::time::sleep(Duration::from_millis(50)).await;
     };
@@ -258,7 +258,7 @@ async fn the_binary_refuses_a_database_from_a_later_version() {
     let stdout = String::from_utf8_lossy(&out.stdout);
     let stderr = String::from_utf8_lossy(&out.stderr);
     assert_eq!(status.code(), Some(1), "{stdout}{stderr}");
-    let reason = "この server より新しい版の DB";
+    let reason = "この server より新しいバージョンの DB";
     assert!(stdout.contains(reason), "{stdout}{stderr}");
     let logs = path.with_file_name("logs");
     let server = tokio::fs::read_to_string(logs.join("server.log"))
@@ -273,7 +273,7 @@ async fn the_binary_refuses_a_database_from_a_later_version() {
     common::remove_db(&path);
 }
 
-/// 中身の写しの違う移行（この server の版のうち）を当てた DB は、ふつうの移行の誤りで断り、移行を当てない。
+/// 中身の写しの違う移行（この server のバージョンのうち）を当てた DB は、ふつうの移行の誤りで断り、移行を当てない。
 #[tokio::test]
 async fn a_database_with_a_changed_migration_is_refused_as_a_migrate_failure() {
     let path = ledger_db("changed", &[(1, "init", "00".repeat(48))]).await;

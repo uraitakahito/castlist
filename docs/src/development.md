@@ -2,11 +2,11 @@
 
 ## 道具
 
-Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。版は `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、その版が入って使われる。
+Rust は `rustup` で入れる（Homebrew の `rust` は `rust-toolchain.toml` を読まない）。バージョンは `rust-toolchain.toml` が決め、この repo の中で `cargo` を打つと、そのバージョンが入って使われる。
 
-Rust の版を上げる時は、`Containerfile` の build の段の image（`rust:<版>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<版>-alpine` の `Digest`。CI の job `image` と release の `check` は、この image を `ci/pull-base-image.sh` で先に取る。registry との通信が切れたら 4 分まで間を空けて取り直し、ECR Public が `toomanyrequests: Data limit exceeded`（送り元の IP の月の上限。login 無しで 500 GB。GitHub の runner は IP を共用する）で断った時と、取り直しを使い切った時は、同じ digest を予備の `mirror.gcr.io/library/rust`（Google の、Docker Hub の公式の image の写し）から取り、`--build-context` で FROM を差し替えて build する（AI-123）。予備は写し（cache）で、古い digest やまだ写していない digest を持たないことがあるので、版を上げたら `docker buildx imagetools inspect mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。
+Rust のバージョンを上げる時は、`Containerfile` の build の段の image（`rust:<バージョン>-alpine`）の tag と digest も一緒に替える。この image は、Docker Hub でなく ECR Public（`public.ecr.aws/docker/library/rust`。Docker の公式の image の写し）から取る。digest は `docker buildx imagetools inspect public.ecr.aws/docker/library/rust:<バージョン>-alpine` の `Digest`。CI の job `image` と release の `check` は、この image を `ci/pull-base-image.sh` で先に取る。registry との通信が切れたら 4 分まで間を空けて取り直し、ECR Public が `toomanyrequests: Data limit exceeded`（送り元の IP の月の上限。login 無しで 500 GB。GitHub の runner は IP を共用する）で断った時と、取り直しを使い切った時は、同じ digest を予備の `mirror.gcr.io/library/rust`（Google の、Docker Hub の公式の image の写し）から取り、`--build-context` で FROM を差し替えて build する（AI-123）。予備は写し（cache）で、古い digest やまだ写していない digest を持たないことがあるので、バージョンを上げたら `docker buildx imagetools inspect mirror.gcr.io/library/rust@<digest>` が同じ digest を返すかも見る。
 
-CI の job `advisories` の cargo-deny は、release の binary を版と checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
+CI の job `advisories` の cargo-deny は、release の binary をバージョンと checksum で固定して置く。上げる時は `.github/workflows/ci.yml` の `CARGO_DENY_VERSION` と `CARGO_DENY_SHA256` を一緒に替える（checksum は、[cargo-deny の release](https://github.com/EmbarkStudios/cargo-deny/releases) に付いている `…-x86_64-unknown-linux-musl.tar.gz.sha256` の値）。どちらも自動では上がらない（この repo は Dependabot を使っていない）。
 
 ```sh
 cargo fmt --all --check
@@ -14,9 +14,9 @@ cargo clippy --locked --all-targets -- -D warnings
 cargo test --locked
 cargo test --locked -p castlist_sdk                                 # 定義の例から作った、生成した骨の中の試験（protocol の試験）
 ci/check-sql.sh                                                    # 行を書き替える・消す SQL が無いか
-ci/test-check-release-version.sh                                   # release の tag と版の突き合わせの試験
+ci/test-check-release-version.sh                                   # release の tag とバージョンの突き合わせの試験
 ci/test-check-image-absent.sh                                      # 同じ tag の image が無いかの確かめの試験（偽の docker で打つ）
-ci/check-docs-version.sh                                           # README.md・index.md・run.md に書き写した版が Cargo.toml の版と同じか
+ci/check-docs-version.sh                                           # README.md・index.md・run.md に書き写したバージョンが Cargo.toml のバージョンと同じか
 ci/test-check-docs-version.sh                                      # その確かめの試験
 ci/test-docs-build.sh --with-mdbook                                # 本の作りの検査（ci/docs-build.sh）の試験（偽の mdbook と、本物の mdbook で欠けた本の写し）
 cargo test --locked --release -p castlist --test load -- --ignored --nocapture   # 負荷の試験（50 の客で 10 秒）
@@ -51,21 +51,21 @@ server は `crates/server`（package `castlist`・binary `castlist-server`）の
 
 - 定義は `model/model/*.smithy`。`ai.common`（`common.smithy`）は artifact-shelf・message-records（前の名 pagetray）と共に使う形（誤り・時刻・ページ送り）で、artifact-shelf・message-records・lightboard と roster は、この repo の release の tag で固めて取る。
 - 骨（`crates/castlist-sdk/`）は `ci/gen.sh` が作る。**手で直さない**。定義を替えたら `ci/gen.sh` を流し、作り直した物も同じ commit に入れる。workspace の member だが、既定の命令（`default-members`）の外で clippy は掛けない（server の crate が引くので `cargo clippy` も骨を見るが、`ci/gen.sh` が骨の `lib.rs` の頭に `#![allow(clippy::all)]` を足す）。中の protocol の試験は `cargo test --locked -p castlist_sdk` で流す。fmt は生成器が `rust-toolchain.toml` の rustfmt で整えた物を、`cargo fmt --all --check` が見る。
-- 生成器の版は `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。CLI と trait の package の版は揃える。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る（名指した物が引く物は見ない）。
+- 生成器のバージョンは `model/smithy-build.json`（Maven の物）と `ci/gen.sh`（Smithy の CLI と digest）に書く。CLI と trait の package のバージョンは揃える。`smithy-build.json` に名指した Maven の物は、公開から 2 日たっていなければ `ci/gen.sh` が断る（名指した物が引く物は見ない）。
 - 生成器とその依存の jar は、`model/smithy-lock.json`（`smithy lock` が書く一覧と sha1）のとおりに `ci/gen.sh` が取って確かめ、Smithy の CLI に classpath で渡す（Smithy の CLI に Maven で依存を解かせない）。`smithy-build.json` の Maven の物か取り先を替えたら、`ci/gen.sh --lock` で一覧を作り直し、一緒に commit する。
 - Maven の物（pom の見出しと jar）の取り先は、`model/smithy-build.json` の `maven.repositories` の並び（1 番目が Google の Maven Central のミラー、2 番目が Maven Central）。`ci/gen.sh` はこの順に聞く。ミラーは Maven Central のような 429 を返さないが、写しが数時間遅れるので、まだ無い物（404）は Maven Central から取る。404 のほかで落ちた取り先は、その run の間はもう聞かない。jar の sha1 が一覧と違えば、次の取り先へは進まずに止まる。`ci/gen.sh` は終わりに、取り先ごとに取った jar の数を出す（t-24ys）。
-- `ci/gen.sh --diff` は、定義の入った最新の release（版の後ろに `-` の付く pre-release（rc など）を除く）と比べる。pre-release の間は、まだ誰も使っていない形なので比べない。わざと壊す時は、同じ PR で `Cargo.toml` の版の大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。
+- `ci/gen.sh --diff` は、定義の入った最新の release（バージョンの後ろに `-` の付く pre-release（rc など）を除く）と比べる。pre-release の間は、まだ誰も使っていない形なので比べない。わざと壊す時は、同じ PR で `Cargo.toml` のバージョンの大きい数（0.x の間は 2 つ目の数）を上げる（上げていれば比べずに通す）。
 - server の試験は `crates/server/tests/`。定義に書く例（`@httpRequestTests`・`@httpResponseTests`）は wire の形を止める試験で、生成した骨の試験になる（試験用の handler を使うので、処理の正しさは見ない）。型が `Document` の任意の欄（`FrameField` の `aggregate`・`decimals`）は、例の `params` に書かないと生成器が `null` を入れた値で試験を組み、本文に `"<欄>":null` が出て例と合わずに落ちる。だから、例の列には `Document` の欄をみな書く。処理を引っ張る試験は、本物の handler を入れた Router に要求を通す振る舞いの試験で、処理より先に書く（下の節）。
 - 生成した service は `crates/server/src/generated.rs` の包みで axum の Router の fallback に入れ、守りの層をその前に掛ける。
 
 ## 用語集
 
-[用語集](glossary.md)の語の文の正本は、用語集の server glossary-server（手元の `127.0.0.1:8815`。用語集 `castlist`。2027-01 に OpenMetadata から切り替えた）。この repo は、[glossary](https://github.com/uraitakahito/glossary) の repo が書き出した断片を、版を決めて引いて使う（glossary の docs の「用語を書き出す・引く」）。
+[用語集](glossary.md)の語の文の正本は、用語集の server glossary-server（手元の `127.0.0.1:8815`。用語集 `castlist`。2027-01 に OpenMetadata から切り替えた）。この repo は、[glossary](https://github.com/uraitakahito/glossary) の repo が書き出した断片を、バージョンを決めて引いて使う（glossary の docs の「用語を書き出す・引く」）。
 
-- 断片は `docs/src/glossary/castlist.<name>.md`。**手で直さない**（直すのは glossary-server の提案で、HUMAN の承認の後に glossary の repo が書き出し、版の tag を出す）。`glossary.md` は前書き・目印・図・例の節を手で持ち、語の文を `\{{#include glossary/castlist.<name>.md}}` で並べる。
+- 断片は `docs/src/glossary/castlist.<name>.md`。**手で直さない**（直すのは glossary-server の提案で、HUMAN の承認の後に glossary の repo が書き出し、バージョンの tag を出す）。`glossary.md` は前書き・目印・図・例の節を手で持ち、語の文を `\{{#include glossary/castlist.<name>.md}}` で並べる。
 - input-tokens・cache-read・cache-write・output-tokens の項の小さな図は、`docs/src/figures/call-mini.svg` の 1 つを include し、`glossary.md` の `<style>` で項の分を青くする。1 回の内訳の図（`fig-call`）の分を足す・分ける・替える時は、小さな図と `<style>` も一緒に直す（`ci/check-glossary-figures.sh` が、分の鍵と名・青くする selector・置いた項が合うかを見る）。
-- 引く語と版は `docs/glossary.json`。版を上げる時は、`version` を替えて glossary の clone の `bin/pull` をこの repo の root で打ち、`.github/workflows/glossary.yml` の `uses:` の commit の SHA も、その版の tag の commit に替える。
-- CI の `glossary`（`.github/workflows/glossary.yml`）が、断片が版の物のままか・一覧の語がみな在るかを見る。新しい版があれば警告を出す（落とさない）。
+- 引く語とバージョンは `docs/glossary.json`。バージョンを上げる時は、`version` を替えて glossary の clone の `bin/pull` をこの repo の root で打ち、`.github/workflows/glossary.yml` の `uses:` の commit の SHA も、そのバージョンの tag の commit に替える。
+- CI の `glossary`（`.github/workflows/glossary.yml`）が、断片が指定のバージョンの物のままか・一覧の語が全て在るかを見る。新しいバージョンがあれば警告を出す（落とさない）。
 - 新しい項を引く時は、`docs/glossary.json` の `terms` に足すだけでなく、`glossary.md` にも `\{{#include glossary/castlist.<name>.md}}` で include する（正本の説明の中の項へのリンクは、glossary の書き出しが本の中の `#<name>` に書き戻すので、本に無い項を指すと届かない）。
 - 正本の説明が URL で指す本の物（`glossary.md` の名（本のページの名）・その中の印 `fig-call`・`fig-request`・`prompt`・`api.md` の `PutUsage` の節の見出し）を替える時は、glossary の repo の `glossaries.txt` の本のページの URL と、正本の説明の中の本への URL も直す（glossary の repo の写し `terms/castlist.json` で `uraitakahito.github.io/castlist/` を探す）。替えても CI は落ちず、項の頁のリンクが黙って届かなくなる。
 
@@ -94,18 +94,18 @@ API の誤りの `message` と、使い方の 1 行は、コードに字で書�
 | 層 | 中身 | 在り処 |
 |---|---|---|
 | 受け入れ | 本物の binary を空いた port で起こし、HTTP で叩く | `crates/server/tests/server.rs`（守りの層の誤りの形・HEAD・本文の上限・backup も。道具は `crates/server/tests/common/server.rs`） |
-| 道筋と DB | 試験ごとに一時の DB を作り、Router を直に呼ぶ。書く接続・読む接続を直に使って、DB の決まり（足すだけ・外のキー・索引）も見る | `crates/server/tests/` の `health.rs`・`register.rs`・`session.rs`・`sessions.rs`（セッションの操作の答えの形・前の名の路と引数を断ること）・`timeline.rs`（タイムラインの元の値）・`resolve.rs`・`events.rs`・`links.rs`・`settings.rs`・`usage.rs`（トークンの使用量）・`work.rs`（仕事の出来事）・`waits.rs`（メンバーの待ちと、一覧の `include=wait`）・`request_intervals.rs`（リクエストの間隔と cache と、その frame が heptascope の受け渡しの JSON Schema に合うこと）・`tool_events.rs`（`POST /v1/logs` の受け口と、道具の呼びの frame が同じ JSON Schema に合うこと）・`lineage.rs`・`search_sessions.rs`・`search_rows.rs`（監査の検索）・`graph.rs`・`db.rs`・`concurrency.rs`・`no_ui.rs`（前の画面の道が無いこと）・`guard.rs`（守りの層）・`backup.rs`（backup と logs の道）・`migrations.rs`（出した移行の file が替わっていない・後の版が書いた DB を移行を当てずに断る・移行 0009 が表・列・view の名をセッションの名に替え、行を替えない・移行 0010 が列を足すだけ・移行 0011 が待ちの表を足すだけ）・4.1.x の client の試験（`tests/v4_clients.rs`）（道具は `crates/server/tests/common/mod.rs`・`common/sample.rs`） |
+| 道筋と DB | 試験ごとに一時の DB を作り、Router を直に呼ぶ。書く接続・読む接続を直に使って、DB の決まり（足すだけ・外のキー・索引）も見る | `crates/server/tests/` の `health.rs`・`register.rs`・`session.rs`・`sessions.rs`（セッションの操作の答えの形・前の名の路と引数を断ること）・`timeline.rs`（タイムラインの元の値）・`resolve.rs`・`events.rs`・`links.rs`・`settings.rs`・`usage.rs`（トークンの使用量）・`work.rs`（仕事の出来事）・`waits.rs`（メンバーの待ちと、一覧の `include=wait`）・`request_intervals.rs`（リクエストの間隔と cache と、その frame が heptascope の受け渡しの JSON Schema に合うこと）・`tool_events.rs`（`POST /v1/logs` の受け口と、道具の呼びの frame が同じ JSON Schema に合うこと）・`lineage.rs`・`search_sessions.rs`・`search_rows.rs`（監査の検索）・`graph.rs`・`db.rs`・`concurrency.rs`・`no_ui.rs`（前の画面の道が無いこと）・`guard.rs`（守りの層）・`backup.rs`（backup と logs の道）・`migrations.rs`（出した移行の file が替わっていない・後のバージョンが書いた DB を移行を当てずに断る・移行 0009 が表・列・view の名をセッションの名に替え、行を替えない・移行 0010 が列を足すだけ・移行 0011 が待ちの表を足すだけ）・4.1.x の client の試験（`tests/v4_clients.rs`）（道具は `crates/server/tests/common/mod.rs`・`common/sample.rs`） |
 | 負荷 | 本物の binary を一時の DB で起こし、50 の客が 10 秒叩く（読む物の 2 割は監査の検索。ふだんは流さない）。CI では一時の DB を memory の上（`TMPDIR=/dev/shm`）に置く（CI の runner の disk の書き込みの詰まりを測らないため） | `crates/server/tests/load.rs`（CI の job `load`） |
 | 単体 | DB に触らない純な関数 | 各 file の `#[cfg(test)]` |
 | 終わり方と記録 | 本物の binary を、試験ごとの空の folder の DB で起こす。止める合図・合図なしの切断・DB を開けない、の後に起こし直して、前回の終わり方の行を見る。問い合わせの行が記録の file にだけ残ること・多く問い合わせた後の `logs/` の大きさが上限の内であること・読む道 `GET /api/logs` も見る | `crates/server/tests/runlog.rs`（書き手と印の単体は `crates/server/src/runlog.rs`） |
 | image | 空の image の中で起き、断るべき物を断り、前の画面の道が 404 で、API で書いて読み返し、止めて起こし直した後も読めて、前回の終わり方を次の起動で出す | `ci/smoke-image.sh <image>`（CI の job `image` と release の `check`） |
-| release の版 | tag と `Cargo.toml` の版・`CHANGELOG.md` の節の突き合わせを、通る形と落ちる形で打つ | `ci/test-check-release-version.sh`（CI の job `test`） |
+| release のバージョン | tag と `Cargo.toml` のバージョン・`CHANGELOG.md` の節の突き合わせを、通る形と落ちる形で打つ | `ci/test-check-release-version.sh`（CI の job `test`） |
 | 同じ tag の image が無いかの確かめ | release が image を置く前に使う `ci/check-image-absent.sh` を、偽の docker で打つ（無いと確かに分かった時だけ通り、もうある時と、あるか無いかを聞けない時は落ちる） | `ci/test-check-image-absent.sh`（CI の job `test`） |
 | 元の image の取り | build の前に元の image を取る `ci/pull-base-image.sh` を、偽の docker で打つ（途中で落ちる・答えずに止まる時は取り直し、ECR Public の月の上限の断りと使い切りでは予備から取り、在らない image・digest と login の断りはすぐ落ちる） | `ci/test-pull-base-image.sh`（CI の job `test`） |
-| 書き写した版 | README.md・index.md・run.md の `castlist:v<版>` と行の頭の `v<版> を出した` が `Cargo.toml` の版と同じか（pre-release の版の間は、みな同じで、pre-release でも、これから出す版でもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
+| 書き写したバージョン | README.md・index.md・run.md の `castlist:v<バージョン>` と行の頭の `v<バージョン> を出した` が `Cargo.toml` のバージョンと同じか（pre-release のバージョンの間は、全て同じで、pre-release でも、これから出すバージョンでもないか）。確かめ自身は、通る形と落ちる形で打つ | `ci/check-docs-version.sh`・`ci/test-check-docs-version.sh`（CI の job `test`） |
 | 本の作り | この本を作る `ci/docs-build.sh`（mdbook は `\{{#include …}}` の先が無くても exit 0 で終わるので、ERROR・WARN の行が出たら落とす。SUMMARY.md の章の file が無い時は、`book.toml` の `create-missing = false` で mdbook が落ちる）を、偽の mdbook で打つ。`--with-mdbook` では、本物の mdbook で、この本の写し（そのまま・include の先が無い・章の file が無い）も作る | `ci/test-docs-build.sh`（CI の job `test`）・`ci/test-docs-build.sh --with-mdbook`（docs.yml と push の前の確かめ） |
 
-heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しの版（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（版が同じまま足された欄も、写し直してよい）。版が同じままでも、欄の名が替わった・前の名を禁じた時は、写し直す（7.0.0 の `agg` → `aggregate`。前の名を禁じた写しが、書き残しを試験で見つける）。
+heptascope の受け渡しの JSON Schema の写し（`crates/server/tests/heptascope-1.schema.json`）は、heptascope の受け渡しのバージョン（`heptascope/1` の数）が上がったら、heptascope の新しい tag の `docs/src/protocol/heptascope-1.schema.json` から写し直し、`crates/server/tests/request_intervals.rs` の頭の注の tag と commit を替える（`crates/server/tests/tool_events.rs` も同じ写しを読む）（バージョンが同じまま足された欄も、写し直してよい）。バージョンが同じままでも、欄の名が替わった・前の名を禁じた時は、写し直す（7.0.0 の `agg` → `aggregate`。前の名を禁じた写しが、書き残しを試験で見つける）。
 
 ## 待たせない書き方
 

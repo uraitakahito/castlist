@@ -789,13 +789,13 @@ pub enum OpenError {
 impl fmt::Display for OpenError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            // この server の最も新しい版より後の移行を当ててある DB は、後の版（移行を足した版）が書いた DB（後の版から戻した時など）。
+            // この server の最も新しいバージョンより後の移行を当ててある DB は、後のバージョン（移行を足したバージョン）が書いた DB（後のバージョンから戻した時など）。
             // sqlx は、当てる前に当ててある移行を見て断るので、移行は 1 つも当てていない。
             OpenError::Migrate(sqlx::migrate::MigrateError::VersionMissing(v)) if *v > newest() => {
                 write!(
                     f,
-                    "この server より新しい版の DB（この server の migrations に無い移行 {v} を当ててある）。\
-                     開かずに止める。書いた版の image で起こす"
+                    "この server より新しいバージョンの DB（この server の migrations に無い移行 {v} を当ててある）。\
+                     開かずに止める。書いたバージョンの image で起こす"
                 )
             }
             OpenError::Db(e) => write!(f, "DB を開けない: {e}"),
@@ -865,14 +865,14 @@ fn sent_text(t: OffsetDateTime) -> Result<String, WriteError> {
 /// この server の移行（crates/server/migrations/）。
 static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
-/// この server の移行の、最も新しい版。
+/// この server の移行の、最も新しいバージョン。
 fn newest() -> i64 {
     MIGRATOR.iter().map(|m| m.version).max().unwrap_or(0)
 }
 
 impl Db {
     /// 開き、移行し、外のキーの崩れが無いかを見る。崩れがあれば開かない。
-    /// 後の版が書いた DB（この server に無い移行を当ててある）は、移行を当てずに断る。
+    /// 後のバージョンが書いた DB（この server に無い移行を当ててある）は、移行を当てずに断る。
     pub async fn open(path: &Path) -> Result<Self, OpenError> {
         // どの接続にも: 外のキーを効かせ、置き換え（REPLACE）が行を消す時も trigger を動かす。
         // 一時の物は memory に置く（動かす image には /tmp が無い）。

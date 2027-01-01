@@ -103,15 +103,15 @@
         "container v rm castlist-data*",
       ],
     },
-    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の human-only の
+    // バージョンを上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の human-only の
     // container の命令を打たずに（命令の中から）する。打てるのは DevOps Engineer メンバーだけ（roster の guard が役割で止める）。
-    // 手続きは「TPM に相談」（依頼書か【ask-tpm】の答えを得てから）。手順は roster の docs-site の運用のページの「castlist の版を上げる」。
+    // 手続きは「TPM に相談」（依頼書か【ask-tpm】の答えを得てから）。手順は roster の docs-site の運用のページの「castlist のバージョンを上げる」。
     "castlist-upgrade": {
       "guard": "tpm",
       "match": ["roster castlist upgrade"],
     },
-    // 移行（migrations の番号）が増える版を当てる時。当てた後は前の版へ戻せない（戻すのは写しから）。手続きは「TPM に相談」
-    // （DevOps Engineer メンバーが版と移行の番号を TPM メンバーに返し、答えを得てから --migrate。HUMAN の承認は要らない。
+    // 移行（migrations の番号）が増えるバージョンを当てる時。当てた後は前のバージョンへ戻せない（戻すのは写しから）。手続きは「TPM に相談」
+    // （DevOps Engineer メンバーがバージョンと移行の番号を TPM メンバーに返し、答えを得てから --migrate。HUMAN の承認は要らない。
     // roster の t-2ysq・監査 4 の R26 の決め）。止まった時に起こす・写しから戻すのは、今までどおり上の castlist（PM だけ）。
     "castlist-migrate": {
       "guard": "tpm",

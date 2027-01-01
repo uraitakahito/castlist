@@ -217,7 +217,7 @@ fn integer(value: &Value) -> Option<i64> {
 }
 
 /// 無くてもよい 0 以上の数。小数（`doubleValue` か字の小数）は丸める。無いか、読めないか負なら None（記録は残す。
-/// 送り手の版で数の形が替わっても、道具の呼びを数から落とさない）。
+/// 送り手のバージョンで数の形が替わっても、道具の呼びを数から落とさない）。
 fn optional_count(value: Option<&Value>) -> Option<i64> {
     let value = value?;
     let number = integer(value).or_else(|| {

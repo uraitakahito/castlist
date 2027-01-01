@@ -1,6 +1,6 @@
 # DB
 
-SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、リクエストの間隔と cache の表は `0006_cache_gaps.sql` が `cache_gaps` の名で、道具の呼びの表（`tool_events`）は `0007_tool_events.sql` が足し（どちらも 3.2.0 から）、`0008_request_intervals.sql` が `cache_gaps` を `request_intervals` に替え（4.0.0 から）、`0009_sessions.sql` が表・列・view の名をセッションの名に替える（5.0.0 から。下の「表」）。`0010_session_cli_usage_effort.sql` が `sessions.cli` と `usage.effort_id` の列を足す（6.1.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.0.x の image で開けない）。待ちの表（`waits`）は `0011_waits.sql` が足す（6.2.0 から。表を足すだけ。当てた後は 6.1.x の image で開けない）。`0012_usage_long.sql` が `usage` に長い入力の割増の 3 列を足す（6.4.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.3.x の image で開けない）。`0013_waits_ceo.sql` が `waits` を作り直し、種類の `CHECK` に `ceo` を足す（6.5.0 から。SQLite は `CHECK` を替えられないので、表の名を替えて同じ形の表を作り、行を `seq` ごと写して前の表を消す。行・索引・足すだけの trigger・`seq` の続きは替わらない。当てた後は 6.4.x の image で開けない）。`0014_session_external_key.sql` が `sessions.external_key` の列を足す（7.3.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 7.2.x の image で開けない）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後の版が書いた DB は、開かずに断る（[API](api.md) の「データ」）。
+SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表・索引・view は `crates/server/migrations/0001_init.sql` にあり（1.0.0 から。0.4.x の 3 つの移行を当てた後の形を 1 つにまとめた物）、トークンの使用量の表（`usage`）は `0002_usage.sql` が足し（2.1.0 から）、額の内訳の列は `0003_usage_costs.sql` が足し、`0004_usage_names.sql` が使用量の列の名と段の JSON の鍵を新しい名にする（3.0.0 から）。仕事の出来事の表（`work`）は `0005_work.sql` が足し（3.1.0 から）、リクエストの間隔と cache の表は `0006_cache_gaps.sql` が `cache_gaps` の名で、道具の呼びの表（`tool_events`）は `0007_tool_events.sql` が足し（どちらも 3.2.0 から）、`0008_request_intervals.sql` が `cache_gaps` を `request_intervals` に替え（4.0.0 から）、`0009_sessions.sql` が表・列・view の名をセッションの名に替える（5.0.0 から。下の「表」）。`0010_session_cli_usage_effort.sql` が `sessions.cli` と `usage.effort_id` の列を足す（6.1.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.0.x の image で開けない）。待ちの表（`waits`）は `0011_waits.sql` が足す（6.2.0 から。表を足すだけ。当てた後は 6.1.x の image で開けない）。`0012_usage_long.sql` が `usage` に長い入力の割増の 3 列を足す（6.4.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 6.3.x の image で開けない）。`0013_waits_ceo.sql` が `waits` を作り直し、種類の `CHECK` に `ceo` を足す（6.5.0 から。SQLite は `CHECK` を替えられないので、表の名を替えて同じ形の表を作り、行を `seq` ごと写して前の表を消す。行・索引・足すだけの trigger・`seq` の続きは替わらない。当てた後は 6.4.x の image で開けない）。`0014_session_external_key.sql` が `sessions.external_key` の列を足す（7.3.0 から。列を足すだけで、前の行は NULL のまま。当てた後は 7.2.x の image で開けない）。移行の SQL は binary に埋め込む。移行は足すだけで、出した file は替えない（替えていないことは `crates/server/tests/migrations.rs` が中身の写しで見る）。後のバージョンが書いた DB は、開かずに断る（[API](api.md) の「データ」）。
 
 ## 接続
 
@@ -10,7 +10,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 - WAL が 1000 page を越えた時は、書く接続の commit も書き切る（SQLite の自動 checkpoint。1 秒ごとに写すので、ふだんは届かない）。
 - castlist の process だけが落ちても何も失わない。VM・host が急に落ちた時は、直前 1 秒ほどの記録を失いうる（DB は壊れない）。その時に返したセッションの名（`<接頭辞>.<n>`）は、起き直した後の登録にもう一度配られうる（消えた行の n を、次の登録が取る。id は UUID なので重ならない）。
 - 書く接続を 2 秒・読む接続を 3 秒待っても空かなければ、API は 503「混んでいる」（`Unavailable`）で返す。
-- 起きる時に、移行を当て（後の版が書いた DB なら、当てずに止まる）、その後で `PRAGMA foreign_key_check` を流す。崩れた行が 1 つでもあれば、表と rowid を出して起きない。
+- 起きる時に、移行を当て（後のバージョンが書いた DB なら、当てずに止まる）、その後で `PRAGMA foreign_key_check` を流す。崩れた行が 1 つでもあれば、表と rowid を出して起きない。
 
 ## 足すだけ
 
@@ -34,7 +34,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 
 ## 表
 
-表 `sessions` の 1 行が、セッション 1 つ。表・列・view の名は、5.0.0 の移行 0009（`0009_sessions.sql`）で、前の名（「アクター」）から今の名に替えた: 表 `actors` を `sessions` に、列 `actor_id` を `session_id` に、`from_actor`・`to_actor` を `from_session`・`to_session` に、view `actor_state`・`actor_current_settings`・`actor_current_bindings` を `session_state`・`session_current_settings`・`session_current_bindings` に。`tool_events` の会話の id（Claude Code の session id）の列は、`session_id` と紛れないよう `claude_session_id` にした（前は `session_id`）。名に前の名の付く索引と足すだけの trigger と view は、新しい名で付け直した。行と中身は替えていない。0009 に戻す移行は無い。戻す時は、上げる前に取ったバックアップからリストアする（[動かす](run.md) の「版を上げる」）。
+表 `sessions` の 1 行が、セッション 1 つ。表・列・view の名は、5.0.0 の移行 0009（`0009_sessions.sql`）で、前の名（「アクター」）から今の名に替えた: 表 `actors` を `sessions` に、列 `actor_id` を `session_id` に、`from_actor`・`to_actor` を `from_session`・`to_session` に、view `actor_state`・`actor_current_settings`・`actor_current_bindings` を `session_state`・`session_current_settings`・`session_current_bindings` に。`tool_events` の会話の id（Claude Code の session id）の列は、`session_id` と紛れないよう `claude_session_id` にした（前は `session_id`）。名に前の名の付く索引と足すだけの trigger と view は、新しい名で付け直した。行と中身は替えていない。0009 に戻す移行は無い。戻す時は、上げる前に取ったバックアップからリストアする（[動かす](run.md) の「バージョンを上げる」）。
 
 外のキーは `create table` の中に書き、消す・替える時は断る（`on delete restrict on update restrict`）。連れて消す（cascade）・空にする（set null）は使わない。どの表も `strict`。
 

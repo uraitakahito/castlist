@@ -818,7 +818,7 @@ pub struct PutUsageInput {
     pub buckets: ::std::vec::Vec<crate::model::UsageBucket>,
     /// 送り手の時刻。
     pub sent_at: ::aws_smithy_types::DateTime,
-    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前のバージョンで受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
     pub effort: ::std::option::Option<::std::string::String>,
     /// その区間の API リクエストのうち、長い入力の割増の値段で数えた数（6.4.0 から）。割増は、total input tokens が model の境（`longThresholdTokens`）を越えた API リクエストを、リクエストの全部の欄で高い値段にする物（Claude Haiku 5.5 の 100,000 token・gpt-6.3-astra の 272,000 token など。境と値段は送り手の値段の表が持つ）。 `longExtraCostMicroUsd` と 2 つとも付けるか、2 つとも付けない（一方だけなら 400）。付けるなら `apiRequestCount` 以下（越えれば 400）。 割増の無い model の行は 0 で送ってよい。読む側は、欄の在る行を「送り手が割増を数えた行」と読む。無い行は、前の行（6.4.0 より前）か、 送り手が割増を数えなかった行（roster では値段の表に無い model の行）で、どちらも段（`buckets`）から数える。 付けた時だけ、同じ id の本文の比べに入る。欄の並びを替えないよう、終わりに置く。
     pub long_request_count: ::std::option::Option<i64>,
@@ -939,7 +939,7 @@ impl PutUsageInput {
     pub fn sent_at(&self) -> &::aws_smithy_types::DateTime {
         &self.sent_at
     }
-    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+    /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前のバージョンで受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
     pub fn effort(&self) -> ::std::option::Option<&str> {
         self.effort.as_deref()
     }
@@ -6442,7 +6442,7 @@ pub(crate) mod put_usage_input_internal {
             self.sent_at = Some(input.into());
             self
         }
-        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前のバージョンで受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
         pub(crate) fn set_effort(
             mut self,
             input: Option<
@@ -7010,7 +7010,7 @@ pub mod put_usage_input {
             self.sent_at = Some(input);
             self
         }
-        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
+        /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前のバージョンで受けた行と同じ本文になる）。 欄の並びを替えないよう、終わりに置く。
         pub fn effort(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.effort = input;
             self
