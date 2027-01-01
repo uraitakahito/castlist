@@ -174,7 +174,7 @@ async fn the_usage_table_is_the_default_and_carries_the_translated_rows() {
     usage_row(&app, "u-1", &a, "2026-11-24T00:00:00.000Z", "null").await;
     usage_row(&app, "u-2", &b, "2026-11-24T10:03:00.000Z", "'reviewer'").await;
     usage_row(&app, "u-3", &b, "2026-11-25T00:00:00.000Z", "null").await;
-    // 額の内訳の無い行（前の版の送り手の行）は出さない。
+    // 額の内訳の無い行（前のバージョンの送り手の行）は出さない。
     app.usage_at("u-4", &a, "2026-11-24T05:00:00.000Z", &at(0))
         .await;
 

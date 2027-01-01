@@ -20,7 +20,7 @@ Apple Container（`container` CLI）で、release の image を動かす。host�
 
 - 名は `castlist.box`。Apple Container は、名の `.` の後ろ（`box`）を DNS の domain として、同じ network（`default`）の container に名で答える。置き場（artifact-shelf）とメッセージの記録（message-records）は、この名で castlist に聞く（`ARTIFACT_SHELF_CASTLIST_URL`・`MESSAGE_RECORDS_CASTLIST_URL` に `http://castlist.box:8080`）。番地は起こし直すと替わりうるので、番地では書かない。
 - domain `box` は、host に前からある物を使う（`container system dns list` に出る）。無い host では、HUMAN が `sudo container system dns create box` で作る。
-- 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「版を上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
+- 0.1.0 までの docs は名を `castlist` としていた。その名で動かしている時は、下の「バージョンを上げる」の時に、新しい名で起こし直す（volume はそのまま付く）。
 
 ### 同じ network の container からは届く
 
@@ -51,7 +51,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 ### 値の解説の file
 
-`CASTLIST_FRAME_AGENT_DOCS_URL` を渡すと、castlist はその URL の file を読み、使用量の表の列 `agent` に、値ごとの解説（`valueNotes`）を添える（5.2.0 から）。**5.1.x で設定を渡していた環境では、版を上げるだけで、castlist がその URL を読みに行く**（外へ出さない環境では、設定を外す。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。
+`CASTLIST_FRAME_AGENT_DOCS_URL` を渡すと、castlist はその URL の file を読み、使用量の表の列 `agent` に、値ごとの解説（`valueNotes`）を添える（5.2.0 から）。**5.1.x で設定を渡していた環境では、バージョンを上げるだけで、castlist がその URL を読みに行く**（外へ出さない環境では、設定を外す。外さなくても、読めないことが記録に残るだけで、起動と答えは変わらない）。
 
 ```json
 {
@@ -101,11 +101,11 @@ container start castlist.box
 ## 確かめる
 
 1. `container list` で `castlist.box` が `running`。
-2. `curl -s http://127.0.0.1:8802/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こした版）。
+2. `curl -s http://127.0.0.1:8802/healthz` が `{"status":"ok","version":"<version>","now":"…"}` を返す（`version` が起こしたバージョン）。
 3. `lsof -nP -iTCP:8802 -sTCP:LISTEN` が `127.0.0.1:8802` だけを出す（`*:` で始まる行があれば LAN に開いている）。
 4. `container logs castlist.box` の頭の 2 行が、前回の終わり方（`previous: …`。下の「落ちた後に調べる」）と、`castlist <version> listen=0.0.0.0:8080 db=/data/castlist.db` で終わる行（0.3.0 から、どの行も頭に時刻と `INFO` などの重さが付く）。
 5. `curl -s -o /dev/null -w '%{http_code}\n' 'http://127.0.0.1:8802/api/timeline?from=9000-01-01T00:00:00Z'` が `200` を返す（API が答える）。画面は castlist に無いので、セッションは lightboard の時系列の画面（`http://127.0.0.1:8803/timeline`）で見る。
-6. ほかの container から名 `castlist.box` が引ける（Apple Container の時。名で呼ぶ artifact-shelf・message-records・lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `castlist.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、版は戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
+6. ほかの container から名 `castlist.box` が引ける（Apple Container の時。名で呼ぶ artifact-shelf・message-records・lightboard などのため）。起こし直した後は、host の port が戻っても、DNS が新しい IP を答えるまで 1 分を超えることがある（2026-12-25 に、ほかの container の起こし直しで約 76 秒）。下の 2 行目が、`container list` に出る `castlist.box` の IP を返せば引けた。何も返らない・前の IP が返る間は、10 秒ほど置いて打ち直す。3 分を過ぎても返らなければ、バージョンは戻さない（作り直すと同じ待ちがまた起きる）。`container system dns list` に `box` が在るかと、名で呼ぶ側がつながるかを見て、つながらなければ落ちとして知らせる（roster を使う host では `roster ask tpm`）。
 
    ```sh
    container network inspect default | grep ipv4Gateway   # DNS の番地（status.ipv4Gateway）
@@ -114,7 +114,7 @@ container start castlist.box
 
 ## 落ちた後に調べる
 
-0.3.0 から、castlist は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` は container を起こし直すと頭から書き直されるが、こちらは起こし直しても、版を上げても残る。
+0.3.0 から、castlist は自分の終わり方と、時刻つきの記録を volume の `/data/logs/` に残す。`container logs` は container を起こし直すと頭から書き直されるが、こちらは起こし直しても、バージョンを上げても残る。
 
 | file | 中身 | 上限 |
 |---|---|---|
@@ -147,32 +147,32 @@ container run --rm -v castlist-data-v1:/data docker.io/library/rust:1.100.0-alpi
 
 ## DB のバックアップを取る
 
-**版を上げる前と、volume に触る前**に取る。動かしたまま取れる（[API](api.md) の「操作」の手の道 `GET /api/backup`）。
+**バージョンを上げる前と、volume に触る前**に取る。動かしたまま取れる（[API](api.md) の「操作」の手の道 `GET /api/backup`）。
 
 ```sh
 mkdir -p -m 700 ~/castlist-backups
 B=~/castlist-backups/castlist-backup-$(date +%Y%m%d-%H%M).db
 (umask 077 && curl -fsS -o "$B" http://127.0.0.1:8802/api/backup)
-sqlite3 "$B" 'select count(*) from events'    # 開けて、件数が合うか（表 events は、どの版でも同じ名）
+sqlite3 "$B" 'select count(*) from events'    # 開けて、件数が合うか（表 events は、どのバージョンでも同じ名）
 ```
 
 - 置き場は `~/castlist-backups/`（無ければ本人だけが入れる 700 で作る）。file は `umask 077` で、作る時から本人だけが読める 600 にする（中身はメンバーの作業の記録）。roster の `roster castlist upgrade` が取る写しも、同じ置き場に 600 で作る。
 - 名に日時を入れるのは、バックアップを取り直した時に前の物を上書きしないため。
 - バックアップには台帳のすべて（セッション・付随する id・出来事・線・model と effort）が入る。この repo にも CI にも置かない（`.gitignore` と `.dockerignore` が `*.db` を外す）。
 
-## 版を上げる
+## バージョンを上げる
 
-roster で動かす環境では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（下の 2〜5 を命令がする。移行が足された版は TPM メンバーに相談してから `--migrate`。手順は roster の docs の「[castlist の版を上げる](https://uraitakahito.github.io/roster/operations/#castlist-の版を上げる)」）。手で上げる時と、命令が戻せずに止まった時は、下のとおり。
+roster で動かす環境では、roster の DevOps Engineer メンバーが `roster castlist upgrade` で上げる（下の 2〜5 を命令がする。移行が足されたバージョンは TPM メンバーに相談してから `--migrate`。手順は roster の docs の「[castlist のバージョンを上げる](https://uraitakahito.github.io/roster/operations/#castlist-のバージョンを上げる)」）。手で上げる時と、命令が戻せずに止まった時は、下のとおり。
 
-1. [CHANGELOG.md](https://github.com/uraitakahito/castlist/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足された版は、当てた後に前の版へ戻せない）。
-2. 新しい版の image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行の版を替えて打つ）。
-3. 「DB のバックアップを取る」をする。移行が足された版なら、取ったバックアップの写しで新しい版を先に試す（写しを別の folder に置き、新しい版の binary か image を別の口で、その写しを `CASTLIST_DB` にして起こす。移行が流れて起き、数が前と同じかを見る。試しの物は消す）。
-4. 止めて、container を消し、新しい版で起こす。volume はそのまま付くので、data は残る。
+1. [CHANGELOG.md](https://github.com/uraitakahito/castlist/blob/main/CHANGELOG.md) で、API と移行の SQL が変わるかを見る（移行が足されたバージョンは、当てた後に前のバージョンへ戻せない）。
+2. 新しいバージョンの image を pull し、digest を release の値と見比べる（「初めて起こす」の初めの 2 行のバージョンを替えて打つ）。
+3. 「DB のバックアップを取る」をする。移行が足されたバージョンなら、取ったバックアップの写しで新しいバージョンを先に試す（写しを別の folder に置き、新しいバージョンの binary か image を別の口で、その写しを `CASTLIST_DB` にして起こす。移行が流れて起き、数が前と同じかを見る。試しの物は消す）。
+4. 止めて、container を消し、新しいバージョンで起こす。volume はそのまま付くので、data は残る。
 
    ```sh
    container stop castlist.box
    container rm castlist.box
-   container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v<新しい版>@sha256:<release の digest>
+   container run -d --name castlist.box -p 127.0.0.1:8802:8080 -v castlist-data-v1:/data -m 200M -c 1 ghcr.io/uraitakahito/castlist:v<新しいバージョン>@sha256:<release の digest>
    ```
 
    image は tag と digest を並べて名指す（2 で見比べた後に tag が別の image へ動いても、digest の合わない image では起きない。roster の `roster setup --check` が出す 1 行と同じ形）。
@@ -181,7 +181,7 @@ roster で動かす環境では、roster の DevOps Engineer メンバーが `ro
 
    作り直した container の名 `castlist.box` が、ほかの container から引ける DNS に新しい IP で載るまで、1 分ほど、長いと 1 分を超えてかかる（2026-12-05 に 2 度とも約 1 分。台帳 #1061）。その間、castlist を名で呼ぶ置き場（artifact-shelf）は castlist につながらず、roster の `page put`・`ask review` が 503 で止まる。5 の「確かめる」の 6 で、名が新しい IP を返すまで待つ。
 
-5. 「確かめる」をする。駄目なら、`container stop castlist.box`・`container rm castlist.box` の後、前の版で `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップからリストアする）。1.0.0 より前の版へは戻せない（[release を出す](release.md) の「切り替え（済み）」）。
+5. 「確かめる」をする。駄目なら、`container stop castlist.box`・`container rm castlist.box` の後、前のバージョンで `container run` を打つ（移行が足されていなければ、同じ volume で起きる。足されていたら、3 のバックアップからリストアする）。1.0.0 より前のバージョンへは戻せない（[release を出す](release.md) の「切り替え（済み）」）。
 6. 古い image は `container image delete` で消す。
 
 ## バックアップからリストアする

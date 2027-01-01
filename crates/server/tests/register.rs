@@ -24,7 +24,7 @@ async fn a_new_key_is_201_and_the_same_key_again_is_200_with_the_same_session() 
     assert_eq!(first["session"]["name"], "se.1");
     assert_eq!(first["session"]["kind"], "ai");
     let id = first["session"]["id"].as_str().expect("id");
-    // UUID v7（版の字は 15 字目）。
+    // UUID v7（バージョンの字は 15 字目）。
     assert_eq!(id.len(), 36, "{id}");
     assert_eq!(&id[14..15], "7", "{id}");
 

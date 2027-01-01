@@ -74,7 +74,7 @@ service Castlist {
 @httpResponseTests([
     {
         id: "GetHealthResponse"
-        documentation: "状態・版・今の時刻を返す"
+        documentation: "状態・バージョン・今の時刻を返す"
         protocol: restJson1
         code: 200
         headers: { "Content-Type": "application/json" }
@@ -92,7 +92,7 @@ operation GetHealth {
         @required
         status: String
 
-        /// castlist の版。
+        /// castlist のバージョン。
         @required
         version: String
 
@@ -1314,7 +1314,7 @@ operation PutUsage {
         sentAt: DateTime
 
         /// その区間の API リクエストの effort（6.1.0 から。例 `high`）。分からなければ付けない。
-        /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前の版で受けた行と同じ本文になる）。
+        /// 付けた時だけ、同じ id の本文の比べに入る（付けない送り直しは、前のバージョンで受けた行と同じ本文になる）。
         /// 欄の並びを替えないよう、終わりに置く。
         effort: Name
 
@@ -1347,7 +1347,7 @@ operation PutUsage {
         /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋
         /// cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
         /// `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
-        /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
+        /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。
         /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         totalInputTokens: Amount
 
@@ -1574,7 +1574,7 @@ structure Usage with [UsageFields] {
     /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋
     /// cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・
     /// `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。
-    /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。
+    /// 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。
     /// 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     totalInputTokens: Amount
 
@@ -2636,7 +2636,7 @@ operation GetRequestIntervalFrame {
     }
 
     output := {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         @required
         protocol: String
 
@@ -2786,7 +2786,7 @@ operation GetToolUseFrame {
     }
 
     output := {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         @required
         protocol: String
 
@@ -2948,7 +2948,7 @@ operation GetUsageFrame {
     }
 
     output := {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         @required
         protocol: String
 

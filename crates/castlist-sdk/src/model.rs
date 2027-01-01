@@ -3404,9 +3404,9 @@ pub struct SessionRow {
     pub present: bool,
     /// 今の停止が推しか（GetSession の `state.inferred` と同じ）。
     pub inferred: bool,
-    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前のバージョンの答えには無い）。
     pub presence: ::std::option::Option<::std::string::String>,
-    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前のバージョンの答えには無い）。
     pub skewed: ::std::option::Option<bool>,
     /// 最新の model（受けた順で）。
     pub model: ::std::option::Option<::std::string::String>,
@@ -3482,11 +3482,11 @@ impl SessionRow {
     pub fn inferred(&self) -> bool {
         self.inferred
     }
-    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+    /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前のバージョンの答えには無い）。
     pub fn presence(&self) -> ::std::option::Option<&str> {
         self.presence.as_deref()
     }
-    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前のバージョンの答えには無い）。
     pub fn skewed(&self) -> ::std::option::Option<bool> {
         self.skewed
     }
@@ -3907,7 +3907,7 @@ pub struct Usage {
     pub received_at: ::aws_smithy_types::DateTime,
     #[allow(missing_docs)] // documentation missing in model
     pub clock_skew: bool,
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
     /// 行のセッションの id。
     pub session_id: ::std::string::String,
@@ -4030,7 +4030,7 @@ impl Usage {
     pub fn clock_skew(&self) -> bool {
         self.clock_skew
     }
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
     }
@@ -7584,12 +7584,12 @@ pub mod session_row {
             self.inferred = Some(input);
             self
         }
-        /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前の版の答えには無い）。
+        /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。 1.1.0 で足した欄（前のバージョンの答えには無い）。
         pub fn presence(mut self, input: ::std::option::Option<::std::string::String>) -> Self {
             self.presence = input;
             self
         }
-        /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+        /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。 `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前のバージョンの答えには無い）。
         pub fn skewed(mut self, input: ::std::option::Option<bool>) -> Self {
             self.skewed = input;
             self
@@ -8793,7 +8793,7 @@ pub mod usage {
             self.clock_skew = Some(input);
             self
         }
-        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         pub fn total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
             self.total_input_tokens = input;
             self

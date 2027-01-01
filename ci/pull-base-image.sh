@@ -87,7 +87,7 @@ pull() {
     fi
     if grep -qiE 'manifest unknown|no matching manifest|not found|denied|repository does not exist|invalid reference|(manifest|layer|config) verification failed|unexpected commit digest' "$log"; then
       if [ "$kind" = mirror ]; then
-        echo "::error::予備の $src が、この digest を持っていないか、digest と違う（予備は写しなので、古い digest やまだ写していない digest を持たないことがある。Rust の版を上げた時は docs/src/development.md の「道具」の確かめをする）"
+        echo "::error::予備の $src が、この digest を持っていないか、digest と違う（予備は写しなので、古い digest やまだ写していない digest を持たないことがある。Rust のバージョンを上げた時は docs/src/development.md の「道具」の確かめをする）"
         exit 1
       fi
       echo "::error::$src が置き場に無いか、取る許しが無いか、digest と違う（名か digest の書き違いなど。やり直さない）"

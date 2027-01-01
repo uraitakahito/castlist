@@ -600,7 +600,7 @@ async fn long_input_surcharges_that_break_the_rules_are_400() {
     .await;
 }
 
-/// 長い入力の割増は、送られた時だけ同じ id の本文の比べに入る: 欄の無い本文の写しは前の版と同じ（送り直しは 200）、
+/// 長い入力の割増は、送られた時だけ同じ id の本文の比べに入る: 欄の無い本文の写しは前のバージョンと同じ（送り直しは 200）、
 /// 欄を足す・外す・替えると 409（前の行は替わらない）。
 #[tokio::test]
 async fn the_same_id_compares_the_long_input_surcharge_only_when_it_was_sent() {

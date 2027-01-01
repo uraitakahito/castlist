@@ -296,7 +296,7 @@ async fn the_waits_table_is_append_only() {
 
 // --- ListSessions の include=wait ---
 
-/// include を付けなければ、行に待ちの欄が無い（前の版の答えと同じ）。
+/// include を付けなければ、行に待ちの欄が無い（前のバージョンの答えと同じ）。
 #[tokio::test]
 async fn without_include_the_rows_have_no_wait_fields() {
     let app = App::start().await;

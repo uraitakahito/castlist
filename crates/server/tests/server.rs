@@ -11,7 +11,7 @@ use common::server::Server;
 use common::{ai, temp_db};
 
 #[test]
-fn healthz_は版と今の時刻を返す() {
+fn healthz_はバージョンと今の時刻を返す() {
     let server = Server::start();
     let answer = server.get("/healthz");
     assert_eq!(answer.status, 200, "{answer:?}");
@@ -166,7 +166,7 @@ fn 止める合図で自分から終わる() {
 }
 
 #[test]
-fn 起きた行は版と待ち受ける所と_db_を出す() {
+fn 起きた行はバージョンと待ち受ける所と_db_を出す() {
     let db = temp_db("start-line");
     let mut server = Server::start_at(&db);
     let out = server.stdout();

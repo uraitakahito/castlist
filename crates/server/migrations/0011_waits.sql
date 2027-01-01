@@ -6,7 +6,7 @@
 -- kind は待ちの種類（work・pm・tpm・review・lead・other）。text は待ちの字（1〜256 字。種類だけの時は NULL）。hand は手待ちか（0・1）。
 -- changed_at は送り手が待ちを替えた時刻（送り手の時計）。received_at と同じ形（UTC・ミリ秒まで・24 字）で残す。先の時刻も受ける
 --   （送り直しは長く遅れて届く）。受けた時刻より 5 分を越えて後の物は、読む時に skewed を立てる。
--- 当てた後は、6.1.x までの image は、この DB を断る（後の版の移行を当てた DB）。
+-- 当てた後は、6.1.x までの image は、この DB を断る（後のバージョンの移行を当てた DB）。
 create table waits(
   seq         integer primary key autoincrement,
   id          text not null unique,

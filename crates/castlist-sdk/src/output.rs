@@ -6,7 +6,7 @@
 pub struct GetHealthOutput {
     /// いつも `ok`。
     pub status: ::std::string::String,
-    /// castlist の版。
+    /// castlist のバージョン。
     pub version: ::std::string::String,
     /// castlist の今の時刻。
     pub now: ::aws_smithy_types::DateTime,
@@ -17,7 +17,7 @@ impl GetHealthOutput {
         use std::ops::Deref;
         self.status.deref()
     }
-    /// castlist の版。
+    /// castlist のバージョン。
     pub fn version(&self) -> &str {
         use std::ops::Deref;
         self.version.deref()
@@ -794,7 +794,7 @@ pub struct PutUsageOutput {
     pub clock_skew: bool,
     /// 新しく足せば 201、同じ id で同じ本文なら 200。
     pub status: i32,
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub total_input_tokens: ::std::option::Option<i64>,
     /// 行のセッションの id。
     pub session_id: ::std::string::String,
@@ -921,7 +921,7 @@ impl PutUsageOutput {
     pub fn status(&self) -> i32 {
         self.status
     }
-    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+    /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
     pub fn total_input_tokens(&self) -> ::std::option::Option<i64> {
         self.total_input_tokens
     }
@@ -1376,7 +1376,7 @@ impl PutRequestIntervalOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetRequestIntervalFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1401,7 +1401,7 @@ pub struct GetRequestIntervalFrameOutput {
     pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetRequestIntervalFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -1461,7 +1461,7 @@ impl GetRequestIntervalFrameOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetToolUseFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1488,7 +1488,7 @@ pub struct GetToolUseFrameOutput {
     pub next: ::std::option::Option<::std::string::String>,
 }
 impl GetToolUseFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -1552,7 +1552,7 @@ impl GetToolUseFrameOutput {
 #[allow(missing_docs)] // documentation missing in model
 #[derive(::std::clone::Clone, ::std::cmp::PartialEq, ::std::fmt::Debug)]
 pub struct GetUsageFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub protocol: ::std::string::String,
     /// frame の出どころ。
     pub source: crate::model::FrameSource,
@@ -1577,7 +1577,7 @@ pub struct GetUsageFrameOutput {
     pub hints: ::aws_smithy_types::Document,
 }
 impl GetUsageFrameOutput {
-    /// 受け渡しの版（`heptascope/1`）。
+    /// 受け渡しのバージョン（`heptascope/1`）。
     pub fn protocol(&self) -> &str {
         use std::ops::Deref;
         self.protocol.deref()
@@ -1687,7 +1687,7 @@ pub mod get_health_output {
             self.status = Some(input);
             self
         }
-        /// castlist の版。
+        /// castlist のバージョン。
         pub fn version(mut self, input: ::std::string::String) -> Self {
             self.version = Some(input);
             self
@@ -3369,7 +3369,7 @@ pub mod put_usage_output {
             self.status = Some(input);
             self
         }
-        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前の版の答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
+        /// 区間の total input tokens の和（2.4.0 から）。total input tokens は、1 つの API リクエストで送った量（入力 ＋ cache 読み ＋ cache 書き。出力は入らない。用語集の「total input tokens」）。castlist が `inputTokens`・`cacheReadTokens`・`cacheWrite5mTokens`・ `cacheWrite1hTokens` の和を出す（送り手は送らない。前に足した行にも在る）。同じ時の行をまとめる時は、足す。 2.4.0 からの server はいつも付けるが、定義は任意の欄にする（required を足すと、前のバージョンの答えを読む client を壊すため）。 欄の並びを替えないよう、mixin の UsageFields でなく、Usage と PutUsage の答えの終わりに置く（2 つで同じ記述）。
         pub fn total_input_tokens(mut self, input: ::std::option::Option<i64>) -> Self {
             self.total_input_tokens = input;
             self
@@ -4320,7 +4320,7 @@ pub mod get_request_interval_frame_output {
         pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self
@@ -4481,7 +4481,7 @@ pub mod get_tool_use_frame_output {
         pub(crate) next: ::std::option::Option<::std::string::String>,
     }
     impl Builder {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self
@@ -4645,7 +4645,7 @@ pub mod get_usage_frame_output {
         pub(crate) hints: ::std::option::Option<::aws_smithy_types::Document>,
     }
     impl Builder {
-        /// 受け渡しの版（`heptascope/1`）。
+        /// 受け渡しのバージョン（`heptascope/1`）。
         pub fn protocol(mut self, input: ::std::string::String) -> Self {
             self.protocol = Some(input);
             self

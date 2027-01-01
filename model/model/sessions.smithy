@@ -974,11 +974,11 @@ structure SessionRow {
     inferred: Boolean
 
     /// 稼働を替える出来事（6 種）の最新の種類（GetSession の `state.presence` と同じ）。1 つも無ければ無い。
-    /// 1.1.0 で足した欄（前の版の答えには無い）。
+    /// 1.1.0 で足した欄（前のバージョンの答えには無い）。
     presence: EventType
 
     /// 時刻ずれの行（登録・出来事・model と effort のどれか）を持つか（ListSessions の絞りの `skewed` と同じ意味。線は見ない）。
-    /// `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前の版の答えには無い）。
+    /// `clockSkew` は登録だけの印で、これとは別。1.1.0 で足した欄（前のバージョンの答えには無い）。
     skewed: Boolean
 
     /// 最新の model（受けた順で）。
