@@ -1204,7 +1204,7 @@ pub struct PutWaitInput {
     pub kind: ::std::string::String,
     /// 待ちの字。種類だけの時は付けない。
     pub text: ::std::option::Option<::std::string::String>,
-    /// CEO の手を待っているか。
+    /// HUMAN の手を待っているか。
     pub hand: bool,
     /// 送り手が待ちを替えた時刻（送り手の時計）。
     pub changed_at: ::aws_smithy_types::DateTime,
@@ -1240,7 +1240,7 @@ impl PutWaitInput {
     pub fn text(&self) -> ::std::option::Option<&str> {
         self.text.as_deref()
     }
-    /// CEO の手を待っているか。
+    /// HUMAN の手を待っているか。
     pub fn hand(&self) -> bool {
         self.hand
     }
@@ -8651,7 +8651,7 @@ pub(crate) mod put_wait_input_internal {
             self.text = input.map(|v| v.into());
             self
         }
-        /// CEO の手を待っているか。
+        /// HUMAN の手を待っているか。
         pub(crate) fn set_hand(mut self, input: impl ::std::convert::Into<bool>) -> Self {
             self.hand = Some(input.into());
             self
@@ -8866,7 +8866,7 @@ pub mod put_wait_input {
             self.text = input;
             self
         }
-        /// CEO の手を待っているか。
+        /// HUMAN の手を待っているか。
         pub fn hand(mut self, input: bool) -> Self {
             self.hand = Some(input);
             self

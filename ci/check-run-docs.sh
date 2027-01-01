@@ -3,7 +3,7 @@
 #   1. container を起こす・止める・消す命令（run --name・start・stop・kill・rm・delete・logs）は、名 castlist.box を指す
 #      （artifact-shelf・message-records などの container が、Apple Container の DNS で castlist.box の名で引くため）。
 #   2. その命令と、data の volume を消す命令は、repo の設定（.claude/roles/config.jsonc）の infra.castlist の match の
-#      どれか（末尾の * を除いた字。roster の guard の字の含みの当たりと同じ）を含む（CEO だけが打てる pm-only の守りに当たる。docs に書いた命令が守りから漏れない）。
+#      どれか（末尾の * を除いた字。roster の guard の字の含みの当たりと同じ）を含む（HUMAN だけが打てる human-only の守りに当たる。docs に書いた命令が守りから漏れない）。
 # 1 つでも外れれば、行を出して exit 1。
 # 使い方: ci/check-run-docs.sh [run.md の path] [config.jsonc の path]
 set -euo pipefail
@@ -33,13 +33,13 @@ for n, line in enumerate(open(doc, encoding='utf-8'), 1):
             bad.append(f'{doc}:{n}: container の名が {NAME} でない（{name}）: {line.strip()}')
         cmd = m.group(0)
         if not cmd.split()[1] == 'logs' and not any(p in line for p in match):
-            bad.append(f'{doc}:{n}: pm-only の match に当たらない: {line.strip()}')
+            bad.append(f'{doc}:{n}: human-only の match に当たらない: {line.strip()}')
     if volume.search(line) and not any(p in line for p in match):
-        bad.append(f'{doc}:{n}: pm-only の match に当たらない: {line.strip()}')
+        bad.append(f'{doc}:{n}: human-only の match に当たらない: {line.strip()}')
 for b in bad:
     print(b, file=sys.stderr)
 if bad:
-    print(f'NG: 「動かす」の container の命令が、名 {NAME} か pm-only の守りに合わない（上の行）', file=sys.stderr)
+    print(f'NG: 「動かす」の container の命令が、名 {NAME} か human-only の守りに合わない（上の行）', file=sys.stderr)
     sys.exit(1)
-print(f'ok: 「動かす」の container の命令は、名 {NAME} を指し、pm-only の守りに当たる')
+print(f'ok: 「動かす」の container の命令は、名 {NAME} を指し、human-only の守りに当たる')
 PY

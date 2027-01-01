@@ -376,7 +376,7 @@ SQLite の file 1 つ（`CASTLIST_DB`。既定は `/data/castlist.db`）。表�
 | `n` | `INTEGER` | 不可 |  | セッションごとの待ちの通し番号（送り手が採る）。`CHECK`: 1 以上。`unique(session_id, n)`（同じ番号が別の id で来れば 409） |
 | `kind` | `TEXT` | 不可 |  | `CHECK`: `work`・`pm`・`ceo`・`tpm`・`review`・`lead`・`other` のどれか（`ceo` は 6.5.0 から。`pm` はその前の名で、行の字は替えない） |
 | `text` | `TEXT` | 可 |  | 待ちの字。`CHECK`: NULL か、1〜256 字（制御文字の無いことは API が見る）。種類だけの待ちは NULL |
-| `hand` | `INTEGER` | 不可 |  | CEO の手を待っているか（真偽）。`CHECK`: 0・1 |
+| `hand` | `INTEGER` | 不可 |  | HUMAN の手を待っているか（真偽）。`CHECK`: 0・1 |
 | `changed_at` | `TEXT` | 不可 |  | 送り手が待ちを替えた時刻（送り手の時計）。`received_at` と同じ形（UTC・ミリ秒まで・24 字）。先の時刻も受ける。`received_at` から 5 分より後なら、読む時に `skewed` を立てる |
 | `sent_at` | `TEXT` | 不可 |  | 送り手の時刻。UTC の RFC 3339（秒の下は要る桁だけ） |
 | `received_at` | `TEXT` | 不可 |  | castlist が受けた時刻。UTC・ミリ秒まで・24 字 |

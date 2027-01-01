@@ -2800,7 +2800,7 @@ impl ::std::convert::TryFrom<i32> for WaitSeq {
     }
 }
 
-/// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
+/// 待ちの種類（7 種）: `work`（作業中）・`ceo`（HUMAN の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
 ///
 /// This is a constrained type because its corresponding modeled Smithy shape has one or more
 /// [constraint traits]. Use [`WaitKind::try_from`] to construct values of this type.
@@ -4413,11 +4413,11 @@ impl FrameField {
     ::std::clone::Clone, ::std::cmp::Eq, ::std::cmp::PartialEq, ::std::fmt::Debug, ::std::hash::Hash,
 )]
 pub struct SessionWait {
-    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
+    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（HUMAN の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
     pub kind: ::std::string::String,
     /// 待ちの字（送られた時だけ）。
     pub text: ::std::option::Option<::std::string::String>,
-    /// CEO の手を待っているか。
+    /// HUMAN の手を待っているか。
     pub hand: bool,
     /// 送り手が待ちを替えた時刻。
     pub changed_at: ::aws_smithy_types::DateTime,
@@ -4425,7 +4425,7 @@ pub struct SessionWait {
     pub skewed: bool,
 }
 impl SessionWait {
-    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
+    /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（HUMAN の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
     pub fn kind(&self) -> &str {
         use std::ops::Deref;
         self.kind.deref()
@@ -4434,7 +4434,7 @@ impl SessionWait {
     pub fn text(&self) -> ::std::option::Option<&str> {
         self.text.as_deref()
     }
-    /// CEO の手を待っているか。
+    /// HUMAN の手を待っているか。
     pub fn hand(&self) -> bool {
         self.hand
     }
@@ -9624,7 +9624,7 @@ pub mod session_wait {
         pub(crate) skewed: ::std::option::Option<bool>,
     }
     impl Builder {
-        /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（CEO の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
+        /// 待ちの種類（7 種）: `work`（作業中）・`ceo`（HUMAN の答え待ち。6.5.0 から）・`pm`（`ceo` の前の名。同じ意味で受け続ける）・ `tpm`（TPM メンバーの答え待ち）・`review`（レビュー待ち）・`lead`（Tech Lead メンバーの答え待ち）・`other`（ほか。メッセージキューが 応えない時の表示など）。castlist は送られた字をそのまま残して返し、`pm` を `ceo` に読み替えない。
         pub fn kind(mut self, input: ::std::string::String) -> Self {
             self.kind = Some(input);
             self
@@ -9634,7 +9634,7 @@ pub mod session_wait {
             self.text = input;
             self
         }
-        /// CEO の手を待っているか。
+        /// HUMAN の手を待っているか。
         pub fn hand(mut self, input: bool) -> Self {
             self.hand = Some(input);
             self
