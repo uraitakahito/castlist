@@ -40,7 +40,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 
 | 環境変数 | 値の形 | 例 |
 |---|---|---|
-| `CASTLIST_FRAME_GLOSSARY_URL` | 用語集の道具の URL。`http(s)://<host>[:<port>]`（host は小文字。path・終わりの `/`・利用者の名は書かない） | `http://127.0.0.1:8585` |
+| `CASTLIST_FRAME_GLOSSARY_URL` | 用語集の道具の URL。`http(s)://<host>[:<port>]`（host は小文字。path・終わりの `/`・利用者の名は書かない） | `http://127.0.0.1:8808` |
 | `CASTLIST_FRAME_LINKS` | 列の id を鍵に、link の項（1 つから 4 つ）の配列を値にした JSON の object。項は `url`（小文字の `http(s)://` で始まる絶対 URL。置き字 `{列の id}` は path・query・fragment にだけ置ける）・`label`（`ja`・`en`）・`except`（link を出さない値。15 まで） | `{"key":[{"url":"https://tracker.example/browse/{key}","label":{"ja":"課題","en":"Issue"}}]}` |
 | `CASTLIST_FRAME_AGENT_DOCS_URL` | 解説の JSON の URL。`https://<host>/<path>`（host は小文字。path は英数字と `/` `-` `_` `.` `~`。http は、手元の試しの `127.0.0.1`・`localhost` に port を書いた時だけ） | `https://docs.example/agents.json` |
 

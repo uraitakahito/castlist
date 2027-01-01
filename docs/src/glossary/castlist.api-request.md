@@ -1,4 +1,4 @@
-<!-- glossary: castlist.api-request 版 2.4 sha256:9e0ee31b28cc（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.api-request 版 2.4 sha256:9e0ee31b28cc（書き出した物。直すのは glossary-server の提案で） -->
 ## API リクエスト {#api-request}
 
 Claude Code が Anthropic の API（model を動かすサーバーの窓口）へ送る頼み 1 つ（1 回の呼び出し）。英語は API request で、略して「リクエスト」と書く。API はリクエスト 1 つにレスポンスを 1 つ返し、そのリクエストで使ったトークンの数（usage）はレスポンスに付く。castlist の数（トークン・額・total input tokens）は、このレスポンスの数をリクエストごとに数えて、行にまとめる。前の名は「回」（「model の呼び出し 1 つ」「答え 1 つ」とも書いた）。API の `apiRequestCount`（DB の列 `api_request_count`）は、行にまとめた API リクエストの数（3.0.0 から。前の名は `turns`）。

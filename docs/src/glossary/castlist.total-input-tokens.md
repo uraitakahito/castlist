@@ -1,4 +1,4 @@
-<!-- glossary: castlist.total-input-tokens 版 2.8 sha256:524bc1bb93ea（書き出した物。直すのは OpenMetadata で） -->
+<!-- glossary: castlist.total-input-tokens 版 2.8 sha256:524bc1bb93ea（書き出した物。直すのは glossary-server の提案で） -->
 ## total input tokens {#total-input-tokens}
 
 1 つの [API リクエスト](#api-request)で、Claude Code が model に送った（model が読んだ）トークンの数。日本語の文でも訳さずに total input tokens と書く（Anthropic の語。prompt caching の文書の `total_input_tokens = cache_read_input_tokens + cache_creation_input_tokens + input_tokens` と、Claude Code の statusline の欄 `context_window.total_input_tokens` と同じ物）。前の名は「文脈の長さ」（英語 context length）。業界の context length はふつう model の上限（下の [context window](#context-window)）を指すので、名を替えた。
