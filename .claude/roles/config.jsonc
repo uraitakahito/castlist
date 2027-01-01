@@ -66,9 +66,9 @@
   },
   "infra": {
     // セッションの台帳（castlist の container と、DB を置く volume）。起こす・止める・volume を消すのは
-    // CEO だけ（「AI向けのprofileサーバーの起動と停止は私だけができるものとします。」
-    // 「profileサーバーのdataのvolume削除も私だけとします」）。どのメンバーも打てない（ceo-only）。
-    // CEO が自分の terminal で直に打つ。メンバーは、打ってほしい 1 行を確認のページに書いて roster ask pm で送る。
+    // HUMAN だけ（「AI向けのprofileサーバーの起動と停止は私だけができるものとします。」
+    // 「profileサーバーのdataのvolume削除も私だけとします」）。どのメンバーも打てない（human-only）。
+    // HUMAN が自分の terminal で直に打つ。メンバーは、打ってほしい 1 行を確認のページに書いて roster ask human で送る。
     // container の名は castlist.box（0.1.1 から。同じ network の container が DNS の domain box で名で引く）。
     // 前の名 castlist の項目も残す（0.1.0 の docs の名で動かしている間と、前の名で起こし直す試みを止めるため）。
     // volume は castlist-data-v1（1.0.0 から）。
@@ -80,7 +80,7 @@
     //   （exec・cp・commit・export など）でも止まる。読むだけの logs・inspect・stats・ls（volume は inspect・ls）は通る（roster の t-d37r）。
     // 裸の castlist-data は項目にしない（命令の字に含まれれば止まるので、volume の名を grep する読む命令まで止めるため）。
     "castlist": {
-      "guard": "ceo-only",
+      "guard": "human-only",
       "match": [
         "--name castlist.box",
         "container start castlist.box",
@@ -103,7 +103,7 @@
         "container v rm castlist-data*",
       ],
     },
-    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の ceo-only の
+    // 版を上げる命令（roster の t-gbh2）。roster castlist upgrade が、写し・写しでの試し・作り直し・確かめを、上の human-only の
     // container の命令を打たずに（命令の中から）する。打てるのは DevOps Engineer メンバーだけ（roster の guard が役割で止める）。
     // 手続きは「TPM に相談」（依頼書か【ask-tpm】の答えを得てから）。手順は roster の docs-site の運用のページの「castlist の版を上げる」。
     "castlist-upgrade": {
@@ -111,7 +111,7 @@
       "match": ["roster castlist upgrade"],
     },
     // 移行（migrations の番号）が増える版を当てる時。当てた後は前の版へ戻せない（戻すのは写しから）。手続きは「TPM に相談」
-    // （DevOps Engineer メンバーが版と移行の番号を TPM メンバーに返し、答えを得てから --migrate。CEO の承認は要らない。
+    // （DevOps Engineer メンバーが版と移行の番号を TPM メンバーに返し、答えを得てから --migrate。HUMAN の承認は要らない。
     // roster の t-2ysq・監査 4 の R26 の決め）。止まった時に起こす・写しから戻すのは、今までどおり上の castlist（PM だけ）。
     "castlist-migrate": {
       "guard": "tpm",
