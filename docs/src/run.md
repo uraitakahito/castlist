@@ -45,6 +45,7 @@ castlist が 403 で断るのは、`Host` が `127.0.0.1`・`localhost` でな�
 | `CASTLIST_FRAME_AGENT_DOCS_URL` | 解説の JSON の URL。`https://<host>/<path>`（host は小文字。path は英数字と `/` `-` `_` `.` `~`。http は、手元の試しの `127.0.0.1`・`localhost` に port を書いた時だけ） | `https://docs.example/agents.json` |
 
 - 空の値（空白だけも）は、無いのと同じ。
+- `CASTLIST_FRAME_GLOSSARY_URL` の先は、用語集の項の頁（`<URL>/glossary/<項>`）を返す画面。手元の共有の環境では、前の用語集の道具 OpenMetadata の口（`http://127.0.0.1:8808`）を指したままにしてある（2027-01 に用語集の正本は glossary-server に替わった）。OpenMetadata を止めた後は、用語集の画面ができて値を替えるまで、この link は開けない。
 - **形の違う値では起きない**（`castlist: CASTLIST_FRAME_LINKS は …` と訳を出して終わる。書き違いに、起こした時に気づくため）。`CASTLIST_FRAME_LINKS` は、表に無い列・同じ列の 2 度書き・項の知らない鍵・置き字が名の項目（字か整数）の列でない時も断る。
 - 置き字の列は、link を書く列を持つ表のどれにも在る列だけ（例: `session` の link の `{sessionId}`、`key` の link の `{key}`）。
 
